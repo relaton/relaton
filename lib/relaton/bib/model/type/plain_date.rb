@@ -14,6 +14,9 @@ module Relaton
         # String with a time component: parse as ::DateTime, keeping
         # offset and precision (lutaml's Date cast truncates these).
         return ::DateTime.parse(value) if value.is_a?(String) && value =~ /T\d{2}:\d{2}/
+        # ::Time objects (the hash parser's validity output) carry full
+        # precision: promote to ::DateTime instead of truncating.
+        return value.to_datetime if value.is_a?(::Time)
         # ::DateTime objects already carry the caller's precision.
         return value if value.is_a?(::DateTime)
         # A string without a time component ("2018-04-15+05:30") is
