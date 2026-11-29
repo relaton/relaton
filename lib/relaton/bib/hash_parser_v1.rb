@@ -616,13 +616,21 @@ module Relaton
         p = period == :ends ? -1 : 1
         case t
         when /^\d{4}$/
-          ::Date.new(t.to_i, p, p).to_datetime.to_time.utc
+          # Year and year-month inputs are date-only: keep ::Date
+          # precision (PlainDate serializes them as xs:date).
+          ::Date.new(t.to_i, p, p)
         when /^(?<year>\d{4})-(?<month>\d{1,2})$/
-          ::Date.new($~[:year].to_i, $~[:month].to_i, p).to_datetime.to_time.utc
+          ::Date.new($~[:year].to_i, $~[:month].to_i, p)
         else
-          # Default to UTC when no timezone is specified
-          t += " UTC" unless t.match?(/[+-]\d{2}:?\d{2}\s*$|Z\s*$/i)
-          ::Time.parse t
+          # Date-only strings stay ::Date (PlainDate keeps xs:date
+          # precision); strings with a time promote to ::Time/DateTime.
+          if t.match?(/\A\d{4}-\d{2}-\d{2}\s*(UTC|UTC\+00:00)?\s*$/i)
+            ::Date.parse t
+          else
+            # Default to UTC when no timezone is specified
+            t += " UTC" unless t.match?(/[+-]\d{2}:?\d{2}\s*$|Z\s*$/i)
+            ::Time.parse t
+          end
         end
       end
 
