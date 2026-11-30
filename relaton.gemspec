@@ -82,7 +82,6 @@ Gem::Specification.new do |spec|
   # in yaml_backend.rb and fails at require (lutaml/lutaml-store#31).
   spec.add_dependency "lutaml-store", "~> 0.3.11"
   spec.add_dependency "htmlentities"
-  spec.add_dependency "twitter_cldr"
   spec.add_dependency "liquid", "~> 5"
   spec.add_dependency "thor"
   spec.add_dependency "thor-hollaback"
