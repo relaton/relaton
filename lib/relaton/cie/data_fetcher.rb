@@ -648,7 +648,6 @@ module Relaton
       RETRIABLE_ERRORS = [
         SocketError,
         Ferrum::TimeoutError,
-        Ferrum::PendingConnectionsError,
         Ferrum::StatusError,
         BrowserAgent::ChallengeError
       ].freeze

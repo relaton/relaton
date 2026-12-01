@@ -108,7 +108,7 @@ module Relaton
         replace_wrong_doi(id)
       end
 
-      def remove_doi_prefix(id) = id.match(/10\.6028\/(.+)/)&.send(:[], 1)
+      def remove_doi_prefix(id) = id[%r{10\.6028/([^;]+)}, 1]&.strip
 
       # @return [Array<Bib::Title>]
       def parse_title
@@ -137,13 +137,21 @@ module Relaton
       end
 
       def parse_source
-        source = @doc.location.map do |location|
+        source = @doc.location.flat_map do |location|
           url = location.url.first
-          type = url.usage == "primary display" ? "doi" : "src"
-          Bib::Uri.new content: url.content, type: type
+          split_urls(url.content).map do |content|
+            Bib::Uri.new content: content, type: source_type(url, content)
+          end
         end
         @errors[:source] &&= source.empty?
         source
+      end
+
+      def split_urls(content) = content.split(";").map(&:strip).reject(&:empty?)
+
+      def source_type(url, content)
+        doi = url.usage == "primary display" && content.include?("10.6028/")
+        doi ? "doi" : "src"
       end
 
       def parse_abstract
