@@ -201,6 +201,15 @@ module Relaton
 
         bibitem = hit.item
         all_parts_item = bibitem.to_all_parts
+        # An all-parts entry aggregates parts whose statuses and editions
+        # differ, so it must not present the base part's status or edition
+        # date as the series's: an undated ISO 3098 (all parts) citation
+        # built its entry from the withdrawn iso-3098-0-1997 record and
+        # rendered a withdrawal note for a live series (metanorma/suma#216).
+        all_parts_item.status = nil
+        all_parts_item.date = []
+        Util.warn "all-parts citation built from #{hit.pubid}; " \
+                  "the base record's edition status and dates are dropped"
         @array.reject { |h| h.pubid.part == hit.pubid.part }.each do |hi|
           all_parts_item.relation << create_relation(hi)
         end
