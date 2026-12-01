@@ -1,3 +1,5 @@
+require "relaton/iso"
+
 describe Relaton::Iso::HitCollection do
   # Materialise a row the way Relaton::Index does: serialise a parsed id to the
   # hash the index stores, then read it back via from_hash. The stored hash
@@ -172,6 +174,28 @@ describe Relaton::Iso::HitCollection do
       expect(all_parts_item.relation[0].bibitem.docidentifier.size).to eq 1
       expect(all_parts_item.relation[0].bibitem.docidentifier[0].to_s).to eq "ISO 19115-1:2014"
       expect(all_parts_item.relation[1].bibitem.docidentifier[0].to_s).to eq "ISO 19115-2:2015"
+    end
+
+    # metanorma/suma#216: an undated all-parts citation built its entry
+    # from the lowest-part record and inherited that record's withdrawn
+    # status and edition date - rendering a withdrawal note for a live
+    # series. The series entry must carry neither.
+    it "drops the base record's edition status and dates" do
+      base = Relaton::Iso::ItemData.new(docidentifier: [docid])
+      base.status = Relaton::Bib::Status.new(
+        stage: Relaton::Bib::Status::Stage.new(content: "95.99"),
+      )
+      base.date = [Relaton::Bib::Date.new(type: "published", on: "1997")]
+      subject.instance_variable_set :@array, [hit1, hit2]
+      expect(hit1).to receive(:item).and_return base
+
+      all_parts_item = subject.to_all_parts
+
+      aggregate_failures do
+        expect(all_parts_item.status).to be_nil
+        expect(all_parts_item.date).to be_empty
+        expect(all_parts_item.relation.size).to eq 2
+      end
     end
   end
 end
