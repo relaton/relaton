@@ -78,6 +78,44 @@ describe Relaton::Nist::ModsParser do
       it_behaves_like "parse IDs from MODS", "nbs.tn.671", "NBS TN 671"
       it_behaves_like "parse IDs from MODS", "NBS.CIRC.supJun1925-Jun1926", "NBS CIRC 24e7sup2"
       it_behaves_like "parse IDs from MODS", "NIST.MONO.1-1b", "NIST MONO 1-1B"
+      it_behaves_like "parse IDs from MODS",
+                      "NIST.TN.1731;https://purl.fdlp.gov/GPO/gpo102019",
+                      "NIST TN 1731"
+      it_behaves_like "parse IDs from MODS",
+                      "NIST.SP.800-171r3;https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-171r3.html",
+                      "NIST SP 800-171r3"
+    end
+
+    context "with two URLs joined by a semicolon" do
+      before do
+        doc.location[0].url[0].content =
+          "https://doi.org/10.6028/NIST.TN.1731;https://purl.fdlp.gov/GPO/gpo102019"
+      end
+
+      it "keeps only the DOI in the DOI docidentifier" do
+        docid = subject.parse_docidentifier
+        expect(docid.map(&:content)).to eq ["NIST TN 1731", "NIST.TN.1731"]
+      end
+
+      it "emits one link for each URL" do
+        links = subject.parse_source
+        expect(links.map { |l| [l.type, l.content.to_s] }).to eq [
+          ["doi", "https://doi.org/10.6028/NIST.TN.1731"],
+          ["src", "https://purl.fdlp.gov/GPO/gpo102019"],
+        ]
+      end
+
+      it "drops a space before the semicolon from the DOI" do
+        doc.location[0].url[0].content =
+          "https://doi.org/10.6028/NIST.TN.1731 ; https://purl.fdlp.gov/GPO/gpo102019"
+        expect(subject.parse_doi).to eq "NIST.TN.1731"
+      end
+    end
+
+    it "types a primary display URL without a DOI as src" do
+      doc.location[0].url[0].content = "https://purl.fdlp.gov/GPO/gpo102019"
+      links = subject.parse_source
+      expect(links.map(&:type)).to eq ["src"]
     end
 
     # relaton-nist#56: a numbered edition in the DOI ("e2") is the item's
