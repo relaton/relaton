@@ -9,7 +9,6 @@ module Relaton
         Errno::ETIMEDOUT,
         Net::OpenTimeout,
         Ferrum::TimeoutError,
-        Ferrum::PendingConnectionsError,
         Ferrum::StatusError,
       ].freeze
       #
