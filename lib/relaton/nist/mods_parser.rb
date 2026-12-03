@@ -99,13 +99,19 @@ module Relaton
       end
 
       def parse_doi
-        url = @doc.location.reduce(nil) { |m, l| m || l.url.detect { |u| u.usage == "primary display" } }
-        return if url.nil?
+        id = remove_doi_prefix(primary_display_url.to_s) ||
+          remove_doi_prefix(doi_identifier.to_s)
+        replace_wrong_doi(id) if id
+      end
 
-        id = remove_doi_prefix(url.content)
-        return if id.nil?
+      def primary_display_url
+        urls = @doc.location.flat_map(&:url)
+        urls.detect { |url| url.usage == "primary display" }&.content
+      end
 
-        replace_wrong_doi(id)
+      def doi_identifier
+        Array(@doc.identifier)
+          .detect { |id| id.type == "doi" && id.invalid != "yes" }&.content
       end
 
       def remove_doi_prefix(id) = id[%r{10\.6028/([^;]+)}, 1]&.strip
