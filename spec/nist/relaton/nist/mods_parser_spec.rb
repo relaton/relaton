@@ -112,6 +112,61 @@ describe Relaton::Nist::ModsParser do
       end
     end
 
+    context "without a primary display URL" do
+      let(:doc) do
+        LocMods::Collection.from_xml(<<~XML).mods[0]
+          <modsCollection xmlns="http://www.loc.gov/mods/v3">
+            <mods>
+              <identifier type="oclc">1493333513</identifier>
+              <identifier type="doi">10.6028/NIST.SP.1314</identifier>
+            </mods>
+          </modsCollection>
+        XML
+      end
+
+      it "takes the DOI from the doi identifier" do
+        expect(subject.parse_doi).to eq "NIST.SP.1314"
+      end
+
+      it "makes the docidentifiers from that DOI" do
+        docid = subject.parse_docidentifier
+        expect(docid.map { |id| [id.type, id.content] }).to eq [
+          ["NIST", "NIST SP 1314"], ["DOI", "NIST.SP.1314"]
+        ]
+      end
+    end
+
+    context "with a doi identifier" do
+      let(:doc) do
+        LocMods::Collection.from_xml(<<~XML).mods[0]
+          <modsCollection xmlns="http://www.loc.gov/mods/v3">
+            <mods>
+              <identifier type="doi" invalid="yes">10.6028/NIST.SP.9</identifier>
+              <identifier type="doi">10.6028/NIST.SP.1314</identifier>
+              <location>
+                <url usage="primary display">https://purl.fdlp.gov/GPO/gpo1</url>
+              </location>
+            </mods>
+          </modsCollection>
+        XML
+      end
+
+      it "uses it when the primary display URL holds no DOI" do
+        expect(subject.parse_doi).to eq "NIST.SP.1314"
+      end
+
+      it "skips a doi identifier marked invalid" do
+        expect(subject.doi_identifier).to eq "10.6028/NIST.SP.1314"
+      end
+    end
+
+    it "prefers the primary display URL to the doi identifier" do
+      doc.identifier = [
+        LocMods::Identifier.new(type: "doi", content: "10.6028/NIST.IR.9999"),
+      ]
+      expect(subject.parse_doi).to eq "NIST.IR.6229"
+    end
+
     it "types a primary display URL without a DOI as src" do
       doc.location[0].url[0].content = "https://purl.fdlp.gov/GPO/gpo102019"
       links = subject.parse_source
