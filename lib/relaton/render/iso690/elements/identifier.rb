@@ -13,12 +13,14 @@ module Relaton
             !identifiers.empty?
           end
 
-
           def render
             return "" if identifiers.empty?
 
-            ids = @style.templates.identifier_mode == "first" ?
-              [identifiers.first] : identifiers
+            ids = if @style.templates.identifier_mode == "first"
+                    [identifiers.first]
+                  else
+                    identifiers
+                  end
             ids.map { |d| render_id(d) }
               .join(@i18n.punct_fetch("identifier_join", ". "))
           end
@@ -31,9 +33,20 @@ module Relaton
 
           private
 
+          def identifiers
+            @identifiers ||= cited(candidate_identifiers)
+          end
+
+          def cited(candidates)
+            return candidates unless @model.type.to_s == "standard"
+
+            primary = candidates.select(&:primary)
+            primary.empty? ? candidates.first(1) : primary
+          end
+
           # Scoped identifiers (anchor, biblio-tag) are pipeline
           # artefacts, not cited identifiers
-          def identifiers
+          def candidate_identifiers
             Array(@model.docidentifier).reject do |d|
               INTERNAL_TYPES.include?(d.type) ||
                 !d.scope.to_s.empty? || d.content.to_s.strip.empty?

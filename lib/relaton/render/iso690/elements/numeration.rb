@@ -7,7 +7,7 @@ module Relaton
         # Numeration within a series (ISO 690 clause 7.9): report numbers
         class Numeration < Element
           def present?
-            !docnumber.to_s.empty?
+            @model.type.to_s != "standard" && !docnumber.to_s.empty?
           end
 
           def render
