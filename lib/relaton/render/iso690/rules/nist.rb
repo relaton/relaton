@@ -223,7 +223,7 @@ module Relaton
             def render
               return "" if nist?
 
-              auth, other = unscoped_ids.partition do |d|
+              auth, other = identifiers.partition do |d|
                 !OTHER_TYPES.include?(d.type)
               end
               (auth + other).map { |d| render_id(d) }.reject(&:empty?)
@@ -242,13 +242,6 @@ module Relaton
 
                 Array(org.name).any? { |n| NIST_AND_ABBREV.include?(n.content) } ||
                   org.abbreviation&.content == "NIST"
-              end
-            end
-
-            def unscoped_ids
-              Array(@model.docidentifier).reject do |d|
-                Elements::Identifier::INTERNAL_TYPES.include?(d.type) ||
-                  !d.scope.to_s.empty? || d.content.to_s.strip.empty?
               end
             end
 

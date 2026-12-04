@@ -140,7 +140,11 @@ written against them renders identically on any conforming engine:
   declarations; records the taxonomy cannot place take
   `scheme.defaultKind`.
 - **Identifiers.** `identifierMode` selects which docidentifier
-  renders; internal identifier types never surface.
+  renders; internal identifier types never surface. An item of type
+  `standard` cites only its `primary` identifiers (or its first
+  identifier when none is primary), before `identifierMode` applies.
+  Its `docnumber` is part of its identifier, so a standard has no
+  "Report no." numeration. Other types keep every identifier.
 - **Emphasis.** Analytic titles (component part, serial part) are not
   emphasised; the host or serial carries the emphasis. A kind's
   `title:` form, when declared, carries the whole emphasis including
