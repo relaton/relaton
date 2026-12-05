@@ -154,7 +154,13 @@ Gem::Specification.new do |spec|
   # generic wire key product (relaton#619): the rebuilt relaton-data-iho
   # index rows deserialize only on a runtime carrying the current model,
   # so an older one rejects the whole index.
-  spec.add_dependency "pubid", "~> 2.0.55"
+  # 2.0.64 carries the EVS designation set (pubid#822/#823, grammar 0.4.0):
+  # the direct international adoptions (`EVS-ISO 28000:2022+A1:2024`), the
+  # joint `EVS-ISO/IEC …` designation, the CEN/CLC adoptions and the
+  # consolidated `+A1` forms. On an older runtime those two citations raise
+  # Pubid::Errors::ParseError, so the EVS processor cannot even query the
+  # catalogue for them (relaton#655).
+  spec.add_dependency "pubid", "~> 2.0.64"
 
   # JSON parse/generate across the flavor fetchers, the index and the db:
   # yeptris's strict RFC 8259 surface replaces the stdlib json gem's calls.
