@@ -384,7 +384,7 @@ module Relaton
         # 8.11.1 status: the category after the title, all caps or a
         # capitalised phrase, closing with its period
         def status(rest)
-          m = /\A((?:[A-Z]{2,}\s*)+|[A-Z][a-z]+(?:\s+[A-Z][a-z]+)+)\.(?=\s|\z)/
+          m = /\A((?:[A-Z]{2,})(?:\s+[A-Z]{2,})*|[A-Z][a-z]+(?:\s+[A-Z][a-z]+)+)\.(?=\s|\z)/
             .match(rest) or return nil
           [m[1], { text: m[1] }]
         end
@@ -454,7 +454,7 @@ module Relaton
         # 1999", "June 22, 2019"), or a range (closed or open)
         def date(rest)
           # a date closing a bracket is the bracket's own ("[viewed …]")
-          return nil if rest.match?(/\A(?:\d{4}|\d{1,2}\s+[A-Z][a-z]+)[^.\]]*\]/)
+          return nil if bracketed_date?(rest)
 
           m = /\A(\d{4})(?:-(\d{2})(?:-(\d{2}))?)?(?:([–-])(\d{4})?)?/
             .match(rest)
@@ -478,6 +478,21 @@ module Relaton
           .freeze
         WRITTEN_DATE_MONTH_FIRST = /\A([A-Z][a-z]+)\.?\s+(\d{1,2}),\s*(\d{4})/
           .freeze
+        BRACKETED_DATE = Regexp.union(
+          /\A\d{4}\z/,
+          /\A\d{1,2} [A-Z][a-z]+ \d{4}\z/,
+          /\A[A-Z][a-z]+ \d{1,2}, \d{4}\z/,
+        ).freeze
+
+        # A bracket's content that is a date alone is the bracket's own
+        # ("[2017-04-20]", "[viewed …]"): never the publication date
+        def bracketed_date?(rest)
+          close = rest.index("]") or return false
+          head = rest[0...close]
+          return false if head.empty? || head.match?(/[.\[]/)
+
+          head.match?(BRACKETED_DATE)
+        end
 
         def written_date(rest)
           m = WRITTEN_DATE_DAY_FIRST.match(rest)
@@ -565,11 +580,19 @@ module Relaton
           [raw, { text: raw, uri: uri }]
         end
 
-        # 7.7 date of citation: the bracketed viewed/accessed date
+        # 7.7 date of citation: the bracketed viewed/accessed date, the
+        # label as the language pack renders it ("[viewed: …]", or the
+        # standard's "[viewed 2012-06-18]")
         def access(rest)
-          m = /\A\[([^\[\]:]+)[:\s]\s*([^\[\]]+)\]/.match(rest) or return nil
-          return nil unless viewed_label?(m[1].strip)
-          [m[0], { text: m[0], label: m[1].strip, date: m[2].strip }]
+          labels = %w[viewed accessed consulted].filter_map do |key|
+            label = @i18n.label(key)
+            label unless label.empty?
+          end.uniq
+          return nil if labels.empty?
+
+          pattern = /\A\[(#{labels.map { |label| Regexp.escape(label) }.join('|')})(?:[:\s]\s*)([^\[\]]+)\]/
+          m = pattern.match(rest) or return nil
+          [m[0], { text: m[0], label: m[1], date: m[2].strip }]
         end
 
         # 7.7 date of update/revision: the bracketed date ("[2021-06]")
