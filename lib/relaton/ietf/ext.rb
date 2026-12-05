@@ -5,9 +5,20 @@ module Relaton
   module Ietf
     class Ext < Bib::Ext
       attribute :doctype, Doctype
+      # The acronyms and the names of every area the IETF datatracker lists
+      # (https://datatracker.ietf.org/api/v1/group/group/?type=area&format=json),
+      # followed by the area names without the "Area" suffix that
+      # grammar/relaton-ietf.rng lists and that records carry.
       attribute :area, :string, collection: true, values: %W[
-        apt gen int ops rtg sec tsv Applications\sand\sReal-Time General
-        Internet Operations\sand\sManagement Routing Security Transport
+        app art gen int ipng mgt ops ops-old osi rai rtg sap sec sub tsv usv wit
+        Applications\sArea Applications\sand\sReal-Time\sArea General\sArea
+        Internet\sArea IP:\sNext\sGeneration\sArea Network\sManagement\sArea
+        Operational\sRequirements\sArea Operations\sand\sManagement\sArea
+        OSI\sIntegration\sArea Real-time\sApplications\sand\sInfrastructure\sArea
+        Routing\sArea Security\sArea Service\sApplications\sArea Sub-IP\sArea
+        Transport\sArea User\sServices\sArea Web\sand\sInternet\sTransport
+        Applications\sand\sReal-Time General Internet Operations\sand\sManagement
+        Routing Security Transport
       ]
       attribute :stream, :string, values: %w[IAB IETF Independent IRTF Legacy Editorial]
       attribute :ipr, :string
