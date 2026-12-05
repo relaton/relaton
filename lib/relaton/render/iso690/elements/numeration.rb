@@ -4,21 +4,11 @@ module Relaton
   module Render
     module Iso690
       module Elements
-        # Numeration within a series (ISO 690 clause 7.9): report numbers
-        class Numeration < Element
-          def present?
-            @model.type.to_s != "standard" && !docnumber.to_s.empty?
-          end
-
-          def render
-            "#{@i18n.label('report_no')} #{docnumber}"
-          end
-
-          private
-
-          def docnumber
-            @model.docnumber
-          end
+        # Numeration and pagination (ISO 690:2021 clause 7.9), under the
+        # slot name the first packs used. The element is Extent: the
+        # volume and issue in the resource's own terms, then the page
+        # range of the part cited.
+        class Numeration < Extent
         end
       end
     end

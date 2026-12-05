@@ -89,7 +89,7 @@ RSpec.describe Relaton::Render::Iso690::Renderer do
         File.write(path, <<~YML)
           name: slot forms pack
           perType:
-            - type: report
+            - type: standard
               template: "{{creator}}. {{title}}{{authorizer}}{{production}}. {{location}}"
               authorizer: ". {{authorizer}}"
               production: ", {{production}}"
@@ -125,12 +125,15 @@ RSpec.describe Relaton::Render::Iso690::Renderer do
       X
       renderer = described_class.new(style: pack)
       # the authorizer carries the period, the production the comma —
-      # each slot's separator lives in its own form
+      # each slot's separator lives in its own form; the template ends
+      # in the absent location slot, so no terminator follows
       expect(renderer.render(ieee))
-        .to include "_Data specification_, Institute of Electrical"
+        .to eq "INSTITUTE OF ELECTRICAL AND ELECTRONICS ENGINEERS. " \
+               "_IEEE 1234 Data specification_, " \
+               "Institute of Electrical and Electronics Engineers"
       expect(renderer.render(ietf))
-        .to include "_Intellectual Property Rights in IETF " \
-          "Technology_. RFC Series"
+        .to eq "S. Bradner. _RFC 3979 Intellectual Property Rights " \
+               "in IETF Technology_. RFC Series"
     end
 
     it "renders a %-template size unit with the value at its %" do

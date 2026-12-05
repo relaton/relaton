@@ -4,25 +4,39 @@ module Relaton
   module Render
     module Iso690
       module Elements
-        # Component part within a host (ISO 690 clause 7.4): host title
-        # (emphasised), host editors, host edition, host place and
-        # publisher. Host data comes from the typed partOf/includedIn
-        # relation.
+        # The host item of a component part (ISO 690:2021 8.3, 8.4, 8.14).
+        # A monograph's part opens its host with "In:", names the host's
+        # creator, then the host title ("In: Kathleen KELLER (ed.).
+        # Encyclopedia of Obesity"); a serial's part names the host serial
+        # with no "In:" (the 8.4 table has none). Host data comes from the
+        # typed partOf/includedIn relation.
         class ComponentPart < Element
           HOST_RELATION_TYPES = %w[partOf includedIn].freeze
+          IN_LEAD_KINDS = %w[component_part webdoc].freeze
+
+          class << self
+            def host_of(model)
+              Array(model.relation).find do |r|
+                HOST_RELATION_TYPES.include?(r.type)
+              end&.bibitem
+            end
+          end
 
           def present?
             !host_title_text.empty?
           end
 
           def render
-            "#{lead}#{host_title}#{host_editors}#{host_edition}" \
-              "#{host_production}"
+            return "" if host_title_text.empty?
+
+            "#{lead}#{host_creator}#{host_title}"
           end
 
           private
 
           def lead
+            return "" unless IN_LEAD_KINDS.include?(item_kind)
+
             label = @i18n.label("in")
             label.empty? ? "" : "#{label} "
           end
@@ -34,7 +48,7 @@ module Relaton
           end
 
           def host
-            relation&.bibitem
+            @host ||= self.class.host_of(@model)
           end
 
           def host_title_text
@@ -45,20 +59,22 @@ module Relaton
           end
 
           def host_title
-            return "" if host_title_text.empty?
-
             "#{@style.templates.title_open}#{host_title_text}" \
               "#{@style.templates.title_close}"
           end
 
-          def host_editors
-            eds = Array(host&.contributor).select { |c| has_role?(c, "editor") }
-            names = eds.each_with_index
-              .map { |c, i| host_person_name(c, first: i.zero?) }
-              .reject(&:empty?)
-            return "" if names.empty?
+          # 8.3: the host item's creator, in the style's name form with
+          # its editor marker, closes with the sentence period before
+          # the host title
+          def host_creator
+            return "" if host.nil?
 
-            " (#{@i18n.label(eds.one? ? 'ed' : 'eds')} #{join_names(names)})"
+            creator = Elements.build(:creator, host, style: @style,
+                                                  i18n: @i18n, short: @short,
+                                                  elements: @elements)
+            return "" unless creator&.present?
+
+            "#{creator.names_text}#{creator.role_marker}. "
           end
 
           # ISO 690 clause 7.2 host editors: the first name inverted
@@ -74,21 +90,6 @@ module Relaton
             else
               [given, surname].reject(&:empty?).join(" ")
             end
-          end
-
-          def host_edition
-            return "" if host.nil?
-
-            edition = Edition.new(host, style: @style, i18n: @i18n,
-                                  kind: item_kind)
-            edition.present? ? ". #{edition.render}" : ""
-          end
-
-          def host_production
-            return "" if host.nil?
-
-            production = Production.new(host, style: @style, i18n: @i18n)
-            production.present? ? ". #{production.render}" : ""
           end
         end
       end

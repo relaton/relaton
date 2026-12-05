@@ -14,17 +14,27 @@ module Relaton
           end
 
           def render
-            text = identifier_element.render
+            text = identifier_text
             stage = status_element.present? ? status_element.render : ""
             stage.empty? ? "#{text}," : "#{text}#{stage},"
           end
 
           private
 
+          # A standard is cited by its designation (ISO 690:2021 8.11.1),
+          # whatever kind its pack renders it through
+          def identifier_text
+            return identifier_element.render unless @model.type.to_s == "standard"
+
+            identifier_element.designation
+              .map { |d| identifier_element.render_id(d) }.join(" | ")
+          end
+
           def identifier_element
             @identifier_element ||=
-              Identifier.new(@model, style: @style, i18n: @i18n, kind: @kind,
-                                    short: @short)
+              Elements.resolve(:identifier, @elements)
+                &.new(@model, style: @style, i18n: @i18n, kind: @kind,
+                      short: @short, elements: @elements)
           end
 
           def status_element

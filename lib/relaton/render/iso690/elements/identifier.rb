@@ -31,17 +31,45 @@ module Relaton
             IdentifierKinds.render(docidentifier)
           end
 
+          # The identifiers a standard is designated by (ISO 690:2021
+          # 8.11.1): every primary identifier, so that a joint
+          # publication shows each of them
+          def designation
+            return [] unless @model.type.to_s == "standard"
+
+            primary = candidate_identifiers.select(&:primary)
+            primary.empty? ? candidate_identifiers.first(1) : primary
+          end
+
           private
 
           def identifiers
             @identifiers ||= cited(candidate_identifiers)
           end
 
+          # A standard's designation leads its title in the standard kind,
+          # so the list that follows the date carries only the identifiers
+          # that stand beside a designation (7.11: an ISBN, an ISSN, a
+          # DOI), never the designation's own alternates or its URN; a
+          # pack that renders standards as reports cites the designation
+          # in the list, as before
           def cited(candidates)
             return candidates unless @model.type.to_s == "standard"
 
-            primary = candidates.select(&:primary)
-            primary.empty? ? candidates.first(1) : primary
+            return beside_the_designation(candidates) if standard_kind?
+
+            designation
+          end
+
+          def standard_kind?
+            kind = @kind || @style.kind_for(@model.type)
+            kind.to_s == "standard"
+          end
+
+          BESIDE_THE_DESIGNATION = /\A(?:IS[A-Z]{2,4}|DOI)\z/.freeze
+
+          def beside_the_designation(candidates)
+            candidates.select { |d| BESIDE_THE_DESIGNATION.match?(d.type.to_s) }
           end
 
           # Scoped identifiers (anchor, biblio-tag) are pipeline

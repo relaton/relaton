@@ -1,8 +1,8 @@
-# ISO 690 name-and-date citation style, an instance of the relaton-models
-# CitationStyle model. Templates place the ISO 690 clause 7 data elements
-# ({{creator}}, {{title}}, ...) in each resource kind's clause 8 order; an
-# absent element takes its trailing punctuation with it. A new style is a
-# YAML instance — the engine holds no styles.
+# ISO 690:2021 name-and-date citation style, an instance of the
+# relaton-models CitationStyle model. Templates place the clause 7 data
+# elements ({{creator}}, {{title}}, ...) in each resource kind's clause 8
+# order; an absent element takes its trailing punctuation with it. A new
+# style is a YAML instance — the engine holds no styles.
 name: "ISO 690 (name and date)"
 scheme:
   system: name-date
@@ -16,16 +16,32 @@ templates:
   titleOpen: "_"
   titleClose: "_"
   citation: "{{surname}}, {{date}}{{disambiguator}}"
-  reference: "{{creator}}. {{title}}. {{medium}}. {{edition}}. {{series}}. {{production}}, {{date}}. {{identifier}}. {{location}}."
+  reference: "{{creator}}. {{title}}. {{medium}}. {{edition}}. {{series}}. {{production}}, {{date}}. {{identifier}}. {{location}}. {{access}}."
   name: "{{surname}}, {{givenNames}}"
 perType:
+  # 8.2 monographs
   - type: monograph
-    template: "{{creator}}. {{title}}. {{edition}}. {{series}}. {{production}}, {{date}}. {{identifier}}. {{location}}."
+    template: "{{creator}}. {{title}}. {{edition}}. {{series}}. {{production}}, {{date}}. {{identifier}}. {{location}}. {{access}}."
+  # 8.11.1 standards: the designation leads the title
+  - type: standard
+    template: "{{creator}}. {{title}}. {{medium}}. {{status}}. {{edition}}. {{production}}, {{date}}. {{series}}. {{identifier}}. {{location}}. {{access}}."
+  # 8.11 reports: the numeration and the pages cited follow the date (7.9)
   - type: report
-    template: "{{creator}}. {{title}}. {{numeration}}. {{edition}}. {{series}}. {{production}}, {{date}}. {{identifier}}. {{location}}."
+    template: "{{creator}}. {{title}}. {{edition}}. {{series}}. {{production}}, {{date}}. {{extent}}. {{identifier}}. {{location}}. {{access}}."
+  # 8.10 patents
   - type: patent
     template: "{{creator}}. {{title}}. {{identifier}}. {{date}}."
+  # 8.4 an entire serial or an entire issue
   - type: continuing
-    template: "{{creator}}. {{title}}. {{componentPart}}. {{medium}}. {{edition}}. {{production}}, {{date}}. {{numeration}}. {{identifier}}. {{location}}."
+    template: "{{creator}}. {{title}}. {{componentPart}}. {{medium}}. {{edition}}. {{production}}, {{date}}. {{extent}}. {{identifier}}. {{location}}. {{access}}."
+  # 8.4 a component part within a serial
+  - type: serial_part
+    template: "{{creator}}. {{title}}. {{componentPart}}. {{medium}}. {{edition}}. {{production}}, {{date}}. {{extent}}. {{identifier}}. {{location}}. {{access}}."
+  # 8.3 a component part of a monograph
+  - type: component_part
+    template: "{{creator}}. {{title}}. {{componentPart}}. {{medium}}. {{edition}}. {{series}}. {{production}}, {{date}}. {{extent}}. {{identifier}}. {{location}}. {{access}}."
+  # 8.14 web sites and their component parts
+  - type: webdoc
+    template: "{{creator}}. {{title}}. {{componentPart}}. {{edition}}. {{production}}, {{date}}. {{updated}}. {{identifier}}. {{location}}. {{access}}."
   - type: online
-    template: "{{creator}}. {{title}}. {{date}}. {{identifier}}. {{location}}."
+    template: "{{creator}}. {{title}}. {{date}}. {{identifier}}. {{location}}. {{access}}."

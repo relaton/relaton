@@ -24,6 +24,8 @@ module Relaton
         autoload :Authorizer, "relaton/render/iso690/elements/authorizer"
         autoload :Citeid, "relaton/render/iso690/elements/citeid"
         autoload :Updated, "relaton/render/iso690/elements/updated"
+        autoload :Designation, "relaton/render/iso690/elements/designation"
+        autoload :HostFallback, "relaton/render/iso690/elements/host_fallback"
 
         CLASSES = {
           creator: Creator,
@@ -45,6 +47,7 @@ module Relaton
           authorizer: Authorizer,
           citeid: Citeid,
           updated: Updated,
+          designation: Designation,
         }.freeze
 
         class << self
@@ -59,7 +62,8 @@ module Relaton
         def self.build(name, model, style:, i18n:, short: false,
                        elements: {})
           klass = resolve(name, elements) or return nil
-          klass.new(model, style: style, i18n: i18n, short: short)
+          klass.new(model, style: style, i18n: i18n, short: short,
+                    elements: elements)
         end
       end
     end

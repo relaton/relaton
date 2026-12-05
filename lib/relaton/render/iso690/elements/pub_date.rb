@@ -9,6 +9,8 @@ module Relaton
         # come from the model, never from string manipulation. A from/to
         # pair renders as a range (closed or open).
         class PubDate < Element
+          include HostFallback
+
           def present?
             !render.nil?
           end
@@ -19,12 +21,19 @@ module Relaton
 
           private
 
+          def carries_own?
+            dates = Array(@model.date)
+            !dates.find(&:published).nil? ||
+              !dates.find { |d| d.type.nil? }.nil?
+          end
+
           def publication_date
-            Array(@model.date).find(&:published) ||
-              Array(@model.date).find { |d| d.type.nil? } ||
-              Array(@model.date).find { |d| d.type == "created" } ||
-              Array(@model.date).find { |d| d.type == "issued" } ||
-              Array(@model.date).find { |d| d.type == "circulated" }
+            dates = Array(source.date)
+            dates.find(&:published) ||
+              dates.find { |d| d.type.nil? } ||
+              dates.find { |d| d.type == "created" } ||
+              dates.find { |d| d.type == "issued" } ||
+              dates.find { |d| d.type == "circulated" }
           end
 
           def publication_date_value

@@ -8,12 +8,14 @@ module Relaton
       # predicate, #render the element's formatting method. Punctuation
       # between elements belongs to the kind/style, not the element.
       class Element
-        def initialize(model, style:, i18n:, kind: nil, short: false)
+        def initialize(model, style:, i18n:, kind: nil, short: false,
+                       elements: {})
           @model = model
           @style = style
           @i18n = i18n
           @kind = kind
           @short = short
+          @elements = elements
         end
 
         def present?
@@ -38,8 +40,8 @@ module Relaton
           in_lang.empty? ? titles : in_lang
         end
 
-        def contributors(role)
-          Array(@model.contributor).select { |c| has_role?(c, role) }
+        def contributors(role, model = @model)
+          Array(model.contributor).select { |c| has_role?(c, role) }
         end
 
         def has_role?(contributor, role)

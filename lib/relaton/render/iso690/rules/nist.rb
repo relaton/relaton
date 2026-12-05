@@ -230,6 +230,15 @@ module Relaton
                 .join(". ")
             end
 
+            # The NIST ISBN and ISSN kinds cite the kind label with a
+            # colon
+            def render_id(docidentifier)
+              return "#{docidentifier.type}: #{docidentifier.content}" if
+                %w[ISBN ISSN].include?(docidentifier.type)
+
+              super
+            end
+
             private
 
             def nist?
@@ -243,15 +252,6 @@ module Relaton
                 Array(org.name).any? { |n| NIST_AND_ABBREV.include?(n.content) } ||
                   org.abbreviation&.content == "NIST"
               end
-            end
-
-            # The NIST ISBN and ISSN kinds cite the kind label with a
-            # colon
-            def render_id(docidentifier)
-              return "#{docidentifier.type}: #{docidentifier.content}" if
-                %w[ISBN ISSN].include?(docidentifier.type)
-
-              super
             end
           end
 

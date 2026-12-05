@@ -8,17 +8,17 @@ module Relaton
         # style's declared title markers
         class Title < Element
           def present?
-            !main_title.empty?
+            !cited_title.empty?
           end
 
           # The citation capsule's plain title (the 1.x citetemplate's
-          # "{{ title }}"): the same resolution, no style markers
+          # "{{ title }}"): the resource's own title, no designation
           def plain
             main_title
           end
 
           def render
-            text = main_title
+            text = cited_title
             return text if analytic? && @short
             if !@short &&
                (form = @style.title_form_for(@style.kind_for(@model.type)))
@@ -32,6 +32,36 @@ module Relaton
           end
 
           private
+
+          # The title as cited: a standard's designation leads it, inside
+          # the title's emphasis (ISO 690:2021 8.11.1); a title that
+          # already opens with the designation is not repeated
+          def cited_title
+            @cited_title ||= begin
+              designation = designation_text
+              main = main_title
+              if designation.empty? || main.start_with?(designation)
+                main
+              elsif main.empty?
+                designation
+              else
+                "#{designation} #{main}"
+              end
+            end
+          end
+
+          def designation_text
+            return "" unless standard_kind?
+
+            designation = Elements.build(:designation, @model, style: @style,
+                                         i18n: @i18n, short: @short,
+                                         elements: @elements)
+            designation&.present? ? designation.render.to_s : ""
+          end
+
+          def standard_kind?
+            (@kind || @style.kind_for(@model.type)).to_s == "standard"
+          end
 
           # ISO 690: analytic titles are not emphasised; the host or
           # serial carries the emphasis
