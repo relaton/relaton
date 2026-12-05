@@ -7,6 +7,8 @@ module Relaton
         # Edition and version (ISO 690 clause 7.6). The model numbers the
         # edition through Edition#number (falling back to its content).
         class Edition < Element
+          include HostFallback
+
           def present?
             !raw.to_s.empty?
           end
@@ -55,17 +57,20 @@ module Relaton
 
           # Worded editions are document editions; online resources
           # carry numbered builds rendered as versions. A standard is a
-          # document edition too (its report kind carries the clause 8.11
-          # fallback templates, but its numbered editions read as
-          # "Nth edition" — the TS contract renders them so).
+          # document edition too: ISO 690:2021 8.11.1 cites the
+          # designation's year as the edition.
           def word_edition?
             number.positive? &&
-              %w[monograph component_part serial_part report]
+              %w[monograph component_part serial_part report standard]
                 .include?(item_kind)
           end
 
+          def carries_own?
+            !@model.edition.nil?
+          end
+
           def raw
-            (@model.edition&.number || @model.edition&.content).to_s
+            (source.edition&.number || source.edition&.content).to_s
           end
 
           def number

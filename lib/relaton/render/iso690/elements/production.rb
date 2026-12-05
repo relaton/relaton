@@ -8,6 +8,8 @@ module Relaton
         # Place comes from the model's typed city; publishers from
         # organization contributors.
         class Production < Element
+          include HostFallback
+
           def present?
             !places.empty? || !publishers.empty? || no_place_declared?
           end
@@ -86,8 +88,12 @@ module Relaton
 
           private
 
+          def carries_own?
+            !Array(@model.place).empty? || !contributors("publisher").empty?
+          end
+
           def places
-            Array(@model.place).map do |p|
+            Array(source.place).map do |p|
               structured = [p.city.to_s, p.region.map(&:content),
                             p.country.map(&:content)]
                 .flatten.reject { |c| c.strip.empty? }
@@ -100,7 +106,7 @@ module Relaton
           end
 
           def publishers
-            contributors("publisher").map do |c|
+            contributors("publisher", source).map do |c|
               Array(c.organization&.name).map { |n| localized(n) }.join(", ")
             end.reject(&:empty?)
           end

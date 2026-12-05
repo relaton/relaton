@@ -6,6 +6,8 @@ module Relaton
       module Elements
         # Series title and number (ISO 690 clause 7.10)
         class Series < Element
+          include HostFallback
+
           def present?
             !series_title.empty?
           end
@@ -35,8 +37,12 @@ module Relaton
 
           private
 
+          def carries_own?
+            !Array(@model.series).empty?
+          end
+
           def series
-            Array(@model.series).first
+            Array(source.series).first
           end
 
           def series_title

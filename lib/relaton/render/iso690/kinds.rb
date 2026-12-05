@@ -4,10 +4,12 @@ module Relaton
   module Render
     module Iso690
       # The vocabulary mapping from a bibliographic item's wire type value
-      # to its ISO 690 clause 8 resource kind (TemplateType). This table is
-      # the engine's charter — style instances select perType templates on
-      # kinds and never enumerate type synonyms. Unmapped values fall to
-      # the report kind (clause 8.11), the runner's fallback.
+      # to its ISO 690:2021 clause 8 resource kind (TemplateType). This
+      # table is the engine's charter — style instances select perType
+      # templates on kinds and never enumerate type synonyms. Unmapped
+      # values fall to the report kind (clause 8.11), the runner's
+      # fallback. A standard is its own kind: clause 8.11.1 gives it a
+      # form no report takes (the designation leads the title).
       module Kinds
         TO_KIND = {
           "book" => "monograph",
@@ -15,7 +17,7 @@ module Relaton
           "manual" => "monograph",
           "proceedings" => "monograph",
           "thesis" => "monograph",
-          "standard" => "report",
+          "standard" => "standard",
           "techreport" => "report",
           "report" => "report",
           "patent" => "patent",
@@ -32,7 +34,7 @@ module Relaton
           "dataset" => "online",
           "website" => "webdoc",
           "webresource" => "webdoc",
-          "webpage" => "online",
+          "webpage" => "webdoc",
           "online" => "online",
         }.freeze
 

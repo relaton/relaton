@@ -36,7 +36,7 @@ RSpec.describe Relaton::Render::Iso690::Rules do
       rules:
         status: status_bare
       templates:
-        reference: "{{identifier}}. {{status}}."
+        reference: "{{designation}}. {{status}}."
     YML
     rendered = Relaton::Render::Iso690::Renderer.render(
       model, style: pack, lang: "en",

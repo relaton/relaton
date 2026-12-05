@@ -12,6 +12,7 @@ module Relaton
           creator title edition medium series production
           date numeration component_part identifier location size
           extent access stddoc status citeid authorizer updated
+          designation
         ].freeze
 
         def initialize(model, style:, i18n:, disambiguator: nil,
@@ -73,14 +74,17 @@ module Relaton
         # November 2018))"); the bare date slot stays untouched
         def dategroup_field
           date = raw_field(:date)
-          updated = raw_field(:updated)
+          nested = updated&.present? ? updated.nested : ""
           return Template::Field[false, ""] if !date.present? &&
-            !updated.present?
+            nested.empty?
 
-          inner = updated.present? ? updated.text : date.text
-          inner = "#{date.text}#{updated.text}" if date.present? &&
-            updated.present?
+          inner = date.present? ? "#{date.text}#{nested}" : nested.strip
           Template::Field[true, "(#{inner})"]
+        end
+
+        def updated
+          Elements.build(:updated, @model, style: @style, i18n: @i18n,
+                                      short: @short, elements: @elements)
         end
 
         private

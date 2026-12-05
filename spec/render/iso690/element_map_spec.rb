@@ -67,8 +67,10 @@ RSpec.describe "renderer element maps" do
       style: flavor_style,
       elements: { flavourmark: marker, creator: creator },
     ).render(no_author)
-    expect(out).to eq "Flavor Creator. _Cereals and cereal products_" \
-                      " (flavor). ISO 712."
+    # A standard's designation leads its title, so the identifier slot
+    # after it carries nothing
+    expect(out).to eq "Flavor Creator. _ISO 712 Cereals and cereal products_" \
+                      " (flavor)."
   end
 
   it "leaves other renderers of the same process untouched" do
@@ -107,7 +109,7 @@ RSpec.describe "renderer element maps" do
       .render(no_author)
     expect(out)
       .to eq "International Organization. " \
-             "_Cereals and cereal products_. ISO 712."
+             "_ISO 712 Cereals and cereal products_."
   end
 
   it "renders an identifier kind through an Identifier subclass,

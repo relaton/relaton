@@ -94,9 +94,9 @@ RSpec.describe "the NIST rule set" do
       "https://doi.org/10.1000/xyz123."
   end
 
-  it "cites only the primary identifier of a non-NIST standard" do
+  it "leads a non-NIST standard's title with its primary identifier" do
     rules = { "identifier" => "nist_identifier" }
-    out = render(<<~XML, rules, "{{identifier}}.")
+    out = render(<<~XML, rules, "{{title}}.")
       <bibitem type="standard">
         <title>A standard</title>
         <docidentifier type="ISO">ISO 1</docidentifier>
@@ -104,7 +104,21 @@ RSpec.describe "the NIST rule set" do
         <date type="published"><on>2020</on></date>
       </bibitem>
     XML
-    expect(out).to eq "ISO 1:2020."
+    expect(out).to eq "_ISO 1:2020 A standard_."
+  end
+
+  it "cites the identifiers beside a non-NIST standard's designation" do
+    rules = { "identifier" => "nist_identifier" }
+    out = render(<<~XML, rules, "{{identifier}}.")
+      <bibitem type="standard">
+        <title>A standard</title>
+        <docidentifier type="ISO" primary="true">ISO 1:2020</docidentifier>
+        <docidentifier type="ISBN">978-1-56619-909-4</docidentifier>
+        <docidentifier type="DOI">10.1000/xyz123</docidentifier>
+        <date type="published"><on>2020</on></date>
+      </bibitem>
+    XML
+    expect(out).to eq "ISBN: 978-1-56619-909-4. https://doi.org/10.1000/xyz123."
   end
 
   it "cites the parenthesized publisher block for NIST series" do

@@ -17,17 +17,7 @@ module Relaton
           def render
             return plain_render if @short
 
-            joined = if (truncated = truncated_creators)
-                       truncated
-                     elsif creators.empty?
-                       fallback_name
-                     elsif (form = @style.templates.creators) && !form.empty?
-                       ::Relaton::Render::Iso690::Template.new(form).evaluate(
-                         "names" => Template::Field[true, join(names)],
-                       )
-                     else
-                       join(names)
-                     end
+            joined = names_text
             case role_placement
             when "afterPeriod"
               # the in-slot trailing space separates the (eds.) marker
@@ -42,6 +32,21 @@ module Relaton
               marker = editors? && marked? ? "#{role_space}#{role_parenthesis}" : ''
               "#{joined}#{marker}"
             end
+          end
+
+          # The name list as the style declares it: no role marker, no
+          # wrap (the component part's host creator adds its own)
+          def names_text
+            truncated = truncated_creators
+            return truncated if truncated
+            return fallback_name if creators.empty?
+            if (form = @style.templates.creators) && !form.empty?
+              return ::Relaton::Render::Iso690::Template.new(form).evaluate(
+                "names" => Template::Field[true, join(names)],
+              )
+            end
+
+            join(names)
           end
 
           # The short cite splits after the creators: they render as a
