@@ -126,6 +126,48 @@ would apply to any number. Worded editions are document editions
 (monograph, component part, serial part, report — a standard is one);
 other kinds read as `version N`.
 
+## Parsing: the inverse direction
+
+The language is ISO 690 made executable in both directions. A reference
+string is read back into the clause 7 data elements of its resource
+type, in that type's clause 8 order — the same order a style's
+templates place the elements in.
+
+- **The grammar** (`lib/relaton/render/iso690/grammar.rb`) holds
+  clause 8's element tables for every type of information resource:
+  each element with its name, its clause 7 subclause, the table's
+  status (required, conditional, optional) and the engine slot that
+  renders it. An element the engine does not yet model keeps its row
+  and carries no slot. Two placements follow the standard's own text
+  rather than a table's row: the date of citation closes the reference
+  (7.7: the date viewed follows the link used), and a report's series
+  follows the date (8.11's examples). The ISO 690 packs' per-kind
+  templates are checked against these orders, and the default pack
+  carries every required element of every kind it renders.
+- **The parser** (`Relaton::Render::Iso690::Parser.parse(string, kind:)`)
+  walks the kind's order; each element recognises the form its renderer
+  produces — the creator before the title's emphasis, the title with a
+  standard's designation leading it, the medium in brackets, the
+  status, the edition, the series with its number, the place and
+  publisher, the date, the numeration and pagination, the identifiers,
+  the location and the viewed date. A reference may cite an element
+  where its table does not place it (the standard's own examples do):
+  the self-identifying elements are then read wherever they stand,
+  never claiming text another element owns.
+- **Nothing is lost silently.** The result carries each element as
+  rendered and as a typed value (`designation`, `host_creator`,
+  `volume`, `year`, …); text no element claims is returned as the
+  residual — an element the engine does not model yet (a subsidiary
+  creator, a distributor) surfaces there.
+- **Round trip.** The parsed elements are template fields under their
+  slot names; evaluating the same template over them reproduces the
+  reference string. The spec suite asserts this over the standard's own
+  examples and over every kind's rendered form.
+
+The parser reads a reference; it does not reconstruct a Relaton item.
+Names are read as the style rendered them, not decomposed — the typed
+model, never a rendered string, is where name parts come from.
+
 ## Resolution semantics the language assumes
 
 These engine contracts are part of the language contract — an instance
@@ -140,10 +182,13 @@ written against them renders identically on any conforming engine:
   declarations; records the taxonomy cannot place take
   `scheme.defaultKind`.
 - **Identifiers.** `identifierMode` selects which docidentifier
-  renders; internal identifier types never surface. An item of type
-  `standard` cites only its `primary` identifiers (or its first
-  identifier when none is primary), before `identifierMode` applies.
-  Its `docnumber` is part of its identifier, so a standard has no
+  renders; internal identifier types never surface. A standard is its
+  own kind (clause 8.11.1): its designation — every `primary`
+  identifier, or its first identifier when none is primary, a joint
+  publication's separated by "|" — leads the title inside its emphasis,
+  and the identifier list that follows carries only the schemes that
+  stand beside a designation (ISBN, ISSN, DOI); the designation's own
+  alternates and its URN never repeat there (7.11). A standard has no
   "Report no." numeration. Other types keep every identifier.
 - **Emphasis.** Analytic titles (component part, serial part) are not
   emphasised; the host or serial carries the emphasis. A kind's
