@@ -18,6 +18,60 @@ module Relaton::Bipm
       "Decision" => "Décision",
     }.freeze
 
+    # Names of the committees that adopt outcomes in their own name under one
+    # abbreviation, by the abbreviation the record carries. The CGPM, the CIPM
+    # and the CCTF are not listed: their subdivisions are created separately.
+    # The names are the committee titles published by the BIPM
+    # (https://www.bipm.org/en/committees, and /fr/ for the French titles).
+    COMMITTEE_NAMES = {
+      "CCAUV" => [
+        { content: "Consultative Committee for Acoustics, Ultrasound and Vibration", language: "en" },
+        { content: "Comité consultatif de l'acoustique, des ultrasons et des vibrations", language: "fr" },
+      ],
+      "CCEM" => [
+        { content: "Consultative Committee for Electricity and Magnetism", language: "en" },
+        { content: "Comité consultatif d'électricité et magnétisme", language: "fr" },
+      ],
+      "CCL" => [
+        { content: "Consultative Committee for Length", language: "en" },
+        { content: "Comité consultatif des longueurs", language: "fr" },
+      ],
+      "CCM" => [
+        { content: "Consultative Committee for Mass and Related Quantities", language: "en" },
+        { content: "Comité consultatif pour la masse et les grandeurs apparentées", language: "fr" },
+      ],
+      "CCPR" => [
+        { content: "Consultative Committee for Photometry and Radiometry", language: "en" },
+        { content: "Comité consultatif de photométrie et radiométrie", language: "fr" },
+      ],
+      "CCQM" => [
+        { content: "Consultative Committee for Amount of Substance: Metrology in Chemistry and Biology",
+          language: "en" },
+        { content: "Comité consultatif pour la quantité de matière : métrologie en chimie et biologie",
+          language: "fr" },
+      ],
+      "CCRI" => [
+        { content: "Consultative Committee for Ionizing Radiation", language: "en" },
+        { content: "Comité consultatif des rayonnements ionisants", language: "fr" },
+      ],
+      "CCT" => [
+        { content: "Consultative Committee for Thermometry", language: "en" },
+        { content: "Comité consultatif de thermométrie", language: "fr" },
+      ],
+      "CCU" => [
+        { content: "Consultative Committee for Units", language: "en" },
+        { content: "Comité consultatif des unités", language: "fr" },
+      ],
+      "JCGM" => [
+        { content: "Joint Committee for Guides in Metrology", language: "en" },
+        { content: "Comité commun pour les guides en métrologie", language: "fr" },
+      ],
+      "JCRB" => [
+        { content: "Joint Committee of the Regional Metrology Organizations and the BIPM", language: "en" },
+        { content: "Comité mixte des organisations régionales de métrologie et du BIPM", language: "fr" },
+      ],
+    }.freeze
+
     #
     # Create data-outcomes parser
     #
@@ -284,7 +338,7 @@ module Relaton::Bipm
     # Create contributors
     #
     # @param [Strign] date date of publication
-    # @param [Strign] body organization abbreviation (CCTF, CIPM, CGPM)
+    # @param [Strign] body organization abbreviation (CCTF, CIPM, CGPM, CCEM, ...)
     #
     # @return [Array<Hash>] contributors
     #
@@ -304,7 +358,7 @@ module Relaton::Bipm
     # Create committee subdivision
     #
     # @param [String] date date of publication
-    # @param [String] body organization abbreviation (CCTF, CIPM, CGPM)
+    # @param [String] body organization abbreviation (CCTF, CIPM, CGPM, CCEM, ...)
     #
     # @return [Relaton::Bib::Subdivision, nil] committee subdivision
     #
@@ -313,6 +367,9 @@ module Relaton::Bipm
       when "CCTF" then cctf_subdivision date
       when "CGPM" then cgpm_subdivision
       when "CIPM" then cipm_subdivision
+      else
+        names = COMMITTEE_NAMES[body]
+        subdivision names, body if names
       end
     end
 

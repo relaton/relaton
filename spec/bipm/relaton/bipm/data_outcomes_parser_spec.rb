@@ -82,6 +82,54 @@ describe Relaton::Bipm::DataOutcomesParser do
       it_should_behave_like "contributors", "1999-11-11", "CCTF"
     end
 
+    context "#contributors of the other committees" do
+      shared_examples "committee author" do |body, en, fr|
+        it body do
+          contribs = subject.contributors "2024-11-11", body
+          expect(contribs.size).to eq 2
+          expect(contribs[0].role[0].type).to eq "publisher"
+          expect(contribs[1].role[0].type).to eq "author"
+          expect(contribs[1].role[0].description[0].content).to eq "committee"
+          expect(contribs[1].organization.name[0].content).to eq "BIPM"
+          subdiv = contribs[1].organization.subdivision[0]
+          expect(subdiv.type).to eq "committee"
+          expect(subdiv.abbreviation.content).to eq body
+          expect(subdiv.abbreviation.language).to eq "en"
+          expect(subdiv.name.map(&:content)).to eq [en, fr]
+          expect(subdiv.name.map(&:language)).to eq %w[en fr]
+        end
+      end
+
+      it_should_behave_like "committee author", "CCAUV",
+                            "Consultative Committee for Acoustics, Ultrasound and Vibration",
+                            "Comité consultatif de l'acoustique, des ultrasons et des vibrations"
+      it_should_behave_like "committee author", "CCEM",
+                            "Consultative Committee for Electricity and Magnetism",
+                            "Comité consultatif d'électricité et magnétisme"
+      it_should_behave_like "committee author", "CCL", "Consultative Committee for Length",
+                            "Comité consultatif des longueurs"
+      it_should_behave_like "committee author", "CCM",
+                            "Consultative Committee for Mass and Related Quantities",
+                            "Comité consultatif pour la masse et les grandeurs apparentées"
+      it_should_behave_like "committee author", "CCPR", "Consultative Committee for Photometry and Radiometry",
+                            "Comité consultatif de photométrie et radiométrie"
+      it_should_behave_like "committee author", "CCQM",
+                            "Consultative Committee for Amount of Substance: Metrology in Chemistry and Biology",
+                            "Comité consultatif pour la quantité de matière : métrologie en chimie et biologie"
+      it_should_behave_like "committee author", "CCRI", "Consultative Committee for Ionizing Radiation",
+                            "Comité consultatif des rayonnements ionisants"
+      # "CCT" is the body of the thermometry committee; it is not the "CCTF".
+      it_should_behave_like "committee author", "CCT", "Consultative Committee for Thermometry",
+                            "Comité consultatif de thermométrie"
+      it_should_behave_like "committee author", "CCU", "Consultative Committee for Units",
+                            "Comité consultatif des unités"
+      it_should_behave_like "committee author", "JCGM", "Joint Committee for Guides in Metrology",
+                            "Comité commun pour les guides en métrologie"
+      it_should_behave_like "committee author", "JCRB",
+                            "Joint Committee of the Regional Metrology Organizations and the BIPM",
+                            "Comité mixte des organisations régionales de métrologie et du BIPM"
+    end
+
     context "#fetch_meeting" do
       it "no part" do
         expect(data_fetcher).to receive(:write_file) do |path, item|
