@@ -46,7 +46,7 @@ describe Relaton::Bipm::DataOutcomesParser do
     end
 
     context "#contributors" do
-      shared_examples "contributors" do |date, body|
+      shared_examples "contributors" do |date, body, abbr, en, fr|
         it do
           contribs = subject.contributors date, body
           expect(contribs.size).to eq 2
@@ -57,29 +57,29 @@ describe Relaton::Bipm::DataOutcomesParser do
           expect(contribs[0].organization.name[0].script).to eq "Latn"
           expect(contribs[0].organization.name[1].content).to eq "Bureau international des poids et mesures"
           expect(contribs[0].organization.uri[0].content).to eq "www.bipm.org"
-          if body == "CCTF"
-            if Date.parse(date).year < 1999
-              abbr = "CCDS"
-              en = "Consultative Committee for the Definition of the Second"
-              fr = "Comité Consultatif pour la Définition de la Seconde"
-            else
-              abbr = "CCTF"
-              en = "Consultative Committee for Time and Frequency"
-              fr = "Comité consultatif du temps et des fréquences"
-            end
-            expect(contribs[1].role[0].type).to eq "author"
-            expect(contribs[1].role[0].description[0].content).to eq "committee"
-            expect(contribs[1].organization.name[0].content).to eq "BIPM"
-            expect(contribs[1].organization.subdivision[0].type).to eq "committee"
-            expect(contribs[1].organization.subdivision[0].abbreviation.content).to eq abbr
-            expect(contribs[1].organization.subdivision[0].name[0].content).to eq en
-            expect(contribs[1].organization.subdivision[0].name[1].content).to eq fr
-          end
+          expect(contribs[1].role[0].type).to eq "author"
+          expect(contribs[1].role[0].description[0].content).to eq "committee"
+          expect(contribs[1].organization.name[0].content).to eq "BIPM"
+          expect(contribs[1].organization.subdivision[0].type).to eq "committee"
+          expect(contribs[1].organization.subdivision[0].abbreviation.content).to eq abbr
+          expect(contribs[1].organization.subdivision[0].name[0].content).to eq en
+          expect(contribs[1].organization.subdivision[0].name[1].content).to eq fr
         end
       end
 
-      it_should_behave_like "contributors", "1998-11-11", "CCTF"
-      it_should_behave_like "contributors", "1999-11-11", "CCTF"
+      # The CCDS was renamed CCTF by the CIPM in 1997.
+      it_should_behave_like "contributors", "1996-11-11", "CCTF", "CCDS",
+                            "Consultative Committee for the Definition of the Second",
+                            "Comité Consultatif pour la Définition de la Seconde"
+      it_should_behave_like "contributors", "1997-11-11", "CCTF", "CCTF",
+                            "Consultative Committee for Time and Frequency",
+                            "Comité consultatif du temps et des fréquences"
+      it_should_behave_like "contributors", "1998-11-11", "CCTF", "CCTF",
+                            "Consultative Committee for Time and Frequency",
+                            "Comité consultatif du temps et des fréquences"
+      it_should_behave_like "contributors", "1999-11-11", "CCTF", "CCTF",
+                            "Consultative Committee for Time and Frequency",
+                            "Comité consultatif du temps et des fréquences"
     end
 
     context "#fetch_meeting" do

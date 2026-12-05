@@ -334,12 +334,15 @@ module Relaton::Bipm
     #
     # Create CCTF subdivision
     #
+    # The CCDS was renamed CCTF by the CIPM in 1997; an outcome dated before
+    # that year belongs to the committee under its former name.
+    #
     # @param [String] date date of meeting
     #
     # @return [Relaton::Bib::Subdivision] CCTF subdivision
     #
     def cctf_subdivision(date) # rubocop:disable Metrics/MethodLength
-      if ::Date.parse(date).year < 1999
+      if ::Date.parse(date).year < 1997
         nms = [
           { content: "Consultative Committee for the Definition of the Second", language: "en" },
           { content: "Comité Consultatif pour la Définition de la Seconde", language: "fr" },
