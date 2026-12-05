@@ -25,9 +25,11 @@ perType:
   # 8.11.1 standards: the designation leads the title
   - type: standard
     template: "{{creator}}. {{title}}. {{medium}}. {{status}}. {{edition}}. {{production}}, {{date}}. {{series}}. {{identifier}}. {{location}}. {{access}}."
-  # 8.11 reports: the numeration and the pages cited follow the date (7.9)
+  # 8.11 reports: the series follows the date, as the standard's own
+  # examples cite it ("... 2018. Current Population Reports, P60.");
+  # the numeration and the pages cited follow (7.9)
   - type: report
-    template: "{{creator}}. {{title}}. {{edition}}. {{series}}. {{production}}, {{date}}. {{extent}}. {{identifier}}. {{location}}. {{access}}."
+    template: "{{creator}}. {{title}}. {{edition}}. {{production}}, {{date}}. {{series}}. {{extent}}. {{identifier}}. {{location}}. {{access}}."
   # 8.10 patents
   - type: patent
     template: "{{creator}}. {{title}}. {{identifier}}. {{date}}."
