@@ -6,10 +6,15 @@ Retrieves Estonian standardisation records (EVS, Eesti Standardimis- ja Akredite
 
 - Plain Estonian standards: `EVS 945:2023`, the `EVS-TS`/`EVS-TR` faces
 - National adoptions: `EVS-EN 18216:2026`, `EVS-EN ISO 9001:2015/A1:2024`, `EVS-EN ISO/IEC 27017:2026`
-- Direct international adoptions: `EVS-ISO 9001:2015`, `EVS-IEC 62368-1:2020`
+- The CEN/CENELEC adoption families: `EVS-CEN …`, `EVS-CLC …`, `EVS-CEN/CLC …`, `EVS-HD …`
+- Direct international adoptions: `EVS-ISO 9001:2015`, `EVS-IEC 62368-1:2020`, the joint `EVS-ISO/IEC 20000-1:2013`
+- Supplements: the amendment and corrigendum spellings (`/A1:2024`, `+A1:2024`, `/AC:2024`, `+COR:2015`) and the national annex (`+NA:2010`, `/NA`)
+- Consolidated documents: `EVS-ISO 28000:2022+A1:2024`, `EVS-EN ISO/IEC 27001:2023+A1:2024` — the "main + amendment" text, a separate shop product from the amendment (`…/A1:2024`) it consolidates
 - Language codes: `EVS 811:2018 et`, `et-en`
 
-Reference parsing is entirely https://github.com/pubid/pubid[`Pubid::Evs`]; adoptions are expressed as `adoptedFrom` relations to the base documents.
+Reference parsing is entirely https://github.com/pubid/pubid[`Pubid::Evs`] (pubid 2.0.64 carries the whole EVS designation set); adoptions are expressed as `adoptedFrom` relations to the base documents.
+
+A citation the grammar reads but the shop does not list answers `nil` — a catalogue gap, not a processor defect. An unrecognized query raises `Pubid::Errors::ParseError` instead.
 
 == Usage
 
@@ -20,7 +25,13 @@ require "relaton/evs"
 item = Relaton::Evs::Bibliography.get "EVS-EN ISO 14001:2026"
 #=> #<Relaton::Evs::ItemData …> with adoptedFrom relations to
 #   "ISO 14001:2026" and "EN ISO 14001:2026"
+
+Relaton::Evs::Bibliography.get "EVS-ISO 28000:2022+A1:2024"
+#=> the consolidated document, with adoptedFrom relations to
+#   "ISO 28000:2022/Amd 1:2024" and "ISO 28000:2022"
 ----
+
+The flavor is reachable through the registry and the CLI like every other source: `relaton fetch "EVS-EN 18216:2026" -t EVS`.
 
 == Development
 

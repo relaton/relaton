@@ -59,6 +59,17 @@ Retrieval flow:
    - Slug shapes verified against the live catalogue: plain `EVS 945:2023`,
      `EVS-EN 16798-1:2019`, `EVS-EN ISO 14001:2026`, the ETSI face
      `EVS-EN 301 406-1 V3.2.1:2026`, `EVS-EN IEC 61000-4-30:2026`.
+   - **The consolidated document has its own page, suffixed
+     `-consolidated`** (`#consolidated?`). "Main + amendment"
+     (`EVS-ISO 28000:2022+A1:2024`) and the amendment alone
+     (`EVS-ISO 28000:2022/A1:2024`) slugify to the same characters, so without
+     the suffix a consolidated citation lands on the **amendment's** page and
+     answers with the amendment's designation — a silent wrong-document hit.
+     "Consolidated" is read from the identifier, never from the string: the
+     `+` supplement separator on the EVS identifier itself (a direct
+     international adoption carries its own supplements), or a `consolidates`
+     edge on the adopted European document (pubid#806 — an EN adoption of a
+     consolidated bundle keeps the supplement behind its `base` chain).
 3. **Hit** (`hit.rb`) — `item` lazy-loads the detail page via the scraper;
    `pubid` memoizes the hit code parsed with pubid and is **nil** when the
    grammar cannot read it.
@@ -71,6 +82,25 @@ Retrieval flow:
    scope tab (`div#tab-1`) → abstract, ICS group links → `Ext.ics` via
    `Isoics`. Contributor/copyright: the EVS organization (publisher); place
    Tallinn.
+   - **Two of those labels are translated on the Estonian page** the `et` /
+     `et-en` queries probe: the date badge reads "Kehtiv alates" and the base
+     documents group "Alusdokumendid". Both spellings are matched
+     (`VALID_FROM_LABELS`, `BASE_DOCUMENTS_LABELS`); matching the English
+     label alone silently dropped the date and every `adoptedFrom` relation
+     from an Estonian-language record. The ICS heading
+     ("Tegevusala (ICS grupid)") still carries the `ICS` token the XPath
+     matches, and every other selector is structural.
+   - **An amendment record does not link to the base EVS edition**, and that
+     is the catalogue's shape, not a scraper miss: the amendment page's Base
+     Documents group names the EN/ISO *amendment* documents
+     (`ISO 9001:2015/Amd 1:2024; EN ISO 9001:2015/A1:2024` for
+     `EVS-EN ISO 9001:2015/A1:2024`), and its "Standard history" `Main` row is
+     unreliable (that page names the draft, `prEN ISO 9001`). The consolidated
+     page does list both members, so a `+A1` record carries its base edition
+     and its amendment. Synthesizing the missing edge from the reference would
+     need a pubid `#base_document` for EVS: the supplement sits either on the
+     EVS identifier itself or behind the CEN `base` chain, so
+     `exclude(:supplement)` does not reduce either form (relaton#655).
 5. **ItemData / models** (`item_data.rb`, `model/`) — `Relaton::Evs::ItemData`
    extends `Relaton::Bib::ItemData`; `Ext` adds a `StructuredIdentifier`
    (docnumber/partnumber from the pubid **root**, agency "EVS"). There is no
@@ -107,6 +137,36 @@ stays the part-and-date-stripped string on purpose; `#pubid` renders the
 class and root, but each renders back **as written** — pubid preserves the
 input's separator. Never compare EVS identifiers by `to_s`; compare by parse
 (`===`, `root.number`).
+
+### Designation coverage, and the gaps that are not this flavor's
+
+Measured against the shop's own sitemap (2026-12-05, EN locale). Every family
+the grammar reads resolves, or answers `nil` because the shop lists no such
+product:
+
+| family | products | state |
+| --- | --- | --- |
+| `EVS-EN …` | 16,285 | resolves |
+| `EVS-EN ISO …` | 4,037 | resolves |
+| `EVS-EN IEC …` | 1,290 | resolves |
+| `EVS-ISO …` | 246 | resolves |
+| `EVS-HD …` | 192 | 64 resolve; the series face does not parse (below) |
+| `EVS-EN ISO/IEC …` / `EVS-ISO/IEC …` | 63 / 54 | resolves |
+| `EVS-IEC …` | 35 | resolves |
+| `EVS-TS …` | 3 | resolves; the shop prints `EVS/TS` (below) |
+| `EVS-CEN …`, `EVS-CLC …`, `EVS-CEN/CLC …`, `EVS-TR …` | 0 | catalogue gap: `nil`, not a parse failure |
+
+730 single-amendment `-consolidated` pages are reachable through the suffix
+rule above. **Three printed forms still raise `Pubid::Errors::ParseError`** —
+pubid grammar gaps (pubid#822 follow-up), not processor defects, so they are
+reported rather than worked around here:
+
+- the shop prints the TS face with a slash — `EVS/TS 1:2025` (3 products) —
+  while the grammar reads `EVS-TS`;
+- the HD series designation — `EVS-HD 120 S1:2003` (128 of the 192 HD
+  products) — has no CEN series component to parse into;
+- a chain of amendments behind one year — `EVS-IEC 60050-131:2013+A1+A2+A3:2021`
+  (67 consolidated products).
 
 ### Registration
 
