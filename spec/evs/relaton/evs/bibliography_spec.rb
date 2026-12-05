@@ -14,6 +14,7 @@ describe Relaton::Evs::Bibliography do
 
     it "parses the TS and TR faces" do
       expect(Pubid::Evs.parse("EVS-TS 1:2019").evs_type).to eq "TS"
+      expect(Pubid::Evs.parse("EVS-TR 1:2019").evs_type).to eq "TR"
       expect(Pubid::Evs.parse("EVS 945:2023").root.number).to eq "945"
     end
 
@@ -53,6 +54,52 @@ describe Relaton::Evs::Bibliography do
       iec = described_class.parse "EVS-IEC 62368-1:2020"
       expect(iec.intl_org).to eq "IEC"
       expect(iec.part).to eq "1"
+    end
+
+    # The two citations that raised Pubid::Errors::ParseError before the EVS
+    # designation set (pubid#822/#823): a supplement a direct adoption carries
+    # itself, and the joint EVS-ISO/IEC designation.
+    it "parses a supplement a direct international adoption carries itself" do
+      consolidated = described_class.parse "EVS-ISO 28000:2022+A1:2024"
+      expect(consolidated).to be_a Pubid::Evs::Identifiers::InternationalAdoption
+      expect(consolidated.root.number).to eq "28000"
+      expect(consolidated.root.year).to eq "2022"
+      expect(consolidated.to_urn)
+        .to eq "urn:evs:iso:28000:2022:plus:amd:1:2024"
+
+      expect(described_class.parse("EVS-ISO 28000:2022/A1:2024").to_urn)
+        .to eq "urn:evs:iso:28000:2022:amd:1:2024"
+      expect(described_class.parse("EVS-ISO 28000:2022+AC:2024").to_urn)
+        .to eq "urn:evs:iso:28000:2022:plus:cor:2024"
+    end
+
+    it "parses the joint EVS-ISO/IEC designation" do
+      joint = described_class.parse "EVS-ISO/IEC 20000-1:2013"
+      expect(joint).to be_a Pubid::Evs::Identifiers::InternationalAdoption
+      expect(joint.intl_org).to eq "ISO/IEC"
+      expect(joint.to_urn).to eq "urn:evs:iso-iec:20000-1:2013"
+    end
+
+    # The European adoption families: the adopted portion is the CEN/CENELEC
+    # grammar's, so every one of its publishers is an EVS adoption too.
+    it "parses the CEN, CLC and CEN/CLC adoptions" do
+      expect(described_class.parse("EVS-CEN/TS 17267:2019").to_urn)
+        .to eq "urn:evs:cen:17267:2019"
+      expect(described_class.parse("EVS-CLC 50581:2012").to_urn)
+        .to eq "urn:evs:clc:50581:2012"
+      expect(described_class.parse("EVS-CEN/CLC 1:2019").to_urn)
+        .to eq "urn:evs:cen-clc:1:2019"
+      expect(described_class.parse("EVS-HD 60364-1:2008").to_urn)
+        .to eq "urn:evs:hd:60364-1:2008"
+    end
+
+    it "parses the corrigendum spellings" do
+      expect(described_class.parse("EVS-EN ISO 13485:2016/AC:2018").to_urn)
+        .to eq "urn:evs:en:iso:13485:2016:cor:2018"
+      expect(described_class.parse("EVS-EN 50581:2012+COR:2015").to_urn)
+        .to eq "urn:evs:en:50581:2012:plus:cor:2015"
+      expect(described_class.parse("EVS-EN 50581:2012/COR:2015").to_urn)
+        .to eq "urn:evs:en:50581:2012:cor:2015"
     end
 
     it "parses the space prefix form to the same identifier" do
@@ -131,6 +178,114 @@ describe Relaton::Evs::Bibliography do
       it "fetches the Estonian-language product" do
         bib = described_class.get "EVS-EN 18216:2026 et"
         expect(bib.language).to eq ["et"]
+        # The Estonian page carries the same date badge and "Base Documents"
+        # group under Estonian labels.
+        expect(bib.date.first.at.to_s).to eq "2026-06-15"
+        expect(bib.relation.first.type).to eq "adoptedFrom"
+        expect(bib.relation.first.bibitem.formattedref.content).to eq "EN 18216:2026"
+      end
+    end
+
+    # The consolidated document ("main + amendment") is the issue's headline
+    # citation: it raised Pubid::Errors::ParseError before pubid#823, and the
+    # catalogue files it under its own `-consolidated` product page, apart from
+    # the amendment it consolidates.
+    context "with a consolidated direct adoption",
+            vcr: { cassette_name: "evs_iso_28000_2022_a1_2024_consolidated" } do
+      it "fetches the consolidated record, with its base and its amendment" do
+        bib = described_class.get "EVS-ISO 28000:2022+A1:2024"
+        expect(bib.docidentifier.first.content).to eq "EVS-ISO 28000:2022+A1:2024"
+        expect(bib.date.first.at.to_s).to eq "2024-10-15"
+        expect(bib.relation.map { |r| r.bibitem.formattedref.content })
+          .to eq ["ISO 28000:2022/Amd 1:2024", "ISO 28000:2022"]
+        expect(bib.title.map(&:content).join(": "))
+          .to include "ISO 28000:2022/Amd 1:2024"
+      end
+    end
+
+    context "with the amendment alone",
+            vcr: { cassette_name: "evs_iso_28000_2022_a1_2024" } do
+      it "fetches the supplement-only record, not the consolidated one" do
+        bib = described_class.get "EVS-ISO 28000:2022/A1:2024"
+        expect(bib.docidentifier.first.content).to eq "EVS-ISO 28000:2022/A1:2024"
+        expect(bib.relation.map { |r| r.bibitem.formattedref.content })
+          .to eq ["ISO 28000:2022/Amd 1:2024"]
+      end
+    end
+
+    # An EN adoption of a consolidated bundle keeps its supplement behind the
+    # `base` chain, so the consolidated page is reached through the nested
+    # `consolidates` edge rather than an EVS-level separator.
+    context "with a consolidated national adoption",
+            vcr: { cassette_name: "evs_en_iso_iec_27001_2023_a1_2024_consolidated" } do
+      it "fetches the consolidated record" do
+        bib = described_class.get "EVS-EN ISO/IEC 27001:2023+A1:2024"
+        expect(bib.docidentifier.first.content)
+          .to eq "EVS-EN ISO/IEC 27001:2023+A1:2024"
+        expect(bib.relation.map { |r| r.bibitem.formattedref.content }).to eq [
+          "ISO/IEC 27001:2022", "EN ISO/IEC 27001:2023",
+          "ISO/IEC 27001:2022/Amd 1:2024", "EN ISO/IEC 27001:2023/A1:2024",
+        ]
+      end
+    end
+
+    context "with the joint EVS-ISO/IEC designation",
+            vcr: { cassette_name: "evs_iso_iec_20000_1_2013" } do
+      it "fetches the record" do
+        bib = described_class.get "EVS-ISO/IEC 20000-1:2013"
+        expect(bib.docidentifier.first.content).to eq "EVS-ISO/IEC 20000-1:2013"
+        expect(bib.relation.first.bibitem.formattedref.content)
+          .to eq "ISO/IEC 20000-1:2011"
+      end
+    end
+
+    context "with a corrigendum",
+            vcr: { cassette_name: "evs_en_iso_13485_2016_ac_2018" } do
+      it "fetches the record" do
+        bib = described_class.get "EVS-EN ISO 13485:2016/AC:2018"
+        expect(bib.docidentifier.first.content).to eq "EVS-EN ISO 13485:2016/AC:2018"
+        expect(bib.date.first.at.to_s).to eq "2018-05-03"
+        expect(bib.relation.first.bibitem.formattedref.content)
+          .to eq "EN ISO 13485:2016/AC:2018"
+      end
+    end
+
+    context "with a plain Estonian standard", vcr: { cassette_name: "evs_945_2023" } do
+      it "fetches the record, which adopts nothing" do
+        bib = described_class.get "EVS 945:2023"
+        expect(bib.docidentifier.first.content).to eq "EVS 945:2023"
+        expect(bib.date.first.at.to_s).to eq "2023-07-03"
+        expect(bib.relation).to eq []
+        expect(bib.ext.doctype.content).to eq "standard"
+      end
+    end
+
+    # The shop prints the TS face as `EVS/TS`, the grammar reads `EVS-TS`
+    # (relaton#655 residual): the docidentifier is the catalogue's own
+    # designation, so the two spellings meet on one record.
+    context "with the TS face", vcr: { cassette_name: "evs_ts_1_2025" } do
+      it "fetches the record and types its doctype" do
+        bib = described_class.get "EVS-TS 1:2025"
+        expect(bib.docidentifier.first.content).to eq "EVS/TS 1:2025"
+        expect(bib.ext.doctype.content).to eq "technical-specification"
+      end
+    end
+
+    context "with a direct IEC adoption", vcr: { cassette_name: "evs_iec_60050_826_2006" } do
+      it "fetches the record" do
+        bib = described_class.get "EVS-IEC 60050-826:2006"
+        expect(bib.docidentifier.first.content).to eq "EVS-IEC 60050-826:2006"
+        expect(bib.relation.first.bibitem.formattedref.content)
+          .to eq "IEC 60050-826:2004"
+      end
+    end
+
+    # A citation the grammar reads but the shop does not list is a catalogue
+    # gap, not a processor defect: it answers nil (no ParseError, no hit).
+    context "with a designation the catalogue does not list",
+            vcr: { cassette_name: "evs_cen_ts_17267_2019_not_found" } do
+      it "returns nil" do
+        expect(described_class.get("EVS-CEN/TS 17267:2019")).to be_nil
       end
     end
 
