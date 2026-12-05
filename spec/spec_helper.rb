@@ -40,6 +40,16 @@ unless flavor == "conformance"
   require flavor == "relaton" ? "relaton/db" : "relaton/#{flavor}"
 end
 
+# The native JSON dump face corrupts the heap on arm64-darwin
+# (leptris/yeptris#1844): the suites' index materialization dies in a
+# later GC after it. Off in the suites until that fix ships — the gem's
+# own switch, its FFI routes take over; the library's selection is untouched.
+require "yeptris/json"
+if defined?(::Yeptris::JSON::NATIVE_DUMP) && ::Yeptris::JSON::NATIVE_DUMP
+  ::Yeptris::JSON.module_eval { remove_const(:NATIVE_DUMP) }
+  ::Yeptris::JSON.const_set(:NATIVE_DUMP, false)
+end
+
 RSpec.configure do |config|
   # Enable flags like --only-failures and --next-failure
   config.example_status_persistence_file_path = ".rspec_status"
