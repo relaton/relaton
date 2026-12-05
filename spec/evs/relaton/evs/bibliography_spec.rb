@@ -186,6 +186,17 @@ describe Relaton::Evs::Bibliography do
       end
     end
 
+    # The bilingual code is served by the English locale, so the record is the
+    # English product; only the language code itself differs in the URL.
+    context "with the bilingual code", vcr: { cassette_name: "evs_en_18216_2026_et_en" } do
+      it "fetches the English-language product" do
+        bib = described_class.get "EVS-EN 18216:2026 et-en"
+        expect(bib.language).to eq ["en"]
+        expect(bib.docidentifier.first.content).to eq "EVS-EN 18216:2026"
+        expect(bib.relation.first.bibitem.formattedref.content).to eq "EN 18216:2026"
+      end
+    end
+
     # The consolidated document ("main + amendment") is the issue's headline
     # citation: it raised Pubid::Errors::ParseError before pubid#823, and the
     # catalogue files it under its own `-consolidated` product page, apart from

@@ -84,9 +84,17 @@ module Relaton
           end
       end
 
+      # The slug derivation, written without an unbounded quantifier ahead of a
+      # failing alternative: the reference is caller-supplied, so a backtracking
+      # `\s+(et-en|et|en)\z` over a long run of spaces (CodeQL
+      # `polynomial-redos`) is quadratic. The language code is matched behind a
+      # one-character lookbehind instead, and the trim of the dashes the
+      # separator collapse leaves at either end is a string operation — the
+      # collapse already reduced each run to a single dash.
       def slug
-        slug = code.sub(/\s+(et-en|et|en)\z/, "")
-                    .downcase.gsub(/[^a-z0-9]+/, "-").gsub(/\A-+|-+\z/, "")
+        slug = code.sub(/(?<=\s)(?:et-en|et|en)\z/, "")
+                    .rstrip.downcase.gsub(/[^a-z0-9]+/, "-")
+                    .delete_prefix("-").delete_suffix("-")
         consolidated? ? "#{slug}-consolidated" : slug
       end
 
