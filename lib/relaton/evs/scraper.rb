@@ -4,6 +4,13 @@ module Relaton
   module Evs
     # Scraper.
     module Scraper
+      # The catalogue renders a product page per locale: the English page for
+      # an `en` or language-less reference, the Estonian page for an `et` /
+      # `et-en` one. The markup is identical; only these two group labels are
+      # translated, so both spellings are matched.
+      VALID_FROM_LABELS = ["Valid from", "Kehtiv alates"].freeze
+      BASE_DOCUMENTS_LABELS = ["Base Documents", "Alusdokumendid"].freeze
+
       class << self
         # Parse page.
         # @param hit [Relaton::Evs::Hit]
@@ -55,12 +62,16 @@ module Relaton
         end
 
         # The "Valid from" badge is the date the document entered into force.
+        # The Estonian locale (`et`/`et-en` queries) renders the same badge
+        # with the Estonian label, so both are matched — the badge's class and
+        # date format are identical, only the label text is translated.
         #
         # @param doc [Mechanize::Page]
         # @return [Relaton::Bib::Date, nil]
         def fetch_date(doc)
           badge = doc.at_xpath(
-            "//div[contains(@class,'product-info-badge')][contains(., 'Valid from')]",
+            "//div[contains(@class,'product-info-badge')]" \
+            "[#{VALID_FROM_LABELS.map { |l| "contains(., '#{l}')" }.join(" or ")}]",
           )
           return unless badge
 
@@ -109,14 +120,16 @@ module Relaton
         # international document for a direct adoption. A double adoption
         # lists both in one text node ("ISO 14001:2026; EN ISO 14001:2026"),
         # so the pieces split on the semicolon. Each becomes an `adoptedFrom`
-        # relation.
+        # relation. The Estonian locale renders the group heading in Estonian
+        # ("Alusdokumendid"), so both labels are matched.
         #
         # @param doc [Mechanize::Page]
         # @return [Array<Relaton::Bib::Relation>]
         def fetch_relations(doc)
           group = doc.at_xpath(
             "//div[contains(@class,'product-ics-group')]" \
-            "[div[contains(., 'Base Documents')]]",
+            "[div[contains(@class,'bold')]" \
+            "[#{BASE_DOCUMENTS_LABELS.map { |l| "contains(., '#{l}')" }.join(" or ")}]]",
           )
           return [] unless group
 

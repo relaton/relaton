@@ -58,9 +58,36 @@ module Relaton
         ref.to_s.sub(/\s+\(all parts\)\z/, "")
       end
 
+      # The catalogue files the consolidated document ("main + amendment",
+      # printed `…+A1:2024`) under its own product page, `…-consolidated`; the
+      # supplement-only document (`…/A1:2024`) keeps the plain slug. Both
+      # spellings slugify to the same characters, so without the suffix a
+      # consolidated reference lands on the amendment's page and answers with
+      # the amendment's designation.
+      #
+      # "Consolidated" is read from the identifier, never from the string: the
+      # `+` supplement separator on the EVS identifier itself (a direct
+      # international adoption carries its own supplements), or a `consolidates`
+      # edge on the adopted European document (pubid#806 — an EN adoption of a
+      # consolidated bundle keeps the supplement behind its `base` chain).
+      #
+      # @return [Boolean]
+      def consolidated?
+        id = query_pubid
+        return false unless id
+
+        return true if [id.amd_separator, id.cor_separator].include? "+"
+
+        id.base.respond_to?(:relations) &&
+          id.base.relations.any? do |relation|
+            relation.type == Pubid::Components::Relation::CONSOLIDATES
+          end
+      end
+
       def slug
-        code.sub(/\s+(et-en|et|en)\z/, "")
-            .downcase.gsub(/[^a-z0-9]+/, "-").gsub(/\A-+|-+\z/, "")
+        slug = code.sub(/\s+(et-en|et|en)\z/, "")
+                    .downcase.gsub(/[^a-z0-9]+/, "-").gsub(/\A-+|-+\z/, "")
+        consolidated? ? "#{slug}-consolidated" : slug
       end
 
       def query_pubid

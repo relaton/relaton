@@ -167,6 +167,12 @@ RSpec.describe Relaton::Db::Registry do
       expect(Relaton::Db::Registry.instance.by_type("SAE")).to be_instance_of Relaton::Sae::Processor
     end
 
+    it "EVS" do
+      expect(Relaton::Db::Registry.instance.by_type("EVS")).to be_instance_of Relaton::Evs::Processor
+      expect(Relaton::Db::Registry.instance.processor_by_ref("EVS-EN 18216:2026"))
+        .to be_instance_of Relaton::Evs::Processor
+    end
+
     context "PLATEAU" do
       let(:processor) { Relaton::Db::Registry.instance.by_type("PLATEAU") }
       before { processor }
@@ -333,6 +339,8 @@ RSpec.describe Relaton::Db::Registry do
       "arXiv:2301.00001" => :relaton_arxiv,
       "arXiv:hep-th/9901001v2" => :relaton_arxiv,
       "arxiv:2301.00001v1" => :relaton_arxiv,
+      # EVS (relaton#655): Pubid::Evs reads the national-adoption form.
+      "EVS-EN 18216:2026" => :relaton_evs,
       "draft-abarth-cake-01" => :relaton_ietf,
     }.each do |ref, short|
       it "routes #{ref.inspect} to #{short}" do
