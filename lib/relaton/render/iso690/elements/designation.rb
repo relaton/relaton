@@ -15,8 +15,7 @@ module Relaton
           end
 
           def render
-            identifiers.map { |d| identifier_element.render_id(d) }
-              .join(" | ")
+            identifier_element.designation_text
           end
 
           private

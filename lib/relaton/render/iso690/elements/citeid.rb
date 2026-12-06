@@ -26,8 +26,7 @@ module Relaton
           def identifier_text
             return identifier_element.render unless @model.type.to_s == "standard"
 
-            identifier_element.designation
-              .map { |d| identifier_element.render_id(d) }.join(" | ")
+            identifier_element.designation_text
           end
 
           def identifier_element

@@ -69,6 +69,54 @@ RSpec.describe Relaton::Render::Iso690::Rules do
       .to eq "_A work_. DOI: https://doi.org/10.1017/9781108877831."
   end
 
+  %w[ieee_identifier itu_identifier].each do |rule|
+    it "the #{rule} rule renders a standard's designation" do
+      model = Relaton::Bib::Item.from_xml(<<~XML)
+        <bibitem type="standard" xmlns="http://riboseinc.com/isoxml">
+          <title type="main">A standard</title>
+          <docidentifier type="IEEE">IEEE 1003.1</docidentifier>
+          <date type="published"><on>2022</on></date>
+        </bibitem>
+      XML
+      pack = File.join(Dir.mktmpdir, "#{rule}-designation-pack.yml")
+      File.write(pack, <<~YML)
+        name: #{rule} designation pack
+        rules:
+          identifier: #{rule}
+        templates:
+          reference: "{{designation}}."
+      YML
+      rendered = Relaton::Render::Iso690::Renderer.render(
+        model, style: pack, lang: "en",
+      )
+      expect(rendered).to eq "IEEE 1003.1."
+    end
+
+    it "the #{rule} rule renders a standard's citeid" do
+      model = Relaton::Bib::Item.from_xml(<<~XML)
+        <bibitem type="standard" xmlns="http://riboseinc.com/isoxml">
+          <title type="main">A standard</title>
+          <docidentifier type="IEEE">IEEE 1003.1</docidentifier>
+          <date type="published"><on>2022</on></date>
+        </bibitem>
+      XML
+      pack = File.join(Dir.mktmpdir, "#{rule}-citeid-pack.yml")
+      File.write(pack, <<~YML)
+        name: #{rule} citeid pack
+        rules:
+          identifier: #{rule}
+        types:
+          standard: report
+        templates:
+          reference: "{{citeid}}."
+      YML
+      rendered = Relaton::Render::Iso690::Renderer.render(
+        model, style: pack, lang: "en",
+      )
+      expect(rendered).to eq "IEEE 1003.1,."
+    end
+  end
+
   it "the iho creator rule cites the affiliation after the creator list" do
     model = Relaton::Bib::Item.from_xml(<<~XML)
       <bibitem type="book">

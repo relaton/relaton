@@ -41,6 +41,13 @@ module Relaton
             primary.empty? ? candidate_identifiers.first(1) : primary
           end
 
+          # The designation rendered through the pack's identifier kinds
+          # (ISO 690:2021 8.11.1.2). render_id runs on implicit self, so
+          # a pack may override it at any visibility.
+          def designation_text
+            designation.map { |d| render_id(d) }.join(" | ")
+          end
+
           private
 
           def identifiers
