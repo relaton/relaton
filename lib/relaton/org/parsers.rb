@@ -9,6 +9,7 @@ module Relaton
     module Parsers
       autoload :Iso, "relaton/org/parsers/iso"
       autoload :Ietf, "relaton/org/parsers/ietf"
+      autoload :Iec, "relaton/org/parsers/iec"
     end
   end
 end
