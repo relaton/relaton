@@ -1,7 +1,9 @@
-# Shared concepts for kinds (relaton/org-units-research SCHEME.md section 2) and, per body,
-# its own term mapped to a concept as the body's file records it (section 2 of each file).
-# A term is the body's own word; abbreviations are the short forms the file prints beside it.
-version: 1
+# Shared concepts for kinds (relaton/org-units-research SCHEME.md section 2, with the thirteen
+# concepts the addendum to the rulings of relaton/relaton#661 adds) and, per body, its own term
+# mapped to a concept as the body's file records it (section 2 of each file). A term is the
+# body's own word; abbreviations are the short forms the file prints beside it; an alias is the
+# shared concept the file gave in its own words, where that word is not the concept itself.
+version: 2
 families:
   governance: standing
   technical-bodies:
@@ -35,6 +37,18 @@ concepts:
   oversight-committee:
     family: governance
   secretariat:
+    family: governance
+  board:
+    family: governance
+  standing-committee:
+    family: governance
+  steering-committee:
+    family: governance
+  management-group:
+    family: governance
+  committee:
+    family: governance
+  society:
     family: governance
   technical-committee:
     family: technical-bodies
@@ -104,6 +118,18 @@ concepts:
   ad-hoc-group:
     family: technical-bodies
     duration: time-bound
+  division:
+    family: technical-bodies
+    duration: standing
+  area:
+    family: technical-bodies
+    duration: standing
+  standards-working-group:
+    family: technical-bodies
+    duration: standing
+  domain-working-group:
+    family: technical-bodies
+    duration: standing
   advisory-group:
     family: advisory-and-review
   policy-advisory-panel:
@@ -113,6 +139,8 @@ concepts:
   architecture-board:
     family: advisory-and-review
   forum:
+    family: advisory-and-review
+  advisory-board:
     family: advisory-and-review
   coordination-committee:
     family: coordination
@@ -141,12 +169,22 @@ concepts:
   project:
     family: programmes
     duration: time-bound
+  laboratory:
+    family: programmes
+    duration: standing
+  office:
+    family: programmes
+    duration: standing
   data-centre:
     family: facilities
   user-facility:
     family: facilities
 bodies:
   3gpp:
+    - term: Project Coordination Group
+      abbreviations:
+        - PCG
+      shared: board
     - term: Technical Specification Group
       abbreviations:
         - TSG
@@ -157,6 +195,11 @@ bodies:
       shared: working-group
     - term: Ad hoc group
       shared: ad-hoc-group
+    - term: Sub Working Group
+      abbreviations:
+        - SWG
+      alias: sub-working group
+      shared: task-group
     - term: Mobile Competence Centre
       abbreviations:
         - MCC
@@ -178,15 +221,30 @@ bodies:
       shared: joint-committee
     - term: CIPM Sub-Committee
       shared: subcommittee
+    - term: CIPM Sectoral Task Group
+      alias: task-force
+      shared: task-group
     - term: CIPM ad hoc Working Group
       shared: working-group
     - term: CIPM Forum
       shared: forum
     - term: CGPM Working Group
       shared: working-group
+    - term: Election Commission
+      abbreviations:
+        - EC
+      shared: committee
     - term: BIPM
       shared: secretariat
   bsi:
+    - term: Standards Policy and Strategy Committee
+      abbreviations:
+        - SPSC
+      alias: policy and strategy board for standards
+      shared: policy-level-committee
+    - term: Sector policy and strategy committee
+      alias: sector steering committee
+      shared: steering-committee
     - term: Technical committee
       shared: technical-committee
     - term: Subcommittee / lower tier
@@ -195,7 +253,15 @@ bodies:
       shared: technical-committee
     - term: Coordination committee
       shared: coordination-committee
+    - term: Generic committee reference
+      alias: placeholder unit for a service line
+      shared: committee
+    - term: Panel
+      alias: working group / panel
+      shared: working-group
   calconnect:
+    - term: Board of Directors
+      shared: board
     - term: Technical Coordination Committee
       abbreviations:
         - TCC
@@ -209,6 +275,11 @@ bodies:
     - term: Working group
       shared: working-group
   cen:
+    - term: Technical Board
+      abbreviations:
+        - BT
+      alias: technical board / programme board
+      shared: technical-management-board
     - term: Technical Committee
       abbreviations:
         - TC
@@ -225,6 +296,9 @@ bodies:
       shared: joint-technical-committee
     - term: CEN Workshop
       shared: workshop
+    - term: Other structure kinds on the BOSS index
+      alias: joint coordination group
+      shared: coordination-group
   cie:
     - term: General Assembly
       shared: general-assembly
@@ -234,6 +308,8 @@ bodies:
       abbreviations:
         - TMB
       shared: technical-management-board
+    - term: Division
+      shared: division
     - term: Technical Committee
       shared: technical-committee
     - term: Joint Technical Committee
@@ -257,6 +333,8 @@ bodies:
     - term: Work activity
       shared: project
   elf:
+    - term: Board of Directors
+      shared: board
     - term: Technical Coordination Committee
       abbreviations:
         - TCC
@@ -266,6 +344,8 @@ bodies:
         - TC
       shared: technical-committee
   enosema:
+    - term: Board of Directors
+      shared: board
     - term: Technical Coordination Board
       abbreviations:
         - TCB
@@ -292,6 +372,9 @@ bodies:
       abbreviations:
         - secretariat
       shared: secretariat
+    - term: 专家组
+      alias: ad hoc drafting group
+      shared: ad-hoc-group
   iala:
     - term: General Assembly
       shared: general-assembly
@@ -303,6 +386,11 @@ bodies:
       shared: working-group
     - term: Forum
       shared: forum
+    - term: Task Force
+      abbreviations:
+        - MASS-TF
+      alias: task-force
+      shared: task-group
     - term: Policy Advisory Panel
       abbreviations:
         - PAP
@@ -334,11 +422,11 @@ bodies:
         - WG
         - JWG
       shared: working-group
-    - term: Project team (PT)
+    - term: Project team
       abbreviations:
         - PT
       shared: project-team
-    - term: maintenance team (MT)
+    - term: maintenance team
       abbreviations:
         - MT
       shared: maintenance-team
@@ -354,11 +442,21 @@ bodies:
       abbreviations:
         - JSC
       shared: joint-subcommittee
+    - term: CISPR and CIS/A … CIS/I
+      alias: special committee with subcommittees
+      shared: technical-committee
+    - term: Advisory committees
+      alias: board / advisory committee
+      shared: board
     - term: SMB SG 12 Methodology Group
       abbreviations:
         - MG
       shared: advisory-group
   ieee:
+    - term: IEEE SA Board of Governors
+      abbreviations:
+        - BOG
+      shared: board
     - term: IEEE SA Standards Board
       abbreviations:
         - SASB
@@ -369,12 +467,24 @@ bodies:
       shared: oversight-committee
     - term: Audit Committee
       shared: oversight-committee
+    - term: Awards Committee, Registration Authority Committee
+      abbreviations:
+        - RAC
+        - ICCom
+      alias: board / committee
+      shared: board
+    - term: Society
+      alias: society / council
+      shared: society
     - term: Standards Committee
       shared: standards-committee
     - term: Standards Coordinating Committee
       abbreviations:
         - SCC
       shared: standards-committee
+    - term: Society standards board or committee
+      alias: society standards board
+      shared: standards-board
     - term: Society technical committee, department or panel
       shared: technical-committee
     - term: Working Group
@@ -395,10 +505,17 @@ bodies:
         - AHC
         - CAC
       shared: ad-hoc-group
+    - term: Standing Committee
+      abbreviations:
+        - SC
+      shared: standing-committee
     - term: Technical Advisory Group
       abbreviations:
         - TAG
       shared: advisory-group
+    - term: Industry Connections activity
+      alias: industry program
+      shared: program
   ietf:
     - term: Working Group
       abbreviations:
@@ -408,6 +525,14 @@ bodies:
       abbreviations:
         - rg
       shared: working-group
+    - term: Research Area Group
+      abbreviations:
+        - rag
+      shared: area
+    - term: Area
+      abbreviations:
+        - area
+      shared: area
     - term: Directorate
       abbreviations:
         - dir
@@ -429,6 +554,24 @@ bodies:
         - adhoc
         - iabworkshop
       shared: ad-hoc-group
+    - term: Nomcom
+      abbreviations:
+        - nomcom
+      alias: nominating-committee
+      shared: oversight-committee
+    - term: IESG
+      abbreviations:
+        - iesg
+      shared: steering-committee
+    - term: IAB
+      abbreviations:
+        - iab
+      shared: board
+    - term: IRTF
+      abbreviations:
+        - irtf
+      alias: research-task-force
+      shared: task-group
   iho:
     - term: Assembly
       shared: general-assembly
@@ -456,10 +599,17 @@ bodies:
       shared: working-group
     - term: Project Team
       shared: project-team
+    - term: Board / Guiding Committee
+      shared: board
     - term: Data centre
       abbreviations:
         - DCDB
       shared: data-centre
+    - term: Editorial board
+      abbreviations:
+        - IHREB
+      alias: editorial-board
+      shared: board
     - term: Bureau
       abbreviations:
         - IHB
@@ -476,6 +626,7 @@ bodies:
     - term: Project committee
       shared: project-committee
     - term: Joint systems committee
+      alias: joint-systems-committee
       shared: systems-committee
     - term: Working group
       shared: working-group
@@ -495,6 +646,7 @@ bodies:
     - term: Question
       abbreviations:
         - Q
+      alias: work question
       shared: question
     - term: Rapporteur group
       shared: rapporteur-group
@@ -516,10 +668,35 @@ bodies:
       abbreviations:
         - IRG
       shared: rapporteur-group
-    - term: Task Group (TG)
+    - term: Standardization Committee for Vocabulary
+      abbreviations:
+        - SCV
+        - CCV
+      alias: vocabulary committee
+      shared: technical-committee
+    - term: Conference Preparatory Meeting
+      abbreviations:
+        - CPM
+        - CVC
+      alias: conference preparatory group; chairs meeting
+      shared: ad-hoc-group
+    - term: Task Group
       abbreviations:
         - TG
       shared: task-group
+    - term: World Telecommunication Standardization Assembly
+      abbreviations:
+        - WTSA
+        - RA
+        - WRC
+      alias: assembly; conference
+      shared: general-assembly
+    - term: Radiocommunication Advisory Group
+      abbreviations:
+        - RAG
+        - RRB
+      alias: advisory group; board
+      shared: advisory-group
     - term: TSB
       shared: secretariat
   jcgm:
@@ -532,29 +709,78 @@ bodies:
     - term: JCGM Working Group 2
       shared: working-group
   jis:
+    - term: 総会
+      abbreviations:
+        - plenary
+      alias: plenary
+      shared: general-assembly
+    - term: 部会
+      abbreviations:
+        - division
+      alias: division / section
+      shared: division
     - term: 専門委員会
       shared: technical-committee
     - term: 原案作成委員会
       shared: project-committee
   m3aawg:
+    - term: Board of Directors
+      shared: board
     - term: Committee
       shared: technical-committee
     - term: Working Group
       shared: working-group
+    - term: Special Interest Group
+      abbreviations:
+        - SIG
+      alias: interest-group
+      shared: forum
   mbxif:
     - term: Interoperability Forum
       shared: technical-committee
     - term: Test Round
       shared: project
   nist:
+    - term: Office of the Director
+      alias: directorate / executive office
+      shared: program
+    - term: Laboratory Programs
+      alias: programme directorate
+      shared: program
+    - term: Laboratory
+      shared: laboratory
     - term: User Facility
       shared: user-facility
+    - term: Division
+      shared: division
+    - term: Office
+      shared: office
+    - term: Group
+      alias: group
+      shared: team
+    - term: Innovation & Industry Services
+      alias: programme directorate with programs
+      shared: program
+    - term: Management Resources
+      alias: corporate directorate
+      shared: program
     - term: Major Programs in the site menu
       abbreviations:
         - CIPP
         - MEP
+      alias: programme
       shared: program
   ogc:
+    - term: Strategic Member Advisory Committee
+      abbreviations:
+        - SMAC
+      alias: advisory committee of a membership class
+      shared: advisory-group
+    - term: Planning Committee
+      abbreviations:
+        - PC
+      alias: planning committee / approval board
+      shared: oversight-committee
     - term: Technical Committee
       abbreviations:
         - TC
@@ -563,6 +789,18 @@ bodies:
       abbreviations:
         - OAB
       shared: architecture-board
+    - term: Standards Working Group
+      abbreviations:
+        - SWG
+      shared: standards-working-group
+    - term: Domain Working Group
+      abbreviations:
+        - DWG
+      alias: domain / requirements working group
+      shared: domain-working-group
+    - term: OGC Innovation Program bodies
+      alias: project programmes
+      shared: program
   oiml:
     - term: International Conference on Legal Metrology
       shared: general-assembly
@@ -580,40 +818,93 @@ bodies:
       shared: project-group
     - term: BIML
       shared: secretariat
+    - term: Digitalization Task Group
+      abbreviations:
+        - DTG
+      alias: task-force
+      shared: task-group
     - term: Emerging Metrology Systems
       abbreviations:
         - CEEMS
+      alias: programme
       shared: program
+    - term: RLMO Round Table
+      abbreviations:
+        - RLMO-RT
+      alias: joint-forum
+      shared: forum
+    - term: OIML-CS Management Committee
+      abbreviations:
+        - MC
+      alias: system-committee
+      shared: systems-committee
     - term: OIML-CS Review Committee
       shared: subcommittee
     - term: OIML-CS Maintenance Group
       shared: working-group
     - term: OIML-CS Test Laboratories Forum
       shared: forum
+    - term: OIML-CS Board of Appeal
+      abbreviations:
+        - BoA
+      alias: appeals-board
+      shared: review-body
   pdfa:
+    - term: Board and staff
+      shared: board
     - term: Technical Working Group
       abbreviations:
         - TWG
       shared: technical-committee
+    - term: Marketing Working Group
+      abbreviations:
+        - MWG
+      alias: outreach-group
+      shared: forum
   plateau:
     - term: 国土交通省 都市局
       shared: bureau
     - term: Project PLATEAU / PLATEAU
+      alias: programme
       shared: program
+    - term: 3D都市モデルの整備・活用促進に関する検討分科会
+      alias: study subcommittee
+      shared: ad-hoc-group
     - term: PLATEAUコンソーシアム
       shared: consortium
+    - term: 定例会議
+      alias: plenary
+      shared: general-assembly
+    - term: アドバイザリーボード / 自治体アドバイザリーボード
+      shared: advisory-board
   ribose:
     - term: Internal team
       shared: project-team
   swf:
+    - term: (SWF) Board / committee
+      abbreviations:
+        - SWF
+      alias: board / committee
+      shared: board
     - term: IEEE P2874 Spatial Web Working Group
       shared: working-group
+    - term: IEEE Society
+      shared: society
     - term: IEEE Standards Committee
       shared: technical-committee
   un:
+    - term: United Nations
+      abbreviations:
+        - A
+        - E
+        - S
+        - T
+      alias: governing organs
+      shared: governing-board
     - term: Regional Commission
       abbreviations:
         - ECE
+      alias: regional association / commission
       shared: regional-commission
     - term: Sector committee
       abbreviations:
@@ -625,6 +916,9 @@ bodies:
       shared: working-party
     - term: '"SC.1" Road Transport, "SC.2" Rail Transport'
       shared: subcommittee
+    - term: Governmental expert group / informal ad hoc group
+      alias: expert group
+      shared: expert-team
     - term: UNECE secretariat
       shared: secretariat
   wmo:
@@ -636,11 +930,22 @@ bodies:
       shared: bureau
     - term: Regional Association
       shared: regional-association
+    - term: Technical Commission
+      alias: technical-commission
+      shared: technical-committee
+    - term: Standing Committee
+      shared: standing-committee
+    - term: Management Group
+      shared: management-group
     - term: Study Group
       shared: study-group
     - term: Advisory Group
       shared: advisory-group
     - term: Working Group / Expert Team
       shared: expert-team
+    - term: Task Team
+      alias: task-team
+      shared: task-group
     - term: Affiliated Research Programme
+      alias: programme
       shared: program

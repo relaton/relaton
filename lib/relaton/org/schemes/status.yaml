@@ -1,8 +1,9 @@
 # Shared status (relaton/org-units-research SCHEME.md section 3) and, per body, the values
 # it receives as the scheme lists them. A value the scheme names for a body is the body's own
 # word; where the scheme names a transition (a merger, a restructuring, a renaming), the
-# transition is kept as the value because the body publishes no state word for it.
-version: 1
+# transition is kept as the value because the body publishes no state word for it. A note
+# states a condition the shared value carries.
+version: 2
 values:
   - proposed
   - active
@@ -42,6 +43,12 @@ bodies:
       shared: concluded
     - term: 注销 on a merger
       shared: replaced
+    - term: 撤销 (revocation)
+      shared: replaced
+      note: replaced where the file states that the work was merged into another committee;
+        concluded where no merger is stated
+    - term: 重新组建 (re-constitution)
+      shared: active
   iec:
     - term: Disbanded
       shared: concluded
@@ -52,6 +59,8 @@ bodies:
   ieee:
     - term: Hibernating
       shared: suspended
+    - term: Inactive
+      shared: dormant
     - term: Disbanded
       shared: concluded
   ietf:
