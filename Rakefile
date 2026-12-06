@@ -191,6 +191,39 @@ namespace :spec do
   end
 end
 
+# The register of a body's units is one YAML file per unit, which is what
+# org:parse:iso writes, so the previous snapshot a parse reads is the directory
+# the previous run wrote. Where that directory lives is an open ruling
+# (relaton/relaton#661), so no data set is committed here.
+def records_in(dir)
+  Dir[File.join(dir, "*.yaml")].map do |path|
+    Relaton::Org::Unit.from_yaml(File.read(path, encoding: "UTF-8"))
+  end
+end
+
+# The feed as it is published, or a file that holds a snapshot of it
+def feed_content(source)
+  uri = URI(source)
+  uri.scheme ? Net::HTTP.get(uri) : File.read(source, encoding: "UTF-8")
+end
+
+desc "Parse the ISO Open Data feed of technical committees into unit " \
+     "records: org:parse:iso[url,previous,out] takes the feed (the published " \
+     "one by default), the directory of the previous snapshot's records and " \
+     "the directory to write one YAML file per unit into"
+task "org:parse:iso", %i[url previous out] do |_t, args|
+  require "relaton/org"
+  require "net/http"
+  abort "org:parse:iso needs a directory to write into" unless args[:out]
+
+  parser = Relaton::Org::Parsers::Iso
+  content = feed_content(args[:url] || parser::FEED_URL)
+  previous = args[:previous] ? records_in(args[:previous]) : []
+  units = parser.parse(content, at: Time.now.utc.iso8601, previous: previous)
+  puts "Wrote #{parser.write(units, args[:out]).length} unit records " \
+       "to #{args[:out]}"
+end
+
 # The artifacts generated from the unit record and its table of alignments
 # (lib/relaton/org/alignments.yaml): the SHACL shapes, the JSON Schema, the OWL
 # ontology and the JSON-LD context. They are committed under
