@@ -353,6 +353,44 @@ task "org:parse:cen", %i[url previous out] do |_t, args|
        "#{args[:out]}"
 end
 
+# A reading of the 3GPP site is a directory of JSON files, one per page read: a
+# page of groups holds the page, the word it states for the status of the
+# groups it lists and one row per group, and a history of officials holds the
+# page, the code it names the group by and one row per officer. The pages are
+# HTML tables and page-builder markup the site serializes no other way, so the
+# step from a page to its rows is not carried here
+def three_gpp_readings(dir)
+  Dir[File.join(dir, "*.json")].map do |path|
+    File.read(path, encoding: "UTF-8")
+  end.partition { |content| JSON.parse(content).key?("groups") }
+end
+
+desc "Parse the 3GPP site into unit records: " \
+     "org:parse:3gpp[source,previous,out] takes the directory of the " \
+     "readings (one JSON file per page of groups and per history of " \
+     "officials), the directory of the previous snapshot's records and the " \
+     "directory to write one YAML file per unit into"
+task "org:parse:3gpp", %i[source previous out] do |_t, args|
+  require "relaton/org"
+  require "json"
+  unless args[:source] && args[:out]
+    abort "org:parse:3gpp needs a directory to read and one to write into"
+  end
+
+  parser = Relaton::Org::Parsers::ThreeGpp
+  pages, officials = three_gpp_readings(args[:source])
+  previous = args[:previous] ? records_in(args[:previous]) : []
+  units = parser.parse(
+    pages,
+    at: Time.now.utc.iso8601,
+    officials: officials,
+    previous: previous,
+  )
+  written = parser.write(units, args[:out]).length
+  puts "Read #{pages.length} pages of groups and #{officials.length} " \
+       "histories of officials, wrote #{written} unit records to #{args[:out]}"
+end
+
 # The artifacts generated from the unit record and its table of alignments
 # (lib/relaton/org/alignments.yaml): the SHACL shapes, the JSON Schema, the OWL
 # ontology and the JSON-LD context. They are committed under

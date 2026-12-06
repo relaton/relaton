@@ -1,0 +1,162 @@
+{
+  "groups": [
+    {
+      "acronym": "CN",
+      "closure": {
+        "date": "2005-03",
+        "note": "One of the four original 3GPP TSGs, TSG CN was closed in March 2005, most of its work being transferred to the new TSG CT working groups.",
+        "successors": [
+          {
+            "unit": "CT",
+            "workingGroups": true
+          }
+        ]
+      },
+      "code": "NP",
+      "kind": "Technical Specification Group",
+      "name": "Core Network (CN)",
+      "urlCode": "TSG-WG--np"
+    },
+    {
+      "acronym": "CN1",
+      "code": "N1",
+      "kind": "Working Group",
+      "name": "MM/CC/SM (lu)",
+      "parent": "CN",
+      "urlCode": "TSG-WG--n1"
+    },
+    {
+      "acronym": "CN2",
+      "code": "N2",
+      "kind": "Working Group",
+      "name": "CAMEL",
+      "parent": "CN",
+      "urlCode": "TSG-WG--n2"
+    },
+    {
+      "acronym": "CN3",
+      "code": "N3",
+      "kind": "Working Group",
+      "name": "Interworking with external networks",
+      "parent": "CN",
+      "urlCode": "TSG-WG--n3"
+    },
+    {
+      "acronym": "CN4",
+      "code": "N4",
+      "kind": "Working Group",
+      "name": "MAP/GTP / BCH/SS",
+      "parent": "CN",
+      "urlCode": "TSG-WG--n4"
+    },
+    {
+      "acronym": "CN5",
+      "code": "N5",
+      "kind": "Working Group",
+      "name": "OSA",
+      "parent": "CN",
+      "urlCode": "TSG-WG--n5"
+    },
+    {
+      "acronym": "CT5",
+      "closure": {
+        "date": null,
+        "note": "CT WG5 was responsible for Development and maintenance of specifications and associated test specifications for Open Services Access (OSA). On closure of the working group, maintanence of these specifications was transferred to TSG CT (plenary group) and future development was transferred to the Open Mobile Alliance.",
+        "successors": [
+          {
+            "unit": "CT"
+          }
+        ]
+      },
+      "code": "C5",
+      "kind": "Working Group",
+      "name": "OSA",
+      "parent": "CT",
+      "urlCode": "TSG-WG--c5"
+    },
+    {
+      "acronym": "GERAN",
+      "closure": {
+        "date": "2016-05",
+        "note": "TSG GERAN was responsible for the specification of the Radio Access part of GSM/EDGE. On its closure, May 2016, the work was transferred to RAN6 (Closed in 2020, see below), with conformance test specifications going to WG RAN5.",
+        "successors": [
+          {
+            "unit": "RAN6"
+          },
+          {
+            "unit": "RAN5"
+          }
+        ]
+      },
+      "code": "GP",
+      "kind": "Technical Specification Group",
+      "name": "GERAN",
+      "urlCode": "TSG-WG--gp"
+    },
+    {
+      "acronym": "RAN6",
+      "closure": {
+        "date": "2020-06",
+        "note": "WG RAN6 was closed, following RAN#88-e in June 2020. The GERAN work is transferred to TSG RAN.",
+        "successors": [
+          {
+            "unit": "RAN"
+          }
+        ]
+      },
+      "code": "R6",
+      "kind": "Working Group",
+      "name": "GERAN and UTRAN radio and protocol",
+      "parent": "RAN",
+      "urlCode": "TSG-WG--r6"
+    },
+    {
+      "acronym": "T",
+      "closure": {
+        "date": "2005-03",
+        "note": "One of the four original 3GPP TSGs, TSG T was closed in March 2005, its work being transferred to TSGs RAN and CT. Terminal testing work went to RAN5.",
+        "successors": [
+          {
+            "unit": "RAN"
+          },
+          {
+            "unit": "CT"
+          },
+          {
+            "unit": "RAN5"
+          }
+        ]
+      },
+      "code": "TP",
+      "kind": "Technical Specification Group",
+      "name": "Terminals",
+      "urlCode": "TSG-WG--TP"
+    },
+    {
+      "acronym": "T1",
+      "code": "T1",
+      "kind": "Working Group",
+      "name": "Mobile Terminal Conformance Testing (Mobile Station Testing)",
+      "parent": "T",
+      "urlCode": "TSG-WG--T1"
+    },
+    {
+      "acronym": "T2",
+      "code": "T2",
+      "kind": "Working Group",
+      "name": "Mobile Terminal Services & Capabilities",
+      "parent": "T",
+      "urlCode": "TSG-WG--T2"
+    },
+    {
+      "acronym": "T3",
+      "code": "T3",
+      "kind": "Working Group",
+      "name": "Universal Subscriber Identity Module (USIM)",
+      "parent": "T",
+      "urlCode": "TSG-WG--T3"
+    }
+  ],
+  "page": "https://www.3gpp.org/3gpp-groups/closed-groups",
+  "status": "Closed"
+}
