@@ -9,6 +9,7 @@ classes:
   accreditation-classes: 'Accreditation classes: an accredited standards developer, a test laboratory, an association, a provincial or sector standards body'
   authorities-and-operators: 'Authorities and operators: an issuing authority, a registry operator, an identifier authority, a requirements, implementation or approval body'
   functions-and-relations: 'Functions and relations that are not units: an editor function, oversight, a liaison, a charter, a work item, stream governance, a topic, a milestone'
+  placeholders: A record a system keeps for what is not a body
   not-established: What a file marks as not established
 bodies:
   3gpp:
@@ -88,6 +89,10 @@ bodies:
       class: organizations
     - term: ISOC
       class: organizations
+    - term: Individual
+      abbreviations:
+        - individ
+      class: placeholders
     - term: milestone
       class: functions-and-relations
       note: a datatracker event that is not a lifecycle event

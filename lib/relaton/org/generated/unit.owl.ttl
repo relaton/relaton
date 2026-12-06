@@ -128,6 +128,12 @@ rel:abbreviation
     rdf:type owl:ObjectProperty ;
     rdfs:domain rel:Unit ;
     rdfs:range rel:Name .
+rel:actor
+    rdf:type owl:ObjectProperty ;
+    rdfs:comment "the person who made the change, where the body states them; the term is the nearest one and states an agent of an association, which an actor of an event is not" ;
+    rdfs:domain rel:LifecycleEvent ;
+    rdfs:range rel:Agent ;
+    rdfs:seeAlso prov:agent .
 rel:agentAbbreviation
     rdf:type owl:DatatypeProperty ;
     rdfs:comment "the short form the body prints beside the name" ;

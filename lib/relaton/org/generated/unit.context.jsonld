@@ -287,6 +287,14 @@
       "@context": {
         "type": "rel:eventType",
         "date": "rel:date",
+        "actor": {
+          "@id": "prov:agent",
+          "@context": {
+            "ref": "rel:ref",
+            "name": "rel:agentName",
+            "abbreviation": "rel:agentAbbreviation"
+          }
+        },
         "decidedBy": {
           "@id": "prov:agent",
           "@context": {

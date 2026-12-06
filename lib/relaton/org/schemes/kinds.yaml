@@ -158,11 +158,13 @@ concepts:
     family: regional
   program:
     family: programmes
+    duration: time-bound
   team:
     family: programmes
     duration: standing
   platform:
     family: programmes
+    duration: standing
   consortium:
     family: programmes
     duration: standing
@@ -609,6 +611,14 @@ bodies:
         - adm
       alias: secretariat / trust
       shared: secretariat
+    - term: RFC Series Working Group (edwg)
+      abbreviations:
+        - edwg
+      shared: working-group
+    - term: RFC Series Approval Board (edappr)
+      abbreviations:
+        - edappr
+      shared: board
   iho:
     - term: Assembly
       shared: general-assembly
