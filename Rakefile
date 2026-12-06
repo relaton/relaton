@@ -431,6 +431,97 @@ task "org:parse:ogc", %i[out] do |_t, args|
        "to #{args[:out]}"
 end
 
+# The pages a run of the ITU parser reads, which the two sectors state on
+# pages of their own: the study groups page of each study period the lists
+# application still serves, and for each study group it constitutes the
+# structure and the management list the application keys by the group and
+# the period
+ITU_T_LISTS = "https://www.itu.int/net4/ITU-T/lists"
+ITU_T_PAGES = "https://www.itu.int/en/ITU-T"
+ITU_R_PAGES = "https://www.itu.int/en/ITU-R"
+ITU_T_PERIODS = { "2025-2028" => 18, "2022-2024" => 17 }.freeze
+
+def itu_page(url)
+  Relaton::Org::Parsers::Itu::Page.new(url: url, content: feed_content(url))
+end
+
+# The study groups a study groups page constitutes for a study period, by the
+# links it makes to their pages
+def itu_study_groups_in(page, period)
+  Moxml.new.parse_html(page.content).root
+    .xpath(".//a[contains(@href,\"studygroups/\")]")
+    .filter_map { |link| link["href"][%r{studygroups/#{period}/(\d+)/}, 1] }
+    .uniq
+end
+
+def itu_t_pages
+  indexes = ITU_T_PERIODS.keys.map do |years|
+    path = years == "2025-2028" ? "Pages" : "#{years}/Pages"
+    itu_page("#{ITU_T_PAGES}/studygroups/#{path}/default.aspx")
+  end
+  groups = indexes.each_with_index.flat_map do |page, index|
+    itu_study_groups_in(page, ITU_T_PERIODS.keys[index])
+      .map { |group| [group, ITU_T_PERIODS.values[index]] }
+  end
+  lists = %w[sgstructure mgmt].to_h do |list|
+    [list, groups.map do |group, number|
+      itu_page("#{ITU_T_LISTS}/#{list}.aspx?Group=#{group}&Period=#{number}")
+    end]
+  end
+  {
+    index: indexes,
+    structures: lists["sgstructure"],
+    managements: lists["mgmt"],
+    histories: [
+      itu_page("#{ITU_T_PAGES}/studygroups/2022-2024/09/Pages/default.aspx"),
+      itu_page("#{ITU_T_PAGES}/studygroups/2025-2028/17/Pages/history.aspx"),
+    ],
+    focus_groups: [itu_page("#{ITU_T_PAGES}/focusgroups/Pages/default.aspx")],
+    concluded: [itu_page("#{ITU_T_PAGES}/focusgroups/Pages/concluded.aspx")],
+  }
+end
+
+def itu_r_pages
+  index = itu_page("#{ITU_R_PAGES}/study-groups/Pages/default.aspx")
+  root = Moxml.new.parse_html(index.content).root
+  groups = root.xpath('.//a[contains(@href,"/go/ITU-R/sg")]')
+  {
+    index: [index],
+    structures: groups.filter_map do |link|
+      group = link["href"][%r{/sg(\d+)\z}, 1]
+      itu_page("#{ITU_R_PAGES}/study-groups/rsg#{group}")
+    end,
+    disbanded: [
+      itu_page("#{ITU_R_PAGES}/study-groups/Pages/Disbanded-Groups.aspx"),
+    ],
+  }
+end
+
+desc "Parse the structure ITU publishes per study period into unit records: " \
+     "org:parse:itu[out,sector,previous] takes the directory to write one " \
+     "YAML file per unit into, the register to write (itu-t or itu-r: the " \
+     "two sectors are two registers of one body and state their structure " \
+     "on different pages) and the directory of the previous snapshot's records"
+task "org:parse:itu", %i[out sector previous] do |_t, args|
+  require "relaton/org"
+  require "moxml"
+  require "net/http"
+  abort "org:parse:itu needs a directory to write into" unless args[:out]
+  abort "org:parse:itu needs a sector, itu-t or itu-r" unless args[:sector]
+
+  at = Time.now.utc.iso8601
+  sector = args[:sector]
+  pages = sector == "itu-t" ? itu_t_pages : itu_r_pages
+  previous = args[:previous] ? records_in(args[:previous]) : []
+  parser = Relaton::Org::Parsers::Itu
+  units = parser.parse(pages, at: at, sector: sector, previous: previous)
+  written = parser.write(units, args[:out]).length
+  reading = parser::Snapshot.new(pages, at: at, sector: sector)
+  puts "Wrote #{written} unit records to #{args[:out]} and set aside " \
+       "#{reading.set_aside.length} rows the vocabularies hold no role and " \
+       "no kind for"
+end
+
 # The artifacts generated from the unit record and its table of alignments
 # (lib/relaton/org/alignments.yaml): the SHACL shapes, the JSON Schema, the OWL
 # ontology and the JSON-LD context. They are committed under
