@@ -1,0 +1,763 @@
+# Identifier schemes, one or more per body, as its file records them (section 3 and
+# section 8 of each file in relaton/org-units-research). A form is the grammar of a
+# positional notation in the body's own writing; a notation is a real value copied from
+# the file. A scheme is canonical where the file names it the primary identifier, and
+# minted where no SDO notation exists and the register id would be ours.
+version: 1
+bodies:
+  3gpp:
+    - scheme: 3gpp-wg-code
+      notations:
+        - R2
+        - S5
+        - C4
+        - R1
+        - C1
+        - S1
+        - S6
+        - RP
+        - CP
+        - SP
+        - GP
+        - N1
+        - N5
+    - scheme: 3gpp-wg-name
+      notations:
+        - RAN WG2
+        - CT WG1
+        - SA WG6
+        - RAN WG5
+    - scheme: 3gpp-tsg
+      notations:
+        - RAN
+        - CT
+        - SA
+        - CN
+        - GERAN
+        - T
+    - scheme: 3gpp-url-code
+      forms:
+        - TSG-WG--<code>
+      notations:
+        - TSG-WG--R2
+      uri: https://www.3gpp.org/ftp/Specs/html-info/TSG-WG--<code>--officials.htm
+  bipm:
+    - scheme: bipm-abbreviation
+      positional: true
+      forms:
+        - <parent>-WG<initials>
+        - <parent>-<parent>-WG<initials>
+        - CIPM-SC-<NAME>
+        - CIPM-STG-<NAME>
+        - CIPM-WG-<NAME>
+      notations:
+        - CGPM
+        - CIPM
+        - CCTF
+        - CCDS
+        - CCTF-WGATFT
+        - CCTF-WGSP
+        - CCTF-WG-SP
+        - CIPM-SC-FINANCE
+        - CIPM-STG-CENV
+        - CIPM-WG-EMPLOYMENT
+        - CCL-CCTF-WGFS
+    - scheme: bipm-url
+      canonical: true
+      forms:
+        - /en/committees/<two-letter-kind>/<abbrev>
+      notations:
+        - https://www.bipm.org/en/committees/cc/cctf
+        - https://www.bipm.org/en/committees/ci/cipm
+        - https://www.bipm.org/en/committees/cg/cgpm
+  bsi:
+    - scheme: bsi-committee-reference
+      canonical: true
+      positional: true
+      forms:
+        - SPSC
+        - SECTOR/number
+        - SECTOR/number/number
+      notations:
+        - GEL/20
+        - GEL/9
+        - GEL/9/2
+        - GEL/20/17
+        - B/540/8
+        - SVS/1/4
+        - TDW/4/7
+        - DEF/1
+        - FSH/12/4
+        - IST/33
+        - ZZ/1
+    - scheme: bsi-portal-id
+      notations:
+        - '50002309'
+        - '50002034'
+      uri: https://standardsdevelopment.bsigroup.com/committees/<numeric id>
+  calconnect:
+    - scheme: calconnect
+      canonical: true
+      forms:
+        - TC-<ACRONYM>
+        - PC-<ACRONYM>
+      notations:
+        - TC-VCARD
+        - TC-CALENDAR
+        - TC-DATETIME
+        - TC-CALSPAM
+        - TC-PUBLISH
+        - TC-CALDAV
+        - PC-SEC
+        - PC-QR
+        - TCC
+      uri: https://www.calconnect.org/about/technical-committees/tc-<acronym>/
+  cen:
+    - scheme: cen-reference
+      canonical: true
+      positional: true
+      forms:
+        - CEN/TC n
+        - CEN/TC n/SC m
+        - CEN/TC n/WG p
+        - CEN/CLC/JTC n
+        - CEN/CLC/WS NAME
+        - CEN/SS nnn
+      notations:
+        - CEN/TC 250
+        - CEN/CLC/JTC 5
+        - CEN/CLC/JTC 21
+        - CEN/CLC/JTC 26
+        - CEN/CLC/WS SEP2
+        - CEN/CLC/WS DSO
+        - CEN/SS S08
+        - CEN/SS H10
+        - CEN/SS C20
+        - CEN/SS F05
+        - CEN/TC 389
+    - scheme: cen-org-id
+      notations:
+        - '6231'
+      uri: https://standards.cencenelec.eu/ords/f?p=205:7:::::FSP_ORG_ID:<id>
+  cie:
+    - scheme: cie-tc
+      positional: true
+      forms:
+        - <division>-<number>
+      notations:
+        - 1-95
+        - 1-96
+        - 1-99
+        - 1-100
+        - 1-101
+        - 1-102
+        - 1-103
+        - 1-104
+        - TC 6-26
+        - TC 6-30
+        - TC 6-38
+        - TC 1-36
+    - scheme: cie-jtc
+      positional: true
+      forms:
+        - JTC <number> (<D…>/<D…>)
+      notations:
+        - JTC 08 (D1/D2/D3/D4/D6/D8)
+        - JTC22 (D8/D1)
+        - JTC 12 (D2/D1/D8)
+        - JTC 16 (D1/D8)
+    - scheme: cie-dr
+      forms:
+        - DR <division>-<number>
+      notations:
+        - DR 1-60
+        - DR 1-64
+        - DR 1-69
+        - DR 1-70
+        - DR 1-72
+        - DR 1-77
+    - scheme: cie-division
+      notations:
+        - '1'
+        - '2'
+        - '3'
+        - '4'
+        - '6'
+        - '8'
+  csa:
+    - scheme: csa-committee-name
+      minted: true
+      notations:
+        - Strategic Steering Committee on Transit and Passenger Rail
+        - Strategic Steering Committee on Requirements for Electrical Safety
+  dsa:
+    - scheme: dsa
+      minted: true
+      notations:
+        - dsa
+    - scheme: sae-itc
+      minted: true
+      notations:
+        - sae-itc
+      uri: https://www.sae-itc.com/programs/dsa
+  elf:
+    - scheme: elf
+      minted: true
+      forms:
+        - TC-<NAME>
+      notations:
+        - TC-EXPRESS
+        - TC-EXPRESS-G
+        - TC-EXPRESS-I
+        - TC-OPENCDD
+        - TC-EDUCATION
+        - TCC
+  enosema:
+    - scheme: enosema
+      minted: true
+      notations:
+        - terminology
+        - tcb
+        - board
+        - central-office
+  evs:
+    - scheme: evs
+      canonical: true
+      positional: true
+      forms:
+        - EVS/TC n
+        - EVS/PC n
+      notations:
+        - EVS/TC 1
+        - EVS/TC 4
+        - EVS/TC 22
+        - EVS/TC 38
+        - EVS/TC 50
+        - EVS/TC 82
+        - EVS/TC 83
+        - EVS/TC 88
+        - EVS/PC 34
+        - EVS/PC 55
+        - EVS/PC 66
+        - EVS/PK 84
+  gb:
+    - scheme: sac-reference
+      canonical: true
+      positional: true
+      forms:
+        - SAC/TC×××
+        - SAC/TC×××/SC××
+        - SAC/SWG×××
+      notations:
+        - SAC/TC 28
+        - SAC/TC 28/SC 25
+        - SAC/TC 46/SC 4
+        - TC1
+        - TC4
+        - TC21
+        - TC62
+        - TC260
+        - TC609
+        - TC49/SC 4
+        - TC38/SC3
+    - scheme: gb-prefix
+      notations:
+        - JT
+    - scheme: gb-local-code
+      notations:
+        - '11'
+  iala:
+    - scheme: iala-committee
+      canonical: true
+      notations:
+        - ARM
+        - DTEC
+        - ENG
+        - VTS
+        - MASS-TF
+        - ENAV
+    - scheme: iala-working-group
+      notations:
+        - WG1
+        - WG2
+        - WG3
+        - WG4
+    - scheme: iala-working-group-composed
+      minted: true
+      positional: true
+      forms:
+        - <COMMITTEE>/WG<n>
+      notations:
+        - ARM/WG1
+        - ENG/WG3
+  iec:
+    - scheme: iec-reference
+      canonical: true
+      positional: true
+      forms:
+        - TC n
+        - SC nX
+        - TC n/SC nX
+        - TC n/TA n/WG n
+        - PC n
+        - SyC <NAME>
+        - SEG n
+        - ISO/IEC JTC n/SC m
+        - IEC/ISO JTC n/JSC nA
+      notations:
+        - TC 1
+        - SC 3C
+        - TC 86/SC 86B
+        - TC 100/TA 20
+        - TC 100/TA 15/WG 2
+        - PC 126
+        - PC 130
+        - SyC AAL
+        - SyC Smart Energy
+        - SEG 15
+        - ISO/IEC JTC 1
+        - ISO/IEC JTC 1/SC 29
+        - ISO/IEC JTC 4
+        - IEC/ISO JTC 3
+        - IEC/ISO JTC 3/JSC 3A
+        - CIS/A
+        - CISPR/CIS/A
+        - IEC TC 114
+        - IEC SC 65E
+        - JWG 5
+        - TC 4/WG 30
+    - scheme: iec-number
+      notations:
+        - '100'
+    - scheme: iec-org-id
+      notations:
+        - '1297'
+        - '22351'
+      uri: https://www.iec.ch/dyn/www/f?p=103:<page>:::::FSP_ORG_ID:<id>
+  ieee:
+    - scheme: ieee-acronym
+      positional: true
+      forms:
+        - <society>/<committee>
+      notations:
+        - C/LM
+        - C/S2ESC
+        - C/SAB
+        - PE/TR
+        - PE/SWG
+        - PE/SPDHV
+        - COM/SDB
+        - EMB/11073
+        - IAS/IPCSD
+        - IM/ST
+        - AES/GA
+      uri: https://sagroups.ieee.org/<group>/
+    - scheme: ieee-project
+      forms:
+        - <number>
+        - P<number><amendment index>
+      notations:
+        - '802.11'
+        - '802.3'
+        - '802.15'
+        - '802.18'
+        - '802.24'
+        - P802.11bn
+      uri: https://www.ieee802.org/<n>/
+  ietf:
+    - scheme: datatracker
+      canonical: true
+      notations:
+        - '2161'
+        - '1'
+        - '2'
+        - '3'
+        - '7'
+      uri: https://datatracker.ietf.org/api/v1/group/group/<id>/
+    - scheme: acronym
+      notations:
+        - quic
+        - gen
+        - ops
+        - art
+        - sec
+        - rtg
+        - int
+        - wit
+        - httpdir
+        - systers
+        - stackevo
+      uri: https://datatracker.ietf.org/<type>/<acronym>/about/
+  iho:
+    - scheme: iho-abbreviation
+      canonical: true
+      notations:
+        - HSSC
+        - IRCC
+        - RHCs
+        - NHC
+        - NSHC
+        - MBSHC
+        - BASWG
+        - ARHC
+        - BHSC
+        - USCHC
+        - EAHS
+        - EAtHC
+        - SEPRHC
+        - SWPHC
+        - ICCWG
+        - MACHC
+        - SAIHC
+        - NIOHC
+        - RSAHC
+        - SWAtHC
+        - HCA
+        - HPWG
+        - WWNWS
+        - S-124PT
+        - CBSC
+        - WENDWG
+        - MSDIWG
+        - EC-IHO
+        - IENWG
+        - CSBWG
+        - IBSC
+        - DCDB
+        - GEBCO
+        - GGC
+        - SCUFN
+        - TSCOM
+        - SCRUM
+        - SCOPE
+        - SPRWG
+        - IHR
+        - IHREB
+        - BUREAU
+        - IMO MSC
+        - NCSR
+        - NCWG
+        - S-100WG
+        - DQWG
+        - TWCWG
+        - CHRIS
+        - CSPCWG
+  iso:
+    - scheme: iso-reference
+      canonical: true
+      positional: true
+      forms:
+        - ISO/TC n
+        - ISO/TC n/SC m
+        - ISO/TC n/SC m/WG p
+        - ISO/IEC JTC n
+        - ISO/IEC JTC n/SC m
+        - ISO/PC n
+        - IEC/ISO JTC n/JSC nA
+        - IEC/ISO JSyC <NAME>
+      notations:
+        - ISO/TC 1
+        - ISO/TC 1/SC 2/WG 3
+        - ISO/IEC JTC 1
+        - ISO/IEC JTC 1/SC 6
+        - ISO/PC 245
+        - ISO/PC 335
+        - ISO/PC 343
+        - IEC/ISO JTC 3/JSC 3A
+        - IEC/ISO JSyC BDC
+        - IEC/ISO JSyC Metaverse
+    - scheme: iso-id
+      notations:
+        - '45432'
+        - '45020'
+        - '45072'
+        - '562919'
+        - '12010875'
+      uri: https://www.iso.org/committee/<id>.html
+  itu:
+    - scheme: itu-t-sg
+      notations:
+        - SG15
+        - SG21
+        - SG17
+        - ITU-T SG15
+      uri: https://www.itu.int/en/ITU-T/studygroups/<period>/<sg>/Pages/default.aspx
+    - scheme: itu-t-wp
+      positional: true
+      forms:
+        - WP<n>/<sg>
+      notations:
+        - WP1/15
+        - WP2/15
+        - WP3/15
+        - WP2/TSAG
+    - scheme: itu-t-q
+      positional: true
+      forms:
+        - Q<n>/<sg>
+      notations:
+        - Q2/15
+        - Q3/15
+        - Q4/15
+        - Q10/15
+    - scheme: itu-r-sg
+      notations:
+        - SG 5
+        - Study Group 5 (SG 5)
+      uri: https://www.itu.int/go/ITU-R/sg5
+    - scheme: itu-r-wp
+      positional: true
+      forms:
+        - WP <n><X>
+      notations:
+        - WP 5D
+        - WP 1A
+        - WP 3J
+        - WP 7D
+    - scheme: itu-r-tg
+      positional: true
+      forms:
+        - TG <n>/<sg>
+      notations:
+        - TG 1/5
+    - scheme: itu-r-jtg
+      positional: true
+      forms:
+        - JTG <sg>-<sg>-<sg>-<sg>
+      notations:
+        - JTG 1-6-8-9
+    - scheme: itu-fg
+      notations:
+        - FG-AIEnergy
+        - FG-AINN
+  jcgm:
+    - scheme: jcgm-abbreviation
+      canonical: true
+      forms:
+        - JCGM-WG<n>
+      notations:
+        - JCGM
+        - JCGM-WG1
+        - JCGM-WG2
+    - scheme: jcgm-subject-tag
+      forms:
+        - JCGM-WG<n>:<SUBJECT>
+      notations:
+        - JCGM-WG1:GUM
+        - JCGM-WG2:VIM
+    - scheme: bipm-url
+      notations:
+        - https://www.bipm.org/en/committees/jc/jcgm
+        - https://www.bipm.org/committees/jc/jcgm/wg/jcgm-wg1-gum
+  jis:
+    - scheme: jis-unit-name
+      minted: true
+      notations:
+        - 日本産業標準調査会
+        - 日本産業標準調査会 標準第一部会
+        - 一般財団法人　日本規格協会
+  m3aawg:
+    - scheme: m3aawg
+      minted: true
+      notations:
+        - technical
+        - messaging
+        - abuse-desk
+        - technical-review
+        - awards
+        - marketing-communications
+        - internal-productivity
+  mbxif:
+    - scheme: mbxif
+      canonical: true
+      forms:
+        - <CODE>-IF
+      notations:
+        - MBx-IF
+        - CAx-IF
+        - PDM-IF
+        - EWIS-IF
+        - CAE-IF
+        - LOTAR
+        - JT-IF
+      uri: https://www.mbx-if.org/home/<code>/
+  nist:
+    - scheme: nist-path
+      positional: true
+      forms:
+        - <laboratory>/<division>
+      notations:
+        - itl
+        - itl/csd
+        - itl/applied-cybersecurity
+        - itl/math
+        - itl/sed
+        - itl/tted
+        - itl/ai
+        - pml/owm
+        - standardsgov
+      uri: https://www.nist.gov/itl/csd
+    - scheme: nist-unit-name
+      minted: true
+      notations:
+        - Information Technology Laboratory
+        - Computer Security Division
+        - Applied and Computational Mathematics Division
+        - Statistical Engineering Division
+        - Office of Weights and Measures
+  ogc:
+    - scheme: ogc-slug
+      canonical: true
+      notations:
+        - features-api-swg-featapi-swg
+        - citygml-swg-citygml-swg
+      uri: https://www.ogc.org/standards-working-gr/<slug>/
+    - scheme: ogc-wg-abbrev
+      notations:
+        - 3DGeoVol SWG
+        - OAPIProc SWG
+        - FeatAPI SWG
+    - scheme: ogc-rest-id
+      notations:
+        - '19925'
+  oiml:
+    - scheme: oiml-tc-path
+      canonical: true
+      positional: true
+      forms:
+        - TCn
+        - TCn/SCn
+        - TCn/pn
+        - TCn/SCn/pn
+      notations:
+        - TC1
+        - TC8
+        - TC18
+        - TC3/SC1
+        - TC5/SC2
+        - TC7/SC4
+        - TC8/SC1
+        - TC9/SC2
+        - TC17/SC3
+        - TC1/p3
+        - TC2/p1
+        - TC3/SC3/p7
+        - TC5/SC2/p5
+        - TC8/SC1/p9
+        - TC8/SC1/p10
+        - TC8/SC1/p12
+        - TC9/SC2/p10
+        - TC16/SC1/p4
+    - scheme: oiml-tc
+      notations:
+        - TC8
+    - scheme: oiml-sc
+      notations:
+        - SC1
+  pdfa:
+    - scheme: pdfa
+      minted: true
+      notations:
+        - pdf-a-twg
+        - pdf-ua-twg
+        - pdf-reuse-twg
+        - ea-pdf-lwg
+      uri: https://pdfa.org/community/<slug>/
+  plateau:
+    - scheme: mlit-unit-name
+      minted: true
+      notations:
+        - 国土交通省 都市局
+        - PLATEAUコンソーシアム
+        - 3D都市モデルの整備・活用促進に関する検討分科会
+  ribose:
+    - scheme: ribose
+      minted: true
+      notations:
+        - rnp-confium
+        - configuration-management
+  swf:
+    - scheme: swf
+      minted: true
+      notations:
+        - swf
+  un:
+    - scheme: un-symbol-organ
+      canonical: true
+      positional: true
+      forms:
+        - ECE/<SECTOR>/<SUBSTRUCTURE>/<YEAR>/<NUMBER>
+        - WP.n
+        - SC.n
+      notations:
+        - ECE/TRADE/C/CEFACT/2019/24
+        - ECE/TRANS/WP.5/2023/09
+        - ECE/TRANS/WP.15/102-GE/inf.9e
+        - ECE/HBP/2020/11
+        - ECE/EX/2020/14
+        - ECE/AGAT/2020/INF/1
+        - WP.1
+        - WP.5
+        - WP.6
+        - WP.15
+        - SC.1
+        - SC.2
+        - C/CEFACT
+        - HBP
+    - scheme: un-body-code
+      notations:
+        - A
+        - E
+        - S
+        - T
+        - C.2
+        - C.6
+        - ECE
+        - ECA
+        - ESCAP
+        - ECWA
+        - TRADE
+        - CEFACT
+        - TRANS
+        - HBP
+        - ENERGY
+        - AGRI
+  wmo:
+    - scheme: wmo-abbreviation
+      canonical: true
+      positional: true
+      forms:
+        - <KIND>-<ACRONYM>
+      notations:
+        - INFCOM
+        - SERCOM
+        - SC-ON
+        - SC-IMT
+        - SC-WIPPS
+        - SC-MINT
+        - SC-MMO
+        - AG-GCW
+        - AG-G3W
+        - ET-ABO
+        - ET-ODQMS
+        - ET-MU
+        - ET-Metadata
+        - ET-RFC
+        - ET-SSU
+        - ET-SWx
+        - TT-GSRN
+        - TT-AvData
+        - TT-Class
+        - TT-G3W-Data
+        - TT-G3W-Networks
+        - TT-G3W-Modelling
+        - TT-WISMD
+        - TT-WIGOSMD
+        - SSC-EPAC
+    - scheme: wmo-session
+      forms:
+        - <ACRONYM>-<n>
+      notations:
+        - RB-12
+        - RB-11
+        - INFCOM-4

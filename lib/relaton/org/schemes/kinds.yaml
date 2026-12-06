@@ -1,0 +1,646 @@
+# Shared concepts for kinds (relaton/org-units-research SCHEME.md section 2) and, per body,
+# its own term mapped to a concept as the body's file records it (section 2 of each file).
+# A term is the body's own word; abbreviations are the short forms the file prints beside it.
+version: 1
+families:
+  governance: standing
+  technical-bodies:
+    - standing
+    - period-bound
+    - time-bound
+  advisory-and-review: standing
+  coordination: standing
+  regional: standing
+  programmes:
+    - standing
+    - time-bound
+  facilities: standing
+concepts:
+  general-assembly:
+    family: governance
+  council:
+    family: governance
+  executive-council:
+    family: governance
+  governing-board:
+    family: governance
+  bureau:
+    family: governance
+  technical-management-board:
+    family: governance
+  policy-level-committee:
+    family: governance
+  standards-board:
+    family: governance
+  oversight-committee:
+    family: governance
+  secretariat:
+    family: governance
+  technical-committee:
+    family: technical-bodies
+    duration: standing
+  joint-technical-committee:
+    family: technical-bodies
+    duration: standing
+  subcommittee:
+    family: technical-bodies
+    duration: standing
+  joint-subcommittee:
+    family: technical-bodies
+    duration: standing
+  technical-area:
+    family: technical-bodies
+  project-committee:
+    family: technical-bodies
+    duration: time-bound
+  systems-committee:
+    family: technical-bodies
+    duration: standing
+  evaluation-group:
+    family: technical-bodies
+    duration: time-bound
+  standards-committee:
+    family: technical-bodies
+    duration: standing
+  workshop:
+    family: technical-bodies
+    duration: time-bound
+  study-group:
+    family: technical-bodies
+    duration: period-bound
+  working-party:
+    family: technical-bodies
+    duration: period-bound
+  question:
+    family: technical-bodies
+    duration: time-bound
+  working-group:
+    family: technical-bodies
+    duration: time-bound
+  task-group:
+    family: technical-bodies
+    duration: time-bound
+  expert-team:
+    family: technical-bodies
+    duration: time-bound
+  rapporteur-group:
+    family: technical-bodies
+    duration: time-bound
+  project-team:
+    family: technical-bodies
+    duration: time-bound
+  maintenance-team:
+    family: technical-bodies
+    duration: time-bound
+  project-group:
+    family: technical-bodies
+    duration: time-bound
+  reportership:
+    family: technical-bodies
+    duration: time-bound
+  focus-group:
+    family: technical-bodies
+    duration: time-bound
+  ad-hoc-group:
+    family: technical-bodies
+    duration: time-bound
+  advisory-group:
+    family: advisory-and-review
+  policy-advisory-panel:
+    family: advisory-and-review
+  review-body:
+    family: advisory-and-review
+  architecture-board:
+    family: advisory-and-review
+  forum:
+    family: advisory-and-review
+  coordination-committee:
+    family: coordination
+  coordination-group:
+    family: coordination
+  joint-committee:
+    family: coordination
+  standards-coordinating-committee:
+    family: coordination
+  regional-association:
+    family: regional
+  regional-commission:
+    family: regional
+  regional-group:
+    family: regional
+  program:
+    family: programmes
+  team:
+    family: programmes
+    duration: standing
+  platform:
+    family: programmes
+  consortium:
+    family: programmes
+    duration: standing
+  project:
+    family: programmes
+    duration: time-bound
+  data-centre:
+    family: facilities
+  user-facility:
+    family: facilities
+bodies:
+  3gpp:
+    - term: Technical Specification Group
+      abbreviations:
+        - TSG
+      shared: technical-committee
+    - term: Working Group
+      abbreviations:
+        - WG
+      shared: working-group
+    - term: Ad hoc group
+      shared: ad-hoc-group
+    - term: Mobile Competence Centre
+      abbreviations:
+        - MCC
+      shared: secretariat
+  bipm:
+    - term: Conférence générale des poids et mesures
+      abbreviations:
+        - CGPM
+      shared: general-assembly
+    - term: Comité international des poids et mesures
+      abbreviations:
+        - CIPM
+      shared: executive-council
+    - term: Consultative Committee
+      shared: technical-committee
+    - term: CC Working Group / Task Group
+      shared: working-group
+    - term: Joint Committee
+      shared: joint-committee
+    - term: CIPM Sub-Committee
+      shared: subcommittee
+    - term: CIPM ad hoc Working Group
+      shared: working-group
+    - term: CIPM Forum
+      shared: forum
+    - term: CGPM Working Group
+      shared: working-group
+    - term: BIPM
+      shared: secretariat
+  bsi:
+    - term: Technical committee
+      shared: technical-committee
+    - term: Subcommittee / lower tier
+      shared: subcommittee
+    - term: Mirror committee
+      shared: technical-committee
+    - term: Coordination committee
+      shared: coordination-committee
+  calconnect:
+    - term: Technical Coordination Committee
+      abbreviations:
+        - TCC
+      shared: coordination-committee
+    - term: Technical Committee
+      abbreviations:
+        - TC-XXX
+      shared: technical-committee
+    - term: Ad-hoc committee
+      shared: ad-hoc-group
+    - term: Working group
+      shared: working-group
+  cen:
+    - term: Technical Committee
+      abbreviations:
+        - TC
+      shared: technical-committee
+    - term: Subcommittee
+      abbreviations:
+        - SC
+      shared: subcommittee
+    - term: Working Group
+      abbreviations:
+        - WG
+      shared: working-group
+    - term: CEN-CENELEC Joint Technical Committee
+      shared: joint-technical-committee
+    - term: CEN Workshop
+      shared: workshop
+  cie:
+    - term: General Assembly
+      shared: general-assembly
+    - term: Governing Board
+      shared: governing-board
+    - term: Technical Management Board
+      abbreviations:
+        - TMB
+      shared: technical-management-board
+    - term: Technical Committee
+      shared: technical-committee
+    - term: Joint Technical Committee
+      shared: joint-technical-committee
+    - term: Reportership
+      shared: reportership
+    - term: Central Bureau
+      shared: secretariat
+  csa:
+    - term: Technical Committee
+      abbreviations:
+        - TC
+      shared: technical-committee
+    - term: Technical Subcommittee
+      shared: subcommittee
+    - term: Working group
+      shared: working-group
+    - term: CSA Group staff
+      shared: secretariat
+  dsa:
+    - term: Work activity
+      shared: project
+  elf:
+    - term: Technical Coordination Committee
+      abbreviations:
+        - TCC
+      shared: coordination-committee
+    - term: Technical Committee
+      abbreviations:
+        - TC
+      shared: technical-committee
+  enosema:
+    - term: Technical Coordination Board
+      abbreviations:
+        - TCB
+      shared: coordination-committee
+    - term: Technical Committee
+      shared: technical-committee
+    - term: Central office
+      shared: secretariat
+  evs:
+    - term: technical committee
+      shared: technical-committee
+    - term: project committee
+      shared: project-committee
+    - term: working group
+      shared: working-group
+  gb:
+    - term: 全国专业标准化技术委员会
+      shared: technical-committee
+    - term: 分技术委员会
+      shared: subcommittee
+    - term: 标准化工作组
+      shared: working-group
+    - term: 秘书处
+      abbreviations:
+        - secretariat
+      shared: secretariat
+  iala:
+    - term: General Assembly
+      shared: general-assembly
+    - term: Council
+      shared: council
+    - term: Technical committee
+      shared: technical-committee
+    - term: Working Group
+      shared: working-group
+    - term: Forum
+      shared: forum
+    - term: Policy Advisory Panel
+      abbreviations:
+        - PAP
+      shared: policy-advisory-panel
+    - term: Secretariat
+      shared: secretariat
+  iec:
+    - term: Technical committee
+      abbreviations:
+        - TC
+      shared: technical-committee
+    - term: Subcommittee
+      abbreviations:
+        - SC
+      shared: subcommittee
+    - term: Project committee
+      abbreviations:
+        - PC
+      shared: project-committee
+    - term: Systems committee
+      abbreviations:
+        - SyC
+        - JSyC
+      shared: systems-committee
+    - term: Standardization Evaluation Group
+      shared: evaluation-group
+    - term: Working group
+      abbreviations:
+        - WG
+        - JWG
+      shared: working-group
+    - term: Project team (PT)
+      abbreviations:
+        - PT
+      shared: project-team
+    - term: maintenance team (MT)
+      abbreviations:
+        - MT
+      shared: maintenance-team
+    - term: Technical Area
+      abbreviations:
+        - TA
+      shared: technical-area
+    - term: Joint technical committee
+      abbreviations:
+        - JTC
+      shared: joint-technical-committee
+    - term: JTC subcommittee
+      abbreviations:
+        - JSC
+      shared: joint-subcommittee
+    - term: SMB SG 12 Methodology Group
+      abbreviations:
+        - MG
+      shared: advisory-group
+  ieee:
+    - term: IEEE SA Standards Board
+      abbreviations:
+        - SASB
+      shared: standards-board
+    - term: New Standards Committee
+      shared: oversight-committee
+    - term: Standards Review Committee
+      shared: oversight-committee
+    - term: Audit Committee
+      shared: oversight-committee
+    - term: Standards Committee
+      shared: standards-committee
+    - term: Standards Coordinating Committee
+      abbreviations:
+        - SCC
+      shared: standards-committee
+    - term: Society technical committee, department or panel
+      shared: technical-committee
+    - term: Working Group
+      abbreviations:
+        - WG
+      shared: working-group
+    - term: Task Group
+      abbreviations:
+        - TG
+      shared: task-group
+    - term: Study Group
+      abbreviations:
+        - SG
+        - TIG
+      shared: study-group
+    - term: Ad hoc committee
+      abbreviations:
+        - AHC
+        - CAC
+      shared: ad-hoc-group
+    - term: Technical Advisory Group
+      abbreviations:
+        - TAG
+      shared: advisory-group
+  ietf:
+    - term: Working Group
+      abbreviations:
+        - wg
+      shared: working-group
+    - term: Research Group
+      abbreviations:
+        - rg
+      shared: working-group
+    - term: Directorate
+      abbreviations:
+        - dir
+      shared: review-body
+    - term: Program
+      abbreviations:
+        - program
+      shared: program
+    - term: IAB ASG
+      abbreviations:
+        - iabasg
+      shared: advisory-group
+    - term: Team
+      abbreviations:
+        - team
+      shared: team
+    - term: Ad Hoc
+      abbreviations:
+        - adhoc
+        - iabworkshop
+      shared: ad-hoc-group
+  iho:
+    - term: Assembly
+      shared: general-assembly
+    - term: Council
+      shared: council
+    - term: Inter-Regional Coordination Committee
+      abbreviations:
+        - IRCC
+      shared: coordination-committee
+    - term: Hydrographic Services and Standards Committee
+      abbreviations:
+        - HSSC
+      shared: standards-committee
+    - term: Regional Hydrographic Commission
+      abbreviations:
+        - RHC
+      shared: regional-commission
+    - term: Hydrographic Commission on Antarctica
+      abbreviations:
+        - HCA
+      shared: regional-commission
+    - term: Sub-Committee
+      shared: subcommittee
+    - term: Working Group
+      shared: working-group
+    - term: Project Team
+      shared: project-team
+    - term: Data centre
+      abbreviations:
+        - DCDB
+      shared: data-centre
+    - term: Bureau
+      abbreviations:
+        - IHB
+      shared: secretariat
+  iso:
+    - term: Technical committee
+      shared: technical-committee
+    - term: Subcommittee
+      shared: subcommittee
+    - term: Joint technical committee
+      shared: joint-technical-committee
+    - term: Joint subcommittee
+      shared: joint-subcommittee
+    - term: Project committee
+      shared: project-committee
+    - term: Joint systems committee
+      shared: systems-committee
+    - term: Working group
+      shared: working-group
+    - term: Technical Management Board
+      shared: policy-level-committee
+    - term: Policy level committees
+      shared: policy-level-committee
+  itu:
+    - term: Study Group
+      abbreviations:
+        - SG
+      shared: study-group
+    - term: Working Party
+      abbreviations:
+        - WP
+      shared: working-party
+    - term: Question
+      abbreviations:
+        - Q
+      shared: question
+    - term: Rapporteur group
+      shared: rapporteur-group
+    - term: Telecommunication Standardization Advisory Group
+      abbreviations:
+        - TSAG
+      shared: advisory-group
+    - term: Regional Group
+      shared: regional-group
+    - term: Focus Group
+      abbreviations:
+        - FG
+      shared: focus-group
+    - term: Joint Coordination Activity
+      abbreviations:
+        - JCA
+      shared: coordination-group
+    - term: Intersector Rapporteur Group
+      abbreviations:
+        - IRG
+      shared: rapporteur-group
+    - term: Task Group (TG)
+      abbreviations:
+        - TG
+      shared: task-group
+    - term: TSB
+      shared: secretariat
+  jcgm:
+    - term: Joint Committee for Guides in Metrology
+      abbreviations:
+        - JCGM
+      shared: joint-committee
+    - term: JCGM Working Group 1
+      shared: working-group
+    - term: JCGM Working Group 2
+      shared: working-group
+  jis:
+    - term: 専門委員会
+      shared: technical-committee
+    - term: 原案作成委員会
+      shared: project-committee
+  m3aawg:
+    - term: Committee
+      shared: technical-committee
+    - term: Working Group
+      shared: working-group
+  mbxif:
+    - term: Interoperability Forum
+      shared: technical-committee
+    - term: Test Round
+      shared: project
+  nist:
+    - term: User Facility
+      shared: user-facility
+    - term: Major Programs in the site menu
+      abbreviations:
+        - CIPP
+        - MEP
+      shared: program
+  ogc:
+    - term: Technical Committee
+      abbreviations:
+        - TC
+      shared: technical-committee
+    - term: OGC Architecture Board
+      abbreviations:
+        - OAB
+      shared: architecture-board
+  oiml:
+    - term: International Conference on Legal Metrology
+      shared: general-assembly
+    - term: International Committee of Legal Metrology
+      abbreviations:
+        - CIML
+      shared: executive-council
+    - term: Presidential Council
+      shared: council
+    - term: Technical Committee
+      shared: technical-committee
+    - term: Subcommittee
+      shared: subcommittee
+    - term: Project Group
+      shared: project-group
+    - term: BIML
+      shared: secretariat
+    - term: Emerging Metrology Systems
+      abbreviations:
+        - CEEMS
+      shared: program
+    - term: OIML-CS Review Committee
+      shared: subcommittee
+    - term: OIML-CS Maintenance Group
+      shared: working-group
+    - term: OIML-CS Test Laboratories Forum
+      shared: forum
+  pdfa:
+    - term: Technical Working Group
+      abbreviations:
+        - TWG
+      shared: technical-committee
+  plateau:
+    - term: 国土交通省 都市局
+      shared: bureau
+    - term: Project PLATEAU / PLATEAU
+      shared: program
+    - term: PLATEAUコンソーシアム
+      shared: consortium
+  ribose:
+    - term: Internal team
+      shared: project-team
+  swf:
+    - term: IEEE P2874 Spatial Web Working Group
+      shared: working-group
+    - term: IEEE Standards Committee
+      shared: technical-committee
+  un:
+    - term: Regional Commission
+      abbreviations:
+        - ECE
+      shared: regional-commission
+    - term: Sector committee
+      abbreviations:
+        - ITC
+        - ENERGY
+        - AGRI
+      shared: standards-committee
+    - term: Working Party
+      shared: working-party
+    - term: '"SC.1" Road Transport, "SC.2" Rail Transport'
+      shared: subcommittee
+    - term: UNECE secretariat
+      shared: secretariat
+  wmo:
+    - term: World Meteorological Congress
+      shared: general-assembly
+    - term: Executive Council
+      shared: executive-council
+    - term: Bureau
+      shared: bureau
+    - term: Regional Association
+      shared: regional-association
+    - term: Study Group
+      shared: study-group
+    - term: Advisory Group
+      shared: advisory-group
+    - term: Working Group / Expert Team
+      shared: expert-team
+    - term: Affiliated Research Programme
+      shared: program

@@ -1,0 +1,201 @@
+# Member roles: the role a member holds in a unit. Shared values are the ones the design
+# names (P-member, O-member, observer, delegate, national body; chair, secretary, convener,
+# liaison manager) beside the words the per-body files use for a member that is neither
+# a national body in a P/O register nor a post (member, liaison, expert, representative,
+# voting member). Per body, its own term as its file records it (section 6 and section 8).
+version: 1
+values:
+  - p-member
+  - o-member
+  - observer
+  - delegate
+  - national-body
+  - member
+  - liaison
+  - expert
+  - representative
+  - voting-member
+  - chair
+  - secretary
+  - convener
+  - liaison-manager
+bodies:
+  3gpp:
+    - term: Individual Members
+      shared: member
+    - term: Voting Members
+      shared: voting-member
+    - term: Chair
+      shared: chair
+    - term: Secretary
+      shared: secretary
+    - term: Convenor
+      shared: convener
+  bsi:
+    - term: Nominating organizations
+      shared: member
+    - term: Committee Chair
+      shared: chair
+  calconnect:
+    - term: member
+      shared: member
+    - term: outside expert
+      shared: expert
+    - term: TC Chair
+      shared: chair
+  cen:
+    - term: CEN Members
+      shared: p-member
+    - term: Observers
+      shared: observer
+    - term: delegates
+      shared: delegate
+    - term: WG members
+      shared: expert
+  cie:
+    - term: National Committees
+      shared: national-body
+    - term: voting member
+      shared: voting-member
+  dsa:
+    - term: Charter Members
+      shared: member
+    - term: DSA Members
+      shared: member
+  elf:
+    - term: Member
+      shared: member
+  enosema:
+    - term: members
+      shared: member
+  evs:
+    - term: representative
+      shared: representative
+    - term: observer
+      shared: observer
+  gb:
+    - term: 委员
+      shared: member
+    - term: 观察员
+      shared: observer
+    - term: 联络员
+      shared: liaison
+    - term: 主任委员
+      shared: chair
+  iec:
+    - term: P-members
+      shared: p-member
+    - term: O-members
+      shared: o-member
+    - term: National Committees
+      shared: national-body
+    - term: WG Experts
+      shared: expert
+    - term: liaisons
+      shared: liaison
+    - term: Chair
+      shared: chair
+    - term: Secretary
+      shared: secretary
+    - term: Convenor
+      shared: convener
+  ieee:
+    - term: voting members
+      shared: voting-member
+    - term: Working Group Chair
+      shared: chair
+    - term: Secretary
+      shared: secretary
+  ietf:
+    - term: chair
+      shared: chair
+    - term: secr
+      shared: secretary
+    - term: delegate
+      shared: delegate
+    - term: liaiman
+      shared: liaison-manager
+    - term: liaison
+      shared: liaison
+    - term: member
+      shared: member
+  iho:
+    - term: Member States
+      shared: national-body
+    - term: observers
+      shared: observer
+    - term: Chair
+      shared: chair
+    - term: Secretary
+      shared: secretary
+  iala:
+    - term: Member State
+      shared: national-body
+    - term: Chair
+      shared: chair
+  iso:
+    - term: pMembers
+      shared: p-member
+    - term: oMembers
+      shared: o-member
+    - term: national bodies
+      shared: national-body
+  itu:
+    - term: Chair
+      shared: chair
+  jcgm:
+    - term: member organizations
+      shared: member
+    - term: Chair
+      shared: chair
+  jis:
+    - term: 委員
+      shared: member
+    - term: 会長
+      shared: chair
+  mbxif:
+    - term: User Group members
+      shared: member
+    - term: Implementor Group members
+      shared: member
+  oiml:
+    - term: P-Members
+      shared: p-member
+    - term: O-Members
+      shared: o-member
+    - term: Member States
+      shared: national-body
+    - term: Corresponding Members
+      shared: observer
+    - term: Liaison Organizations
+      shared: liaison
+    - term: Chairperson
+      shared: chair
+    - term: Convener
+      shared: convener
+  ogc:
+    - term: voting members
+      shared: voting-member
+    - term: Observer
+      shared: observer
+    - term: Chair
+      shared: chair
+    - term: Co-chair
+      shared: chair
+    - term: Convener
+      shared: convener
+  pdfa:
+    - term: member
+      shared: member
+    - term: Liaison members
+      shared: liaison
+    - term: Working Group chair
+      shared: chair
+  un:
+    - term: Member States
+      shared: national-body
+  wmo:
+    - term: experts
+      shared: expert
+    - term: Member representatives
+      shared: representative

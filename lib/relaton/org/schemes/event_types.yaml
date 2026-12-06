@@ -1,0 +1,144 @@
+# Lifecycle events (relaton/relaton#668) and, per body, its own term for an event as its
+# file records it (section 4 and section 8 of each file). A body's disbandment, closure or
+# dissolution is the shared conclusion, as the scheme's status table makes Disbanded and
+# Closed its concluded; a body's hibernation is the suspension its Hibernating maps to.
+version: 1
+values:
+  - formation
+  - charter
+  - activation
+  - suspension
+  - dormancy
+  - resumption
+  - renaming
+  - reparenting
+  - merger
+  - split
+  - transfer-of-work
+  - conclusion
+  - abandonment
+  - replacement
+bodies:
+  3gpp:
+    - term: creation of a WG
+      shared: formation
+    - term: closure
+      shared: conclusion
+    - term: work transfer
+      shared: transfer-of-work
+  bipm:
+    - term: formation
+      shared: formation
+    - term: renaming
+      shared: renaming
+  bsi:
+    - term: establishment
+      shared: formation
+  calconnect:
+    - term: chartering
+      shared: charter
+    - term: rename
+      shared: renaming
+    - term: closure with successor
+      shared: replacement
+  cen:
+    - term: disbandment
+      shared: conclusion
+    - term: transfert of WIs
+      shared: transfer-of-work
+    - term: disbanded upon the creation of the Joint Technical Committee
+      shared: replacement
+  cie:
+    - term: formation
+      shared: formation
+    - term: dissolution
+      shared: conclusion
+  csa:
+    - term: formation
+      shared: formation
+  elf:
+    - term: formation
+      shared: formation
+    - term: charter approval
+      shared: charter
+  evs:
+    - term: formation
+      shared: formation
+    - term: disbandment
+      shared: conclusion
+  gb:
+    - term: formation
+      shared: formation
+    - term: name change
+      shared: renaming
+    - term: cancellation
+      shared: conclusion
+  iec:
+    - term: formation
+      shared: formation
+    - term: disbandment
+      shared: conclusion
+    - term: merger
+      shared: merger
+    - term: transfer of documents
+      shared: transfer-of-work
+  ieee:
+    - term: WG hibernation
+      shared: suspension
+    - term: disbandment
+      shared: conclusion
+    - term: change of Standards Committee
+      shared: reparenting
+  ietf:
+    - term: Charter approved
+      shared: charter
+    - term: closing_note
+      shared: replacement
+  iho:
+    - term: renaming
+      shared: renaming
+  iala:
+    - term: renaming
+      shared: renaming
+  iso:
+    - term: formation
+      shared: formation
+  itu:
+    - term: merger
+      shared: merger
+    - term: title change
+      shared: renaming
+    - term: work transfer
+      shared: transfer-of-work
+  jcgm:
+    - term: formation
+      shared: formation
+  jis:
+    - term: renaming
+      shared: renaming
+  ogc:
+    - term: formation
+      shared: formation
+    - term: charter approval
+      shared: charter
+    - term: inactive
+      shared: dormancy
+    - term: disband
+      shared: conclusion
+  oiml:
+    - term: formation
+      shared: formation
+    - term: dissolution
+      shared: conclusion
+    - term: completion
+      shared: conclusion
+  un:
+    - term: renaming
+      shared: renaming
+    - term: replaced
+      shared: replacement
+  wmo:
+    - term: formation
+      shared: formation
+    - term: Cg-18 restructuring
+      shared: replacement

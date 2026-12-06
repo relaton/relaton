@@ -3,8 +3,8 @@ module Relaton
     class Contributor < Lutaml::Model::Serializable
       class Role < Lutaml::Model::Serializable
         attribute :type, :string, values: %w[
-          author performer publisher editor adapter translator distributor reazer
-          owner authorizer enabler subject
+          author performer publisher editor adapter translator distributor
+          reader reazer owner authorizer enabler subject
         ]
         attribute :description, LocalizedMarkedUpString, collection: true, initialize_empty: true
 
