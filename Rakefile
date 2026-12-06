@@ -268,6 +268,31 @@ task "org:parse:ietf", %i[url previous out] do |_t, args|
        "scheme holds as not units"
 end
 
+# The IEC list is published as a page and states its rows as HTML behind a
+# challenge, so a run reads the rows in the form the parser takes them: a JSON
+# array of one object per body, transcribed from the page at
+# Relaton::Org::Parsers::Iec::LIST_URL, from a file or a URL
+desc "Parse the IEC list of committees into unit records: " \
+     "org:parse:iec[url,previous,out] takes the rows of the list as the " \
+     "parser reads them (a JSON array transcribed from the page), the " \
+     "directory of the previous snapshot's records and the directory to " \
+     "write one YAML file per unit into"
+task "org:parse:iec", %i[url previous out] do |_t, args|
+  require "relaton/org"
+  require "json"
+  require "net/http"
+  abort "org:parse:iec needs the rows of the list" unless args[:url]
+  abort "org:parse:iec needs a directory to write into" unless args[:out]
+
+  parser = Relaton::Org::Parsers::Iec
+  content = feed_content(args[:url])
+  previous = args[:previous] ? records_in(args[:previous]) : []
+  units = parser.parse(content, at: Time.now.utc.iso8601, previous: previous)
+  written = parser.write(units, args[:out]).length
+  puts "Read #{JSON.parse(content).length} rows, wrote #{written} unit " \
+       "records to #{args[:out]}"
+end
+
 # The artifacts generated from the unit record and its table of alignments
 # (lib/relaton/org/alignments.yaml): the SHACL shapes, the JSON Schema, the OWL
 # ontology and the JSON-LD context. They are committed under
