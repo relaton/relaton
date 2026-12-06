@@ -3,6 +3,9 @@
 # mapped to a concept as the body's file records it (section 2 of each file). A term is the
 # body's own word; abbreviations are the short forms the file prints beside it; an alias is the
 # shared concept the file gave in its own words, where that word is not the concept itself.
+# The duration belongs to the concept; a duration on a term is the one the body states for its
+# own term where the body differs from the concept, and a term that states none has the duration
+# of its concept.
 version: 2
 families:
   governance: standing
@@ -196,6 +199,7 @@ bodies:
       abbreviations:
         - WG
       shared: working-group
+      duration: standing
     - term: Ad hoc group
       shared: ad-hoc-group
     - term: Sub Working Group

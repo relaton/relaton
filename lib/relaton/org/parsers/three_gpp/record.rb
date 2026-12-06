@@ -83,7 +83,7 @@ module Relaton
             shared = shared_of(:kinds, row["kind"])
             Unit::Kind.new(
               scheme: SCHEME, concept: row["kind"], shared: shared,
-              duration: Schemes.duration_of(shared)
+              duration: Schemes.duration_of_term(SCHEME, row["kind"])
             )
           end
 

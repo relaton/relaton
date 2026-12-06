@@ -95,8 +95,8 @@ module Relaton
         # @param at [String, nil] where the caller met the term
         # @return [String, Relaton::Org::Schemes::Diagnostic]
         def resolve(scheme, body, term, at: nil)
-          index(scheme).dig(body.to_s, term.to_s.downcase) ||
-            unknown(scheme, body, term, at)
+          row = index(scheme).dig(body.to_s, term.to_s.downcase)
+          (row && row["shared"]) || unknown(scheme, body, term, at)
         end
 
         #
@@ -159,6 +159,21 @@ module Relaton
         end
 
         #
+        # The duration of a kind of unit of a body, which every record reads:
+        # the duration its own term states where the term row states one, and
+        # the duration of the concept the term maps to where it states none.
+        # The duration belongs to the concept; a body that differs from it in
+        # its own words states the duration on its term.
+        #
+        # @param body [String]
+        # @param term [String]
+        # @return [String, nil]
+        def duration_of_term(body, term)
+          row = index(:kinds).dig(body.to_s, term.to_s.downcase)
+          (row && row["duration"]) || duration_of(row && row["shared"])
+        end
+
+        #
         # The concepts a family generalizes to
         #
         # @param family [String]
@@ -202,7 +217,8 @@ module Relaton
         # @param term [String]
         # @return [String, nil]
         def exclusion(body, term)
-          exclusions_index.dig(body.to_s, term.to_s.downcase)
+          row = exclusions_index.dig(body.to_s, term.to_s.downcase)
+          row && row["class"]
         end
 
         #
@@ -248,27 +264,29 @@ module Relaton
 
         def index(scheme)
           @index ||= {}
-          @index[scheme] ||= build_index(data.fetch(scheme)["bodies"], "shared")
+          @index[scheme] ||= build_index(data.fetch(scheme)["bodies"])
         end
 
         def exclusions_index
-          @exclusions_index ||= build_index(data.fetch(:exclusions)["bodies"],
-                                            "class")
+          @exclusions_index ||= build_index(data.fetch(:exclusions)["bodies"])
         end
 
-        def build_index(bodies, key)
+        # The rows of a scheme by the body and the term each is stated by, so
+        # that a lookup reads whatever the row states beside the value it is
+        # asked for
+        def build_index(bodies)
           bodies.transform_values do |entries|
             entries.each_with_object({}) do |entry, terms|
-              index_entry(entry, terms, key)
+              index_entry(entry, terms)
             end
           end
         end
 
-        def index_entry(entry, terms, key)
+        def index_entry(entry, terms)
           return unless entry["term"]
 
           terms_of(entry).each do |term|
-            terms[term.downcase] ||= entry[key]
+            terms[term.downcase] ||= entry
           end
         end
 
