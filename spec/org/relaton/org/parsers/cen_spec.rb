@@ -271,7 +271,9 @@ describe Relaton::Org::Parsers::Cen do
   end
 
   describe "a snapshot read against the previous one" do
-    let(:previous) { parse(register: CEN_PREVIOUS, at: CEN_EARLIER, disbanded: nil) }
+    let(:previous) do
+      parse(register: CEN_PREVIOUS, at: CEN_EARLIER, disbanded: nil)
+    end
     let(:snapshot) { parse(previous: previous) }
 
     it "states one record for each body of the two readings" do
