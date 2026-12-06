@@ -279,7 +279,7 @@ shape:Membership_period
 shape:Membership_role
     rdf:type sh:PropertyShape ;
     sh:datatype xsd:string ;
-    sh:in ( "p-member" "o-member" "observer" "delegate" "national-body" "member" "liaison" "expert" "representative" "voting-member" "chair" "secretary" "convener" "liaison-manager" "president" "vice-president" "vice-chair" "executive-secretary" "treasurer" "rapporteur" "editor" "technical-advisor" "area-director" "secretary-general" "director" "executive-director" "executive-officer" "manager" "coordinator" "advisor" "reviewer" "author" "deputy" "assistant-director" "facilitator" "leader" "bureau-member" "emeritus" ) ;
+    sh:in ( "p-member" "o-member" "observer" "delegate" "national-body" "member" "liaison" "expert" "representative" "voting-member" "chair" "secretary" "convener" "liaison-manager" "president" "vice-president" "vice-chair" "executive-secretary" "treasurer" "rapporteur" "editor" "technical-advisor" "area-director" "secretary-general" "director" "executive-director" "executive-officer" "manager" "coordinator" "advisor" "reviewer" "author" "deputy" "assistant-director" "facilitator" "leader" "bureau-member" "emeritus" "administrative-assistant" "project-officer" "engineer" ) ;
     sh:maxCount 1 ;
     sh:minCount 1 ;
     sh:name "role" ;
@@ -371,7 +371,7 @@ shape:Post_role
     rdf:type sh:PropertyShape ;
     sh:datatype xsd:string ;
     sh:description "the post itself, chair or secretary or convener, which the member_roles scheme holds beside the member roles; a title a body gives an officer that the scheme does not hold is reported" ;
-    sh:in ( "p-member" "o-member" "observer" "delegate" "national-body" "member" "liaison" "expert" "representative" "voting-member" "chair" "secretary" "convener" "liaison-manager" "president" "vice-president" "vice-chair" "executive-secretary" "treasurer" "rapporteur" "editor" "technical-advisor" "area-director" "secretary-general" "director" "executive-director" "executive-officer" "manager" "coordinator" "advisor" "reviewer" "author" "deputy" "assistant-director" "facilitator" "leader" "bureau-member" "emeritus" ) ;
+    sh:in ( "p-member" "o-member" "observer" "delegate" "national-body" "member" "liaison" "expert" "representative" "voting-member" "chair" "secretary" "convener" "liaison-manager" "president" "vice-president" "vice-chair" "executive-secretary" "treasurer" "rapporteur" "editor" "technical-advisor" "area-director" "secretary-general" "director" "executive-director" "executive-officer" "manager" "coordinator" "advisor" "reviewer" "author" "deputy" "assistant-director" "facilitator" "leader" "bureau-member" "emeritus" "administrative-assistant" "project-officer" "engineer" ) ;
     sh:maxCount 1 ;
     sh:minCount 1 ;
     sh:name "role" ;

@@ -52,6 +52,9 @@ values:
   - leader
   - bureau-member
   - emeritus
+  - administrative-assistant
+  - project-officer
+  - engineer
 bodies:
   3gpp:
     - term: Individual Members
@@ -334,9 +337,17 @@ bodies:
   itu:
     - term: Chair
       shared: chair
+    - term: Chairman
+      shared: chair
     - term: Acting Chair
       shared: chair
+    - term: Co-chair
+      shared: chair
+      note: a co-chair chairs a group with another, as the chairs of the two
+        study groups TSAG merged became the co-chairs of the group it formed
     - term: Vice-Chair
+      shared: vice-chair
+    - term: Vice-Chairman
       shared: vice-chair
     - term: Acting Vice-Chair
       shared: vice-chair
@@ -345,6 +356,20 @@ bodies:
     - term: Associate rapporteur
       shared: rapporteur
       note: an associate rapporteur assists the rapporteur of a question
+    - term: Editor
+      shared: editor
+    - term: Counsellor
+      shared: secretary
+      note: the TSB staff member who supports a study group, which ITU names its
+        Counsellor
+    - term: Advisor
+      shared: advisor
+    - term: Administrative assistant
+      shared: administrative-assistant
+    - term: Project officer
+      shared: project-officer
+    - term: Engineer
+      shared: engineer
   jcgm:
     - term: member organizations
       shared: member

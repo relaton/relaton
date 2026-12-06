@@ -441,8 +441,16 @@ ITU_T_PAGES = "https://www.itu.int/en/ITU-T"
 ITU_R_PAGES = "https://www.itu.int/en/ITU-R"
 ITU_T_PERIODS = { "2025-2028" => 18, "2022-2024" => 17 }.freeze
 
+# A page of ITU, which answers a plain read with a redirect to the page itself:
+# a run follows the redirects and names the page it asked for
 def itu_page(url)
-  Relaton::Org::Parsers::Itu::Page.new(url: url, content: feed_content(url))
+  uri = URI(url)
+  response = Net::HTTP.get_response(uri)
+  while (location = response["location"])
+    uri = URI.join(uri, location)
+    response = Net::HTTP.get_response(uri)
+  end
+  Relaton::Org::Parsers::Itu::Page.new(url: url, content: response.body)
 end
 
 # The study groups a study groups page constitutes for a study period, by the
