@@ -1,0 +1,166 @@
+# Rows of the section 2 tables of relaton/org-units-research that are not units, with the class
+# of the addendum to the rulings (relaton/relaton#661) that says why. Together with kinds.yaml
+# every row of every file is accounted for, except the rows listed in the report of relaton/relaton#685.
+version: 1
+classes:
+  posts-and-officers: Posts and officers, which are org:Post with a holder and a term and not units
+  memberships: Member categories and classes, national bodies, utilizers and ballot pools
+  organizations: The body itself, and the hosts, external, partner, producing, founder and cooperating organizations
+  accreditation-classes: 'Accreditation classes: an accredited standards developer, a test laboratory, an association, a provincial or sector standards body'
+  authorities-and-operators: 'Authorities and operators: an issuing authority, a registry operator, an identifier authority, a requirements, implementation or approval body'
+  functions-and-relations: 'Functions and relations that are not units: an editor function, oversight, a liaison, a charter, a work item, stream governance, a topic, a milestone'
+  not-established: What a file marks as not established
+bodies:
+  3gpp:
+    - term: Work Item
+      class: functions-and-relations
+    - term: Organizational Partners
+      class: organizations
+    - term: Market Representation Partners
+      class: organizations
+  bsi:
+    - term: BSI roles
+      class: posts-and-officers
+  calconnect:
+    - term: Executive Director
+      class: posts-and-officers
+    - term: Liaison relationship
+      class: functions-and-relations
+  cen:
+    - term: CEN/SS nnn
+      class: not-established
+    - term: ASD-STAN
+      class: organizations
+    - term: Liaison Organization
+      class: functions-and-relations
+  cie:
+    - term: National Committee
+      class: memberships
+    - term: Associate National Committee
+      class: memberships
+  csa:
+    - term: CSA Group
+      class: organizations
+    - term: Interest category in the "balanced matrix"
+      class: memberships
+  dsa:
+    - term: Digital Standards Alliance
+      class: organizations
+    - term: SAE Industry Technologies Consortia
+      class: organizations
+    - term: Charter Members
+      class: memberships
+    - term: DSA Members
+      class: memberships
+  elf:
+    - term: Member
+      class: memberships
+  enosema:
+    - term: Founders
+      class: organizations
+  evs:
+    - term: co-ordinator
+      class: posts-and-officers
+  gb:
+    - term: 筹建单位
+      class: functions-and-relations
+    - term: 行业标准发布部门
+      class: accreditation-classes
+    - term: 社会团体
+      class: accreditation-classes
+    - term: 地方标准发布部门
+      class: accreditation-classes
+  ieee:
+    - term: Balloting group
+      class: memberships
+  ietf:
+    - term: IETF
+      class: organizations
+    - term: IANA
+      class: authorities-and-operators
+    - term: RFC Editor Group
+      class: functions-and-relations
+    - term: Independent Stream Editor
+      class: functions-and-relations
+    - term: milestone
+      class: functions-and-relations
+      note: a datatracker event that is not a lifecycle event
+    - term: Standards organization
+      class: organizations
+    - term: ISOC
+      class: organizations
+  jcgm:
+    - term: Chair
+      class: posts-and-officers
+    - term: Executive Secretary
+      class: posts-and-officers
+  jis:
+    - term: 原案作成団体
+      class: organizations
+    - term: 認定産業標準作成機関
+      class: accreditation-classes
+    - term: 国内委員会
+      class: memberships
+  m3aawg:
+    - term: Executive Director
+      class: posts-and-officers
+    - term: Focus area
+      class: functions-and-relations
+  mbxif:
+    - term: User Group
+      class: authorities-and-operators
+    - term: Implementor Group
+      class: authorities-and-operators
+    - term: Hosting Organization
+      class: organizations
+    - term: Facilitator
+      class: posts-and-officers
+  nist:
+    - term: NIST
+      class: organizations
+  ogc:
+    - term: Sub-group chair posts
+      class: posts-and-officers
+  oiml:
+    - term: CIML Presidency
+      class: posts-and-officers
+    - term: OIML Issuing Authority
+      class: authorities-and-operators
+    - term: OIML Utilizer / Associate
+      class: memberships
+    - term: OIML Test Laboratory
+      class: accreditation-classes
+  pdfa:
+    - term: US TAG Working Groups
+      class: memberships
+    - term: Community chair
+      class: posts-and-officers
+  plateau:
+    - term: 国土交通省
+      class: organizations
+    - term: 公共ユーザー / 民間ユーザー / ソリューション
+      class: memberships
+    - term: 整備主体
+      class: organizations
+    - term: （協力）内閣府 地方創生推進事務局
+      class: organizations
+  ribose:
+    - term: Ribose Group Inc.
+      class: organizations
+    - term: External bodies Ribose contributes to
+      class: organizations
+    - term: CVE Numbering Authority
+      class: authorities-and-operators
+  swf:
+    - term: Balloting group
+      class: memberships
+    - term: Standards board
+      class: authorities-and-operators
+  un:
+    - term: Geneva UN Charter Centres of Excellence
+      class: organizations
+    - term: Preparatory Committee
+      class: functions-and-relations
+  wmo:
+    - term: Officers
+      class: posts-and-officers

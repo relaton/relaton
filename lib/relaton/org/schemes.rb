@@ -6,8 +6,10 @@ module Relaton
   module Org
     # The vocabularies of the unit record as versioned schemes. Each YAML file
     # under schemes/ is one scheme: a version, its shared values, and per body
-    # its own terms mapped to a shared value. The files are read once. A body,
-    # a term or a shared value is added by adding data, never by changing code.
+    # its own terms mapped to a shared value (exclusions.yaml: the rows that are
+    # not units, mapped to the class that says why). The files are read once. A
+    # body, a term or a shared value is added by adding data, never by changing
+    # code.
     #
     #   Relaton::Org::Schemes.resolve(:kinds, "cie",
     #                                 "Joint Technical Committee")
@@ -58,13 +60,15 @@ module Relaton
         end
 
         #
-        # The shared values of a scheme: the concepts of kinds, the values of
-        # every other vocabulary
+        # The shared values of a scheme: the concepts of kinds, the classes of
+        # the exclusions, the values of every other vocabulary
         #
         # @param scheme [Symbol]
         # @return [Array<String>]
         def shared(scheme)
           doc = data.fetch(scheme)
+          return doc["classes"].keys if doc.key?("classes")
+
           doc.key?("concepts") ? doc["concepts"].keys : list(doc["values"])
         end
 
@@ -75,7 +79,8 @@ module Relaton
         # @param value [String]
         # @return [String, nil]
         def definition(scheme, value)
-          values = data.fetch(scheme)["values"]
+          doc = data.fetch(scheme)
+          values = doc["values"] || doc["classes"]
           values.is_a?(Hash) ? values[value] : nil
         end
 
@@ -163,6 +168,44 @@ module Relaton
           data.fetch(:identifier_schemes).fetch("bodies").fetch(body.to_s)
         end
 
+        #
+        # The classes of rows that are not units, each with the reason it gives
+        #
+        # @return [Hash{String => String}]
+        def exclusion_classes
+          data.fetch(:exclusions)["classes"]
+        end
+
+        #
+        # The rows of a body that are not units, each with its class
+        #
+        # @param body [String]
+        # @return [Array<Hash>]
+        def exclusions(body)
+          data.fetch(:exclusions)["bodies"].fetch(body.to_s, [])
+        end
+
+        #
+        # The class a body's row is excluded under; nil when the row is not
+        # excluded
+        #
+        # @param body [String]
+        # @param term [String]
+        # @return [String, nil]
+        def exclusion(body, term)
+          exclusions_index.dig(body.to_s, term.to_s.downcase)
+        end
+
+        #
+        # Whether a body's row is a row that is not a unit
+        #
+        # @param body [String]
+        # @param term [String]
+        # @return [Boolean]
+        def excluded?(body, term)
+          !exclusion(body, term).nil?
+        end
+
         private
 
         def data
@@ -196,19 +239,27 @@ module Relaton
 
         def index(scheme)
           @index ||= {}
-          bodies = data.fetch(scheme)["bodies"]
-          @index[scheme] ||= bodies.transform_values do |entries|
+          @index[scheme] ||= build_index(data.fetch(scheme)["bodies"], "shared")
+        end
+
+        def exclusions_index
+          @exclusions_index ||= build_index(data.fetch(:exclusions)["bodies"],
+                                            "class")
+        end
+
+        def build_index(bodies, key)
+          bodies.transform_values do |entries|
             entries.each_with_object({}) do |entry, terms|
-              index_entry(entry, terms)
+              index_entry(entry, terms, key)
             end
           end
         end
 
-        def index_entry(entry, terms)
+        def index_entry(entry, terms, key)
           return unless entry["term"]
 
           terms_of(entry).each do |term|
-            terms[term.downcase] ||= entry["shared"]
+            terms[term.downcase] ||= entry[key]
           end
         end
 

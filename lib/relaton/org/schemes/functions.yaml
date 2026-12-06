@@ -1,13 +1,17 @@
 # Document functions: what a unit did for a document. The shared values are the ones the
-# scheme adds (SCHEME.md section 4) beside the contributor roles the bibliographic item
-# already carries (Relaton::Bib::Contributor::Role). Per body, its own term for a function,
-# as its file records it (section 5 and section 8 of each file).
-version: 1
+# scheme adds (SCHEME.md section 4, the addendum to the rulings of relaton/relaton#661)
+# beside the contributor roles the bibliographic item already carries
+# (Relaton::Bib::Contributor::Role). Per body, its own term for a function, as its file
+# records it (section 5 and section 8 of each file).
+version: 2
 values:
   author: the body that adopted the document
-  prime: prime responsibility for the specification (3GPP)
+  responsible: the committee or working group responsible for the document (the 3GPP prime
+    working group; the responsible committee of CEN, CSA, OGC and BSI; the ITU lead study group)
   other: shared responsibility for the specification (3GPP)
   former: former responsibility for the specification (3GPP)
+  drafter: the unit that drafts the text
+  approver: the body whose deliberation or vote approves the document
   secretariat: the member that holds the secretariat
   proposer: 提出单位, the proposer of a committee (SAC)
   authority: 业务指导单位, the authority in charge of a committee (SAC)
@@ -16,6 +20,7 @@ values:
   mirror-of: the international body a committee mirrors (BSI)
   rapporteur: a person who leads a question or a work item
   editor: a person who edits the text
+  sponsor: the society or committee that sponsors a standard (IEEE)
   performer: contributor role
   publisher: contributor role
   adapter: contributor role
@@ -29,7 +34,7 @@ values:
 bodies:
   3gpp:
     - term: WG prime
-      shared: prime
+      shared: responsible
     - term: WG other
       shared: other
     - term: former WG
@@ -46,11 +51,24 @@ bodies:
     - term: publisher
       shared: publisher
   bsi:
+    - term: responsible-committee
+      shared: responsible
     - term: mirror committee
       shared: mirror-of
   cen:
+    - term: responsible-tc
+      shared: responsible
+    - term: drafted-by
+      shared: drafter
     - term: secretariat
       shared: secretariat
+  csa:
+    - term: developed-under
+      shared: responsible
+    - term: drafted-by
+      shared: drafter
+    - term: approved-by
+      shared: approver
   enosema:
     - term: author
       shared: author
@@ -70,11 +88,16 @@ bodies:
       shared: authority
     - term: 发布部门
       shared: issuer
+    - term: 起草单位
+      shared: drafter
     - term: publisher
       shared: publisher
   iec:
     - term: secretariat
       shared: secretariat
+  ieee:
+    - term: Sponsor
+      shared: sponsor
   ietf:
     - term: editor
       shared: editor
@@ -88,6 +111,8 @@ bodies:
     - term: Publisher
       shared: publisher
   itu:
+    - term: Lead study group
+      shared: responsible
     - term: Rapporteur
       shared: rapporteur
     - term: Editors
@@ -96,8 +121,13 @@ bodies:
     - term: author
       shared: author
   jis:
+    - term: 調査審議 (deliberation)
+      shared: approver
     - term: 原案作成団体
       shared: drafting-organization
+  ogc:
+    - term: edited-by
+      shared: responsible
   oiml:
     - term: author
       shared: author

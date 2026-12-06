@@ -1,6 +1,7 @@
 # Liaison types: the shared values the design names (ISO categories A to D, IETF liaison,
-# organizational liaison) and, per body, its own term as its file records it.
-version: 1
+# organizational liaison) and the three the addendum to the rulings of relaton/relaton#661
+# adds (committee, organizational, joint), and per body its own term as its file records it.
+version: 2
 values:
   iso-a: ISO category A liaison
   iso-b: ISO category B liaison
@@ -8,10 +9,22 @@ values:
   iso-d: ISO category D liaison
   ietf-liaison: IETF liaison
   organizational-liaison: organizational liaison
+  committee: an ISO committee liaison
+  organizational: an ISO organization liaison
+  joint: a joint committee of several bodies, and the liaison forms of CalConnect
 bodies:
+  bipm:
+    - term: joint liaison
+      shared: joint
   calconnect:
     - term: Category A Liaison
       shared: iso-a
+    - term: formal liaison
+      shared: joint
+    - term: informal partnership
+      shared: joint
+    - term: reciprocal membership agreement
+      shared: joint
   iec:
     - term: category A
       shared: iso-a
@@ -22,6 +35,17 @@ bodies:
   ietf:
     - term: liaison
       shared: ietf-liaison
+  iho:
+    - term: joint
+      shared: joint
+  jcgm:
+    - term: joint committee
+      shared: joint
+  iso:
+    - term: committeeLiaisons
+      shared: committee
+    - term: organizationLiaisons
+      shared: organizational
   oiml:
     - term: Liaison Organizations
       shared: organizational-liaison
