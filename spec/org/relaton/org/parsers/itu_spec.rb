@@ -82,13 +82,8 @@ describe Relaton::Org::Parsers::Itu do
                      content: read_fixture(file))
   end
 
-  # The record of a unit, by the last segment of its register URI
-  def unit_of(records, slug)
-    records.find { |unit| unit.id.end_with?("/#{slug}") }
-  end
-
-  # What a record states of a status, its period and the date it holds from
-  def statuses_of(unit)
+  # What a record states of a status and the period that states it
+  def assignments_of(unit)
     unit.status.map { |assignment| [assignment.status, assignment.period] }
   end
 
@@ -132,18 +127,18 @@ describe Relaton::Org::Parsers::Itu do
 
   it "carries each acronym whole as the page spells it, with the scheme the " \
      "register holds for its kind" do
-    expect(unit_of(units, "wp1-15").identifiers.map do |identifier|
+    expect(unit_of(units, "WP1/15").identifiers.map do |identifier|
       [identifier.scheme, identifier.notation]
     end).to eq([["itu-t-wp", "WP1/15"]])
-    expect(unit_of(units, "q2-15").identifiers.map(&:scheme)).to eq(["itu-t-q"])
-    expect(unit_of(units, "fg-aienergy").identifiers.map(&:scheme))
+    expect(unit_of(units, "Q2/15").identifiers.map(&:scheme)).to eq(["itu-t-q"])
+    expect(unit_of(units, "FG-AIEnergy").identifiers.map(&:scheme))
       .to eq(["itu-fg"])
-    expect(unit_of(units, "tsag").identifiers.map(&:scheme)).to eq([nil])
+    expect(unit_of(units, "TSAG").identifiers.map(&:scheme)).to eq([nil])
   end
 
   it "dates every assignment of a study period by the years of the period " \
      "and names the period in the body's own words" do
-    assignment = unit_of(units, "wp1-15").status.find do |stated|
+    assignment = unit_of(units, "WP1/15").status.find do |stated|
       stated.period == "2022-2024"
     end
     expect([assignment.status, assignment.period, assignment.certainty])
@@ -155,9 +150,9 @@ describe Relaton::Org::Parsers::Itu do
 
   it "states one assignment per period a structure states a unit in, in the " \
      "order they happened" do
-    expect(statuses_of(unit_of(units, "wp1-15")))
+    expect(assignments_of(unit_of(units, "WP1/15")))
       .to eq([%w[active 2022-2024], %w[active 2025-2028]])
-    expect(unit_of(units, "wp1-15").names.map do |name|
+    expect(unit_of(units, "WP1/15").names.map do |name|
       [name.valid.from, name.text]
     end).to eq(
       [["2022", "Transport aspects of access, home and smart grid networks"],
@@ -167,14 +162,14 @@ describe Relaton::Org::Parsers::Itu do
 
   it "states a working party's parent as its study group, and a question's " \
      "as the working party the structure lists it under" do
-    expect(unit_of(units, "wp1-15").parents.map { |parent| parent.unit&.ref })
+    expect(unit_of(units, "WP1/15").parents.map { |parent| parent.unit&.ref })
       .to eq(["https://relaton.org/units/itu-t/sg15"])
-    expect(unit_of(units, "q2-15").parents.map { |parent| parent.unit&.ref })
+    expect(unit_of(units, "Q2/15").parents.map { |parent| parent.unit&.ref })
       .to eq(["https://relaton.org/units/itu-t/wp1-15"])
   end
 
   it "states a study group's parent as its sector, held as an organization" do
-    parent = unit_of(units, "sg21").parents.first
+    parent = unit_of(units, "SG21").parents.first
     expect(parent.unit).to be_nil
     expect([parent.organization.ref, parent.organization.abbreviation])
       .to eq(["https://relaton.org/orgs/itu-t", "ITU-T"])
@@ -183,7 +178,7 @@ describe Relaton::Org::Parsers::Itu do
   it "states the merger of the study groups WTSA-24 consolidated, decided by " \
      "the assembly and with both predecessors, and dates it not because the " \
      "page dates it not" do
-    event = unit_of(units, "sg21").events.first
+    event = unit_of(units, "SG21").events.first
     expect(event.type).to eq("merger")
     expect(event.date).to be_nil
     expect(event.decided_by.abbreviation).to eq("WTSA-24")
@@ -197,8 +192,8 @@ describe Relaton::Org::Parsers::Itu do
   it "keeps a predecessor of a merger as a record of its own, terminated by " \
      "the list and replaced by the merger, with the event that names its " \
      "successor" do
-    merged = unit_of(units, "sg9")
-    expect(statuses_of(merged))
+    merged = unit_of(units, "SG9")
+    expect(assignments_of(merged))
       .to eq([%w[active 2022-2024], %w[concluded 2025-2028], ["replaced", nil]])
     expect(merged.status.last.certainty).to eq("stated")
     expect(merged.events.map(&:type)).to eq(["merger"])
@@ -207,7 +202,7 @@ describe Relaton::Org::Parsers::Itu do
   end
 
   it "dates the merger TSAG agreed to by the year its history page states" do
-    event = unit_of(units, "sg17").events.first
+    event = unit_of(units, "SG17").events.first
     expect([event.type, event.date, event.decided_by.abbreviation])
       .to eq(["merger", "2001", "TSAG"])
     expect(event.predecessors.map(&:ref)).to eq(
@@ -217,8 +212,8 @@ describe Relaton::Org::Parsers::Itu do
 
   it "states the change of state of a study group the terminated lists name, " \
      "which the pages date not" do
-    terminated = unit_of(units, "sg4")
-    expect(statuses_of(terminated))
+    terminated = unit_of(units, "Study Group 4")
+    expect(assignments_of(terminated))
       .to eq([%w[concluded 2022-2024], %w[concluded 2025-2028]])
     expect(terminated.status.map(&:valid)).to all(be_nil)
     expect(terminated.events.map { |event| [event.type, event.date] })
@@ -227,11 +222,11 @@ describe Relaton::Org::Parsers::Itu do
 
   it "holds the posts the management list states, with the shared role of " \
      "the title it prints and the period it states them for" do
-    chair = unit_of(units, "sg15").posts.first
+    chair = unit_of(units, "SG15").posts.first
     expect([chair.role, chair.holder.name, chair.period])
       .to eq(["chair", "Glenn PARSONS", "2025-2028"])
     expect([chair.term.from, chair.term.to]).to eq(%w[2025 2028])
-    expect(unit_of(units, "sg15").posts.map(&:role))
+    expect(unit_of(units, "SG15").posts.map(&:role))
       .to eq(%w[chair vice-chair vice-chair])
   end
 
@@ -239,11 +234,11 @@ describe Relaton::Org::Parsers::Itu do
     snapshot = parser::Snapshot.new(pages, at: ITU_AT, sector: "itu-t")
     expect(snapshot.set_aside)
       .to eq(["Regional groups", "SG15RG-AFR", "sg15 Advisor"])
-    expect(unit_of(units, "sg15").posts.length).to eq(3)
+    expect(unit_of(units, "SG15").posts.length).to eq(3)
   end
 
   it "holds the scope the mandate page states, for the period it names" do
-    scope = unit_of(units, "sg15").scope.first
+    scope = unit_of(units, "SG15").scope.first
     expect(scope.text).to start_with("ITU T Study Group 15 is responsible in")
     expect([scope.period, scope.language]).to eq(["2025-2028", "en"])
     expect([scope.valid.from, scope.valid.to]).to eq(%w[2025 2028])
@@ -251,7 +246,7 @@ describe Relaton::Org::Parsers::Itu do
 
   it "states the months a focus group page states, at the precision it " \
      "states them" do
-    in_operation = unit_of(units, "fg-aienergy")
+    in_operation = unit_of(units, "FG-AIEnergy")
     expect(in_operation.status.map { |a| [a.status, a.period, a.valid.from] })
       .to eq([["active", nil, "2026-10"]])
     expect(in_operation.events.map { |e| [e.type, e.date] })
@@ -259,7 +254,7 @@ describe Relaton::Org::Parsers::Itu do
     expect(in_operation.parents.map { |parent| parent.unit&.ref })
       .to eq(["https://relaton.org/units/itu-t/sg5"])
 
-    completed = unit_of(units, "fg-tbfxg")
+    completed = unit_of(units, "FG-TBFxG")
     expect(completed.status.map { |a| [a.status, a.valid.from] })
       .to eq([["concluded", "2024-04"]])
     expect(completed.events.map { |e| [e.type, e.date] })
@@ -268,16 +263,16 @@ describe Relaton::Org::Parsers::Itu do
 
   it "states a group related to the sector as active with the certainty of " \
      "an inference, because the page states no status of it" do
-    tsag = unit_of(units, "tsag")
-    expect(statuses_of(tsag)).to eq([%w[active 2022-2024],
-                                     %w[active 2025-2028]])
+    tsag = unit_of(units, "TSAG")
+    expect(assignments_of(tsag))
+      .to eq([%w[active 2022-2024], %w[active 2025-2028]])
     expect(tsag.status.map(&:certainty)).to all(eq("inferred"))
     expect(tsag.status.last.valid.from).to eq("2025")
   end
 
   it "reads the facts of every record from the page that states them, named " \
      "with its address, the time of the fetch and the digest of what it held" do
-    source = unit_of(units, "wp1-15").sources.first
+    source = unit_of(units, "WP1/15").sources.first
     expect(source.page).to start_with("#{ITU_LISTS}/sgstructure.aspx?Group=15")
     expect(source.at).to eq(ITU_AT)
     expect(source.sha256).to eq(
@@ -294,7 +289,7 @@ describe Relaton::Org::Parsers::Itu do
 
   it "reports a kind no vocabulary holds, and carries it as the page states " \
      "it" do
-    committee = unit_of(radio_units, "sc")
+    committee = unit_of(radio_units, "SC")
     expect(committee.kind.concept)
       .to eq("Special Committee on Regulatory/Procedural Matters")
     expect(committee.diagnostics.map(&:to_s)).to eq(
@@ -314,20 +309,20 @@ describe Relaton::Org::Parsers::Itu do
   it "reads the ITU-R register from the pages of the sector, and dates its " \
      "assignments by the study period its page states" do
     expect(radio_units.map(&:id)).to all(start_with("https://relaton.org/units/itu-r/"))
-    expect(unit_of(radio_units, "sg5").status.map do |a|
+    expect(unit_of(radio_units, "SG 5").status.map do |a|
       [a.status, a.period, a.valid.from, a.valid.to]
     end).to eq([["active", "2023-2027", "2023", "2027"]])
-    parents = unit_of(radio_units, "wp-5d").parents
+    parents = unit_of(radio_units, "WP 5D").parents
     expect(parents.map { |parent| parent.unit&.ref })
       .to eq(["https://relaton.org/units/itu-r/sg5"])
-    expect(unit_of(radio_units, "wp-5d").identifiers.map do |identifier|
+    expect(unit_of(radio_units, "WP 5D").identifiers.map do |identifier|
       [identifier.scheme, identifier.notation]
     end).to eq([["itu-r-wp", "WP 5D"]])
   end
 
   it "states a joint task group as one record with every study group its " \
      "notation names as a parent" do
-    joint = unit_of(radio_units, "jtg-1-6-8-9")
+    joint = unit_of(radio_units, "JTG 1-6-8-9")
     expect(joint.parents.map { |parent| parent.unit&.ref }).to eq(
       %w[sg1 sg6 sg8 sg9].map do |slug|
         "https://relaton.org/units/itu-r/#{slug}"
@@ -342,19 +337,20 @@ describe Relaton::Org::Parsers::Itu do
 
   it "states a task group's parent as the study group its module is named " \
      "after, and a disbanded study group's as the sector" do
-    task = unit_of(radio_units, "tg-1-5").parents
+    task = unit_of(radio_units, "TG 1/5").parents
     expect(task.map { |parent| parent.unit&.ref })
       .to eq(["https://relaton.org/units/itu-r/sg1"])
-    group = unit_of(radio_units, "sg8").parents
+    group = unit_of(radio_units, "SG 8").parents
     expect(group.map { |parent| parent.organization&.ref })
       .to eq(["https://relaton.org/orgs/itu-r"])
   end
 
   it "concludes every group the Disbanded Groups page names, which it dates " \
      "not, with no period and no validity" do
-    %w[tg-1-5 tg-1-6 tg-1-7 tg-1-8 tg-1-9 tg-6-1 tg-6-9 jtg-1-6-8-9 wp-6b wp-6e
-       wp-6j wp-6m wp-6p wp-6q wp-6s sc sg2 sg8].each do |slug|
-      expect(unit_of(radio_units, slug).status.map do |assignment|
+    %w[TG\ 1/5 TG\ 1/6 TG\ 1/7 TG\ 1/8 TG\ 1/9 TG\ 6/1 TG\ 6/9
+       JTG\ 1-6-8-9 WP\ 6B WP\ 6E WP\ 6J WP\ 6M WP\ 6P WP\ 6Q WP\ 6S SC
+       SG\ 2 SG\ 8].each do |notation|
+      expect(unit_of(radio_units, notation).status.map do |assignment|
         [assignment.status, assignment.period, assignment.valid,
          assignment.certainty]
       end).to eq([["concluded", nil, nil, "stated"]])
@@ -378,7 +374,7 @@ describe Relaton::Org::Parsers::Itu do
 
     it "concludes a unit the snapshot no longer states, with the certainty " \
        "of the inference and the date of the snapshot" do
-      concluded = unit_of(snapshot, "q1-15")
+      concluded = unit_of(snapshot, "Q1/15")
       event = concluded.events.last
       expect(event.type).to eq("conclusion")
       expect([event.date, event.certainty]).to eq([ITU_AT, "inferred"])
@@ -396,16 +392,16 @@ describe Relaton::Org::Parsers::Itu do
 
     it "keeps the assignments of the periods the snapshot did not read again " \
        "and adds the ones it states" do
-      expect(statuses_of(unit_of(snapshot, "sg15")))
+      expect(assignments_of(unit_of(snapshot, "SG15")))
         .to eq([%w[active 2022-2024], %w[active 2025-2028]])
-      expect(unit_of(snapshot, "sg15").sources.map(&:at)).to all(eq(ITU_AT))
+      expect(unit_of(snapshot, "SG15").sources.map(&:at)).to all(eq(ITU_AT))
     end
 
     it "states the event of a status the snapshot states differently" do
-      merged = unit_of(snapshot, "sg9")
+      merged = unit_of(snapshot, "Study Group 9")
       expect(merged.events.map(&:type)).to eq(%w[merger state-change])
       expect(merged.events.last.date).to eq(ITU_AT)
-      expect(statuses_of(merged).last).to eq(["replaced", nil])
+      expect(assignments_of(merged).last).to eq(["replaced", nil])
     end
 
     it "concludes a unit once, across the snapshots that keep missing it" do
@@ -413,7 +409,7 @@ describe Relaton::Org::Parsers::Itu do
         { index: [indexes.last], structures: [structures.last] },
         at: "2026-12-06", sector: "itu-t", previous: snapshot,
       )
-      concluded = unit_of(again, "q1-15")
+      concluded = unit_of(again, "Q1/15")
       expect(concluded.events.map(&:type)).to eq(["conclusion"])
       expect(concluded.sources.map(&:at)).to eq([ITU_EARLIER])
     end
