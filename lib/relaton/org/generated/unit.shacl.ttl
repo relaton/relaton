@@ -251,7 +251,7 @@ shape:LifecycleEvent_successors
 shape:LifecycleEvent_type
     rdf:type sh:PropertyShape ;
     sh:datatype xsd:string ;
-    sh:in ( "formation" "charter" "activation" "suspension" "dormancy" "resumption" "renaming" "reparenting" "merger" "split" "transfer-of-work" "conclusion" "abandonment" "replacement" "state-change" ) ;
+    sh:in ( "formation" "charter" "activation" "suspension" "dormancy" "resumption" "continuation" "renaming" "reparenting" "merger" "split" "transfer-of-work" "conclusion" "abandonment" "replacement" "state-change" ) ;
     sh:maxCount 1 ;
     sh:minCount 1 ;
     sh:name "type" ;

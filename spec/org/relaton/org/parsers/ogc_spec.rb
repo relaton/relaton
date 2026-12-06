@@ -237,7 +237,7 @@ describe Relaton::Org::Parsers::Ogc do
        "the Technical Committee decided, with the decision it gives" do
       vote = featapi.events.last
       expect([vote.type, vote.date, vote.certainty, vote.actor])
-        .to eq(["continuation vote", "2025-09-24", "stated", nil])
+        .to eq(["continuation", "2025-09-24", "stated", nil])
       expect(vote.decided_by.to_yaml).to eq(
         "---\nref: https://relaton.org/orgs/ogc/tc\nname: Technical " \
         "Committee\nabbreviation: TC\n",
@@ -265,14 +265,15 @@ describe Relaton::Org::Parsers::Ogc do
       expect(cdb.events.length).to eq(1)
     end
 
-    it "reports the vote to continue a subgroup, because the event types " \
-       "scheme holds no type for it" do
-      expect(featapi.diagnostics.map(&:to_s)).to eq(
-        ["#{featapi.id} events[1]: \"continuation vote\" is not a shared " \
-         "value of event_types v2"],
-      )
-      expect(stated.flat_map(&:diagnostics).length).to eq(1)
-      expect([citygml.diagnostics, cdb.diagnostics]).to all(be_empty)
+    it "resolves the vote to continue a subgroup through the event types " \
+       "scheme, so a record that states it reports nothing" do
+      vote = JSON.parse(feed(OGC_SWGS_STATED)).find do |row|
+        row["slug"] == "features-api-swg-featapi-swg"
+      end["ogc"]["events"].last
+      expect(vote["type"]).to eq("continuation vote")
+      expect(Relaton::Org::Schemes.resolve(:event_types, "ogc", vote["type"]))
+        .to eq("continuation")
+      expect(stated.flat_map(&:diagnostics)).to be_empty
     end
 
     it "holds the roster as memberships of the role the procedures name, " \
@@ -369,7 +370,7 @@ describe Relaton::Org::Parsers::Ogc do
 
     it "adds the event a reading states that the register did not hold" do
       featapi = unit_of(snapshot, "features-api-swg-featapi-swg")
-      expect(featapi.events.map(&:type)).to eq(["charter", "continuation vote"])
+      expect(featapi.events.map(&:type)).to eq(%w[charter continuation])
       expect(statuses_of(featapi)).to eq(["active"])
     end
 
@@ -381,8 +382,8 @@ describe Relaton::Org::Parsers::Ogc do
         .to eq([OGC_FETCHED_EARLIER, OGC_FETCHED_EARLIER, OGC_FETCHED_AT])
     end
 
-    it "reports the one finding of the reading and no other" do
-      expect(snapshot.flat_map(&:diagnostics).length).to eq(1)
+    it "reports nothing on any record of the two snapshots" do
+      expect(snapshot.flat_map(&:diagnostics)).to be_empty
     end
   end
 

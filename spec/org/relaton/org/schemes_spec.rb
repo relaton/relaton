@@ -335,9 +335,9 @@ describe Relaton::Org::Schemes do
 
     it "maps the event types the bodies name" do
       expect(schemes.shared(:event_types)).to eq(
-        %w[formation charter activation suspension dormancy resumption renaming
-           reparenting merger split transfer-of-work conclusion abandonment
-           replacement state-change],
+        %w[formation charter activation suspension dormancy resumption
+           continuation renaming reparenting merger split transfer-of-work
+           conclusion abandonment replacement state-change],
       )
       expect(schemes.resolve(:event_types, "iec", "transfer of documents"))
         .to eq("transfer-of-work")
