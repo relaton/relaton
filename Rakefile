@@ -291,6 +291,7 @@ task "org:parse:iec", %i[url previous out] do |_t, args|
   written = parser.write(units, args[:out]).length
   puts "Read #{JSON.parse(content).length} rows, wrote #{written} unit " \
        "records to #{args[:out]}"
+end
 
 # A page of an Oracle APEX application, read in the session a cookie names, and
 # the session the response set: the pages a page links to carry a checksum of
