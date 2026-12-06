@@ -14,6 +14,10 @@ module Relaton
           end
 
           def render
+            # an edition given in words stands as given ("Enterprise
+            # edition"); a numbered build reads as a version ("4.2.0")
+            return raw if raw.match?(/\A[[:alpha:]]/)
+
             return "#{@i18n.label('version')} #{raw}" unless word_edition?
 
             # The exact worded forms first ("first edition", "第1版"),
@@ -61,7 +65,8 @@ module Relaton
           # designation's year as the edition.
           def word_edition?
             number.positive? &&
-              %w[monograph component_part serial_part report standard]
+              %w[monograph component_part serial_part report standard
+                 cartographic audiovisual graphic music archival]
                 .include?(item_kind)
           end
 

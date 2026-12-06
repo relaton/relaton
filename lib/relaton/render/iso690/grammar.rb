@@ -373,7 +373,7 @@ module Relaton
             ["Standard identifiers of creators' public identities", "7.2", OPTIONAL, nil],
             ["Title of the item", "7.3", REQUIRED, :title],
             ["Subsidiary titles", "7.3", OPTIONAL, nil],
-            ["Resource type", "8.16", REQUIRED, nil],
+            ["Resource type", "7.5", REQUIRED, :medium],
             ["Subsidiary creator", "7.2", OPTIONAL, nil],
             ["Date of creation", "7.7", CONDITIONAL, :date],
             ["Service or host archive", "8.16", CONDITIONAL, :component_part],

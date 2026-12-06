@@ -20,7 +20,7 @@ RSpec.describe Relaton::Render::Iso690::Grammar do
 
   it "classifies every wire type the engine maps into a grammar kind" do
     kinds = Relaton::Render::Iso690::Kinds::TO_KIND.values.uniq
-    # online stands for the types whose kinds land with #658
+    # online is the generic electronic resource, no table of its own
     expect(kinds - described_class.kinds - %w[online]).to be_empty
   end
 
@@ -102,9 +102,6 @@ RSpec.describe Relaton::Render::Iso690::Grammar do
   it "carries every required element in the default pack's templates" do
     style = Relaton::Render::Iso690::Style.load("author-date")
     described_class.kinds.each do |kind|
-      next if %w[program cartographic audiovisual graphic music archival
-                 dataset social unpublished].include?(kind)
-
       template = style.template_for(kind)
       used = template_slots(template)
       required = described_class.required_slots(kind).map { |slot| norm(slot) }

@@ -163,24 +163,26 @@ module Relaton
           end
 
           # The declared creator fallback for items with no personal
-          # creators: the publishers' abbreviation or full name — all
-          # publishers cite, joined per the style's list style ("ISO and
-          # IEC")
+          # creators: the publishers' abbreviation or full name — a
+          # publisher named as creator is a creator, in the organisation
+          # form the name form gives it (capitals, acronym in parentheses)
           def fallback_name
             orgs = contributors("publisher")
-            name = case name_form.creator_fallback
+            name = case declared_creator_fallback
                    when "publisher_abbrev"
-                     orgs.map do |c|
-                       localized(c.organization&.abbreviation)
-                     end
+                     orgs.map { |c| localized(c.organization&.abbreviation) }
                    when "publisher_name"
-                     orgs.map do |c|
-                       localized(Array(c.organization&.name).first)
-                     end
+                     orgs.map { |c| org_name(c) }
                    else
                      []
                    end
             join_names(name.reject(&:empty?))
+          end
+
+          # The kind's own declaration, else the scheme's name form
+          def declared_creator_fallback
+            @style.type_template_for(item_kind)&.creator_fallback ||
+              name_form.creator_fallback
           end
 
           def names
