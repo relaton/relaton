@@ -7,6 +7,7 @@ module Relaton
     # what the feed does not state as a fact the register infers, with the
     # certainty that inference has.
     module Parsers
+      autoload :Cen, "relaton/org/parsers/cen"
       autoload :Iso, "relaton/org/parsers/iso"
       autoload :Ietf, "relaton/org/parsers/ietf"
       autoload :Iec, "relaton/org/parsers/iec"

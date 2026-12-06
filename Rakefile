@@ -291,6 +291,65 @@ task "org:parse:iec", %i[url previous out] do |_t, args|
   written = parser.write(units, args[:out]).length
   puts "Read #{JSON.parse(content).length} rows, wrote #{written} unit " \
        "records to #{args[:out]}"
+
+# A page of an Oracle APEX application, read in the session a cookie names, and
+# the session the response set: the pages a page links to carry a checksum of
+# the session their links were minted in, so a run reads them in one session
+def apex_page(url, cookie = nil)
+  uri = URI(url)
+  request = Net::HTTP::Get.new(uri)
+  request["Cookie"] = cookie if cookie
+  response = Net::HTTP.start(uri.host, uri.port, use_ssl: true) do |http|
+    http.request(request)
+  end
+  [response.body, response["set-cookie"] || cookie]
+end
+
+# The addresses a page states by the links that name the items given, as the
+# page's own address resolves them: an APEX link carries a checksum of its
+# session, so it is followed as the page states it and never built
+def apex_links(page, url, items)
+  Moxml.new.parse_html(page).xpath("//a[@href]").filter_map do |link|
+    href = link["href"]
+    next unless items.all? { |item| href.include?(item) }
+
+    URI.join(url, href).to_s
+  end.uniq
+end
+
+desc "Parse the CEN and CENELEC APEX register of technical bodies into unit " \
+     "records: org:parse:cen[url,previous,out] takes the register (the " \
+     "published one by default, or a file that holds its active view), the " \
+     "directory of the previous snapshot's records and the directory to " \
+     "write one YAML file per unit into. The disbanded view is read by the " \
+     "link the register states, in the session the register minted it in, " \
+     "so a file states none of it. The scope and the secretariat of a body " \
+     "and the bodies under it are stated per body, so a run reads none"
+task "org:parse:cen", %i[url previous out] do |_t, args|
+  require "relaton/org"
+  require "moxml"
+  require "net/http"
+  abort "org:parse:cen needs a directory to write into" unless args[:out]
+
+  parser = Relaton::Org::Parsers::Cen
+  source = args[:url] || parser::FEED_URL
+  register, cookie = if URI(source).scheme
+                       apex_page(source)
+                     else
+                       [feed_content(source), nil]
+                     end
+  link = cookie &&
+    apex_links(register, source, %w[FSP_DISB,FSP_LANG_ID:YES]).first
+  disbanded = link && apex_page(link, cookie).first
+  previous = args[:previous] ? records_in(args[:previous]) : []
+  units = parser.parse(register,
+                       at: Time.now.utc.iso8601,
+                       disbanded: disbanded,
+                       previous: previous)
+  views = disbanded ? " and its disbanded view" : ""
+  puts "Read #{units.length} bodies of the register#{views}, wrote " \
+       "#{parser.write(units, args[:out]).length} unit records to " \
+       "#{args[:out]}"
 end
 
 # The artifacts generated from the unit record and its table of alignments
