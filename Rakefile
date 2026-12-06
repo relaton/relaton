@@ -554,6 +554,30 @@ namespace :org do
   end
 end
 
+# The directory a register holds one YAML file per unit in, which is what
+# every org:parse:<body> task writes and what org:index reads
+desc "Load a directory of unit records into the index and report its " \
+     "counts: org:index[dir] prints the records and the units by body, " \
+     "kind and status, and the units resolved across registers"
+task "org:index", %i[dir] do |_t, args|
+  require "relaton/org"
+  unless args[:dir]
+    abort "org:index needs the directory of unit records to load"
+  end
+
+  index = Relaton::Org::Index.load(args[:dir])
+  result = Relaton::Org::Query.new(index).list
+  puts "Loaded #{index.records.length} records into " \
+       "#{index.groups.length} units from #{args[:dir]}"
+  puts "Units resolved across registers: #{index.cross_register_units}"
+  result.facets.each do |name, facet|
+    puts "By #{name}:"
+    facet.sort_by { |value, count| [-count, value] }.each do |value, count|
+      puts "  #{value}: #{count}"
+    end
+  end
+end
+
 desc "Run every flavor's spec suite in parallel " \
      "(JOBS=N sets workers, JOBS=1 = sequential; VERBOSE=1 dumps each suite)"
 task :spec do
