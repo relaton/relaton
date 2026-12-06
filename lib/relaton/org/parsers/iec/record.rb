@@ -23,6 +23,7 @@ module Relaton
             "TC" => "Technical committee",
             "SC" => "Subcommittee",
             "PC" => "Project committee",
+            "JPC" => "Joint Project Committee (JPC)",
             "SyC" => "Systems committee",
             "JSyC" => "Systems committee",
             "SEG" => "Standardization Evaluation Group",
@@ -121,12 +122,14 @@ module Relaton
           # The word of the reference that is a kind of unit: the first one the
           # terms hold in the part of the reference that names the unit, else
           # the first one they hold anywhere in it, so that a CISPR
-          # subcommittee written CIS/A is read, and else the first word of the
-          # reference, so that a kind the terms lack is reported on the record
-          # and not lost
+          # subcommittee written CIS/A is read, and else the first word that
+          # names no body, so that a kind the terms lack is reported on the
+          # record and not lost. Where every word names a body, the reference
+          # states no kind and the record states none
           def term
             words_of(parts.last).find { |word| TERMS.key?(word) } ||
-              words.find { |word| TERMS.key?(word) } || words.first
+              words.find { |word| TERMS.key?(word) } ||
+              (words - bodies).first
           end
 
           def words_of(part)
@@ -142,11 +145,16 @@ module Relaton
           end
 
           # The bodies the reference names a unit a committee of: the leading
-          # word of each of its parts, less the words that are a kind of unit
+          # word of each of its parts that names a body the schemes hold, and
+          # never a word that is a kind of unit, because the terms hold it
           def bodies
             parts.map { |part| words_of(part).first }
-              .reject { |word| TERMS.key?(word) }
+              .select { |word| body?(word) }
               .uniq
+          end
+
+          def body?(word)
+            Schemes.bodies(:kinds).include?(word.downcase)
           end
 
           def identifiers
