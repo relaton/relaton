@@ -11,6 +11,7 @@ module Relaton
       autoload :Iso, "relaton/org/parsers/iso"
       autoload :Ietf, "relaton/org/parsers/ietf"
       autoload :Iec, "relaton/org/parsers/iec"
+      autoload :ThreeGpp, "relaton/org/parsers/three_gpp"
     end
   end
 end
