@@ -46,4 +46,13 @@ describe Relaton::Index::SqliteBackend do
     subject.each_row { |r| files << r[:file] }
     expect(files).to contain_exactly("f1", "f2")
   end
+
+  # An id carries what the fetched data held: a control character survives
+  # the round trip, escaped on the way in (yeptris#1844)
+  it "stores an id holding a control character" do
+    id = { publisher: "ISO", number: "1\x0B2" }
+    subject.build([["1", "1", id, "f1"]].each)
+    expect(subject.bucket("1").first[:id])
+      .to eq("publisher" => "ISO", "number" => "1\x0B2")
+  end
 end

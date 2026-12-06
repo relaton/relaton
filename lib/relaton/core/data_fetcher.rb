@@ -1,3 +1,4 @@
+require "json"
 require "yeptris/psych"
 require "yeptris"
 require "fileutils"
@@ -363,7 +364,7 @@ module Relaton
       def entry_digest(entry)
         require "digest"
         require "json"
-        Digest::SHA256.hexdigest Yeptris::JSON.dump(entry)
+        Digest::SHA256.hexdigest JSON.generate(entry)
       end
 
       # Write, clobbering whatever is there. The caller has already established

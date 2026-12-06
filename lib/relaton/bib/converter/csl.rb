@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+require "json"
 require "yeptris"
 
 require_relative "csl/from_csl"
@@ -56,7 +57,7 @@ module Relaton
             keywords = Array(@item.keyword).map { |k| k.content.to_s }.reject(&:empty?)
             out[:keyword] = keywords unless keywords.empty?
             out[:URL] = source_uri if source_uri
-            Yeptris::JSON.dump([out]) + "\n"
+            JSON.generate([out]) + "\n"
           end
 
           private
