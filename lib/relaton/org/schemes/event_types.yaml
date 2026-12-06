@@ -11,6 +11,7 @@ values:
   - suspension
   - dormancy
   - resumption
+  - continuation
   - renaming
   - reparenting
   - merger
@@ -130,6 +131,10 @@ bodies:
       shared: formation
     - term: charter approval
       shared: charter
+    - term: continuation vote
+      shared: continuation
+      note: the Technical Committee votes each year on the continuation of a
+        subgroup; the vote changes no status where it continues the subgroup
     - term: inactive
       shared: dormancy
     - term: disband
