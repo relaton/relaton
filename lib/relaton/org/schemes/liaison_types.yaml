@@ -1,0 +1,27 @@
+# Liaison types: the shared values the design names (ISO categories A to D, IETF liaison,
+# organizational liaison) and, per body, its own term as its file records it.
+version: 1
+values:
+  iso-a: ISO category A liaison
+  iso-b: ISO category B liaison
+  iso-c: ISO category C liaison
+  iso-d: ISO category D liaison
+  ietf-liaison: IETF liaison
+  organizational-liaison: organizational liaison
+bodies:
+  calconnect:
+    - term: Category A Liaison
+      shared: iso-a
+  iec:
+    - term: category A
+      shared: iso-a
+    - term: category B
+      shared: iso-b
+    - term: category C
+      shared: iso-c
+  ietf:
+    - term: liaison
+      shared: ietf-liaison
+  oiml:
+    - term: Liaison Organizations
+      shared: organizational-liaison

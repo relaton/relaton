@@ -1,0 +1,114 @@
+# Document functions: what a unit did for a document. The shared values are the ones the
+# scheme adds (SCHEME.md section 4) beside the contributor roles the bibliographic item
+# already carries (Relaton::Bib::Contributor::Role). Per body, its own term for a function,
+# as its file records it (section 5 and section 8 of each file).
+version: 1
+values:
+  author: the body that adopted the document
+  prime: prime responsibility for the specification (3GPP)
+  other: shared responsibility for the specification (3GPP)
+  former: former responsibility for the specification (3GPP)
+  secretariat: the member that holds the secretariat
+  proposer: 提出单位, the proposer of a committee (SAC)
+  authority: 业务指导单位, the authority in charge of a committee (SAC)
+  issuer: 发布部门, the issuing department (SAC)
+  drafting-organization: 原案作成団体, the drafting organization (JIS)
+  mirror-of: the international body a committee mirrors (BSI)
+  rapporteur: a person who leads a question or a work item
+  editor: a person who edits the text
+  performer: contributor role
+  publisher: contributor role
+  adapter: contributor role
+  translator: contributor role
+  distributor: contributor role
+  reader: contributor role
+  owner: contributor role
+  authorizer: contributor role
+  enabler: contributor role
+  subject: contributor role
+bodies:
+  3gpp:
+    - term: WG prime
+      shared: prime
+    - term: WG other
+      shared: other
+    - term: former WG
+      shared: former
+    - term: rapporteur
+      shared: rapporteur
+    - term: author
+      shared: author
+    - term: publisher
+      shared: publisher
+  bipm:
+    - term: author
+      shared: author
+    - term: publisher
+      shared: publisher
+  bsi:
+    - term: mirror committee
+      shared: mirror-of
+  cen:
+    - term: secretariat
+      shared: secretariat
+  enosema:
+    - term: author
+      shared: author
+    - term: authorizer
+      shared: authorizer
+    - term: publisher
+      shared: publisher
+  evs:
+    - term: author
+      shared: author
+    - term: secretariat
+      shared: secretariat
+  gb:
+    - term: 提出单位
+      shared: proposer
+    - term: 业务指导单位
+      shared: authority
+    - term: 发布部门
+      shared: issuer
+    - term: publisher
+      shared: publisher
+  iec:
+    - term: secretariat
+      shared: secretariat
+  ietf:
+    - term: editor
+      shared: editor
+  iso:
+    - term: Author
+      shared: author
+    - term: Authorizer
+      shared: authorizer
+    - term: Secretariat
+      shared: secretariat
+    - term: Publisher
+      shared: publisher
+  itu:
+    - term: Rapporteur
+      shared: rapporteur
+    - term: Editors
+      shared: editor
+  jcgm:
+    - term: author
+      shared: author
+  jis:
+    - term: 原案作成団体
+      shared: drafting-organization
+  oiml:
+    - term: author
+      shared: author
+    - term: translator
+      shared: translator
+  pdfa:
+    - term: secretariat
+      shared: secretariat
+  plateau:
+    - term: publisher
+      shared: publisher
+  un:
+    - term: secretariat
+      shared: secretariat

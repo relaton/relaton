@@ -1,0 +1,104 @@
+# Shared status (relaton/org-units-research SCHEME.md section 3) and, per body, the values
+# it receives as the scheme lists them. A value the scheme names for a body is the body's own
+# word; where the scheme names a transition (a merger, a restructuring, a renaming), the
+# transition is kept as the value because the body publishes no state word for it.
+version: 1
+values:
+  - proposed
+  - active
+  - suspended
+  - dormant
+  - concluded
+  - abandoned
+  - replaced
+  - unknown
+bodies:
+  3gpp:
+    - term: Closed
+      shared: concluded
+  bipm:
+    - term: CCDS to CCTF
+      shared: replaced
+  calconnect:
+    - term: closed
+      shared: concluded
+  cen:
+    - term: Disbanded
+      shared: concluded
+    - term: note naming a successor
+      shared: replaced
+  elf:
+    - term: active
+      shared: active
+  evs:
+    - term: disbanded
+      shared: concluded
+  gb:
+    - term: 筹建 (founding)
+      shared: proposed
+    - term: 成立 (established)
+      shared: active
+    - term: 注销 (number cancelled)
+      shared: concluded
+    - term: 注销 on a merger
+      shared: replaced
+  iec:
+    - term: Disbanded
+      shared: concluded
+    - term: Transformed
+      shared: replaced
+    - term: Obsolete
+      shared: replaced
+  ieee:
+    - term: Hibernating
+      shared: suspended
+    - term: Disbanded
+      shared: concluded
+  ietf:
+    - term: Proposed
+      shared: proposed
+    - term: BOF
+      shared: proposed
+    - term: Active
+      shared: active
+    - term: Dormant
+      shared: dormant
+    - term: Concluded
+      shared: concluded
+    - term: BOF Concluded
+      shared: abandoned
+    - term: Abandoned
+      shared: abandoned
+    - term: Replaced
+      shared: replaced
+    - term: Unknown
+      shared: unknown
+  iala:
+    - term: ENAV to DTEC
+      shared: replaced
+  iso:
+    - term: Active
+      shared: active
+    - term: Suspended
+      shared: suspended
+  itu:
+    - term: focus group in operation
+      shared: active
+    - term: Terminated
+      shared: concluded
+    - term: Concluded
+      shared: concluded
+    - term: Disbanded
+      shared: concluded
+    - term: merger
+      shared: replaced
+  ogc:
+    - term: persistent
+      shared: active
+    - term: inactive
+      shared: dormant
+    - term: disband
+      shared: concluded
+  wmo:
+    - term: Cg-18 restructuring
+      shared: replaced

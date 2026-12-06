@@ -1,0 +1,221 @@
+# frozen_string_literal: true
+
+require "yaml"
+
+module Relaton
+  module Org
+    # The vocabularies of the unit record as versioned schemes. Each YAML file
+    # under schemes/ is one scheme: a version, its shared values, and per body
+    # its own terms mapped to a shared value. The files are read once. A body,
+    # a term or a shared value is added by adding data, never by changing code.
+    #
+    #   Relaton::Org::Schemes.resolve(:kinds, "cie",
+    #                                 "Joint Technical Committee")
+    #   # => "joint-technical-committee"
+    #   Relaton::Org::Schemes.resolve(:status, "ietf", "BOF Concluded")
+    #   # => "abandoned"
+    #   Relaton::Org::Schemes.resolve(:kinds, "iso", "Working Party")
+    #   # => #<Relaton::Org::Schemes::Diagnostic ...>
+    module Schemes
+      DIR = File.expand_path("schemes", __dir__)
+
+      # A term no scheme knows, with where it was met (body, term, the caller's
+      # position) and where it was looked for (scheme, version, file).
+      Diagnostic = Struct.new(:scheme, :body, :term, :at, :version, :source,
+                              keyword_init: true) do
+        def to_s
+          position = at ? " at #{at}" : ""
+          "#{scheme} v#{version} (#{source}): #{body} has no shared value " \
+            "for #{term.inspect}#{position}"
+        end
+      end
+
+      class << self
+        #
+        # The schemes present in the data directory
+        #
+        # @return [Array<Symbol>]
+        def schemes
+          data.keys
+        end
+
+        #
+        # The version of a scheme's data
+        #
+        # @param scheme [Symbol]
+        # @return [Integer]
+        def version(scheme)
+          data.fetch(scheme).fetch("version")
+        end
+
+        #
+        # The bodies a scheme holds terms for
+        #
+        # @param scheme [Symbol]
+        # @return [Array<String>]
+        def bodies(scheme)
+          data.fetch(scheme).fetch("bodies").keys
+        end
+
+        #
+        # The shared values of a scheme: the concepts of kinds, the values of
+        # every other vocabulary
+        #
+        # @param scheme [Symbol]
+        # @return [Array<String>]
+        def shared(scheme)
+          doc = data.fetch(scheme)
+          doc.key?("concepts") ? doc["concepts"].keys : list(doc["values"])
+        end
+
+        #
+        # The definition a scheme gives a shared value, where it gives one
+        #
+        # @param scheme [Symbol]
+        # @param value [String]
+        # @return [String, nil]
+        def definition(scheme, value)
+          values = data.fetch(scheme)["values"]
+          values.is_a?(Hash) ? values[value] : nil
+        end
+
+        #
+        # The shared value for a body's own term, matched by the term or by an
+        # abbreviation the body prints beside it, whatever the case; a
+        # positioned diagnostic when the scheme does not know the term
+        #
+        # @param scheme [Symbol]
+        # @param body [String]
+        # @param term [String]
+        # @param at [String, nil] where the caller met the term
+        # @return [String, Relaton::Org::Schemes::Diagnostic]
+        def resolve(scheme, body, term, at: nil)
+          index(scheme).dig(body.to_s, term.to_s.downcase) ||
+            unknown(scheme, body, term, at)
+        end
+
+        #
+        # Whether a scheme knows a term for a body
+        #
+        # @param scheme [Symbol]
+        # @param body [String]
+        # @param term [String]
+        # @return [Boolean]
+        def known?(scheme, body, term)
+          !resolve(scheme, body, term).is_a?(Diagnostic)
+        end
+
+        #
+        # The families of kinds with the durations each family allows
+        #
+        # @return [Hash{String => String, Array<String>}]
+        def families
+          data.fetch(:kinds).fetch("families")
+        end
+
+        #
+        # Every shared concept of kinds
+        #
+        # @return [Array<String>]
+        def concepts
+          data.fetch(:kinds).fetch("concepts").keys
+        end
+
+        #
+        # The family a concept belongs to
+        #
+        # @param concept [String]
+        # @return [String, nil]
+        def family_of(concept)
+          concepts_data.dig(concept.to_s, "family")
+        end
+
+        #
+        # The duration of a concept: its own where it states one, else its
+        # family's where the family allows one; nil where neither is stated
+        #
+        # @param concept [String]
+        # @return [String, nil]
+        def duration_of(concept)
+          entry = concepts_data[concept.to_s]
+          return nil unless entry
+
+          family_duration = families[entry["family"]]
+          entry["duration"] || scalar(family_duration)
+        end
+
+        #
+        # The concepts a family generalizes to
+        #
+        # @param family [String]
+        # @return [Array<String>]
+        def descendants(family)
+          concepts.select { |concept| family_of(concept) == family.to_s }
+        end
+
+        #
+        # The identifier schemes a body's units are named by, each with its
+        # notations and the forms of its positional notations
+        #
+        # @param body [String]
+        # @return [Array<Hash>]
+        def identifier_schemes(body)
+          data.fetch(:identifier_schemes).fetch("bodies").fetch(body.to_s)
+        end
+
+        private
+
+        def data
+          @data ||= Dir[File.join(DIR, "*.yaml")].to_h do |path|
+            [File.basename(path, ".yaml").to_sym,
+             YAML.safe_load(File.read(path, encoding: "UTF-8"))]
+          end
+        end
+
+        def concepts_data
+          data.fetch(:kinds).fetch("concepts")
+        end
+
+        def source(scheme)
+          "relaton/org/schemes/#{scheme}.yaml"
+        end
+
+        def list(values)
+          values.is_a?(Hash) ? values.keys : values
+        end
+
+        def scalar(value)
+          value if value.is_a?(String)
+        end
+
+        def unknown(scheme, body, term, at)
+          Diagnostic.new(scheme: scheme, body: body.to_s, term: term.to_s,
+                         at: at, version: version(scheme),
+                         source: source(scheme))
+        end
+
+        def index(scheme)
+          @index ||= {}
+          bodies = data.fetch(scheme)["bodies"]
+          @index[scheme] ||= bodies.transform_values do |entries|
+            entries.each_with_object({}) do |entry, terms|
+              index_entry(entry, terms)
+            end
+          end
+        end
+
+        def index_entry(entry, terms)
+          return unless entry["term"]
+
+          terms_of(entry).each do |term|
+            terms[term.downcase] ||= entry["shared"]
+          end
+        end
+
+        def terms_of(entry)
+          [entry["term"]] + entry.fetch("abbreviations", [])
+        end
+      end
+    end
+  end
+end
