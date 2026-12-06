@@ -283,6 +283,11 @@ RSpec.describe Relaton::Render::Iso690::Rules do
         medium: ieee_medium
       templates:
         reference: "{{title}}. {{medium}} {{date}}."
+      perType:
+      # the kind declares its own template, since a pack that names none
+      # takes the base's for a kind every pack renders
+      - type: dataset
+        template: "{{title}}. {{medium}} {{date}}."
     YML
     rendered = Relaton::Render::Iso690::Renderer.render(
       model, style: pack, lang: "en",
