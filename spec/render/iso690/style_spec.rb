@@ -24,7 +24,8 @@ RSpec.describe Relaton::Render::Iso690::Style do
     subject(:style) { described_class.load("author-date") }
 
     it "selects the per-type template by clause 8 kind lookup" do
-      expect(style.template_for("continuing")).to include "{{componentPart}}"
+      expect(style.template_for("serial_part")).to include "{{componentPart}}"
+      expect(style.template_for("standard")).to include "{{status}}"
     end
 
     it "falls back to the general reference template" do

@@ -79,7 +79,8 @@ and its attached punctuation drop out rather than rendering empty. The
 placeholder vocabulary is the ISO 690 clause 7 element inventory:
 `creator`, `role`, `title`, `edition`, `medium`, `series`,
 `production`, `date`, `size`, `extent`, `location`, `componentpart`,
-`authorizer`, `uri`, plus the name-level `surname`, `givenNames`.
+`contributor`, `rights`, `relation`, `authorizer`, `uri`, plus the
+name-level `surname`, `givenNames`.
 
 ### Per-type variants
 
@@ -207,6 +208,23 @@ written against them renders identically on any conforming engine:
   a template writes `{{title}}{{medium}}.` where the table places the
   medium right after the title, and `{{medium}}.` as its own slot where
   the table places it later (after a host, a service, an edition).
+- **The clause 7 elements beyond the composition.** A creator's public
+  identity follows the name within the creator ("GORDON, Dexter [ISNI
+  0000 0001 1948 6061]"); the subsidiary creators — every role beyond the
+  principal ones, translators, adapters, readers — are the `contributor`
+  slot, named in the direct order with their role ("Alexander POPE
+  (translator)"); the principal roles are authors, editors, and for the
+  tables that say so composers, photographers, artists and performers.
+  `rights` renders the copyright line and the licence from the model's
+  `copyright` and `license` ("© 2005 PEN American Center. License: CC BY
+  4.0"). `relation` renders each relationship of the model as a labelled
+  embedded reference ("Translated from: LAOZI. _Tao Te Ching_.") — the
+  label is the relation's description, or its type as the language pack
+  names it (`relation_<type>`), or the type read as words; the related
+  resource renders as a reference in its own right, its own relationships
+  left out; the host of a component part is not repeated. A distributor,
+  a surrogate and the type-specific elements have no data behind them in
+  Relaton and stay unrendered.
 - **The resource kinds.** Every type of information resource of clause 8
   is a kind: the nine beyond the monograph, the standard, the report,
   the patent, the serials and their parts and the web document —
