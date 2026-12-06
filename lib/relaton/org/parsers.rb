@@ -8,6 +8,7 @@ module Relaton
     # certainty that inference has.
     module Parsers
       autoload :Iso, "relaton/org/parsers/iso"
+      autoload :Ietf, "relaton/org/parsers/ietf"
     end
   end
 end
