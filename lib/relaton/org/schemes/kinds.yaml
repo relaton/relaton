@@ -71,6 +71,9 @@ concepts:
   project-committee:
     family: technical-bodies
     duration: time-bound
+  joint-project-committee:
+    family: technical-bodies
+    duration: time-bound
   systems-committee:
     family: technical-bodies
     duration: standing
@@ -443,6 +446,10 @@ bodies:
       abbreviations:
         - PC
       shared: project-committee
+    - term: Joint Project Committee (JPC)
+      abbreviations:
+        - JPC
+      shared: joint-project-committee
     - term: Systems committee
       abbreviations:
         - SyC

@@ -354,6 +354,54 @@ describe Relaton::Org::Parsers::Iec do
     )
   end
 
+  it "reads the kind of a joint project committee, which the list states " \
+     "among its disbanded rows" do
+    row = { "reference" => "ISO/IEC JPC 2", "parent" => nil,
+            "title" => "Energy efficiency and renewable energy sources - " \
+                       "Common international terminology",
+            "id" => nil, "status" => "Disbanded", "remark" => "" }
+    unit = described_class.parse(JSON.generate([row]), at: IEC_AT).first
+    expect([unit.kind.concept, unit.kind.shared, unit.kind.duration])
+      .to eq(["Joint Project Committee (JPC)", "joint-project-committee",
+              "time-bound"])
+    expect(unit.diagnostics).to be_empty
+  end
+
+  it "carries the kind word of a reference no scheme holds, and never the " \
+     "name of a body the reference begins with" do
+    rows = [
+      { "reference" => "ISO/IEC XYZ 2", "parent" => nil, "title" => nil,
+        "id" => nil, "status" => nil, "remark" => nil },
+      { "reference" => "IEC XYZ 1", "parent" => nil, "title" => nil,
+        "id" => nil, "status" => nil, "remark" => nil },
+    ]
+    units = described_class.parse(JSON.generate(rows), at: IEC_AT)
+    expect(units.map { |unit| [unit.kind.concept, unit.kind.shared] })
+      .to eq([["XYZ", "XYZ"], ["XYZ", "XYZ"]])
+    expect(units.map do |unit|
+      unit.parents.map { |parent| parent.organization.ref }
+    end).to eq([%w[https://relaton.org/orgs/iso https://relaton.org/orgs/iec],
+                ["https://relaton.org/orgs/iec"]])
+  end
+
+  it "leaves the concept of a reference that names bodies alone unset, and " \
+     "reports it" do
+    row = { "reference" => "ISO/IEC", "parent" => nil, "title" => nil,
+            "id" => nil, "status" => nil, "remark" => nil }
+    unit = described_class.parse(JSON.generate([row]), at: IEC_AT).first
+    expect([unit.kind.concept, unit.kind.shared, unit.kind.duration])
+      .to eq([nil, nil, nil])
+    expect(unit.diagnostics.map(&:to_s)).to eq(
+      [
+        "#{unit.id} kind.concept: kinds v2 " \
+        "(relaton/org/schemes/kinds.yaml): iec has no shared value for \"\" " \
+        "at #{unit.id}",
+        "#{unit.id} kind.shared: nil is not a shared value of kinds v2",
+        "#{unit.id} kind.duration: nil is not a shared value of kinds v2",
+      ],
+    )
+  end
+
   describe "a snapshot read against the previous one" do
     let(:previous) do
       described_class.parse(feed(IEC_PREVIOUS), at: IEC_EARLIER)
