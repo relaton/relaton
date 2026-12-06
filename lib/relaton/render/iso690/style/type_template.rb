@@ -30,6 +30,12 @@ module Relaton
           # creator, and the organisation behind the resource is its
           # publisher in the data (publisher_name | publisher_abbrev)
           attribute :creator_fallback, :string
+          # A kind every pack renders whether or not it declares it: the
+          # base style's entry comes to a pack that names no template
+          # for it (Style.inherit_base_kinds), so a resource type the
+          # engine made a kind of its own never falls to the bare
+          # reference template
+          attribute :inherit, :boolean
 
           key_value do
             map "type", to: :type
@@ -43,6 +49,7 @@ module Relaton
             map "short", to: :short
             map "noPlace", to: :no_place
             map "creatorFallback", to: :creator_fallback
+            map "inherit", to: :inherit
           end
         end
       end

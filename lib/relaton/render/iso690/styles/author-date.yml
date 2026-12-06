@@ -48,31 +48,40 @@ perType:
     template: "{{creator}}. {{title}}. {{date}}. {{identifier}}. {{location}}. {{access}}."
   # 8.5 computer programs: the version, then the file size after the location
   - type: program
+    inherit: true
     template: "{{creator}}. {{title}}. {{edition}}. {{contributor}}. {{production}}, {{date}}. {{rights}}. {{updated}}. {{identifier}}. {{location}}. {{size}}. {{access}}. {{relation}}."
     creatorFallback: publisher_name
   # 8.6 cartographic materials
   - type: cartographic
+    inherit: true
     template: "{{creator}}. {{title}}. {{series}}. {{edition}}. {{contributor}}. {{production}}, {{date}}. {{size}}. {{rights}}. {{updated}}. {{identifier}}. {{location}}. {{access}}. {{relation}}."
     creatorFallback: publisher_name
   # 8.7 audiovisual, 8.9 music
   - type: audiovisual
+    inherit: true
     template: "{{creator}}. {{title}}{{medium}}. {{edition}}. {{contributor}}. {{series}}. {{production}}, {{date}}. {{rights}}. {{updated}}. {{identifier}}. {{location}}. {{relation}}. {{access}}."
   - type: music
+    inherit: true
     template: "{{creator}}. {{title}}{{medium}}. {{edition}}. {{contributor}}. {{series}}. {{production}}, {{date}}. {{rights}}. {{updated}}. {{identifier}}. {{location}}. {{relation}}. {{access}}."
   # 8.8 art and graphic material: the medium and size follow the title
   - type: graphic
+    inherit: true
     template: "{{creator}}. {{title}}{{medium}}. {{size}}. {{edition}}. {{contributor}}. {{series}}. {{production}}, {{date}}. {{rights}}. {{updated}}. {{identifier}}. {{location}}. {{relation}}. {{access}}."
   # 8.12 unpublished and archival materials
   - type: archival
+    inherit: true
     template: "{{creator}}. {{title}}{{medium}}. {{production}}, {{date}}. {{identifier}}. {{location}}. {{relation}}."
     creatorFallback: publisher_name
   # 8.13 datasets: the host archive before the date, the file size last
   - type: dataset
+    inherit: true
     template: "{{creator}}. {{title}}. {{edition}}. {{medium}}. {{componentPart}}. {{date}}. {{rights}}. {{identifier}}. {{relation}}. {{location}}. {{size}}."
     creatorFallback: publisher_name
   # 8.15 social media posts: the service after the message, then the medium
   - type: social
+    inherit: true
     template: "{{creator}}. {{title}}. {{componentPart}}. {{medium}}. {{date}}. {{contributor}}. {{identifier}}. {{location}}. {{relation}}. {{access}}."
   # 8.16 unpublished works: the resource type, the host archive
   - type: unpublished
+    inherit: true
     template: "{{creator}}. {{title}}{{medium}}. {{contributor}}. {{date}}. {{componentPart}}. {{identifier}}. {{location}}. {{access}}. {{relation}}."

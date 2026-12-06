@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require_relative "../spec_helper"
+require "tmpdir"
 
 RSpec.describe Relaton::Render::Iso690::Style do
   describe ".load" do
@@ -17,6 +18,38 @@ RSpec.describe Relaton::Render::Iso690::Style do
     it "raises for an unknown style" do
       expect { described_class.load("turbabian") }
         .to raise_error ArgumentError, /unknown style turbabian/
+    end
+
+    it "gives a pack the inherited kinds it declares no template for" do
+      style = described_class.load("ieee-sa")
+
+      expect(style.template_for("program")).to include "{{location}}"
+      expect(style.template_for("program")).to include "{{access}}"
+      expect(style.template_for("dataset")).not_to eq style.templates.reference
+      expect(style.template_for("unpublished")).to include "{{access}}"
+    end
+
+    it "leaves a pack's other kinds to its own reference template" do
+      path = File.join(Dir.mktmpdir, "bare.yml")
+      File.write(path, "name: bare\ntemplates:\n  reference: \"{{title}}.\"\n")
+      style = described_class.load(path)
+
+      expect(style.template_for("standard")).to eq "{{title}}."
+      expect(style.template_for("monograph")).to eq "{{title}}."
+      expect(style.template_for("program")).to include "{{location}}"
+    end
+
+    it "keeps the kinds the pack declares as it wrote them, home split included" do
+      style = described_class.load("ieee-sa")
+
+      expect(style.template_for("continuing")).to include "{{series}}"
+      expect(style.type_template_for("continuing").series).to include "{{seriestitle}}"
+      expect(style.per_type.select { |t| t.type == "report" }.size).to eq 2
+      expect(style.template_for("report", home: true)).to eq "{{title}}"
+    end
+
+    it "leaves the base style's own kinds as they are" do
+      expect(described_class.load("author-date").per_type.size).to eq 18
     end
   end
 

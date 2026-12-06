@@ -26,6 +26,10 @@ module Relaton
         # A named pack this one deltas over; resolved at load with the
         # documented merge semantics (#merge_delta)
         attribute :extends, :string
+        # The pack the inherited kinds come from: a kind the base marks
+        # as every pack's, and the pack does not declare, is inherited
+        # from it at load (#inherit_base_kinds)
+        BASE = "author-date"
         # Engine capabilities the pack addresses; a resolver that lacks
         # one fails loudly instead of mis-rendering
         attribute :requires, :string, collection: true, default: []
@@ -123,6 +127,23 @@ module Relaton
           )
         end
 
+        # The kinds the base marks as every pack's come to a pack that
+        # declares no template for them. The clause 8 tables order every
+        # resource type's elements; a program, a dataset or an
+        # unpublished work named no template in most packs, and rendered
+        # with the bare reference template it lost its location and its
+        # access date. A kind the pack declares stands as written, home
+        # variant included, and a kind the base does not mark keeps the
+        # pack's own reference template as its fallback.
+        def inherit_base_kinds(base)
+          declared = per_type.map { |t| [t.type, t.home || false] }
+          additions = base.per_type.select(&:inherit).reject do |t|
+            declared.include?([t.type, t.home || false])
+          end
+          self.per_type = per_type + additions
+          self
+        end
+
         # The documented delta merge: perType entries merge per type
         # key (a delta re-declaring `article` never drops the base's
         # `monograph`); hash sections merge per key; scalars, templates
@@ -201,15 +222,21 @@ module Relaton
             path = style_path(name_or_path) or
               raise ArgumentError, "unknown style #{name_or_path}"
             style = from_yaml(File.read(path))
-            return style if style.extends.to_s.empty?
+            unless style.extends.to_s.empty?
+              style.extends.split(/\s+/).each do |base_name|
+                raise ArgumentError,
+                      "circular extends #{base_name}" if seen.include?(base_name)
 
-            style.extends.split(/\s+/).each do |base_name|
-              raise ArgumentError,
-                    "circular extends #{base_name}" if seen.include?(base_name)
-
-              style.merge_delta(load(base_name, seen + [base_name]))
+                style.merge_delta(load(base_name, seen + [base_name]))
+              end
             end
-            style
+            return style if base_pack?(path)
+
+            style.inherit_base_kinds(load(BASE, seen + [BASE]))
+          end
+
+          def base_pack?(path)
+            File.basename(path.to_s, ".yml") == BASE
           end
 
           private
