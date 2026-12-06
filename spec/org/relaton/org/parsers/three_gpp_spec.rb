@@ -18,20 +18,20 @@ require "tmpdir"
 # the URL of that page; and a row per officer with the position, the date of
 # the election, the date the term ended or "(current)", the name, the
 # organization, the 3GPP OP and the remarks, as the page prints them.
-GROUPS_PAGE = "fixtures/3gpp-groups.json".freeze
-PCG_PAGE = "fixtures/3gpp-pcg.json".freeze
-MCC_PAGE = "fixtures/3gpp-mcc.json".freeze
-CLOSED_PAGE = "fixtures/3gpp-closed-groups.json".freeze
-HISTORIES = %w[
+THREE_GPP_GROUPS = "fixtures/3gpp-groups.json".freeze
+THREE_GPP_PCG = "fixtures/3gpp-pcg.json".freeze
+THREE_GPP_MCC = "fixtures/3gpp-mcc.json".freeze
+THREE_GPP_CLOSED = "fixtures/3gpp-closed-groups.json".freeze
+THREE_GPP_HISTORIES = %w[
   fixtures/3gpp-officials-R2.json
   fixtures/3gpp-officials-NP.json
   fixtures/3gpp-officials-TP.json
   fixtures/3gpp-officials-Ritu.json
 ].freeze
-SNAPSHOT_AT = "2026-12-06".freeze
-SNAPSHOT_EARLIER = "2020-01-31".freeze
+THREE_GPP_FETCHED_AT = "2026-12-06".freeze
+THREE_GPP_FETCHED_EARLIER = "2020-01-31".freeze
 
-ACRONYMS = %w[
+THREE_GPP_ACRONYMS = %w[
   RAN RAN1 RAN2 RAN3 RAN4 RAN5 RAN\ AH1 SA SA1 SA2 SA3 SA4 SA5 SA6 CT CT1 CT3
   CT4 CT6 PCG MCC CN CN1 CN2 CN3 CN4 CN5 CT5 GERAN RAN6 T T1 T2 T3
 ].freeze
@@ -44,10 +44,16 @@ describe Relaton::Org::Parsers::ThreeGpp do
     paths.map { |path| feed(path) }
   end
 
-  def parse(pages = contents_of(GROUPS_PAGE, PCG_PAGE, MCC_PAGE, CLOSED_PAGE),
-            at: SNAPSHOT_AT, officials: contents_of(*HISTORIES), previous: [])
+  def parse(pages = pages_of_the_reading,
+            at: THREE_GPP_FETCHED_AT,
+            officials: contents_of(*THREE_GPP_HISTORIES), previous: [])
     Relaton::Org::Parsers::ThreeGpp.parse(pages, at: at, officials: officials,
                                                  previous: previous)
+  end
+
+  def pages_of_the_reading
+    contents_of(THREE_GPP_GROUPS, THREE_GPP_PCG, THREE_GPP_MCC,
+                THREE_GPP_CLOSED)
   end
 
   # A unit by the acronym the site gives it, which no identifier of a working
@@ -64,35 +70,36 @@ describe Relaton::Org::Parsers::ThreeGpp do
   # is on the groups page with no closure, and the page of the closed groups
   # does not list it. The page itself dates that closure at June 2020.
   def pages_before_ran6_closed
-    [groups_page_with_ran6] + contents_of(PCG_PAGE, MCC_PAGE) +
+    [groups_page_with_ran6] + contents_of(THREE_GPP_PCG, THREE_GPP_MCC) +
       [closed_page_without_ran6]
   end
 
   def groups_page_with_ran6
-    groups = JSON.parse(feed(GROUPS_PAGE))
+    groups = JSON.parse(feed(THREE_GPP_GROUPS))
     groups["groups"] = groups["groups"] + [ran6_row.except("closure")]
     JSON.generate(groups)
   end
 
   def closed_page_without_ran6
-    closed = JSON.parse(feed(CLOSED_PAGE))
+    closed = JSON.parse(feed(THREE_GPP_CLOSED))
     closed["groups"] = closed["groups"].reject { |row| row == ran6_row }
     JSON.generate(closed)
   end
 
   def ran6_row
-    JSON.parse(feed(CLOSED_PAGE))["groups"].find do |row|
+    JSON.parse(feed(THREE_GPP_CLOSED))["groups"].find do |row|
       row["acronym"] == "RAN6"
     end
   end
 
   # The pages of a reading that does not state the ad hoc group of TSG RAN
   def pages_without_ran_ah1
-    groups = JSON.parse(feed(GROUPS_PAGE))
+    groups = JSON.parse(feed(THREE_GPP_GROUPS))
     groups["groups"] = groups["groups"].reject do |row|
       row["acronym"] == "RAN AH1"
     end
-    [JSON.generate(groups)] + contents_of(PCG_PAGE, MCC_PAGE, CLOSED_PAGE)
+    pages = contents_of(THREE_GPP_PCG, THREE_GPP_MCC, THREE_GPP_CLOSED)
+    [JSON.generate(groups)] + pages
   end
   let(:units) { parse }
   let(:ran2) { unit_by_acronym(units, "RAN2") }
@@ -109,17 +116,18 @@ describe Relaton::Org::Parsers::ThreeGpp do
          CT1 CT3 CT4 CT6 PCG MCC CN CN1 CN2 CN3 CN4 CN5 CT5 GERAN RAN6 T T1 T2
          T3].map { |acronym| unit_uri_of(acronym) },
     )
-    expect(ACRONYMS.length).to eq(34)
+    expect(THREE_GPP_ACRONYMS.length).to eq(34)
   end
 
   it "resolves the kind of every unit through the kinds scheme, from the " \
-     "term the site uses for it" do
+     "term the site uses for it, with the duration the term states where it " \
+     "states one and the duration of the concept otherwise" do
     expect(units.map do |unit|
       [unit.kind.concept, unit.kind.shared, unit.kind.duration]
     end.uniq).to eq(
       [
         ["Technical Specification Group", "technical-committee", "standing"],
-        ["Working Group", "working-group", "time-bound"],
+        ["Working Group", "working-group", "standing"],
         ["Ad hoc group", "ad-hoc-group", "time-bound"],
         ["Project Coordination Group", "board", "standing"],
         ["Mobile Competence Centre", "secretariat", "standing"],
@@ -282,11 +290,11 @@ describe Relaton::Org::Parsers::ThreeGpp do
       [source.feed, source.page, source.at, source.sha256]
     end).to eq(
       [
-        ["3gpp-groups-page", "https://www.3gpp.org/3gpp-groups", SNAPSHOT_AT,
-         Digest::SHA256.hexdigest(feed(GROUPS_PAGE))],
+        ["3gpp-groups-page", "https://www.3gpp.org/3gpp-groups",
+         THREE_GPP_FETCHED_AT, Digest::SHA256.hexdigest(feed(THREE_GPP_GROUPS))],
         ["3gpp-officials-history",
          "https://www.3gpp.org/dynareport?code=TSG-WG--R2--officialsHistory.htm",
-         SNAPSHOT_AT,
+         THREE_GPP_FETCHED_AT,
          Digest::SHA256.hexdigest(feed("fixtures/3gpp-officials-R2.json"))],
       ],
     )
@@ -302,7 +310,7 @@ describe Relaton::Org::Parsers::ThreeGpp do
     expect(units.flat_map(&:diagnostics)).to be_empty
     expect(ran2.kind.to_yaml).to eq(
       "---\nscheme: 3gpp\nconcept: Working Group\nshared: working-group\n" \
-      "duration: time-bound\n",
+      "duration: standing\n",
     )
   end
 
@@ -310,7 +318,7 @@ describe Relaton::Org::Parsers::ThreeGpp do
      "the post" do
     history = JSON.parse(feed("fixtures/3gpp-officials-Ritu.json"))
     history["officials"].first["position"] = "Chairman"
-    histories = contents_of(*HISTORIES.grep_v(/Ritu/))
+    histories = contents_of(*THREE_GPP_HISTORIES.grep_v(/Ritu/))
     unit = parse(officials: histories + [JSON.generate(history)])
       .find { |candidate| candidate.id.end_with?("RAN%20AH1") }
     expect(unit.posts.first.role).to eq("Chairman")
@@ -321,9 +329,9 @@ describe Relaton::Org::Parsers::ThreeGpp do
   end
 
   it "carries a status word no scheme knows and reports it" do
-    closed = JSON.parse(feed(CLOSED_PAGE))
+    closed = JSON.parse(feed(THREE_GPP_CLOSED))
     closed["status"] = "Disbanded"
-    pages = contents_of(GROUPS_PAGE, PCG_PAGE, MCC_PAGE) +
+    pages = contents_of(THREE_GPP_GROUPS, THREE_GPP_PCG, THREE_GPP_MCC) +
       [JSON.generate(closed)]
     unit = parse(pages, officials: [])
       .find { |candidate| candidate.id.end_with?("CN1") }
@@ -336,7 +344,8 @@ describe Relaton::Org::Parsers::ThreeGpp do
 
   describe "a snapshot read against the previous one" do
     let(:previous) do
-      parse(pages_before_ran6_closed, at: SNAPSHOT_EARLIER, officials: [])
+      pages = pages_before_ran6_closed
+      parse(pages, at: THREE_GPP_FETCHED_EARLIER, officials: [])
     end
     let(:snapshot) { parse(previous: previous) }
 
@@ -354,7 +363,7 @@ describe Relaton::Org::Parsers::ThreeGpp do
       expect([ran6.status.last.valid.from, ran6.status.last.certainty])
         .to eq(["2020-06", "stated"])
       expect(ran6.events.map(&:type)).to eq(["transfer-of-work"])
-      expect(ran6.sources.map(&:at)).to all(eq(SNAPSHOT_AT))
+      expect(ran6.sources.map(&:at)).to all(eq(THREE_GPP_FETCHED_AT))
     end
 
     it "adds nothing to a unit whose status the reading states as the " \
@@ -362,7 +371,7 @@ describe Relaton::Org::Parsers::ThreeGpp do
       cn = unit_by_acronym(snapshot, "CN")
       expect(statuses_of(cn)).to eq(["concluded"])
       expect(cn.events.map(&:type)).to eq(["transfer-of-work"])
-      expect(cn.sources.map(&:at)).to all(eq(SNAPSHOT_AT))
+      expect(cn.sources.map(&:at)).to all(eq(THREE_GPP_FETCHED_AT))
     end
 
     it "concludes a unit the reading no longer states, with the certainty of " \
@@ -370,16 +379,17 @@ describe Relaton::Org::Parsers::ThreeGpp do
       dropped = parse(pages_without_ran_ah1, previous: previous)
       ah1 = unit_by_acronym(dropped, "RAN AH1")
       expect(statuses_of(ah1)).to eq(%w[active concluded])
-      expect(ah1.status.last.valid.from).to eq(SNAPSHOT_AT)
+      expect(ah1.status.last.valid.from).to eq(THREE_GPP_FETCHED_AT)
       event = ah1.events.last
       expect([event.type, event.date, event.certainty])
-        .to eq(["conclusion", SNAPSHOT_AT, "inferred"])
+        .to eq(["conclusion", THREE_GPP_FETCHED_AT, "inferred"])
       expect(event.decision.ref).to eq("https://www.3gpp.org/3gpp-groups")
       earlier = Digest::SHA256.hexdigest(pages_before_ran6_closed.first)
       expect(event.decision.identifier).to start_with(
         "previous sha256:#{earlier}; current sha256:",
       )
-      expect(ah1.sources.map(&:at)).to eq([SNAPSHOT_EARLIER, SNAPSHOT_AT])
+      expect(ah1.sources.map(&:at))
+        .to eq([THREE_GPP_FETCHED_EARLIER, THREE_GPP_FETCHED_AT])
     end
 
     it "concludes a unit once, across the readings that keep missing it" do
@@ -388,7 +398,8 @@ describe Relaton::Org::Parsers::ThreeGpp do
       ah1 = unit_by_acronym(again, "RAN AH1")
       expect(statuses_of(ah1)).to eq(%w[active concluded])
       expect(ah1.events.map(&:type)).to eq(["conclusion"])
-      expect(ah1.sources.map(&:at)).to eq([SNAPSHOT_EARLIER, SNAPSHOT_AT])
+      expect(ah1.sources.map(&:at))
+        .to eq([THREE_GPP_FETCHED_EARLIER, THREE_GPP_FETCHED_AT])
     end
 
     it "reports nothing on any record of the two readings" do
@@ -402,7 +413,7 @@ describe Relaton::Org::Parsers::ThreeGpp do
       Dir.mktmpdir do |dir|
         paths = described_class.write(units, dir)
         expect(paths.map { |path| File.basename(path) }).to eq(
-          ACRONYMS.map { |acronym| "#{acronym}.yaml" },
+          THREE_GPP_ACRONYMS.map { |acronym| "#{acronym}.yaml" },
         )
         read = Relaton::Org::Unit.from_yaml(File.read(paths.first))
         expect(read.to_yaml).to eq(units.first.to_yaml)

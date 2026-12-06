@@ -119,6 +119,19 @@ describe Relaton::Org::Schemes do
       expect(schemes.duration_of("colour")).to be_nil
     end
 
+    it "gives a term of a body the duration its row states, and the duration " \
+       "of its concept where the row states none" do
+      expect(schemes.duration_of_term("3gpp", "Working Group"))
+        .to eq("standing")
+      expect(schemes.duration_of_term("3gpp", "WG")).to eq("standing")
+      expect(schemes.duration_of_term("iec", "Working group"))
+        .to eq("time-bound")
+      expect(schemes.duration_of_term("3gpp", "Technical Specification Group"))
+        .to eq("standing")
+      expect(schemes.duration_of_term("ietf", "wg")).to eq("time-bound")
+      expect(schemes.duration_of("working-group")).to eq("time-bound")
+    end
+
     it "maps the term of CIE JTC 08 to the joint technical committee" do
       concept = schemes.resolve(:kinds, "cie", "Joint Technical Committee")
       expect(concept).to eq("joint-technical-committee")
