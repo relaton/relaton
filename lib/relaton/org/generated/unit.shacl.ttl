@@ -192,6 +192,7 @@ shape:Liaison_valid
     sh:path rel:valid .
 shape:LifecycleEvent
     rdf:type sh:NodeShape ;
+    sh:property shape:LifecycleEvent_actor ;
     sh:property shape:LifecycleEvent_certainty ;
     sh:property shape:LifecycleEvent_date ;
     sh:property shape:LifecycleEvent_decidedBy ;
@@ -200,6 +201,13 @@ shape:LifecycleEvent
     sh:property shape:LifecycleEvent_successors ;
     sh:property shape:LifecycleEvent_type ;
     sh:targetClass rel:LifecycleEvent .
+shape:LifecycleEvent_actor
+    rdf:type sh:PropertyShape ;
+    sh:description "the person who made the change, where the body states them; the term is the nearest one and states an agent of an association, which an actor of an event is not" ;
+    sh:maxCount 1 ;
+    sh:name "actor" ;
+    sh:node shape:Agent ;
+    sh:path rel:actor .
 shape:LifecycleEvent_certainty
     rdf:type sh:PropertyShape ;
     sh:datatype xsd:string ;

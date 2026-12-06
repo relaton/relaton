@@ -248,10 +248,19 @@ module Relaton
             approval = charter_approval?(record)
             Unit::Event.new(
               type: event_type_of(record), date: record["time"],
+              actor: actor_of(record),
               decided_by: approval ? decided_by : nil,
               decision: approval ? charter_document : nil,
               successors: successors_of(record), certainty: STATED
             )
+          end
+
+          # The person the datatracker states made the change: it states them
+          # by the reference it gives them, and states no name of them
+          def actor_of(record)
+            return nil unless record["by"]
+
+            Unit::Agent.new(ref: snapshot.url_of(record["by"]))
           end
 
           # The shared type of an event: from the first clause of what it says

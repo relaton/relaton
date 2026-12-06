@@ -167,7 +167,7 @@ describe Relaton::Org::Schemes do
            *entry.fetch("abbreviations", [])]
         end
       end
-      expect(mappings.size).to eq(252)
+      expect(mappings.size).to eq(254)
       mappings.each do |body, shared, *terms|
         expect(data["concepts"]).to have_key(shared), "#{body}: #{shared}"
         terms.each do |term|
@@ -179,14 +179,17 @@ describe Relaton::Org::Schemes do
   end
 
   describe "exclusions" do
-    it "holds the seven classes of the ruling" do
+    it "holds the eight classes of the ruling" do
       expect(schemes.shared(:exclusions)).to eq(
         %w[posts-and-officers memberships organizations accreditation-classes
-           authorities-and-operators functions-and-relations not-established],
+           authorities-and-operators functions-and-relations placeholders
+           not-established],
       )
       expect(schemes.exclusion_classes.values).to all(be_a(String))
       expect(schemes.definition(:exclusions, "not-established"))
         .to eq("What a file marks as not established")
+      expect(schemes.definition(:exclusions, "placeholders"))
+        .to eq("A record a system keeps for what is not a body")
     end
 
     it "lists every excluded row under one of the classes" do
@@ -194,7 +197,7 @@ describe Relaton::Org::Schemes do
       entries = data["bodies"].flat_map do |body, rows|
         rows.map { |row| [body, row["term"], row["class"]] }
       end
-      expect(entries.size).to eq(67)
+      expect(entries.size).to eq(68)
       entries.each do |body, term, klass|
         expect(data["classes"]).to have_key(klass), "#{body}: #{term}"
         expect(schemes.exclusion(body, term)).to eq(klass)

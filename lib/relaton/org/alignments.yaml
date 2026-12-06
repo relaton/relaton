@@ -298,6 +298,13 @@ classes:
         as: rel:date
         range: [xsd:gYear, xsd:date]
         note: the date the body states, a year where it states no more
+      actor:
+        as: rel:actor
+        aligned: prov:agent
+        mapping: related
+        note: the person who made the change, where the body states them; the
+          term is the nearest one and states an agent of an association, which
+          an actor of an event is not
       decidedBy:
         as: rel:decidedBy
         aligned: prov:agent

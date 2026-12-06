@@ -85,6 +85,16 @@ describe Relaton::Org::Parsers::Ietf do
     end).not_to include("ietf")
   end
 
+  it "resolves the types the rulings place: the RFC Series Working Group, " \
+     "the RFC Series Approval Board, and the record kept for what is not a " \
+     "body" do
+    schemes = Relaton::Org::Schemes
+    expect(schemes.resolve(:kinds, "ietf", "edwg")).to eq("working-group")
+    expect(schemes.resolve(:kinds, "ietf", "edappr")).to eq("board")
+    expect(schemes.excluded?("ietf", "individ")).to be(true)
+    expect(schemes.exclusion("ietf", "individ")).to eq("placeholders")
+  end
+
   it "gives each unit the register URI of the acronym the datatracker gives " \
      "it" do
     expect(units.map(&:id)).to eq(
@@ -108,7 +118,7 @@ describe Relaton::Org::Parsers::Ietf do
         ["cfrg", "rg", "working-group", "time-bound"],
         ["tsvdir", "dir", "review-body", "standing"],
         ["quic", "wg", "working-group", "time-bound"],
-        ["stackevo", "program", "program", nil],
+        ["stackevo", "program", "program", "time-bound"],
         ["ohttp", "wg", "working-group", "time-bound"],
         ["oarh", "wg", "working-group", "time-bound"],
         ["systers", "team", "team", "standing"],
@@ -262,6 +272,16 @@ describe Relaton::Org::Parsers::Ietf do
     )
   end
 
+  it "states who made each change, by the reference the datatracker gives " \
+     "them" do
+    actor = "---\nref: https://datatracker.ietf.org/api/v1/person/person/" \
+            "108756/\n"
+    expect(quic.events.map { |event| event.actor.to_yaml }).to eq([actor] * 3)
+    expect(unit_of(units, "ufmrg").events.map do |event|
+      event.actor.ref
+    end).to all(end_with("/person/20209/"))
+  end
+
   it "names the IESG as the body that approved the charter of a working " \
      "group, and the IRSG as the one that approved the charter of a research " \
      "group" do
@@ -380,16 +400,13 @@ describe Relaton::Org::Parsers::Ietf do
     expect(unit_of(units, "systers").sources.length).to eq(3)
   end
 
-  it "reports the one fact no scheme supports: the kinds scheme states no " \
-     "duration for a program" do
-    findings = units.flat_map(&:diagnostics)
-    expect(findings.map(&:to_s)).to eq(
-      [
-        "https://relaton.org/units/ietf/stackevo kind.duration: nil is not a " \
-        "shared value of kinds v2",
-      ],
+  it "reports nothing on any record, because the schemes hold all they " \
+     "state" do
+    expect(units.flat_map(&:diagnostics)).to be_empty
+    expect(unit_of(units, "stackevo").kind.to_yaml).to eq(
+      "---\nscheme: ietf\nconcept: program\nshared: program\nduration: " \
+      "time-bound\n",
     )
-    expect(unit_of(units, "stackevo").kind.shared).to eq("program")
   end
 
   it "carries a state no scheme knows and reports it, instead of dropping it" do
@@ -463,9 +480,8 @@ describe Relaton::Org::Parsers::Ietf do
                 FETCHED_AT])
     end
 
-    it "reports nothing on any record of the two snapshots but the duration " \
-       "the kinds scheme states not" do
-      expect(snapshot.flat_map(&:diagnostics).length).to eq(1)
+    it "reports nothing on any record of the two snapshots" do
+      expect(snapshot.flat_map(&:diagnostics)).to be_empty
     end
   end
 
