@@ -391,6 +391,46 @@ task "org:parse:3gpp", %i[source previous out] do |_t, args|
        "histories of officials, wrote #{written} unit records to #{args[:out]}"
 end
 
+# A register or a vocabulary of the OGC site, which its WordPress REST API
+# states in pages of a hundred records at most: the records of every page, as
+# one content a parse reads. It states ten records in a page where a reader asks
+# for none, and names no next page in the body of one
+def wordpress_content(url)
+  records = []
+  (1..).each do |page|
+    read = JSON.parse(feed_content("#{url}?per_page=100&page=#{page}"))
+    break unless read.is_a?(Array)
+
+    records.concat(read)
+    break if read.length < 100
+  end
+  JSON.generate(records)
+end
+
+desc "Parse the OGC working groups into unit records: org:parse:ogc[out] " \
+     "fetches the two registers the site publishes and the two taxonomies " \
+     "their records state an area by, and writes one YAML file per unit into " \
+     "the directory given"
+task "org:parse:ogc", %i[out] do |_t, args|
+  require "relaton/org"
+  require "json"
+  require "net/http"
+  abort "org:parse:ogc needs a directory to write into" unless args[:out]
+
+  parser = Relaton::Org::Parsers::Ogc
+  swg = parser::REGISTERS.fetch("standards-working-gr")
+  dwg = parser::REGISTERS.fetch("groups")
+  units = parser.parse(
+    wordpress_content(swg[:page]),
+    wordpress_content(dwg[:page]),
+    at: Time.now.utc.iso8601,
+    swg_areas: wordpress_content(swg[:areas_page]),
+    dwg_areas: wordpress_content(dwg[:areas_page]),
+  )
+  puts "Wrote #{parser.write(units, args[:out]).length} unit records " \
+       "to #{args[:out]}"
+end
+
 # The artifacts generated from the unit record and its table of alignments
 # (lib/relaton/org/alignments.yaml): the SHACL shapes, the JSON Schema, the OWL
 # ontology and the JSON-LD context. They are committed under
