@@ -28,28 +28,17 @@ require "tmpdir"
 # (timestamp 20251101125530), where TA 15 is still stated by the table of
 # current committees with its internal identifier, PC 128 is still current, and
 # IEC/ISO JTC 3/JSC 3A is not yet stated.
-CURRENT = "fixtures/iec-committees.json".freeze
-PREVIOUS = "fixtures/iec-committees-previous.json".freeze
-AT = "2026-07-15".freeze
-EARLIER = "2025-11-01".freeze
-
-def feed(path)
-  File.read(path, encoding: "UTF-8")
-end
-
-def unit_of(units, reference)
-  units.find do |unit|
-    unit.identifiers.any? { |identifier| identifier.notation == reference }
-  end
-end
-
-def statuses_of(unit)
-  unit.status.map(&:status)
-end
+# The names are the spec's own: a top-level constant is a constant of Object
+# for the whole process, so a name the spec of another parser states would be
+# reassigned by whichever file loads last.
+IEC_CURRENT = "fixtures/iec-committees.json".freeze
+IEC_PREVIOUS = "fixtures/iec-committees-previous.json".freeze
+IEC_AT = "2026-07-15".freeze
+IEC_EARLIER = "2025-11-01".freeze
 
 describe Relaton::Org::Parsers::Iec do
-  let(:content) { feed(CURRENT) }
-  let(:units) { described_class.parse(content, at: AT) }
+  let(:content) { feed(IEC_CURRENT) }
+  let(:units) { described_class.parse(content, at: IEC_AT) }
   let(:tc) { unit_of(units, "TC 3") }
 
   it "states one record per row of the list, and takes none from the rows a " \
@@ -118,7 +107,7 @@ describe Relaton::Org::Parsers::Iec do
      "reference, a form the page read states no row of" do
     row = { "reference" => "SEG 15", "parent" => nil, "title" => nil,
             "id" => nil, "status" => nil, "remark" => nil }
-    unit = described_class.parse(JSON.generate([row]), at: AT).first
+    unit = described_class.parse(JSON.generate([row]), at: IEC_AT).first
     expect([unit.kind.concept, unit.kind.shared, unit.kind.duration])
       .to eq(["Standardization Evaluation Group", "evaluation-group",
               "time-bound"])
@@ -215,7 +204,7 @@ describe Relaton::Org::Parsers::Iec do
     expect(assignment.certainty).to eq("stated")
     expect(assignment.valid).to be_nil
     expect([assignment.source.feed, assignment.source.at]).to eq(
-      ["iec-committee-list", AT],
+      ["iec-committee-list", IEC_AT],
     )
   end
 
@@ -320,7 +309,7 @@ describe Relaton::Org::Parsers::Iec do
     digest = Digest::SHA256.hexdigest(content)
     expect(units.map { |unit| unit.sources.map(&:sha256) })
       .to all(eq([digest]))
-    expect(units.map { |unit| unit.sources.map(&:at) }).to all(eq([AT]))
+    expect(units.map { |unit| unit.sources.map(&:at) }).to all(eq([IEC_AT]))
     expect(units.first.sources.first.page)
       .to eq("https://www.iec.ch/technical-committees-and-subcommittees")
   end
@@ -339,7 +328,7 @@ describe Relaton::Org::Parsers::Iec do
     rows = JSON.parse(content)
     row = rows.find { |entry| entry["reference"] == "TC 92" }
     row["status"] = "Dissolved"
-    unit = described_class.parse(JSON.generate(rows), at: AT)
+    unit = described_class.parse(JSON.generate(rows), at: IEC_AT)
       .find { |found| found.identifiers.any? { |i| i.notation == "TC 92" } }
     expect(unit.status.first.status).to eq("Dissolved")
     expect(unit.diagnostics.map(&:to_s)).to eq(
@@ -352,7 +341,7 @@ describe Relaton::Org::Parsers::Iec do
      "guessing a kind" do
     row = { "reference" => "XYZ 1", "parent" => nil, "title" => nil,
             "id" => nil, "status" => nil, "remark" => nil }
-    unit = described_class.parse(JSON.generate([row]), at: AT).first
+    unit = described_class.parse(JSON.generate([row]), at: IEC_AT).first
     expect(unit.kind.concept).to eq("XYZ")
     expect(unit.diagnostics.map(&:to_s)).to eq(
       [
@@ -366,9 +355,11 @@ describe Relaton::Org::Parsers::Iec do
   end
 
   describe "a snapshot read against the previous one" do
-    let(:previous) { described_class.parse(feed(PREVIOUS), at: EARLIER) }
+    let(:previous) do
+      described_class.parse(feed(IEC_PREVIOUS), at: IEC_EARLIER)
+    end
     let(:snapshot) do
-      described_class.parse(content, at: AT, previous: previous)
+      described_class.parse(content, at: IEC_AT, previous: previous)
     end
 
     it "states one record for each unit of the two snapshots" do
@@ -381,15 +372,15 @@ describe Relaton::Org::Parsers::Iec do
       concluded = unit_of(snapshot, "PC 128")
       event = concluded.events.last
       expect([event.type, event.date, event.certainty])
-        .to eq(["conclusion", AT, "inferred"])
+        .to eq(["conclusion", IEC_AT, "inferred"])
       expect(event.decision.identifier).to eq(
-        "previous sha256:#{Digest::SHA256.hexdigest(feed(PREVIOUS))}; " \
+        "previous sha256:#{Digest::SHA256.hexdigest(feed(IEC_PREVIOUS))}; " \
         "current sha256:#{Digest::SHA256.hexdigest(content)}",
       )
       expect(statuses_of(concluded)).to eq(%w[active concluded])
-      expect(concluded.status.last.valid.from).to eq(AT)
+      expect(concluded.status.last.valid.from).to eq(IEC_AT)
       expect(concluded.status.last.certainty).to eq("inferred")
-      expect(concluded.sources.map(&:at)).to eq([EARLIER, AT])
+      expect(concluded.sources.map(&:at)).to eq([IEC_EARLIER, IEC_AT])
     end
 
     it "keeps the register URI and the internal identifier of a unit the " \
@@ -402,7 +393,7 @@ describe Relaton::Org::Parsers::Iec do
       expect(statuses_of(ta)).to eq(%w[active concluded])
       expect(ta.events.map { |event| [event.type, event.date] })
         .to eq([["conclusion", nil]])
-      expect(ta.sources.map(&:at)).to eq([AT])
+      expect(ta.sources.map(&:at)).to eq([IEC_AT])
     end
 
     it "adds nothing to a unit both snapshots state as disbanded" do
@@ -423,7 +414,7 @@ describe Relaton::Org::Parsers::Iec do
       concluded = unit_of(again, "PC 128")
       expect(concluded.events.map(&:type)).to eq(%w[conclusion])
       expect(statuses_of(concluded)).to eq(%w[active concluded])
-      expect(concluded.sources.map(&:at)).to eq([EARLIER, AT])
+      expect(concluded.sources.map(&:at)).to eq([IEC_EARLIER, IEC_AT])
     end
 
     it "reports nothing on any record of the two snapshots" do
