@@ -44,20 +44,21 @@ RSpec.describe Relaton::Render::Iso690::Grammar do
 
   it "lists the tables' elements in clause 8 order" do
     expect(described_class.slots("monograph")).to eq(
-      %i[creator title medium edition series production date updated
-         identifier location access],
+      %i[creator title medium edition contributor series production date
+         rights updated identifier location relation access],
     )
     expect(described_class.slots("component_part")).to eq(
-      %i[creator title component_part medium edition series production date
-         extent updated identifier location access],
+      %i[creator title component_part medium edition contributor series
+         production date rights extent updated identifier location relation
+         access],
     )
     expect(described_class.slots("serial_part")).to eq(
       %i[creator title component_part medium edition production date extent
-         identifier location access],
+         rights identifier location relation access],
     )
     expect(described_class.slots("webdoc")).to eq(
-      %i[creator title component_part edition production date updated
-         identifier location access],
+      %i[creator title component_part edition contributor production date
+         rights updated identifier location relation access],
     )
   end
 

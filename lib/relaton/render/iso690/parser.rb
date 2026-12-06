@@ -24,7 +24,8 @@ module Relaton
 
         # The parsed reference: its resource kind, its elements in clause
         # 8 order, and the text no element recognised
-        class Result          attr_reader :kind, :elements, :residual
+        class Result
+          attr_reader :kind, :elements, :residual
 
           def initialize(kind:, elements:, residual:)
             @kind = kind
@@ -92,16 +93,27 @@ module Relaton
           elements = {}
           spans = []
           pos = 0
+          # A relationship's embedded reference is a reference in its own
+          # right, with its own emphasis and numbers: the list closes the
+          # reference, so it is claimed before the walk reads anything
+          # into it
+          claimed = claim_relations(text)
+          spans << (claimed[0]...(claimed[0] + claimed[1].length)) if claimed
           Grammar.slots(kind).each do |slot|
             pos = skip_separators(text, pos)
             break if pos >= text.length
 
+            if slot == :relation && claimed
+              elements[:relation] = Item.new(text: claimed[1], value: claimed[2])
+              pos = claimed[0] + claimed[1].length
+              next
+            end
             found = recognize(slot, text, pos)
             # the leading elements do not resynchronise: an absent
             # creator or title must not be read out of the elements that
             # follow
             if found.nil? && !%i[creator title].include?(slot) &&
-               (ahead = resynchronise(slot, text, pos))
+               (ahead = resynchronise(slot, text, pos, spans))
               pos = ahead
               found = recognize(slot, text, pos)
             end
@@ -199,13 +211,15 @@ module Relaton
           when :access then access(rest)
           when :updated then updated(rest)
           when :size then size(rest)
+          when :rights then rights(rest)
+          when :relation then relation(rest)
           end
         end
 
         # An element may be absent, or text the engine does not model may
         # stand where the table places it: look for the element's form at
         # the next segment boundary
-        def resynchronise(slot, text, pos)
+        def resynchronise(slot, text, pos, spans = [])
           offsets = []
           text[pos..].to_enum(:scan, /[.;:]\s+/).each do
             offsets << Regexp.last_match.end(0)
@@ -213,10 +227,39 @@ module Relaton
           offsets.uniq.sort.each do |offset|
             at = skip_separators(text, pos + offset)
             next if at >= text.length || inside_brackets?(text, at)
+            next if spans.any? { |span| span.begin <= at && at < span.end }
+
             return at if recognize(slot, text, at)
           end
           nil
         end
+
+        # The relationship list at the end of the reference: the earliest
+        # segment boundary where the relation form reads through to the end
+        def claim_relations(text)
+          return nil unless text.match?(RELATION_LABEL_AT_BOUNDARY)
+
+          positions = [0]
+          text.to_enum(:scan, /[.;:]\s+/).each do
+            positions << Regexp.last_match.end(0)
+          end
+          positions.uniq.sort.each do |base|
+            next if inside_brackets?(text, base)
+            # the leads of other elements are no relation labels: "In:"
+            # opens a host, "License:" a licence, "Available from:" a
+            # location
+            next if text[base..].match?(ELEMENT_LEADS)
+
+            found = recognize(:relation, text, base) or next
+            # the list's last period is the template's, not the element's
+            return [base, found[0], found[1]] if
+              base + found[0].length >= text.rstrip.length - 1
+          end
+          nil
+        end
+
+        RELATION_LABEL_AT_BOUNDARY = /(?:\A|[.;:]\s)[A-Z][^:.\]]{1,60}:\s\S/.freeze
+        ELEMENT_LEADS = /\A(?:In|License|Licence|Available from|Available at|At):\s/.freeze
 
         # ---- element recognisers (the inverse of each renderer) ----
 
@@ -445,7 +488,7 @@ module Relaton
 
         def location_label_pattern
           labels = [@i18n.label("available_from"), @i18n.label("at_url"),
-                    @i18n.label("in")]
+                    @i18n.label("in"), @i18n.label("license")]
             .reject(&:empty?).map { |label| Regexp.escape(label.sub(/:\z/, "")) }
           /\A(?:#{labels.join("|")})\z/i
         end
@@ -606,6 +649,56 @@ module Relaton
           m = /\A([\d.,]+\s*(?:cm|mm|in|MB|GB|kB|TB|pages?|p\.|vol\.))/i
             .match(rest) or return nil
           [m[0], { text: m[0], value: m[0] }]
+        end
+
+        # 7.15 rights metadata: the copyright line, then the licence
+        COPYRIGHT = /\A© (\d{4}(?:[–-]\d{4})?)(?: ([^.]+?))?\.(?=\s|\z)/.freeze
+        LICENCE = /\A\s*License: (.+?)\.(?=\s|\z)/.freeze
+
+        def rights(rest)
+          parts = []
+          value = {}
+          if (m = COPYRIGHT.match(rest))
+            parts << m[0]
+            value[:year] = m[1]
+            value[:owner] = m[2] if m[2]
+            rest = rest[m[0].length..]
+          end
+          if (m = LICENCE.match(rest))
+            parts << m[0]
+            value[:license] = m[1]
+          end
+          return nil if parts.empty?
+
+          text = parts.map { |part| part.strip.sub(/\.\z/, "") }.join(". ")
+          value[:text] = text
+          [text, value]
+        end
+
+        RELATION_LABEL = /\A([A-Z][^:.\]]{1,60}):\s(?=\S)/.freeze
+        # A reference ends where the next relation begins, or where the
+        # citing reference resumes: its copyright line, its location, its
+        # viewed date
+        RELATION_END = /\s(?=[A-Z][^:.\]]{0,60}:\s\S)|\s(?=©)|
+                        \s(?=(?:Available from|Available at|At|License|Licence|In):\s)|
+                        \s\[(?:viewed|accessed|consulted)/x.freeze
+
+        # 7.14 relationships: "{label}: {reference}." per relation, the
+        # reference running to the next label, the viewed date or the end
+        def relation(rest)
+          entries = []
+          loop do
+            m = RELATION_LABEL.match(rest) or break
+            tail = rest[m[0].length..]
+            stop = tail.index(RELATION_END) || tail.length
+            reference = tail[0...stop].rstrip.sub(/\.\z/, "")
+            entries << "#{m[1]}: #{reference}"
+            rest = tail[stop..].to_s.lstrip
+          end
+          return nil if entries.empty?
+
+          raw = entries.map { |e| "#{e}." }.join(" ").chomp(".")
+          [raw, { text: raw, relations: entries }]
         end
 
         def title_open

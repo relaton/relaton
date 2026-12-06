@@ -12,7 +12,7 @@ module Relaton
           creator title edition medium series production
           date numeration component_part identifier location size
           extent access stddoc status citeid authorizer updated
-          designation
+          designation contributor rights relation
         ].freeze
 
         def initialize(model, style:, i18n:, disambiguator: nil,

@@ -27,7 +27,10 @@ RSpec.describe "standard record identifier and numeration" do
       "INTERNATIONAL ORGANIZATION FOR STANDARDIZATION (ISO). " \
       "_ISO 9001:2015 Quality management systems - Requirements_. 5th ed. " \
       "Geneva: International Organization for Standardization, 2015. " \
-      "Available from: https://www.iso.org/standard/62085.html.",
+      "© 2015 ISO. Available from: https://www.iso.org/standard/62085.html. " \
+      "Obsoletes: 2008. ISO 9001:2008. Obsoletes: 2009. " \
+      "ISO 9001:2008/Cor 1:2009. Obsoleted by: 2026. ISO 9001:2026. " \
+      "Updated by: 2024. ISO 9001:2015/Amd 1:2024.",
     )
   end
 
@@ -38,7 +41,8 @@ RSpec.describe "standard record identifier and numeration" do
       "_RFC 8446 The Transport Layer Security (TLS) Protocol Version 1.3_. " \
       "PROPOSED STANDARD. RFC Publisher, 2018. _RFC_, no. 8446. " \
       "https://doi.org/10.17487/RFC8446. " \
-      "Available from: https://www.rfc-editor.org/info/rfc8446.",
+      "Available from: https://www.rfc-editor.org/info/rfc8446. " \
+      "Updates: RFC5705. Updates: RFC6066. Obsoleted by: RFC9846.",
     )
   end
 

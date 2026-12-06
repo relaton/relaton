@@ -25,6 +25,9 @@ module Relaton
         autoload :Citeid, "relaton/render/iso690/elements/citeid"
         autoload :Updated, "relaton/render/iso690/elements/updated"
         autoload :Designation, "relaton/render/iso690/elements/designation"
+        autoload :Contributor, "relaton/render/iso690/elements/contributor"
+        autoload :Rights, "relaton/render/iso690/elements/rights"
+        autoload :Relation, "relaton/render/iso690/elements/relation"
         autoload :HostFallback, "relaton/render/iso690/elements/host_fallback"
 
         CLASSES = {
@@ -48,6 +51,9 @@ module Relaton
           citeid: Citeid,
           updated: Updated,
           designation: Designation,
+          contributor: Contributor,
+          rights: Rights,
+          relation: Relation,
         }.freeze
 
         class << self

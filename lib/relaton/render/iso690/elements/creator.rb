@@ -142,6 +142,25 @@ module Relaton
             count.positive? && creators.size >= count
           end
 
+          # 7.2: a creator's public identity follows the name ("GORDON,
+          # Dexter [ISNI 0000 0001 1948 6061]"); the short cite omits it
+          def public_identities(person)
+            return "" if @short
+
+            Array(person.identifier).filter_map do |id|
+              content = id.content.to_s
+              next if content.strip.empty?
+
+              id.type.to_s.empty? ? "[#{content}]" : "[#{id.type} #{content}]"
+            end.join(" ")
+          end
+
+          # A creator named in the direct order (forenames SURNAME), the
+          # form a subsidiary creator takes (7.2)
+          def subsequent_name(contributor)
+            format(contributor, first: false)
+          end
+
           # The principal creator's given names, as the name form declares
           def principal_given
             principal = creators.first or return ""
@@ -154,12 +173,17 @@ module Relaton
 
           private
 
+          # The principal creator roles of clause 8's tables: authors and
+          # editors generally, composers for music (8.9), photographers and
+          # artists for graphic material (8.8), performers for audiovisual
+          # resources (8.7); the first role the record names wins
+          PRINCIPAL_ROLES = %w[author editor composer photographer artist
+                               illustrator performer].freeze
+
           def creators
-            @creators ||= begin
-              found = contributors("author")
-              found = contributors("editor") if found.empty?
-              found
-            end
+            @creators ||= PRINCIPAL_ROLES
+                         .filter_map { |role| contributors(role) }
+                         .find { |found| !found.empty? } || []
           end
 
           # The declared creator fallback for items with no personal
@@ -213,6 +237,7 @@ module Relaton
             person = contributor.person or return org_name(contributor)
             name = completename_name(person, first: first) ||
               personal_name(person, first: first)
+            name = [name, public_identities(person)].reject(&:empty?).join(" ")
             name.empty? ? org_name(contributor) : name
           end
 

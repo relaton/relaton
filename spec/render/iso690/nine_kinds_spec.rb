@@ -80,7 +80,8 @@ RSpec.describe "ISO 690:2021 clause 8: programs, cartographic, audiovisual, grap
         <date type="published"><on>2000</on></date>
       </bibitem>
     XML
-    expect(out).to eq "STARKEY, Hannah. _Judo fighters_ [photograph]. 2000."
+    expect(out).to eq "STARKEY, Hannah. _Judo fighters_ [photograph]. 2000. " \
+                      "In: _Moments in the modern world_."
   end
 
   it "8.9 music" do
@@ -90,7 +91,8 @@ RSpec.describe "ISO 690:2021 clause 8: programs, cartographic, audiovisual, grap
         <contributor><role type="composer"/><person><name><surname>Sibelius</surname><forename>Jean</forename></name></person></contributor>
       </bibitem>
     XML
-    expect(out).to eq "_Violin concerto in D minor, Op. 47_."
+    # the composer is the creator of a musical work (8.9)
+    expect(out).to eq "SIBELIUS, Jean. _Violin concerto in D minor, Op. 47_."
   end
 
   it "8.12 archival material" do
