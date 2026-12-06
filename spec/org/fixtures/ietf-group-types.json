@@ -1,0 +1,245 @@
+{
+  "meta": {
+    "limit": 100,
+    "next": null,
+    "offset": 0,
+    "previous": null,
+    "total_count": 26
+  },
+  "objects": [
+    {
+      "desc": "Area group",
+      "name": "AG",
+      "order": 0,
+      "resource_uri": "/api/v1/name/grouptypename/ag/",
+      "slug": "ag",
+      "used": true,
+      "verbose_name": "Area Group"
+    },
+    {
+      "desc": "Ad Hoc schedulable Group Type, for instance HotRfc",
+      "name": "Ad Hoc",
+      "order": 0,
+      "resource_uri": "/api/v1/name/grouptypename/adhoc/",
+      "slug": "adhoc",
+      "used": true,
+      "verbose_name": "Ad Hoc Group Type"
+    },
+    {
+      "desc": "",
+      "name": "Area",
+      "order": 0,
+      "resource_uri": "/api/v1/name/grouptypename/area/",
+      "slug": "area",
+      "used": true,
+      "verbose_name": "Area"
+    },
+    {
+      "desc": "In many areas, the Area Directors have formed an advisory group or directorate.  These comprise experienced members of the IETF and the technical community represented by the area.  The specific name and the details of the role for each group differ from area to area, but  the primary intent is that these groups assist the Area Director(s), e.g., with the review of specifications produced in the area.",
+      "name": "Directorate",
+      "order": 0,
+      "resource_uri": "/api/v1/name/grouptypename/dir/",
+      "slug": "dir",
+      "used": true,
+      "verbose_name": "Area Directorate"
+    },
+    {
+      "desc": "",
+      "name": "Directorate (with reviews)",
+      "order": 0,
+      "resource_uri": "/api/v1/name/grouptypename/review/",
+      "slug": "review",
+      "used": true,
+      "verbose_name": "Review Team"
+    },
+    {
+      "desc": "Editorial Stream Approval Group",
+      "name": "Editorial Stream Approval Group",
+      "order": 0,
+      "resource_uri": "/api/v1/name/grouptypename/edappr/",
+      "slug": "edappr",
+      "used": true,
+      "verbose_name": "Editorial Stream Approval Group"
+    },
+    {
+      "desc": "Editorial Stream Working Group",
+      "name": "Editorial Stream Working Group",
+      "order": 0,
+      "resource_uri": "/api/v1/name/grouptypename/edwg/",
+      "slug": "edwg",
+      "used": true,
+      "verbose_name": "Editorial Stream Working Group"
+    },
+    {
+      "desc": "",
+      "name": "IAB",
+      "order": 0,
+      "resource_uri": "/api/v1/name/grouptypename/iab/",
+      "slug": "iab",
+      "used": true,
+      "verbose_name": "Internet Architecture Board"
+    },
+    {
+      "desc": "",
+      "name": "IAB ASG",
+      "order": 0,
+      "resource_uri": "/api/v1/name/grouptypename/iabasg/",
+      "slug": "iabasg",
+      "used": true,
+      "verbose_name": "IAB Administrative Support Group"
+    },
+    {
+      "desc": "IAB Workshop",
+      "name": "IAB Workshop",
+      "order": 0,
+      "resource_uri": "/api/v1/name/grouptypename/iabworkshop/",
+      "slug": "iabworkshop",
+      "used": true,
+      "verbose_name": "IAB Workshop"
+    },
+    {
+      "desc": "",
+      "name": "IANA",
+      "order": 0,
+      "resource_uri": "/api/v1/name/grouptypename/iana/",
+      "slug": "iana",
+      "used": true,
+      "verbose_name": "Internet Assigned Numbers Authority"
+    },
+    {
+      "desc": "",
+      "name": "IESG",
+      "order": 0,
+      "resource_uri": "/api/v1/name/grouptypename/iesg/",
+      "slug": "iesg",
+      "used": true,
+      "verbose_name": "Internet Engineering Steering Group"
+    },
+    {
+      "desc": "",
+      "name": "IETF",
+      "order": 0,
+      "resource_uri": "/api/v1/name/grouptypename/ietf/",
+      "slug": "ietf",
+      "used": true,
+      "verbose_name": "Internet Engineering Task Force"
+    },
+    {
+      "desc": "",
+      "name": "IRTF",
+      "order": 0,
+      "resource_uri": "/api/v1/name/grouptypename/irtf/",
+      "slug": "irtf",
+      "used": true,
+      "verbose_name": "Internet Research Task Force"
+    },
+    {
+      "desc": "",
+      "name": "ISE",
+      "order": 0,
+      "resource_uri": "/api/v1/name/grouptypename/ise/",
+      "slug": "ise",
+      "used": true,
+      "verbose_name": "Independent Stream Editor"
+    },
+    {
+      "desc": "",
+      "name": "ISOC",
+      "order": 0,
+      "resource_uri": "/api/v1/name/grouptypename/isoc/",
+      "slug": "isoc",
+      "used": true,
+      "verbose_name": "The Internet Society"
+    },
+    {
+      "desc": "",
+      "name": "Individual",
+      "order": 0,
+      "resource_uri": "/api/v1/name/grouptypename/individ/",
+      "slug": "individ",
+      "used": true,
+      "verbose_name": "An Individual"
+    },
+    {
+      "desc": "An IETF/IAB Nominating Committee.  Use 'SDO' for external nominating committees.",
+      "name": "Nomcom",
+      "order": 0,
+      "resource_uri": "/api/v1/name/grouptypename/nomcom/",
+      "slug": "nomcom",
+      "used": true,
+      "verbose_name": "IETF/IAB Nominating Committee"
+    },
+    {
+      "desc": "Program",
+      "name": "Program",
+      "order": 0,
+      "resource_uri": "/api/v1/name/grouptypename/program/",
+      "slug": "program",
+      "used": true,
+      "verbose_name": "IAB Program"
+    },
+    {
+      "desc": "Research Area Group",
+      "name": "RAG",
+      "order": 0,
+      "resource_uri": "/api/v1/name/grouptypename/rag/",
+      "slug": "rag",
+      "used": true,
+      "verbose_name": "Research Area Group"
+    },
+    {
+      "desc": "Research group",
+      "name": "RG",
+      "order": 0,
+      "resource_uri": "/api/v1/name/grouptypename/rg/",
+      "slug": "rg",
+      "used": true,
+      "verbose_name": "Research Group"
+    },
+    {
+      "desc": "Standards organization",
+      "name": "SDO",
+      "order": 0,
+      "resource_uri": "/api/v1/name/grouptypename/sdo/",
+      "slug": "sdo",
+      "used": true,
+      "verbose_name": "Standards Organization"
+    },
+    {
+      "desc": "",
+      "name": "Team",
+      "order": 0,
+      "resource_uri": "/api/v1/name/grouptypename/team/",
+      "slug": "team",
+      "used": true,
+      "verbose_name": "Team"
+    },
+    {
+      "desc": "Working group",
+      "name": "WG",
+      "order": 0,
+      "resource_uri": "/api/v1/name/grouptypename/wg/",
+      "slug": "wg",
+      "used": true,
+      "verbose_name": "Working Group"
+    },
+    {
+      "desc": "",
+      "name": "Admin",
+      "order": 1,
+      "resource_uri": "/api/v1/name/grouptypename/adm/",
+      "slug": "adm",
+      "used": true,
+      "verbose_name": "Administrative Group"
+    },
+    {
+      "desc": "",
+      "name": "RFC Editor",
+      "order": 2,
+      "resource_uri": "/api/v1/name/grouptypename/rfcedtyp/",
+      "slug": "rfcedtyp",
+      "used": true,
+      "verbose_name": "RFC Editor Group"
+    }
+  ]
+}

@@ -224,6 +224,50 @@ task "org:parse:iso", %i[url previous out] do |_t, args|
        "to #{args[:out]}"
 end
 
+# A feed the datatracker states in pages, each naming the next: the records of
+# every page, as one content a parse reads. It states a thousand groups at most
+# in a page, and twenty of anything else unless a limit is asked for. A file
+# that holds the records as they are is read as it is
+def paged_content(url)
+  records = []
+  loop do
+    page = JSON.parse(feed_content(url))
+    records.concat(page.is_a?(Hash) ? page["objects"] : page)
+    following = page.is_a?(Hash) && page["meta"]["next"]
+    break unless following
+
+    url = "#{Relaton::Org::Parsers::Ietf::BASE}#{following}"
+  end
+  JSON.generate(records)
+end
+
+desc "Parse the IETF datatracker's register of groups into unit records: " \
+     "org:parse:ietf[url,previous,out] takes the register (the published one " \
+     "by default), the directory of the previous snapshot's records and the " \
+     "directory to write one YAML file per unit into. The changes of state " \
+     "and the roles of a group are stated per group, so a run reads neither"
+task "org:parse:ietf", %i[url previous out] do |_t, args|
+  require "relaton/org"
+  require "json"
+  require "net/http"
+  abort "org:parse:ietf needs a directory to write into" unless args[:out]
+
+  parser = Relaton::Org::Parsers::Ietf
+  groups = paged_content(args[:url] || parser::FEED_URL)
+  previous = args[:previous] ? records_in(args[:previous]) : []
+  units = parser.parse(
+    groups,
+    at: Time.now.utc.iso8601,
+    states: feed_content(parser::STATES_URL),
+    types: feed_content(parser::TYPES_URL),
+    previous: previous,
+  )
+  written = parser.write(units, args[:out]).length
+  puts "Read #{JSON.parse(groups).length} groups, wrote #{written} unit " \
+       "records to #{args[:out]}: the rest are the rows the exclusions " \
+       "scheme holds as not units"
+end
+
 # The artifacts generated from the unit record and its table of alignments
 # (lib/relaton/org/alignments.yaml): the SHACL shapes, the JSON Schema, the OWL
 # ontology and the JSON-LD context. They are committed under
