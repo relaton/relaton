@@ -81,11 +81,29 @@ module Relaton
         def assignment_findings
           [
             *items_unknown(:status, "status", status, &:status),
+            *parentage_findings,
             *items_unknown(:member_roles, "members", members, &:role),
             *items_unknown(:member_roles, "posts", posts, &:role),
             *items_unknown(:event_types, "events", events, &:type),
             *items_unknown(:liaison_types, "liaisons", liaisons, &:type),
           ]
+        end
+
+        # A parent is the unit a subcommittee is under or the organization a
+        # joint committee is a committee of, and one parentage states one of
+        # them
+        def parentage_findings
+          parents.each_with_index.filter_map do |parent, index|
+            fault = parentage_fault_of(parent)
+            finding("parents[#{index}]", fault) if fault
+          end
+        end
+
+        def parentage_fault_of(parent)
+          stated = [parent.unit, parent.organization].compact
+          return "states neither a unit nor an organization" if stated.empty?
+
+          "states both a unit and an organization" if stated.length == 2
         end
 
         def items_unknown(scheme, attribute, items)

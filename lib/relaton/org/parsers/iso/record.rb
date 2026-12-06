@@ -156,7 +156,7 @@ module Relaton
 
           # The unit this one is a subcommittee of, and where the feed states
           # none, the bodies a joint committee is a committee of: a unit of one
-          # body is a root
+          # body is a root, and a body is an organization and not a unit
           def parents
             return [parentage_of(row["parentId"])] if row["parentId"]
             return [] if bodies.one?
@@ -172,9 +172,9 @@ module Relaton
 
           def parentage_of_body(body)
             Unit::Parentage.new(
-              unit: Unit::UnitRef.new(
-                ref: format(REGISTER, body: body.downcase),
-                notation: body,
+              organization: Unit::Agent.new(
+                ref: format(BODIES, body: body.downcase),
+                abbreviation: body,
               ),
             )
           end

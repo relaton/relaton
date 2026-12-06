@@ -50,9 +50,12 @@ _:b12
     owl:unionOf ( xsd:date xsd:dateTime ) ;
     rdf:type owl:Class .
 _:b13
-    owl:unionOf ( xsd:date xsd:gYear ) ;
+    owl:unionOf ( rel:Parentage rel:Secretariat ) ;
     rdf:type owl:Class .
 _:b14
+    owl:unionOf ( xsd:date xsd:gYear ) ;
+    rdf:type owl:Class .
+_:b15
     owl:unionOf ( xsd:date xsd:gYear ) ;
     rdf:type owl:Class .
 rel:Agent
@@ -138,7 +141,7 @@ rel:at
     rdf:type owl:DatatypeProperty ;
     rdfs:comment "the date the unit is meant at" ;
     rdfs:domain rel:UnitReference ;
-    rdfs:range _:b13 .
+    rdfs:range _:b14 .
 rel:canonical
     rdf:type owl:DatatypeProperty ;
     rdfs:comment "whether the body names this identifier the primary one" ;
@@ -182,7 +185,7 @@ rel:date
     rdf:type owl:DatatypeProperty ;
     rdfs:comment "the date the body states" ;
     rdfs:domain rel:LifecycleEvent ;
-    rdfs:range _:b14 .
+    rdfs:range _:b15 .
 rel:decidedBy
     rdf:type owl:ObjectProperty ;
     rdfs:comment "the body that decided the event" ;
@@ -293,15 +296,17 @@ rel:notation
 rel:organization
     rdf:type owl:ObjectProperty ;
     rdfs:comment "referred to by its own identifier" ;
-    rdfs:domain rel:Secretariat ;
-    rdfs:range rel:Agent .
+    rdfs:comment "the organization a joint committee is a committee of; the subject of the ORG property is the unit and not the parentage row that carries its interval, so the alignment is related and not a subproperty" ;
+    rdfs:domain _:b13 ;
+    rdfs:range rel:Agent ;
+    rdfs:seeAlso org:subOrganizationOf .
 rel:page
     rdf:type owl:DatatypeProperty ;
     rdfs:domain rel:Source ;
     rdfs:range xsd:anyURI .
 rel:parent
     rdf:type owl:ObjectProperty ;
-    rdfs:comment "a parent is stated with the interval the parentage held, so the term is the reified form of the ORG property; a unit with several parents has one record and one row per parent" ;
+    rdfs:comment "a parent is stated with the interval the parentage held, so the term is the reified form of the ORG property; a unit with several parents has one record and one row per parent, and a row names either the unit a subcommittee is under or the organization a joint committee is a committee of" ;
     rdfs:domain rel:Unit ;
     rdfs:range rel:Parentage ;
     rdfs:seeAlso org:subOrganizationOf .
@@ -402,6 +407,7 @@ rel:to
     rdfs:seeAlso time:hasEnd .
 rel:unit
     rdf:type owl:ObjectProperty ;
+    rdfs:comment "the unit a subcommittee is under, stated by the register URI of that unit; a parentage names this or an organization" ;
     rdfs:domain rel:Parentage ;
     rdfs:range rel:UnitReference .
 rel:valid

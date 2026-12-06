@@ -39,10 +39,11 @@ module Relaton
         ID_SCHEME = "iso-id"
 
         # The register URIs the parser mints: one per unit from the number ISO
-        # gives it, stable across snapshots; one per body a unit is a committee
-        # of; one per organization ISO numbers, which ISO publishes no URI for
-        REGISTER = "https://relaton.org/units/%<body>s"
+        # gives it, stable across snapshots; one per body, whose organization a
+        # joint committee is a committee of; one per organization ISO numbers,
+        # which ISO publishes no URI for
         UNITS = "https://relaton.org/units/iso/%<id>s"
+        BODIES = "https://relaton.org/orgs/%<body>s"
         ORGANIZATIONS = "https://relaton.org/orgs/iso/%<id>s"
 
         STATED = "stated"
