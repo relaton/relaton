@@ -7,18 +7,12 @@ require "json"
 # CIPM decided in 1997, itu.md section 4 for the merger WTSA-24 decided.
 INSTANCES = %w[cie-jtc-08 bipm-cctf itu-sg-21].freeze
 
-# What each reference instance reports. The two BIPM officers hold titles that
-# the member_roles scheme does not carry, so the record names them: the scheme
-# is not widened to suit one record.
-ROLES = Relaton::Org::Schemes.version(:member_roles)
-
+# What each reference instance reports: nothing. The member_roles scheme holds
+# the officer posts the research files name, so the BIPM President and
+# Executive Secretary resolve like any other role.
 REPORTED = {
   "cie-jtc-08" => [],
-  "bipm-cctf" => [
-    "posts[0]: \"president\" is not a shared value of member_roles v#{ROLES}",
-    "posts[1]: \"executive-secretary\" is not a shared value of " \
-    "member_roles v#{ROLES}",
-  ],
+  "bipm-cctf" => [],
   "itu-sg-21" => [],
 }.freeze
 
@@ -406,24 +400,41 @@ describe Relaton::Org::Unit do
                 "status v#{Relaton::Org::Schemes.version(:status)}"])
     end
 
-    it "reports a member role, an event type and a liaison type" do
+    it "reports a member role, a post role, an event type and a liaison type" do
       unit = described_class.new(
         id: id,
-        members: [Relaton::Org::Unit::Membership.new(role: "president")],
+        members: [Relaton::Org::Unit::Membership.new(role: "co-ordinator")],
+        posts: [Relaton::Org::Unit::Post.new(role: "Project Leader")],
         events: [Relaton::Org::Unit::Event.new(type: "milestone")],
         liaisons: [Relaton::Org::Unit::Liaison.new(type: "class-e")],
       )
       expect(unit.diagnostics.map(&:at))
-        .to eq(["#{id} members[0]", "#{id} events[0]", "#{id} liaisons[0]"])
+        .to eq(["#{id} members[0]", "#{id} posts[0]", "#{id} events[0]",
+                "#{id} liaisons[0]"])
       expect(unit.diagnostics.map(&:message))
         .to eq([
-                 "\"president\" is not a shared value of member_roles " \
+                 "\"co-ordinator\" is not a shared value of member_roles " \
+                 "v#{Relaton::Org::Schemes.version(:member_roles)}",
+                 "\"Project Leader\" is not a shared value of member_roles " \
                  "v#{Relaton::Org::Schemes.version(:member_roles)}",
                  "\"milestone\" is not a shared value of event_types " \
                  "v#{Relaton::Org::Schemes.version(:event_types)}",
                  "\"class-e\" is not a shared value of liaison_types " \
                  "v#{Relaton::Org::Schemes.version(:liaison_types)}",
                ])
+    end
+
+    it "reports the one post of two whose role the scheme does not hold" do
+      unit = described_class.new(
+        id: id,
+        posts: [
+          Relaton::Org::Unit::Post.new(role: "Project Leader"),
+          Relaton::Org::Unit::Post.new(role: "chair"),
+        ],
+      )
+      expect(unit.diagnostics.map(&:to_s))
+        .to eq(["#{id} posts[0]: \"Project Leader\" is not a shared value of " \
+                "member_roles v#{Relaton::Org::Schemes.version(:member_roles)}"])
     end
 
     it "raises every finding of a record together" do
