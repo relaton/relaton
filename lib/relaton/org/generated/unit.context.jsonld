@@ -24,10 +24,12 @@
     "UnitReference": "rel:UnitReference",
     "Membership": "rel:Membership",
     "Post": "rel:Post",
+    "Secretariat": "rel:Secretariat",
     "Liaison": "rel:Liaison",
     "Charter": "rel:Charter",
     "Document": "rel:Document",
     "Scope": "rel:Scope",
+    "Contact": "rel:Contact",
     "LifecycleEvent": "rel:LifecycleEvent",
     "id": "@id",
     "sdo": {
@@ -182,6 +184,26 @@
         "period": "rel:period"
       }
     },
+    "secretariats": {
+      "@id": "rel:secretariat",
+      "@context": {
+        "organization": {
+          "@id": "rel:organization",
+          "@context": {
+            "ref": "rel:ref",
+            "name": "rel:agentName",
+            "abbreviation": "rel:agentAbbreviation"
+          }
+        },
+        "valid": {
+          "@id": "rel:valid",
+          "@context": {
+            "from": "time:hasBeginning",
+            "to": "time:hasEnd"
+          }
+        }
+      }
+    },
     "liaisons": {
       "@id": "rel:liaison",
       "@context": {
@@ -229,6 +251,20 @@
         "language": "rel:language",
         "text": "rel:text",
         "period": "rel:period",
+        "valid": {
+          "@id": "rel:valid",
+          "@context": {
+            "from": "time:hasBeginning",
+            "to": "time:hasEnd"
+          }
+        }
+      }
+    },
+    "contacts": {
+      "@id": "rel:contact",
+      "@context": {
+        "type": "rel:contactType",
+        "value": "rel:contactValue",
         "valid": {
           "@id": "rel:valid",
           "@context": {

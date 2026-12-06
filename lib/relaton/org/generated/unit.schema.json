@@ -59,6 +59,12 @@
             "$ref": "#/$defs/Post"
           }
         },
+        "secretariats": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Secretariat"
+          }
+        },
         "liaisons": {
           "type": "array",
           "items": {
@@ -72,6 +78,12 @@
           "type": "array",
           "items": {
             "$ref": "#/$defs/Scope"
+          }
+        },
+        "contacts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Contact"
           }
         },
         "events": {
@@ -405,7 +417,23 @@
       "type": "object",
       "properties": {
         "role": {
-          "type": "string"
+          "type": "string",
+          "enum": [
+            "p-member",
+            "o-member",
+            "observer",
+            "delegate",
+            "national-body",
+            "member",
+            "liaison",
+            "expert",
+            "representative",
+            "voting-member",
+            "chair",
+            "secretary",
+            "convener",
+            "liaison-manager"
+          ]
         },
         "holder": {
           "$ref": "#/$defs/Agent"
@@ -420,6 +448,21 @@
       "required": [
         "role",
         "holder"
+      ],
+      "additionalProperties": false
+    },
+    "Secretariat": {
+      "type": "object",
+      "properties": {
+        "organization": {
+          "$ref": "#/$defs/Agent"
+        },
+        "valid": {
+          "$ref": "#/$defs/Validity"
+        }
+      },
+      "required": [
+        "organization"
       ],
       "additionalProperties": false
     },
@@ -499,6 +542,25 @@
         }
       },
       "required": [],
+      "additionalProperties": false
+    },
+    "Contact": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string"
+        },
+        "value": {
+          "type": "string"
+        },
+        "valid": {
+          "$ref": "#/$defs/Validity"
+        }
+      },
+      "required": [
+        "type",
+        "value"
+      ],
       "additionalProperties": false
     },
     "LifecycleEvent": {

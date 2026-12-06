@@ -26,7 +26,7 @@ _:b04
     owl:unionOf ( rel:Identifier rel:UnitReference ) ;
     rdf:type owl:Class .
 _:b05
-    owl:unionOf ( rel:Charter rel:Identifier rel:Liaison rel:Membership rel:Name rel:Parentage rel:Scope rel:StatusAssignment ) ;
+    owl:unionOf ( rel:Charter rel:Contact rel:Identifier rel:Liaison rel:Membership rel:Name rel:Parentage rel:Scope rel:Secretariat rel:StatusAssignment ) ;
     rdf:type owl:Class .
 _:b06
     owl:unionOf ( xsd:date xsd:dateTime xsd:gYear ) ;
@@ -63,6 +63,9 @@ rel:Agent
 rel:Charter
     rdf:type owl:Class ;
     rdfs:label "the charter a unit works under" .
+rel:Contact
+    rdf:type owl:Class ;
+    rdfs:label "how a unit is reached" .
 rel:Document
     rdf:type owl:Class ;
     rdfs:label "a document a record cites without holding it" .
@@ -94,6 +97,9 @@ rel:Post
 rel:Scope
     rdf:type owl:Class ;
     rdfs:label "what a body constitutes a unit to do, in one language" .
+rel:Secretariat
+    rdf:type owl:Class ;
+    rdfs:label "the secretariat of a unit, held by an organization" .
 rel:Source
     rdf:type owl:Class ;
     rdfs:label "where the facts of a record were read" .
@@ -158,6 +164,20 @@ rel:conceptScheme
     rdfs:domain rel:UnitKind ;
     rdfs:range xsd:string ;
     rdfs:seeAlso skos:inScheme .
+rel:contact
+    rdf:type owl:ObjectProperty ;
+    rdfs:comment "how a unit is reached, with the interval the way held; W3C ORG holds no property for a contact" ;
+    rdfs:domain rel:Unit ;
+    rdfs:range rel:Contact .
+rel:contactType
+    rdf:type owl:DatatypeProperty ;
+    rdfs:comment "free text in this record; the kinds of contact belong to the Common Profile" ;
+    rdfs:domain rel:Contact ;
+    rdfs:range xsd:string .
+rel:contactValue
+    rdf:type owl:DatatypeProperty ;
+    rdfs:domain rel:Contact ;
+    rdfs:range xsd:string .
 rel:date
     rdf:type owl:DatatypeProperty ;
     rdfs:comment "the date the body states" ;
@@ -270,6 +290,11 @@ rel:notation
     rdfs:range xsd:string ;
     rdfs:seeAlso skos:notation ;
     rdfs:seeAlso skos:notation .
+rel:organization
+    rdf:type owl:ObjectProperty ;
+    rdfs:comment "referred to by its own identifier" ;
+    rdfs:domain rel:Secretariat ;
+    rdfs:range rel:Agent .
 rel:page
     rdf:type owl:DatatypeProperty ;
     rdfs:domain rel:Source ;
@@ -323,6 +348,11 @@ rel:sdo
     rdfs:comment "the standards body the unit is a unit of" ;
     rdfs:domain rel:Unit ;
     rdfs:range rel:Agent .
+rel:secretariat
+    rdf:type owl:ObjectProperty ;
+    rdfs:comment "the organization that holds the secretariat of a unit, with the interval it held it; W3C ORG holds no property for a secretariat" ;
+    rdfs:domain rel:Unit ;
+    rdfs:range rel:Secretariat .
 rel:sha256
     rdf:type owl:DatatypeProperty ;
     rdfs:comment "the digest of what the feed held when it was read" ;
