@@ -1,0 +1,87 @@
+<unit id="https://relaton.org/units/bipm/cctf">
+  <sdo ref="https://www.bipm.org" name="BIPM"/>
+  <kind>
+    <scheme>bipm</scheme>
+    <concept>Consultative Committee</concept>
+    <shared>technical-committee</shared>
+    <duration>standing</duration>
+  </kind>
+  <identifier scheme="bipm-abbreviation">
+    <notation>CCDS</notation>
+    <valid>
+      <from>1956</from>
+      <to>1997</to>
+    </valid>
+  </identifier>
+  <identifier scheme="bipm-abbreviation">
+    <notation>CCTF</notation>
+    <valid>
+      <from>1997</from>
+    </valid>
+  </identifier>
+  <identifier scheme="bipm-url" canonical="true">
+    <notation>https://www.bipm.org/en/committees/cc/cctf</notation>
+  </identifier>
+  <name language="en">
+    <text>Consultative Committee for the Definition of the Second</text>
+    <valid>
+      <from>1956</from>
+      <to>1997</to>
+    </valid>
+  </name>
+  <name language="en">
+    <text>Consultative Committee for Time and Frequency</text>
+    <valid>
+      <from>1997</from>
+    </valid>
+  </name>
+  <name language="fr">
+    <text>Comité consultatif pour la définition de la seconde</text>
+    <valid>
+      <from>1956</from>
+      <to>1997</to>
+    </valid>
+  </name>
+  <abbreviation>
+    <text>CCDS</text>
+    <valid>
+      <from>1956</from>
+      <to>1997</to>
+    </valid>
+  </abbreviation>
+  <abbreviation>
+    <text>CCTF</text>
+    <valid>
+      <from>1997</from>
+    </valid>
+  </abbreviation>
+  <status status="active">
+    <certainty>inferred</certainty>
+  </status>
+  <parent>
+    <unit ref="https://relaton.org/units/bipm/cipm" scheme="bipm-abbreviation" notation="CIPM"/>
+  </parent>
+  <post>
+    <role>president</role>
+    <holder name="Dr N. Dimarcq"/>
+  </post>
+  <post>
+    <role>executive-secretary</role>
+    <holder name="Dr P. Tavella"/>
+  </post>
+  <event>
+    <type>formation</type>
+    <date>1956</date>
+    <certainty>stated</certainty>
+  </event>
+  <event>
+    <type>renaming</type>
+    <date>1997</date>
+    <decidedBy name="CIPM"/>
+    <certainty>stated</certainty>
+  </event>
+  <source>
+    <page>https://www.bipm.org/en/committees/cc/cctf</page>
+    <at>2026-12-05</at>
+  </source>
+</unit>

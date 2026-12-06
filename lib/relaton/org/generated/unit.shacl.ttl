@@ -1,0 +1,645 @@
+@prefix org: <http://www.w3.org/ns/org#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix rel: <https://relaton.org/ns/units#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix shape: <https://relaton.org/ns/units/shape/> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix time: <http://www.w3.org/2006/time#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+_:b01
+    sh:datatype xsd:gYear .
+_:b02
+    sh:datatype xsd:date .
+_:b03
+    sh:datatype xsd:dateTime .
+_:b04
+    sh:datatype xsd:gYear .
+_:b05
+    sh:datatype xsd:date .
+_:b06
+    sh:datatype xsd:dateTime .
+_:b07
+    sh:datatype xsd:date .
+_:b08
+    sh:datatype xsd:dateTime .
+_:b09
+    sh:datatype xsd:gYear .
+_:b10
+    sh:datatype xsd:date .
+_:b11
+    sh:datatype xsd:gYear .
+_:b12
+    sh:datatype xsd:date .
+shape:Agent
+    rdf:type sh:NodeShape ;
+    sh:property shape:Agent_abbreviation ;
+    sh:property shape:Agent_name ;
+    sh:property shape:Agent_ref ;
+    sh:targetClass rel:Agent .
+shape:Agent_abbreviation
+    rdf:type sh:PropertyShape ;
+    sh:datatype xsd:string ;
+    sh:description "the short form the body prints beside the name" ;
+    sh:maxCount 1 ;
+    sh:name "abbreviation" ;
+    sh:path rel:agentAbbreviation .
+shape:Agent_name
+    rdf:type sh:PropertyShape ;
+    sh:datatype xsd:string ;
+    sh:maxCount 1 ;
+    sh:name "name" ;
+    sh:path rel:agentName .
+shape:Agent_ref
+    rdf:type sh:PropertyShape ;
+    sh:datatype xsd:anyURI ;
+    sh:description "referred to by its own identifier" ;
+    sh:maxCount 1 ;
+    sh:name "ref" ;
+    sh:path rel:ref .
+shape:Charter
+    rdf:type sh:NodeShape ;
+    sh:property shape:Charter_document ;
+    sh:property shape:Charter_valid ;
+    sh:targetClass rel:Charter .
+shape:Charter_document
+    rdf:type sh:PropertyShape ;
+    sh:maxCount 1 ;
+    sh:minCount 1 ;
+    sh:name "document" ;
+    sh:node shape:Document ;
+    sh:path rel:document .
+shape:Charter_valid
+    rdf:type sh:PropertyShape ;
+    sh:maxCount 1 ;
+    sh:name "valid" ;
+    sh:node shape:Validity ;
+    sh:path rel:valid .
+shape:Document
+    rdf:type sh:NodeShape ;
+    sh:property shape:Document_identifier ;
+    sh:property shape:Document_ref ;
+    sh:targetClass rel:Document .
+shape:Document_identifier
+    rdf:type sh:PropertyShape ;
+    sh:datatype xsd:string ;
+    sh:maxCount 1 ;
+    sh:name "identifier" ;
+    sh:path rel:documentIdentifier .
+shape:Document_ref
+    rdf:type sh:PropertyShape ;
+    sh:datatype xsd:anyURI ;
+    sh:maxCount 1 ;
+    sh:name "ref" ;
+    sh:path rel:ref .
+shape:Identifier
+    rdf:type sh:NodeShape ;
+    sh:property shape:Identifier_canonical ;
+    sh:property shape:Identifier_notation ;
+    sh:property shape:Identifier_path ;
+    sh:property shape:Identifier_scheme ;
+    sh:property shape:Identifier_valid ;
+    sh:targetClass rel:Identifier .
+shape:Identifier_canonical
+    rdf:type sh:PropertyShape ;
+    sh:datatype xsd:boolean ;
+    sh:description "whether the body names this identifier the primary one" ;
+    sh:maxCount 1 ;
+    sh:name "canonical" ;
+    sh:path rel:canonical .
+shape:Identifier_notation
+    rdf:type sh:PropertyShape ;
+    sh:datatype xsd:string ;
+    sh:description "kept whole as the body writes it" ;
+    sh:maxCount 1 ;
+    sh:minCount 1 ;
+    sh:name "notation" ;
+    sh:path rel:notation .
+shape:Identifier_path
+    rdf:type sh:PropertyShape ;
+    sh:datatype xsd:string ;
+    sh:description "the parts of a positional notation" ;
+    sh:name "path" ;
+    sh:path rel:path .
+shape:Identifier_scheme
+    rdf:type sh:PropertyShape ;
+    sh:datatype xsd:string ;
+    sh:maxCount 1 ;
+    sh:minCount 1 ;
+    sh:name "scheme" ;
+    sh:path rel:identifierScheme .
+shape:Identifier_valid
+    rdf:type sh:PropertyShape ;
+    sh:maxCount 1 ;
+    sh:name "valid" ;
+    sh:node shape:Validity ;
+    sh:path rel:valid .
+shape:Liaison
+    rdf:type sh:NodeShape ;
+    sh:property shape:Liaison_target ;
+    sh:property shape:Liaison_type ;
+    sh:property shape:Liaison_valid ;
+    sh:targetClass rel:Liaison .
+shape:Liaison_target
+    rdf:type sh:PropertyShape ;
+    sh:maxCount 1 ;
+    sh:minCount 1 ;
+    sh:name "target" ;
+    sh:node shape:UnitReference ;
+    sh:path rel:target .
+shape:Liaison_type
+    rdf:type sh:PropertyShape ;
+    sh:datatype xsd:string ;
+    sh:in ( "iso-a" "iso-b" "iso-c" "iso-d" "ietf-liaison" "organizational-liaison" "committee" "organizational" "joint" ) ;
+    sh:maxCount 1 ;
+    sh:minCount 1 ;
+    sh:name "type" ;
+    sh:path rel:liaisonType .
+shape:Liaison_valid
+    rdf:type sh:PropertyShape ;
+    sh:maxCount 1 ;
+    sh:name "valid" ;
+    sh:node shape:Validity ;
+    sh:path rel:valid .
+shape:LifecycleEvent
+    rdf:type sh:NodeShape ;
+    sh:property shape:LifecycleEvent_certainty ;
+    sh:property shape:LifecycleEvent_date ;
+    sh:property shape:LifecycleEvent_decidedBy ;
+    sh:property shape:LifecycleEvent_decision ;
+    sh:property shape:LifecycleEvent_predecessors ;
+    sh:property shape:LifecycleEvent_successors ;
+    sh:property shape:LifecycleEvent_type ;
+    sh:targetClass rel:LifecycleEvent .
+shape:LifecycleEvent_certainty
+    rdf:type sh:PropertyShape ;
+    sh:datatype xsd:string ;
+    sh:in ( "stated" "inferred" ) ;
+    sh:maxCount 1 ;
+    sh:name "certainty" ;
+    sh:path rel:certainty .
+shape:LifecycleEvent_date
+    rdf:type sh:PropertyShape ;
+    sh:description "the date the body states" ;
+    sh:maxCount 1 ;
+    sh:name "date" ;
+    sh:or ( _:b11 _:b12 ) ;
+    sh:path rel:date ;
+    sh:pattern "^\\d{4}(-\\d{2}(-\\d{2}(T\\d{2}:\\d{2}(:\\d{2})?Z)?)?)?$" .
+shape:LifecycleEvent_decidedBy
+    rdf:type sh:PropertyShape ;
+    sh:description "the body that decided the event" ;
+    sh:maxCount 1 ;
+    sh:name "decidedBy" ;
+    sh:node shape:Agent ;
+    sh:path rel:decidedBy .
+shape:LifecycleEvent_decision
+    rdf:type sh:PropertyShape ;
+    sh:description "the document that decided it" ;
+    sh:maxCount 1 ;
+    sh:name "decision" ;
+    sh:node shape:Document ;
+    sh:path rel:decision .
+shape:LifecycleEvent_predecessors
+    rdf:type sh:PropertyShape ;
+    sh:description "the units the event concluded" ;
+    sh:name "predecessors" ;
+    sh:node shape:UnitReference ;
+    sh:path rel:predecessor .
+shape:LifecycleEvent_successors
+    rdf:type sh:PropertyShape ;
+    sh:name "successors" ;
+    sh:node shape:UnitReference ;
+    sh:path rel:successor .
+shape:LifecycleEvent_type
+    rdf:type sh:PropertyShape ;
+    sh:datatype xsd:string ;
+    sh:in ( "formation" "charter" "activation" "suspension" "dormancy" "resumption" "renaming" "reparenting" "merger" "split" "transfer-of-work" "conclusion" "abandonment" "replacement" "state-change" ) ;
+    sh:maxCount 1 ;
+    sh:minCount 1 ;
+    sh:name "type" ;
+    sh:path rel:eventType .
+shape:Membership
+    rdf:type sh:NodeShape ;
+    sh:property shape:Membership_member ;
+    sh:property shape:Membership_period ;
+    sh:property shape:Membership_role ;
+    sh:property shape:Membership_valid ;
+    sh:targetClass rel:Membership .
+shape:Membership_member
+    rdf:type sh:PropertyShape ;
+    sh:maxCount 1 ;
+    sh:minCount 1 ;
+    sh:name "member" ;
+    sh:node shape:Agent ;
+    sh:path rel:member .
+shape:Membership_period
+    rdf:type sh:PropertyShape ;
+    sh:datatype xsd:string ;
+    sh:maxCount 1 ;
+    sh:name "period" ;
+    sh:path rel:period .
+shape:Membership_role
+    rdf:type sh:PropertyShape ;
+    sh:datatype xsd:string ;
+    sh:in ( "p-member" "o-member" "observer" "delegate" "national-body" "member" "liaison" "expert" "representative" "voting-member" "chair" "secretary" "convener" "liaison-manager" ) ;
+    sh:maxCount 1 ;
+    sh:minCount 1 ;
+    sh:name "role" ;
+    sh:path rel:memberRole .
+shape:Membership_valid
+    rdf:type sh:PropertyShape ;
+    sh:maxCount 1 ;
+    sh:name "valid" ;
+    sh:node shape:Validity ;
+    sh:path rel:valid .
+shape:Name
+    rdf:type sh:NodeShape ;
+    sh:property shape:Name_language ;
+    sh:property shape:Name_script ;
+    sh:property shape:Name_text ;
+    sh:property shape:Name_valid ;
+    sh:targetClass rel:Name .
+shape:Name_language
+    rdf:type sh:PropertyShape ;
+    sh:datatype xsd:string ;
+    sh:maxCount 1 ;
+    sh:name "language" ;
+    sh:path rel:language .
+shape:Name_script
+    rdf:type sh:PropertyShape ;
+    sh:datatype xsd:string ;
+    sh:maxCount 1 ;
+    sh:name "script" ;
+    sh:path rel:script .
+shape:Name_text
+    rdf:type sh:PropertyShape ;
+    sh:datatype xsd:string ;
+    sh:maxCount 1 ;
+    sh:name "text" ;
+    sh:path rel:text .
+shape:Name_valid
+    rdf:type sh:PropertyShape ;
+    sh:maxCount 1 ;
+    sh:name "valid" ;
+    sh:node shape:Validity ;
+    sh:path rel:valid .
+shape:Parentage
+    rdf:type sh:NodeShape ;
+    sh:property shape:Parentage_unit ;
+    sh:property shape:Parentage_valid ;
+    sh:targetClass rel:Parentage .
+shape:Parentage_unit
+    rdf:type sh:PropertyShape ;
+    sh:maxCount 1 ;
+    sh:minCount 1 ;
+    sh:name "unit" ;
+    sh:node shape:UnitReference ;
+    sh:path rel:unit .
+shape:Parentage_valid
+    rdf:type sh:PropertyShape ;
+    sh:maxCount 1 ;
+    sh:name "valid" ;
+    sh:node shape:Validity ;
+    sh:path rel:valid .
+shape:Post
+    rdf:type sh:NodeShape ;
+    sh:property shape:Post_holder ;
+    sh:property shape:Post_period ;
+    sh:property shape:Post_role ;
+    sh:property shape:Post_term ;
+    sh:targetClass rel:Post .
+shape:Post_holder
+    rdf:type sh:PropertyShape ;
+    sh:maxCount 1 ;
+    sh:minCount 1 ;
+    sh:name "holder" ;
+    sh:node shape:Agent ;
+    sh:path rel:holder .
+shape:Post_period
+    rdf:type sh:PropertyShape ;
+    sh:datatype xsd:string ;
+    sh:maxCount 1 ;
+    sh:name "period" ;
+    sh:path rel:period .
+shape:Post_role
+    rdf:type sh:PropertyShape ;
+    sh:datatype xsd:string ;
+    sh:description "the post itself" ;
+    sh:maxCount 1 ;
+    sh:minCount 1 ;
+    sh:name "role" ;
+    sh:path rel:postRole .
+shape:Post_term
+    rdf:type sh:PropertyShape ;
+    sh:description "the interval the post is held for" ;
+    sh:maxCount 1 ;
+    sh:name "term" ;
+    sh:node shape:Validity ;
+    sh:path rel:term .
+shape:Scope
+    rdf:type sh:NodeShape ;
+    sh:property shape:Scope_language ;
+    sh:property shape:Scope_period ;
+    sh:property shape:Scope_text ;
+    sh:property shape:Scope_valid ;
+    sh:targetClass rel:Scope .
+shape:Scope_language
+    rdf:type sh:PropertyShape ;
+    sh:datatype xsd:string ;
+    sh:maxCount 1 ;
+    sh:name "language" ;
+    sh:path rel:language .
+shape:Scope_period
+    rdf:type sh:PropertyShape ;
+    sh:datatype xsd:string ;
+    sh:maxCount 1 ;
+    sh:name "period" ;
+    sh:path rel:period .
+shape:Scope_text
+    rdf:type sh:PropertyShape ;
+    sh:datatype xsd:string ;
+    sh:maxCount 1 ;
+    sh:name "text" ;
+    sh:path rel:text .
+shape:Scope_valid
+    rdf:type sh:PropertyShape ;
+    sh:maxCount 1 ;
+    sh:name "valid" ;
+    sh:node shape:Validity ;
+    sh:path rel:valid .
+shape:Source
+    rdf:type sh:NodeShape ;
+    sh:property shape:Source_at ;
+    sh:property shape:Source_feed ;
+    sh:property shape:Source_page ;
+    sh:property shape:Source_sha256 ;
+    sh:targetClass rel:Source .
+shape:Source_at
+    rdf:type sh:PropertyShape ;
+    sh:maxCount 1 ;
+    sh:name "at" ;
+    sh:or ( _:b07 _:b08 ) ;
+    sh:path rel:fetchedAt ;
+    sh:pattern "^\\d{4}(-\\d{2}(-\\d{2}(T\\d{2}:\\d{2}(:\\d{2})?Z)?)?)?$" .
+shape:Source_feed
+    rdf:type sh:PropertyShape ;
+    sh:datatype xsd:string ;
+    sh:maxCount 1 ;
+    sh:name "feed" ;
+    sh:path rel:feed .
+shape:Source_page
+    rdf:type sh:PropertyShape ;
+    sh:datatype xsd:anyURI ;
+    sh:maxCount 1 ;
+    sh:name "page" ;
+    sh:path rel:page .
+shape:Source_sha256
+    rdf:type sh:PropertyShape ;
+    sh:datatype xsd:string ;
+    sh:description "the digest of what the feed held when it was read" ;
+    sh:maxCount 1 ;
+    sh:name "sha256" ;
+    sh:path rel:sha256 ;
+    sh:pattern "^[0-9a-f]{64}$" .
+shape:StatusAssignment
+    rdf:type sh:NodeShape ;
+    sh:property shape:StatusAssignment_certainty ;
+    sh:property shape:StatusAssignment_period ;
+    sh:property shape:StatusAssignment_source ;
+    sh:property shape:StatusAssignment_status ;
+    sh:property shape:StatusAssignment_valid ;
+    sh:targetClass rel:StatusAssignment .
+shape:StatusAssignment_certainty
+    rdf:type sh:PropertyShape ;
+    sh:datatype xsd:string ;
+    sh:description "stated by the body" ;
+    sh:in ( "stated" "inferred" ) ;
+    sh:maxCount 1 ;
+    sh:name "certainty" ;
+    sh:path rel:certainty .
+shape:StatusAssignment_period
+    rdf:type sh:PropertyShape ;
+    sh:datatype xsd:string ;
+    sh:description "the term of the body in its own words" ;
+    sh:maxCount 1 ;
+    sh:name "period" ;
+    sh:path rel:period .
+shape:StatusAssignment_source
+    rdf:type sh:PropertyShape ;
+    sh:maxCount 1 ;
+    sh:name "source" ;
+    sh:node shape:Source ;
+    sh:path rel:source .
+shape:StatusAssignment_status
+    rdf:type sh:PropertyShape ;
+    sh:datatype xsd:string ;
+    sh:in ( "proposed" "active" "suspended" "dormant" "concluded" "abandoned" "replaced" "unknown" ) ;
+    sh:maxCount 1 ;
+    sh:minCount 1 ;
+    sh:name "status" ;
+    sh:path rel:statusValue .
+shape:StatusAssignment_valid
+    rdf:type sh:PropertyShape ;
+    sh:maxCount 1 ;
+    sh:name "valid" ;
+    sh:node shape:Validity ;
+    sh:path rel:valid .
+shape:Unit
+    rdf:type sh:NodeShape ;
+    sh:property shape:Unit_abbreviations ;
+    sh:property shape:Unit_charter ;
+    sh:property shape:Unit_events ;
+    sh:property shape:Unit_id ;
+    sh:property shape:Unit_identifiers ;
+    sh:property shape:Unit_kind ;
+    sh:property shape:Unit_liaisons ;
+    sh:property shape:Unit_members ;
+    sh:property shape:Unit_names ;
+    sh:property shape:Unit_parents ;
+    sh:property shape:Unit_posts ;
+    sh:property shape:Unit_scope ;
+    sh:property shape:Unit_sdo ;
+    sh:property shape:Unit_sources ;
+    sh:property shape:Unit_status ;
+    sh:targetClass rel:Unit .
+shape:UnitKind
+    rdf:type sh:NodeShape ;
+    sh:property shape:UnitKind_concept ;
+    sh:property shape:UnitKind_duration ;
+    sh:property shape:UnitKind_scheme ;
+    sh:property shape:UnitKind_shared ;
+    sh:targetClass rel:UnitKind .
+shape:UnitKind_concept
+    rdf:type sh:PropertyShape ;
+    sh:datatype xsd:string ;
+    sh:description "the body's own term for the kind of unit" ;
+    sh:maxCount 1 ;
+    sh:minCount 1 ;
+    sh:name "concept" ;
+    sh:path rel:concept .
+shape:UnitKind_duration
+    rdf:type sh:PropertyShape ;
+    sh:datatype xsd:string ;
+    sh:description "how long the body's kind of unit stands; a study group is reconstituted at each period and a working group ends with its task" ;
+    sh:maxCount 1 ;
+    sh:name "duration" ;
+    sh:path rel:duration .
+shape:UnitKind_scheme
+    rdf:type sh:PropertyShape ;
+    sh:datatype xsd:string ;
+    sh:description "the body whose kinds the concept is stated in" ;
+    sh:maxCount 1 ;
+    sh:minCount 1 ;
+    sh:name "scheme" ;
+    sh:path rel:conceptScheme .
+shape:UnitKind_shared
+    rdf:type sh:PropertyShape ;
+    sh:datatype xsd:string ;
+    sh:description "the shared concept the body's term maps to" ;
+    sh:in ( "general-assembly" "council" "executive-council" "governing-board" "bureau" "technical-management-board" "policy-level-committee" "standards-board" "oversight-committee" "secretariat" "board" "standing-committee" "steering-committee" "management-group" "committee" "society" "technical-committee" "joint-technical-committee" "subcommittee" "joint-subcommittee" "technical-area" "project-committee" "systems-committee" "evaluation-group" "standards-committee" "workshop" "study-group" "working-party" "question" "working-group" "task-group" "expert-team" "rapporteur-group" "project-team" "maintenance-team" "project-group" "reportership" "focus-group" "ad-hoc-group" "division" "area" "standards-working-group" "domain-working-group" "advisory-group" "policy-advisory-panel" "review-body" "architecture-board" "forum" "advisory-board" "coordination-committee" "coordination-group" "joint-committee" "standards-coordinating-committee" "regional-association" "regional-commission" "regional-group" "program" "team" "platform" "consortium" "project" "laboratory" "office" "data-centre" "user-facility" ) ;
+    sh:maxCount 1 ;
+    sh:minCount 1 ;
+    sh:name "shared" ;
+    sh:path rel:shared .
+shape:UnitReference
+    rdf:type sh:NodeShape ;
+    sh:property shape:UnitReference_at ;
+    sh:property shape:UnitReference_notation ;
+    sh:property shape:UnitReference_ref ;
+    sh:property shape:UnitReference_scheme ;
+    sh:targetClass rel:UnitReference .
+shape:UnitReference_at
+    rdf:type sh:PropertyShape ;
+    sh:description "the date the unit is meant at" ;
+    sh:maxCount 1 ;
+    sh:name "at" ;
+    sh:or ( _:b09 _:b10 ) ;
+    sh:path rel:at ;
+    sh:pattern "^\\d{4}(-\\d{2}(-\\d{2}(T\\d{2}:\\d{2}(:\\d{2})?Z)?)?)?$" .
+shape:UnitReference_notation
+    rdf:type sh:PropertyShape ;
+    sh:datatype xsd:string ;
+    sh:maxCount 1 ;
+    sh:name "notation" ;
+    sh:path rel:notation .
+shape:UnitReference_ref
+    rdf:type sh:PropertyShape ;
+    sh:datatype xsd:anyURI ;
+    sh:maxCount 1 ;
+    sh:name "ref" ;
+    sh:path rel:ref .
+shape:UnitReference_scheme
+    rdf:type sh:PropertyShape ;
+    sh:datatype xsd:string ;
+    sh:maxCount 1 ;
+    sh:name "scheme" ;
+    sh:path rel:identifierScheme .
+shape:Unit_abbreviations
+    rdf:type sh:PropertyShape ;
+    sh:name "abbreviations" ;
+    sh:node shape:Name ;
+    sh:path rel:abbreviation .
+shape:Unit_charter
+    rdf:type sh:PropertyShape ;
+    sh:maxCount 1 ;
+    sh:name "charter" ;
+    sh:node shape:Charter ;
+    sh:path rel:charter .
+shape:Unit_events
+    rdf:type sh:PropertyShape ;
+    sh:name "events" ;
+    sh:node shape:LifecycleEvent ;
+    sh:path rel:event .
+shape:Unit_id
+    rdf:type sh:PropertyShape ;
+    sh:datatype xsd:anyURI ;
+    sh:maxCount 1 ;
+    sh:minCount 1 ;
+    sh:name "id" ;
+    sh:path rel:id .
+shape:Unit_identifiers
+    rdf:type sh:PropertyShape ;
+    sh:description "an identifier is stated with its scheme, the interval it held and whether it is the canonical one, so the term is the reified form of the ORG property" ;
+    sh:name "identifiers" ;
+    sh:node shape:Identifier ;
+    sh:path rel:identifier .
+shape:Unit_kind
+    rdf:type sh:PropertyShape ;
+    sh:maxCount 1 ;
+    sh:minCount 1 ;
+    sh:name "kind" ;
+    sh:node shape:UnitKind ;
+    sh:path rel:kind .
+shape:Unit_liaisons
+    rdf:type sh:PropertyShape ;
+    sh:name "liaisons" ;
+    sh:node shape:Liaison ;
+    sh:path rel:liaison .
+shape:Unit_members
+    rdf:type sh:PropertyShape ;
+    sh:name "members" ;
+    sh:node shape:Membership ;
+    sh:path rel:membership .
+shape:Unit_names
+    rdf:type sh:PropertyShape ;
+    sh:name "names" ;
+    sh:node shape:Name ;
+    sh:path rel:name .
+shape:Unit_parents
+    rdf:type sh:PropertyShape ;
+    sh:description "a parent is stated with the interval the parentage held, so the term is the reified form of the ORG property; a unit with several parents has one record and one row per parent" ;
+    sh:name "parents" ;
+    sh:node shape:Parentage ;
+    sh:path rel:parent .
+shape:Unit_posts
+    rdf:type sh:PropertyShape ;
+    sh:name "posts" ;
+    sh:node shape:Post ;
+    sh:path rel:post .
+shape:Unit_scope
+    rdf:type sh:PropertyShape ;
+    sh:name "scope" ;
+    sh:node shape:Scope ;
+    sh:path rel:scope .
+shape:Unit_sdo
+    rdf:type sh:PropertyShape ;
+    sh:description "the standards body the unit is a unit of" ;
+    sh:maxCount 1 ;
+    sh:name "sdo" ;
+    sh:node shape:Agent ;
+    sh:path rel:sdo .
+shape:Unit_sources
+    rdf:type sh:PropertyShape ;
+    sh:name "sources" ;
+    sh:node shape:Source ;
+    sh:path rel:source .
+shape:Unit_status
+    rdf:type sh:PropertyShape ;
+    sh:description "a unit holds one assignment per interval" ;
+    sh:name "status" ;
+    sh:node shape:StatusAssignment ;
+    sh:path rel:status .
+shape:Validity
+    rdf:type sh:NodeShape ;
+    sh:property shape:Validity_from ;
+    sh:property shape:Validity_to ;
+    sh:targetClass rel:Validity .
+shape:Validity_from
+    rdf:type sh:PropertyShape ;
+    sh:description "a date at the precision the body states it" ;
+    sh:maxCount 1 ;
+    sh:name "from" ;
+    sh:or ( _:b01 _:b02 _:b03 ) ;
+    sh:path rel:from ;
+    sh:pattern "^\\d{4}(-\\d{2}(-\\d{2}(T\\d{2}:\\d{2}(:\\d{2})?Z)?)?)?$" .
+shape:Validity_to
+    rdf:type sh:PropertyShape ;
+    sh:description "absent where the fact still holds" ;
+    sh:maxCount 1 ;
+    sh:name "to" ;
+    sh:or ( _:b04 _:b05 _:b06 ) ;
+    sh:path rel:to ;
+    sh:pattern "^\\d{4}(-\\d{2}(-\\d{2}(T\\d{2}:\\d{2}(:\\d{2})?Z)?)?)?$" .

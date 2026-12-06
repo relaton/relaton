@@ -1,0 +1,292 @@
+{
+  "@context": {
+    "@version": 1.1,
+    "rel": "https://relaton.org/ns/units#",
+    "shape": "https://relaton.org/ns/units/shape/",
+    "org": "http://www.w3.org/ns/org#",
+    "prov": "http://www.w3.org/ns/prov#",
+    "skos": "http://www.w3.org/2004/02/skos/core#",
+    "time": "http://www.w3.org/2006/time#",
+    "owl": "http://www.w3.org/2002/07/owl#",
+    "rdf": "http://www.w3.org/1999/02/22-rdf-syntax-ns#",
+    "rdfs": "http://www.w3.org/2000/01/rdf-schema#",
+    "sh": "http://www.w3.org/ns/shacl#",
+    "xsd": "http://www.w3.org/2001/XMLSchema#",
+    "Unit": "rel:Unit",
+    "Agent": "rel:Agent",
+    "UnitKind": "rel:UnitKind",
+    "Identifier": "rel:Identifier",
+    "Validity": "rel:Validity",
+    "Name": "rel:Name",
+    "StatusAssignment": "rel:StatusAssignment",
+    "Source": "rel:Source",
+    "Parentage": "rel:Parentage",
+    "UnitReference": "rel:UnitReference",
+    "Membership": "rel:Membership",
+    "Post": "rel:Post",
+    "Liaison": "rel:Liaison",
+    "Charter": "rel:Charter",
+    "Document": "rel:Document",
+    "Scope": "rel:Scope",
+    "LifecycleEvent": "rel:LifecycleEvent",
+    "id": "@id",
+    "sdo": {
+      "@id": "rel:sdo",
+      "@context": {
+        "ref": "rel:ref",
+        "name": "rel:agentName",
+        "abbreviation": "rel:agentAbbreviation"
+      }
+    },
+    "kind": {
+      "@id": "rel:kind",
+      "@context": {
+        "scheme": "skos:inScheme",
+        "concept": "rel:concept",
+        "shared": "skos:broader",
+        "duration": "rel:duration"
+      }
+    },
+    "identifiers": {
+      "@id": "org:identifier",
+      "@context": {
+        "scheme": "rel:identifierScheme",
+        "notation": "skos:notation",
+        "canonical": "rel:canonical",
+        "path": "rel:path",
+        "valid": {
+          "@id": "rel:valid",
+          "@context": {
+            "from": "time:hasBeginning",
+            "to": "time:hasEnd"
+          }
+        }
+      }
+    },
+    "names": {
+      "@id": "rel:name",
+      "@context": {
+        "language": "rel:language",
+        "script": "rel:script",
+        "text": "rel:text",
+        "valid": {
+          "@id": "rel:valid",
+          "@context": {
+            "from": "time:hasBeginning",
+            "to": "time:hasEnd"
+          }
+        }
+      }
+    },
+    "abbreviations": {
+      "@id": "rel:abbreviation",
+      "@context": {
+        "language": "rel:language",
+        "script": "rel:script",
+        "text": "rel:text",
+        "valid": {
+          "@id": "rel:valid",
+          "@context": {
+            "from": "time:hasBeginning",
+            "to": "time:hasEnd"
+          }
+        }
+      }
+    },
+    "status": {
+      "@id": "rel:status",
+      "@context": {
+        "status": "rel:statusValue",
+        "period": "rel:period",
+        "valid": {
+          "@id": "rel:valid",
+          "@context": {
+            "from": "time:hasBeginning",
+            "to": "time:hasEnd"
+          }
+        },
+        "source": {
+          "@id": "rel:source",
+          "@context": {
+            "feed": "rel:feed",
+            "page": "rel:page",
+            "at": "rel:fetchedAt",
+            "sha256": "rel:sha256"
+          }
+        },
+        "certainty": "rel:certainty"
+      }
+    },
+    "parents": {
+      "@id": "org:subOrganizationOf",
+      "@context": {
+        "unit": {
+          "@id": "rel:unit",
+          "@context": {
+            "ref": "rel:ref",
+            "scheme": "rel:identifierScheme",
+            "notation": "skos:notation",
+            "at": "rel:at"
+          }
+        },
+        "valid": {
+          "@id": "rel:valid",
+          "@context": {
+            "from": "time:hasBeginning",
+            "to": "time:hasEnd"
+          }
+        }
+      }
+    },
+    "members": {
+      "@id": "rel:membership",
+      "@context": {
+        "member": {
+          "@id": "org:member",
+          "@context": {
+            "ref": "rel:ref",
+            "name": "rel:agentName",
+            "abbreviation": "rel:agentAbbreviation"
+          }
+        },
+        "role": "org:role",
+        "period": "rel:period",
+        "valid": {
+          "@id": "rel:valid",
+          "@context": {
+            "from": "time:hasBeginning",
+            "to": "time:hasEnd"
+          }
+        }
+      }
+    },
+    "posts": {
+      "@id": "rel:post",
+      "@context": {
+        "role": "prov:hadRole",
+        "holder": {
+          "@id": "org:heldBy",
+          "@context": {
+            "ref": "rel:ref",
+            "name": "rel:agentName",
+            "abbreviation": "rel:agentAbbreviation"
+          }
+        },
+        "term": {
+          "@id": "rel:term",
+          "@context": {
+            "from": "time:hasBeginning",
+            "to": "time:hasEnd"
+          }
+        },
+        "period": "rel:period"
+      }
+    },
+    "liaisons": {
+      "@id": "rel:liaison",
+      "@context": {
+        "target": {
+          "@id": "rel:target",
+          "@context": {
+            "ref": "rel:ref",
+            "scheme": "rel:identifierScheme",
+            "notation": "skos:notation",
+            "at": "rel:at"
+          }
+        },
+        "type": "rel:liaisonType",
+        "valid": {
+          "@id": "rel:valid",
+          "@context": {
+            "from": "time:hasBeginning",
+            "to": "time:hasEnd"
+          }
+        }
+      }
+    },
+    "charter": {
+      "@id": "rel:charter",
+      "@context": {
+        "document": {
+          "@id": "rel:document",
+          "@context": {
+            "ref": "rel:ref",
+            "identifier": "rel:documentIdentifier"
+          }
+        },
+        "valid": {
+          "@id": "rel:valid",
+          "@context": {
+            "from": "time:hasBeginning",
+            "to": "time:hasEnd"
+          }
+        }
+      }
+    },
+    "scope": {
+      "@id": "rel:scope",
+      "@context": {
+        "language": "rel:language",
+        "text": "rel:text",
+        "period": "rel:period",
+        "valid": {
+          "@id": "rel:valid",
+          "@context": {
+            "from": "time:hasBeginning",
+            "to": "time:hasEnd"
+          }
+        }
+      }
+    },
+    "events": {
+      "@id": "rel:event",
+      "@context": {
+        "type": "rel:eventType",
+        "date": "rel:date",
+        "decidedBy": {
+          "@id": "prov:agent",
+          "@context": {
+            "ref": "rel:ref",
+            "name": "rel:agentName",
+            "abbreviation": "rel:agentAbbreviation"
+          }
+        },
+        "decision": {
+          "@id": "rel:decision",
+          "@context": {
+            "ref": "rel:ref",
+            "identifier": "rel:documentIdentifier"
+          }
+        },
+        "predecessors": {
+          "@id": "rel:predecessor",
+          "@context": {
+            "ref": "rel:ref",
+            "scheme": "rel:identifierScheme",
+            "notation": "skos:notation",
+            "at": "rel:at"
+          }
+        },
+        "successors": {
+          "@id": "rel:successor",
+          "@context": {
+            "ref": "rel:ref",
+            "scheme": "rel:identifierScheme",
+            "notation": "skos:notation",
+            "at": "rel:at"
+          }
+        },
+        "certainty": "rel:certainty"
+      }
+    },
+    "sources": {
+      "@id": "rel:source",
+      "@context": {
+        "feed": "rel:feed",
+        "page": "rel:page",
+        "at": "rel:fetchedAt",
+        "sha256": "rel:sha256"
+      }
+    }
+  }
+}

@@ -1,0 +1,85 @@
+{
+  "id": "https://relaton.org/units/itu-t/sg/21",
+  "sdo": {
+    "ref": "https://www.itu.int",
+    "name": "ITU"
+  },
+  "kind": {
+    "scheme": "itu",
+    "concept": "Study Group",
+    "shared": "study-group",
+    "duration": "period-bound"
+  },
+  "identifiers": [
+    {
+      "scheme": "itu-t-sg",
+      "notation": "SG21",
+      "valid": {
+        "from": "2024"
+      }
+    }
+  ],
+  "names": [
+    {
+      "language": "en",
+      "text": "Study Group 21",
+      "valid": {
+        "from": "2024"
+      }
+    }
+  ],
+  "status": [
+    {
+      "status": "active",
+      "period": "2025-2028",
+      "valid": {
+        "from": "2024"
+      },
+      "source": {
+        "feed": "ITU-T study group pages",
+        "at": "2026-12-05"
+      },
+      "certainty": "stated"
+    }
+  ],
+  "parents": [
+    {
+      "unit": {
+        "ref": "https://relaton.org/units/itu-t"
+      },
+      "valid": {
+        "from": "2024"
+      }
+    }
+  ],
+  "events": [
+    {
+      "type": "merger",
+      "date": "2024",
+      "decidedBy": {
+        "name": "WTSA-24"
+      },
+      "predecessors": [
+        {
+          "scheme": "itu-t-sg",
+          "notation": "SG9"
+        },
+        {
+          "scheme": "itu-t-sg",
+          "notation": "SG16"
+        }
+      ],
+      "certainty": "stated"
+    }
+  ],
+  "sources": [
+    {
+      "feed": "Study Group 9 and Study Group 17 history pages",
+      "at": "2026-12-05"
+    },
+    {
+      "page": "https://www.itu.int/en/ITU-T/studygroups/2022-2024/09/Pages/default.aspx",
+      "at": "2026-12-05"
+    }
+  ]
+}

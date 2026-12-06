@@ -1,0 +1,125 @@
+{
+  "id": "https://relaton.org/units/bipm/cctf",
+  "sdo": {
+    "ref": "https://www.bipm.org",
+    "name": "BIPM"
+  },
+  "kind": {
+    "scheme": "bipm",
+    "concept": "Consultative Committee",
+    "shared": "technical-committee",
+    "duration": "standing"
+  },
+  "identifiers": [
+    {
+      "scheme": "bipm-abbreviation",
+      "notation": "CCDS",
+      "valid": {
+        "from": "1956",
+        "to": "1997"
+      }
+    },
+    {
+      "scheme": "bipm-abbreviation",
+      "notation": "CCTF",
+      "valid": {
+        "from": "1997"
+      }
+    },
+    {
+      "scheme": "bipm-url",
+      "notation": "https://www.bipm.org/en/committees/cc/cctf",
+      "canonical": true
+    }
+  ],
+  "names": [
+    {
+      "language": "en",
+      "text": "Consultative Committee for the Definition of the Second",
+      "valid": {
+        "from": "1956",
+        "to": "1997"
+      }
+    },
+    {
+      "language": "en",
+      "text": "Consultative Committee for Time and Frequency",
+      "valid": {
+        "from": "1997"
+      }
+    },
+    {
+      "language": "fr",
+      "text": "Comité consultatif pour la définition de la seconde",
+      "valid": {
+        "from": "1956",
+        "to": "1997"
+      }
+    }
+  ],
+  "abbreviations": [
+    {
+      "text": "CCDS",
+      "valid": {
+        "from": "1956",
+        "to": "1997"
+      }
+    },
+    {
+      "text": "CCTF",
+      "valid": {
+        "from": "1997"
+      }
+    }
+  ],
+  "status": [
+    {
+      "status": "active",
+      "certainty": "inferred"
+    }
+  ],
+  "parents": [
+    {
+      "unit": {
+        "ref": "https://relaton.org/units/bipm/cipm",
+        "scheme": "bipm-abbreviation",
+        "notation": "CIPM"
+      }
+    }
+  ],
+  "posts": [
+    {
+      "role": "president",
+      "holder": {
+        "name": "Dr N. Dimarcq"
+      }
+    },
+    {
+      "role": "executive-secretary",
+      "holder": {
+        "name": "Dr P. Tavella"
+      }
+    }
+  ],
+  "events": [
+    {
+      "type": "formation",
+      "date": "1956",
+      "certainty": "stated"
+    },
+    {
+      "type": "renaming",
+      "date": "1997",
+      "decidedBy": {
+        "name": "CIPM"
+      },
+      "certainty": "stated"
+    }
+  ],
+  "sources": [
+    {
+      "page": "https://www.bipm.org/en/committees/cc/cctf",
+      "at": "2026-12-05"
+    }
+  ]
+}

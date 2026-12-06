@@ -1,0 +1,563 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://relaton.org/ns/units/schema",
+  "title": "The Relaton organizational unit record",
+  "$ref": "#/$defs/Unit",
+  "$defs": {
+    "Unit": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uri"
+        },
+        "sdo": {
+          "$ref": "#/$defs/Agent"
+        },
+        "kind": {
+          "$ref": "#/$defs/UnitKind"
+        },
+        "identifiers": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Identifier"
+          }
+        },
+        "names": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Name"
+          }
+        },
+        "abbreviations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Name"
+          }
+        },
+        "status": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/StatusAssignment"
+          }
+        },
+        "parents": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Parentage"
+          }
+        },
+        "members": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Membership"
+          }
+        },
+        "posts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Post"
+          }
+        },
+        "liaisons": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Liaison"
+          }
+        },
+        "charter": {
+          "$ref": "#/$defs/Charter"
+        },
+        "scope": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Scope"
+          }
+        },
+        "events": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/LifecycleEvent"
+          }
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Source"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "kind"
+      ],
+      "additionalProperties": false
+    },
+    "Agent": {
+      "type": "object",
+      "properties": {
+        "ref": {
+          "type": "string",
+          "format": "uri"
+        },
+        "name": {
+          "type": "string"
+        },
+        "abbreviation": {
+          "type": "string"
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "UnitKind": {
+      "type": "object",
+      "properties": {
+        "scheme": {
+          "type": "string"
+        },
+        "concept": {
+          "type": "string"
+        },
+        "shared": {
+          "type": "string",
+          "enum": [
+            "general-assembly",
+            "council",
+            "executive-council",
+            "governing-board",
+            "bureau",
+            "technical-management-board",
+            "policy-level-committee",
+            "standards-board",
+            "oversight-committee",
+            "secretariat",
+            "board",
+            "standing-committee",
+            "steering-committee",
+            "management-group",
+            "committee",
+            "society",
+            "technical-committee",
+            "joint-technical-committee",
+            "subcommittee",
+            "joint-subcommittee",
+            "technical-area",
+            "project-committee",
+            "systems-committee",
+            "evaluation-group",
+            "standards-committee",
+            "workshop",
+            "study-group",
+            "working-party",
+            "question",
+            "working-group",
+            "task-group",
+            "expert-team",
+            "rapporteur-group",
+            "project-team",
+            "maintenance-team",
+            "project-group",
+            "reportership",
+            "focus-group",
+            "ad-hoc-group",
+            "division",
+            "area",
+            "standards-working-group",
+            "domain-working-group",
+            "advisory-group",
+            "policy-advisory-panel",
+            "review-body",
+            "architecture-board",
+            "forum",
+            "advisory-board",
+            "coordination-committee",
+            "coordination-group",
+            "joint-committee",
+            "standards-coordinating-committee",
+            "regional-association",
+            "regional-commission",
+            "regional-group",
+            "program",
+            "team",
+            "platform",
+            "consortium",
+            "project",
+            "laboratory",
+            "office",
+            "data-centre",
+            "user-facility"
+          ]
+        },
+        "duration": {
+          "type": "string",
+          "enum": [
+            "standing",
+            "period-bound",
+            "time-bound"
+          ]
+        }
+      },
+      "required": [
+        "scheme",
+        "concept",
+        "shared"
+      ],
+      "additionalProperties": false
+    },
+    "Identifier": {
+      "type": "object",
+      "properties": {
+        "scheme": {
+          "type": "string"
+        },
+        "notation": {
+          "type": "string"
+        },
+        "canonical": {
+          "type": "boolean"
+        },
+        "path": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "valid": {
+          "$ref": "#/$defs/Validity"
+        }
+      },
+      "required": [
+        "scheme",
+        "notation"
+      ],
+      "additionalProperties": false
+    },
+    "Validity": {
+      "type": "object",
+      "properties": {
+        "from": {
+          "type": "string",
+          "pattern": "^\\d{4}(-\\d{2}(-\\d{2}(T\\d{2}:\\d{2}(:\\d{2})?Z)?)?)?$"
+        },
+        "to": {
+          "type": "string",
+          "pattern": "^\\d{4}(-\\d{2}(-\\d{2}(T\\d{2}:\\d{2}(:\\d{2})?Z)?)?)?$"
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "Name": {
+      "type": "object",
+      "properties": {
+        "language": {
+          "type": "string"
+        },
+        "script": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
+        },
+        "valid": {
+          "$ref": "#/$defs/Validity"
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "StatusAssignment": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": [
+            "proposed",
+            "active",
+            "suspended",
+            "dormant",
+            "concluded",
+            "abandoned",
+            "replaced",
+            "unknown"
+          ]
+        },
+        "period": {
+          "type": "string"
+        },
+        "valid": {
+          "$ref": "#/$defs/Validity"
+        },
+        "source": {
+          "$ref": "#/$defs/Source"
+        },
+        "certainty": {
+          "type": "string",
+          "enum": [
+            "stated",
+            "inferred"
+          ]
+        }
+      },
+      "required": [
+        "status"
+      ],
+      "additionalProperties": false
+    },
+    "Source": {
+      "type": "object",
+      "properties": {
+        "feed": {
+          "type": "string"
+        },
+        "page": {
+          "type": "string",
+          "format": "uri"
+        },
+        "at": {
+          "type": "string",
+          "pattern": "^\\d{4}(-\\d{2}(-\\d{2}(T\\d{2}:\\d{2}(:\\d{2})?Z)?)?)?$"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "Parentage": {
+      "type": "object",
+      "properties": {
+        "unit": {
+          "$ref": "#/$defs/UnitReference"
+        },
+        "valid": {
+          "$ref": "#/$defs/Validity"
+        }
+      },
+      "required": [
+        "unit"
+      ],
+      "additionalProperties": false
+    },
+    "UnitReference": {
+      "type": "object",
+      "properties": {
+        "ref": {
+          "type": "string",
+          "format": "uri"
+        },
+        "scheme": {
+          "type": "string"
+        },
+        "notation": {
+          "type": "string"
+        },
+        "at": {
+          "type": "string",
+          "pattern": "^\\d{4}(-\\d{2}(-\\d{2}(T\\d{2}:\\d{2}(:\\d{2})?Z)?)?)?$"
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "Membership": {
+      "type": "object",
+      "properties": {
+        "member": {
+          "$ref": "#/$defs/Agent"
+        },
+        "role": {
+          "type": "string",
+          "enum": [
+            "p-member",
+            "o-member",
+            "observer",
+            "delegate",
+            "national-body",
+            "member",
+            "liaison",
+            "expert",
+            "representative",
+            "voting-member",
+            "chair",
+            "secretary",
+            "convener",
+            "liaison-manager"
+          ]
+        },
+        "period": {
+          "type": "string"
+        },
+        "valid": {
+          "$ref": "#/$defs/Validity"
+        }
+      },
+      "required": [
+        "member",
+        "role"
+      ],
+      "additionalProperties": false
+    },
+    "Post": {
+      "type": "object",
+      "properties": {
+        "role": {
+          "type": "string"
+        },
+        "holder": {
+          "$ref": "#/$defs/Agent"
+        },
+        "term": {
+          "$ref": "#/$defs/Validity"
+        },
+        "period": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "role",
+        "holder"
+      ],
+      "additionalProperties": false
+    },
+    "Liaison": {
+      "type": "object",
+      "properties": {
+        "target": {
+          "$ref": "#/$defs/UnitReference"
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "iso-a",
+            "iso-b",
+            "iso-c",
+            "iso-d",
+            "ietf-liaison",
+            "organizational-liaison",
+            "committee",
+            "organizational",
+            "joint"
+          ]
+        },
+        "valid": {
+          "$ref": "#/$defs/Validity"
+        }
+      },
+      "required": [
+        "target",
+        "type"
+      ],
+      "additionalProperties": false
+    },
+    "Charter": {
+      "type": "object",
+      "properties": {
+        "document": {
+          "$ref": "#/$defs/Document"
+        },
+        "valid": {
+          "$ref": "#/$defs/Validity"
+        }
+      },
+      "required": [
+        "document"
+      ],
+      "additionalProperties": false
+    },
+    "Document": {
+      "type": "object",
+      "properties": {
+        "ref": {
+          "type": "string",
+          "format": "uri"
+        },
+        "identifier": {
+          "type": "string"
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "Scope": {
+      "type": "object",
+      "properties": {
+        "language": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
+        },
+        "period": {
+          "type": "string"
+        },
+        "valid": {
+          "$ref": "#/$defs/Validity"
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "LifecycleEvent": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": [
+            "formation",
+            "charter",
+            "activation",
+            "suspension",
+            "dormancy",
+            "resumption",
+            "renaming",
+            "reparenting",
+            "merger",
+            "split",
+            "transfer-of-work",
+            "conclusion",
+            "abandonment",
+            "replacement",
+            "state-change"
+          ]
+        },
+        "date": {
+          "type": "string",
+          "pattern": "^\\d{4}(-\\d{2}(-\\d{2}(T\\d{2}:\\d{2}(:\\d{2})?Z)?)?)?$"
+        },
+        "decidedBy": {
+          "$ref": "#/$defs/Agent"
+        },
+        "decision": {
+          "$ref": "#/$defs/Document"
+        },
+        "predecessors": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/UnitReference"
+          }
+        },
+        "successors": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/UnitReference"
+          }
+        },
+        "certainty": {
+          "type": "string",
+          "enum": [
+            "stated",
+            "inferred"
+          ]
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

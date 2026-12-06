@@ -1,0 +1,62 @@
+---
+id: https://relaton.org/units/cie/jtc/08
+sdo:
+  ref: https://www.cie.co.at
+  name: CIE
+kind:
+  scheme: cie
+  concept: Joint Technical Committee
+  shared: joint-technical-committee
+  duration: time-bound
+identifiers:
+- scheme: cie-jtc
+  notation: JTC 08 (D1/D2/D3/D4/D6/D8)
+  path:
+  - JTC 08
+  - D1
+  - D2
+  - D3
+  - D4
+  - D6
+  - D8
+status:
+- status: active
+  source:
+    feed: cie-web
+    at: '2026-12-05'
+  certainty: inferred
+parents:
+- unit:
+    ref: https://relaton.org/units/cie/division/1
+    scheme: cie-division
+    notation: '1'
+- unit:
+    ref: https://relaton.org/units/cie/division/2
+    scheme: cie-division
+    notation: '2'
+- unit:
+    ref: https://relaton.org/units/cie/division/3
+    scheme: cie-division
+    notation: '3'
+- unit:
+    ref: https://relaton.org/units/cie/division/4
+    scheme: cie-division
+    notation: '4'
+- unit:
+    ref: https://relaton.org/units/cie/division/6
+    scheme: cie-division
+    notation: '6'
+- unit:
+    ref: https://relaton.org/units/cie/division/8
+    scheme: cie-division
+    notation: '8'
+events:
+- type: formation
+  decidedBy:
+    name: TMB
+  certainty: stated
+sources:
+- page: https://www.cie.co.at/technical-work/division/div1/technical-committees
+  at: '2026-12-05'
+- page: https://www.cie.co.at/about-cie/how-it-organized/technical-management-board
+  at: '2026-12-05'

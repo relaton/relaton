@@ -1,0 +1,54 @@
+<unit id="https://relaton.org/units/itu-t/sg/21">
+  <sdo ref="https://www.itu.int" name="ITU"/>
+  <kind>
+    <scheme>itu</scheme>
+    <concept>Study Group</concept>
+    <shared>study-group</shared>
+    <duration>period-bound</duration>
+  </kind>
+  <identifier scheme="itu-t-sg">
+    <notation>SG21</notation>
+    <valid>
+      <from>2024</from>
+    </valid>
+  </identifier>
+  <name language="en">
+    <text>Study Group 21</text>
+    <valid>
+      <from>2024</from>
+    </valid>
+  </name>
+  <status status="active">
+    <period>2025-2028</period>
+    <valid>
+      <from>2024</from>
+    </valid>
+    <source>
+      <feed>ITU-T study group pages</feed>
+      <at>2026-12-05</at>
+    </source>
+    <certainty>stated</certainty>
+  </status>
+  <parent>
+    <unit ref="https://relaton.org/units/itu-t"/>
+    <valid>
+      <from>2024</from>
+    </valid>
+  </parent>
+  <event>
+    <type>merger</type>
+    <date>2024</date>
+    <decidedBy name="WTSA-24"/>
+    <predecessor scheme="itu-t-sg" notation="SG9"/>
+    <predecessor scheme="itu-t-sg" notation="SG16"/>
+    <certainty>stated</certainty>
+  </event>
+  <source>
+    <feed>Study Group 9 and Study Group 17 history pages</feed>
+    <at>2026-12-05</at>
+  </source>
+  <source>
+    <page>https://www.itu.int/en/ITU-T/studygroups/2022-2024/09/Pages/default.aspx</page>
+    <at>2026-12-05</at>
+  </source>
+</unit>
