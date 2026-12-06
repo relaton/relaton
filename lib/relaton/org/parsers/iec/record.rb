@@ -150,7 +150,7 @@ module Relaton
           end
 
           def identifiers
-            [reference_identifier] + org_identifiers
+            [reference_identifier] + iso_identifiers + org_identifiers
           end
 
           # The reference as the list prints it, kept whole
@@ -159,6 +159,19 @@ module Relaton
               scheme: REFERENCE_SCHEME, notation: row["reference"],
               canonical: identifier_scheme(REFERENCE_SCHEME)["canonical"]
             )
+          end
+
+          # The reference of a joint committee and of its subcommittees, which
+          # the register of ISO holds too, by the scheme ISO names it by: the
+          # index resolves this record and the ISO record of one unit by it,
+          # because a unit has one record at the index however many registers
+          # hold it (relaton/relaton#661). It is not canonical here: the
+          # canonical identifier of an IEC record is the reference IEC prints
+          def iso_identifiers
+            return [] unless joint?
+
+            [Unit::Identifier.new(scheme: ISO_REFERENCE_SCHEME,
+                                  notation: row["reference"])]
           end
 
           # The internal identifier the dashboard link of a row carries, which

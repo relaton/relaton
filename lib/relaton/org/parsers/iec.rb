@@ -44,6 +44,11 @@ module Relaton
         REFERENCE_SCHEME = "iec-reference"
         ORG_ID_SCHEME = "iec-org-id"
 
+        # The scheme the register of ISO holds the reference of a joint
+        # committee by: a unit both registers state has one record at the index,
+        # which resolves the two records by this identifier
+        ISO_REFERENCE_SCHEME = "iso-reference"
+
         # The register URIs the parser mints: one per unit from the internal
         # identifier the list gives it, else from its reference; one per body a
         # joint committee is a committee of, and for IEC itself over a root,
