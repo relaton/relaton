@@ -124,7 +124,7 @@ module Relaton
               scheme: SCHEME,
               concept: concept,
               shared: shared,
-              duration: shared && Schemes.duration_of(shared),
+              duration: Schemes.duration_of_term(SCHEME, concept),
             )
           end
 
