@@ -7,6 +7,21 @@ require "json"
 # CIPM decided in 1997, itu.md section 4 for the merger WTSA-24 decided.
 INSTANCES = %w[cie-jtc-08 bipm-cctf itu-sg-21].freeze
 
+# What each reference instance reports. The two BIPM officers hold titles that
+# the member_roles scheme does not carry, so the record names them: the scheme
+# is not widened to suit one record.
+ROLES = Relaton::Org::Schemes.version(:member_roles)
+
+REPORTED = {
+  "cie-jtc-08" => [],
+  "bipm-cctf" => [
+    "posts[0]: \"president\" is not a shared value of member_roles v#{ROLES}",
+    "posts[1]: \"executive-secretary\" is not a shared value of " \
+    "member_roles v#{ROLES}",
+  ],
+  "itu-sg-21" => [],
+}.freeze
+
 def read_instance(name, format)
   File.read("fixtures/#{name}.#{format}", encoding: "UTF-8")
 end
@@ -37,9 +52,10 @@ describe Relaton::Org::Unit do
       expect(unit.to_xml.strip).to eq(read_instance(name, "xml").strip)
     end
 
-    it "reports nothing for #{name}" do
-      expect(described_class.from_xml(read_instance(name, "xml")).diagnostics)
-        .to be_empty
+    it "reports what #{name} states that no scheme holds" do
+      unit = described_class.from_xml(read_instance(name, "xml"))
+      expect(unit.diagnostics.map(&:to_s))
+        .to eq(REPORTED.fetch(name).map { |message| "#{unit.id} #{message}" })
     end
   end
 
@@ -155,6 +171,45 @@ describe Relaton::Org::Unit do
     end
   end
 
+  describe "a record that states a secretariat and a contact" do
+    let(:unit) do
+      described_class.new(
+        id: "https://relaton.org/units/example/committee",
+        secretariats: [
+          Relaton::Org::Unit::Secretariat.new(
+            organization: Relaton::Org::Unit::Agent.new(
+              ref: "https://ror.org/00example00", name: "Example Bureau",
+            ),
+            valid: validity("2009-01-01"),
+          ),
+        ],
+        contacts: [
+          Relaton::Org::Unit::Contact.new(
+            type: "email", value: "secretariat@example.org",
+            valid: validity("2009-01-01")
+          ),
+        ],
+      )
+    end
+
+    it "holds the organization that holds the secretariat, and since when" do
+      secretariat = unit.secretariats.first
+      expect(secretariat.organization.ref).to eq("https://ror.org/00example00")
+      expect(secretariat.valid.from).to eq("2009-01-01")
+    end
+
+    it "holds a contact whose type is free text, and since when" do
+      contact = unit.contacts.first
+      expect(contact.type).to eq("email")
+      expect(contact.value).to eq("secretariat@example.org")
+      expect(contact.valid.from).to eq("2009-01-01")
+    end
+
+    it "reports nothing, because no scheme holds a contact type" do
+      expect(unit.diagnostics).to be_empty
+    end
+  end
+
   describe "a record that states every attribute" do
     let(:unit) do
       described_class.new(
@@ -217,6 +272,12 @@ describe Relaton::Org::Unit do
             type: "joint", valid: validity("2022")
           ),
         ],
+        secretariats: [
+          Relaton::Org::Unit::Secretariat.new(
+            organization: Relaton::Org::Unit::Agent.new(name: "Example Bureau"),
+            valid: validity("2022", "2024"),
+          ),
+        ],
         charter: Relaton::Org::Unit::Charter.new(
           document: Relaton::Org::Unit::DocumentRef.new(
             ref: "https://www.itu.int/en/ITU-T/studygroups/2022-2024/15" \
@@ -230,6 +291,12 @@ describe Relaton::Org::Unit do
             language: "en",
             text: "The transport networks of Study Group 15",
             period: "2022-2024", valid: validity("2022", "2024")
+          ),
+        ],
+        contacts: [
+          Relaton::Org::Unit::Contact.new(
+            type: "email", value: "secretariat@example.org",
+            valid: validity("2022", "2024")
           ),
         ],
         events: [

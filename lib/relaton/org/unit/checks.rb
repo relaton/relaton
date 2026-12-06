@@ -73,13 +73,16 @@ module Relaton
           ].compact
         end
 
-        # Posts are absent from the checks: Relaton::Org::Schemes ships no
-        # scheme of post roles (chair, president, convenor, secretary,
-        # executive secretary), so a post's role has no data to be read against.
+        # A post's role is read against member_roles as a membership's is: part
+        # 1 carries the post roles there, chair, secretary, convener and
+        # liaison manager beside the member roles. A title a body gives an
+        # officer that the scheme does not hold is reported here, not widened
+        # there.
         def assignment_findings
           [
             *items_unknown(:status, "status", status, &:status),
             *items_unknown(:member_roles, "members", members, &:role),
+            *items_unknown(:member_roles, "posts", posts, &:role),
             *items_unknown(:event_types, "events", events, &:type),
             *items_unknown(:liaison_types, "liaisons", liaisons, &:type),
           ]

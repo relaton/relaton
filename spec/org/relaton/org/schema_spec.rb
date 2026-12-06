@@ -148,7 +148,15 @@ describe Relaton::Org::Schema::Table do
   it "holds every class the record composes, once, from the record itself" do
     expect(table.classes.map(&:klass)).to start_with(Relaton::Org::Unit)
     expect(table.classes.map(&:klass)).to eq(table.classes.map(&:klass).uniq)
-    expect(table.classes.size).to eq(17)
+    expect(table.classes.size).to eq(19)
+  end
+
+  it "aligns a secretariat and a contact with nothing, and says so" do
+    rows = [table.row_for(Relaton::Org::Unit, "secretariats"),
+            table.row_for(Relaton::Org::Unit, "contacts")]
+    expect(rows.map(&:aligned)).to all(be_empty)
+    expect(rows.map(&:mapping)).to all(eq(:none))
+    expect(rows.map(&:note)).to all(include("W3C ORG holds no property"))
   end
 
   it "holds a row for every attribute of every class" do
@@ -191,9 +199,11 @@ describe "the generated SHACL shapes" do
 
   it "state the shared values of every attribute a scheme holds" do
     rows = table.rows.select(&:scheme)
-    expect(rows.map(&:scheme)).to contain_exactly(:event_types, :kinds,
-                                                  :liaison_types, :member_roles,
-                                                  :status)
+    expect(rows.map(&:scheme).uniq)
+      .to contain_exactly(:event_types, :kinds, :liaison_types,
+                          :member_roles, :status)
+    expect(rows.select { |row| row.scheme == :member_roles }.map(&:name))
+      .to eq(%w[role role])
     rows.each do |row|
       shape = property_shape(shacl, table, row)
       Relaton::Org::Schemes.shared(row.scheme).each do |value|
@@ -286,6 +296,16 @@ describe "the generated ontology" do
     expect(owl).to include("rdfs:subPropertyOf org:heldBy")
     expect(owl).to include("rdfs:seeAlso time:hasBeginning")
     expect(owl).to include("rdfs:seeAlso prov:hadRole")
+  end
+
+  it "forces no vocabulary term onto a secretariat or a contact" do
+    %w[rel:secretariat rel:contact].each do |term|
+      block = owl[/^#{Regexp.escape(term)}\n.*?\.\n/m]
+      expect(block).to include("rdfs:domain rel:Unit")
+      expect(block).not_to include("rdfs:seeAlso")
+      expect(block).not_to include("rdfs:subPropertyOf")
+      expect(block).not_to include("owl:equivalentProperty")
+    end
   end
 end
 

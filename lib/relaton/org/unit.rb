@@ -29,9 +29,11 @@ module Relaton
       autoload :Parentage, "relaton/org/unit/parentage"
       autoload :Membership, "relaton/org/unit/membership"
       autoload :Post, "relaton/org/unit/post"
+      autoload :Secretariat, "relaton/org/unit/secretariat"
       autoload :Liaison, "relaton/org/unit/liaison"
       autoload :Charter, "relaton/org/unit/charter"
       autoload :Scope, "relaton/org/unit/scope"
+      autoload :Contact, "relaton/org/unit/contact"
       autoload :Event, "relaton/org/unit/event"
       autoload :Checks, "relaton/org/unit/checks"
 
@@ -53,9 +55,12 @@ module Relaton
       attribute :parents, Parentage, collection: true, initialize_empty: true
       attribute :members, Membership, collection: true, initialize_empty: true
       attribute :posts, Post, collection: true, initialize_empty: true
+      attribute :secretariats, Secretariat, collection: true,
+                                            initialize_empty: true
       attribute :liaisons, Liaison, collection: true, initialize_empty: true
       attribute :charter, Charter
       attribute :scope, Scope, collection: true, initialize_empty: true
+      attribute :contacts, Contact, collection: true, initialize_empty: true
       attribute :events, Event, collection: true, initialize_empty: true
       attribute :sources, Source, collection: true, initialize_empty: true
 
@@ -72,9 +77,11 @@ module Relaton
         map_element "parent", to: :parents
         map_element "membership", to: :members
         map_element "post", to: :posts
+        map_element "secretariat", to: :secretariats
         map_element "liaison", to: :liaisons
         map_element "charter", to: :charter
         map_element "scope", to: :scope
+        map_element "contact", to: :contacts
         map_element "event", to: :events
         map_element "source", to: :sources
       end
@@ -90,9 +97,11 @@ module Relaton
         map "parents", to: :parents
         map "members", to: :members
         map "posts", to: :posts
+        map "secretariats", to: :secretariats
         map "liaisons", to: :liaisons
         map "charter", to: :charter
         map "scope", to: :scope
+        map "contacts", to: :contacts
         map "events", to: :events
         map "sources", to: :sources
       end

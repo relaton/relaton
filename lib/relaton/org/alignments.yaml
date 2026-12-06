@@ -12,12 +12,13 @@
 # An attribute row states: `as`, the term it is emitted as, which is rel: and
 # its own key where absent; `aligned`, the vocabulary terms it carries, the
 # strongest first; `mapping`, how strong that alignment is — equivalent,
-# subproperty or related, which is the default, because a fact of this record
-# carries an interval and a scheme that the general vocabularies hold apart;
-# `range`, the datatypes of an attribute whose model type does not say them,
-# more than one where a date may be stated at several precisions; `context`,
-# the term the JSON-LD context gives the key where it is not the term aligned;
-# `required`, whether a record must state it; `scheme`, the scheme of
+# subproperty, related, which is the default, because a fact of this record
+# carries an interval and a scheme that the general vocabularies hold apart, or
+# none, where the four vocabularies hold no property for the fact; `range`, the
+# datatypes of an attribute whose model type does not say them, more than one
+# where a date may be stated at several precisions; `context`, the term the
+# JSON-LD context gives the key where it is not the term aligned; `required`,
+# whether a record must state it; `scheme`, the scheme of
 # Relaton::Org::Schemes whose shared values are the attribute's values, and
 # `values` where no scheme holds them; and `note`, a constraint the artifacts
 # state beside the term.
@@ -68,9 +69,19 @@ classes:
           has one record and one row per parent
       members: { as: rel:membership }
       posts: { as: rel:post }
+      secretariats:
+        as: rel:secretariat
+        mapping: none
+        note: the organization that holds the secretariat of a unit, with the
+          interval it held it; W3C ORG holds no property for a secretariat
       liaisons: { as: rel:liaison }
       charter: { as: rel:charter }
       scope: { as: rel:scope }
+      contacts:
+        as: rel:contact
+        mapping: none
+        note: how a unit is reached, with the interval the way held; W3C ORG
+          holds no property for a contact
       events: { as: rel:event }
       sources: { as: rel:source }
 
@@ -187,12 +198,22 @@ classes:
     subclass_of: org:Post
     label: a post of a unit, held for a term
     attributes:
-      role: { as: rel:postRole, aligned: prov:hadRole, required: true, note: the post
-          itself, chair or president or secretary; no scheme of post roles is
-          shipped yet, so the values are not enumerated }
-      holder: { as: rel:holder, aligned: org:heldBy, mapping: subproperty, required: true }
+      role: { as: rel:postRole, aligned: prov:hadRole, scheme: member_roles,
+          required: true, note: the post itself, chair or secretary or convener,
+          which the member_roles scheme holds beside the member roles; a title a
+          body gives an officer that the scheme does not hold is reported }
+      holder: { as: rel:holder, aligned: org:heldBy, mapping: subproperty,
+          required: true }
       term: { as: rel:term, note: the interval the post is held for }
       period: { as: rel:period }
+
+  Relaton::Org::Unit::Secretariat:
+    as: rel:Secretariat
+    label: the secretariat of a unit, held by an organization
+    attributes:
+      organization: { as: rel:organization, required: true, note: referred to by
+          its own identifier, ROR where one exists }
+      valid: { as: rel:valid }
 
   Relaton::Org::Unit::Liaison:
     as: rel:Liaison
@@ -223,6 +244,15 @@ classes:
       language: { as: rel:language }
       text: { as: rel:text }
       period: { as: rel:period }
+      valid: { as: rel:valid }
+
+  Relaton::Org::Unit::Contact:
+    as: rel:Contact
+    label: how a unit is reached
+    attributes:
+      type: { as: rel:contactType, required: true, note: free text in this record;
+          the kinds of contact belong to the Common Profile }
+      value: { as: rel:contactValue, required: true }
       valid: { as: rel:valid }
 
   Relaton::Org::Unit::Event:

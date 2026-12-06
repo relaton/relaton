@@ -77,6 +77,33 @@ shape:Charter_valid
     sh:name "valid" ;
     sh:node shape:Validity ;
     sh:path rel:valid .
+shape:Contact
+    rdf:type sh:NodeShape ;
+    sh:property shape:Contact_type ;
+    sh:property shape:Contact_valid ;
+    sh:property shape:Contact_value ;
+    sh:targetClass rel:Contact .
+shape:Contact_type
+    rdf:type sh:PropertyShape ;
+    sh:datatype xsd:string ;
+    sh:description "free text in this record; the kinds of contact belong to the Common Profile" ;
+    sh:maxCount 1 ;
+    sh:minCount 1 ;
+    sh:name "type" ;
+    sh:path rel:contactType .
+shape:Contact_valid
+    rdf:type sh:PropertyShape ;
+    sh:maxCount 1 ;
+    sh:name "valid" ;
+    sh:node shape:Validity ;
+    sh:path rel:valid .
+shape:Contact_value
+    rdf:type sh:PropertyShape ;
+    sh:datatype xsd:string ;
+    sh:maxCount 1 ;
+    sh:minCount 1 ;
+    sh:name "value" ;
+    sh:path rel:contactValue .
 shape:Document
     rdf:type sh:NodeShape ;
     sh:property shape:Document_identifier ;
@@ -328,6 +355,7 @@ shape:Post_role
     rdf:type sh:PropertyShape ;
     sh:datatype xsd:string ;
     sh:description "the post itself" ;
+    sh:in ( "p-member" "o-member" "observer" "delegate" "national-body" "member" "liaison" "expert" "representative" "voting-member" "chair" "secretary" "convener" "liaison-manager" ) ;
     sh:maxCount 1 ;
     sh:minCount 1 ;
     sh:name "role" ;
@@ -365,6 +393,25 @@ shape:Scope_text
     sh:name "text" ;
     sh:path rel:text .
 shape:Scope_valid
+    rdf:type sh:PropertyShape ;
+    sh:maxCount 1 ;
+    sh:name "valid" ;
+    sh:node shape:Validity ;
+    sh:path rel:valid .
+shape:Secretariat
+    rdf:type sh:NodeShape ;
+    sh:property shape:Secretariat_organization ;
+    sh:property shape:Secretariat_valid ;
+    sh:targetClass rel:Secretariat .
+shape:Secretariat_organization
+    rdf:type sh:PropertyShape ;
+    sh:description "referred to by its own identifier" ;
+    sh:maxCount 1 ;
+    sh:minCount 1 ;
+    sh:name "organization" ;
+    sh:node shape:Agent ;
+    sh:path rel:organization .
+shape:Secretariat_valid
     rdf:type sh:PropertyShape ;
     sh:maxCount 1 ;
     sh:name "valid" ;
@@ -451,6 +498,7 @@ shape:Unit
     rdf:type sh:NodeShape ;
     sh:property shape:Unit_abbreviations ;
     sh:property shape:Unit_charter ;
+    sh:property shape:Unit_contacts ;
     sh:property shape:Unit_events ;
     sh:property shape:Unit_id ;
     sh:property shape:Unit_identifiers ;
@@ -462,6 +510,7 @@ shape:Unit
     sh:property shape:Unit_posts ;
     sh:property shape:Unit_scope ;
     sh:property shape:Unit_sdo ;
+    sh:property shape:Unit_secretariats ;
     sh:property shape:Unit_sources ;
     sh:property shape:Unit_status ;
     sh:targetClass rel:Unit .
@@ -548,6 +597,12 @@ shape:Unit_charter
     sh:name "charter" ;
     sh:node shape:Charter ;
     sh:path rel:charter .
+shape:Unit_contacts
+    rdf:type sh:PropertyShape ;
+    sh:description "how a unit is reached, with the interval the way held; W3C ORG holds no property for a contact" ;
+    sh:name "contacts" ;
+    sh:node shape:Contact ;
+    sh:path rel:contact .
 shape:Unit_events
     rdf:type sh:PropertyShape ;
     sh:name "events" ;
@@ -611,6 +666,12 @@ shape:Unit_sdo
     sh:name "sdo" ;
     sh:node shape:Agent ;
     sh:path rel:sdo .
+shape:Unit_secretariats
+    rdf:type sh:PropertyShape ;
+    sh:description "the organization that holds the secretariat of a unit, with the interval it held it; W3C ORG holds no property for a secretariat" ;
+    sh:name "secretariats" ;
+    sh:node shape:Secretariat ;
+    sh:path rel:secretariat .
 shape:Unit_sources
     rdf:type sh:PropertyShape ;
     sh:name "sources" ;
