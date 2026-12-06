@@ -1,3 +1,4 @@
+require "json"
 require "yeptris"
 require "net/http"
 
@@ -101,7 +102,7 @@ module Relaton
           http.use_ssl = true
 
           request = Net::HTTP::Post.new(uri.request_uri, headers)
-          request.body = Yeptris::JSON.dump(body)
+          request.body = JSON.generate(body)
 
           http.request(request)
         end

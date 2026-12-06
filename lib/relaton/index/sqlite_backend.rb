@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+require "json"
 require "yeptris"
 
 require "sqlite3"
@@ -36,7 +37,7 @@ module Relaton
         @db.transaction do
           @db.execute("DELETE FROM index_rows")
           @db.prepare("INSERT INTO index_rows (number, sort_key, id_json, file) VALUES (?, ?, ?, ?)") do |stmt|
-            rows_enum.each { |(number, sort_key, id_hash, file)| stmt.execute(number, sort_key, Yeptris::JSON.dump(id_hash), file) }
+            rows_enum.each { |(number, sort_key, id_hash, file)| stmt.execute(number, sort_key, JSON.generate(id_hash), file) }
           end
           meta_set("schema_version", SCHEMA_VERSION)
         end

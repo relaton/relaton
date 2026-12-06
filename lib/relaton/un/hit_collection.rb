@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require "yeptris"
+require "json"
 
 require "faraday"
 require "securerandom"
@@ -29,7 +29,7 @@ module Relaton
       def search_api(text) # rubocop:disable Metrics/MethodLength
         resp = connection.post("search?l=en&rid=#{SecureRandom.uuid}") do |req|
           req.headers["Content-Type"] = "application/json"
-          req.body = Yeptris::JSON.dump(search_body(text))
+          req.body = JSON.generate(search_body(text))
         end
         return unless resp.success?
 
