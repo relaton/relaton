@@ -25,6 +25,11 @@ module Relaton
           # Render the style's no_place label when the publisher has no
           # place (the book-family templates of some flavors)
           attribute :no_place, :boolean
+          # The creator a kind takes when the record names none: the
+          # tables of maps, programs, archives and datasets require a
+          # creator, and the organisation behind the resource is its
+          # publisher in the data (publisher_name | publisher_abbrev)
+          attribute :creator_fallback, :string
 
           key_value do
             map "type", to: :type
@@ -37,6 +42,7 @@ module Relaton
             map "fallbacks", to: :fallbacks
             map "short", to: :short
             map "noPlace", to: :no_place
+            map "creatorFallback", to: :creator_fallback
           end
         end
       end

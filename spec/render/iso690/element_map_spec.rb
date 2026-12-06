@@ -108,7 +108,7 @@ RSpec.describe "renderer element maps" do
     out = Relaton::Render::Iso690::Renderer.new(style: style)
       .render(no_author)
     expect(out)
-      .to eq "International Organization. " \
+      .to eq "INTERNATIONAL ORGANIZATION. " \
              "_ISO 712 Cereals and cereal products_."
   end
 

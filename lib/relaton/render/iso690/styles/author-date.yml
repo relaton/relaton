@@ -16,20 +16,20 @@ templates:
   titleOpen: "_"
   titleClose: "_"
   citation: "{{surname}}, {{date}}{{disambiguator}}"
-  reference: "{{creator}}. {{title}}. {{medium}}. {{edition}}. {{series}}. {{production}}, {{date}}. {{identifier}}. {{location}}. {{access}}."
+  reference: "{{creator}}. {{title}}{{medium}}. {{edition}}. {{series}}. {{production}}, {{date}}. {{identifier}}. {{location}}. {{access}}."
   name: "{{surname}}, {{givenNames}}"
 perType:
   # 8.2 monographs
   - type: monograph
-    template: "{{creator}}. {{title}}. {{edition}}. {{series}}. {{production}}, {{date}}. {{identifier}}. {{location}}. {{access}}."
+    template: "{{creator}}. {{title}}{{medium}}. {{edition}}. {{series}}. {{production}}, {{date}}. {{identifier}}. {{location}}. {{access}}."
   # 8.11.1 standards: the designation leads the title
   - type: standard
-    template: "{{creator}}. {{title}}. {{medium}}. {{status}}. {{edition}}. {{production}}, {{date}}. {{series}}. {{identifier}}. {{location}}. {{access}}."
+    template: "{{creator}}. {{title}}{{medium}}. {{status}}. {{edition}}. {{production}}, {{date}}. {{series}}. {{identifier}}. {{location}}. {{access}}."
   # 8.11 reports: the series follows the date, as the standard's own
   # examples cite it ("... 2018. Current Population Reports, P60.");
   # the numeration and the pages cited follow (7.9)
   - type: report
-    template: "{{creator}}. {{title}}. {{edition}}. {{production}}, {{date}}. {{series}}. {{extent}}. {{identifier}}. {{location}}. {{access}}."
+    template: "{{creator}}. {{title}}{{medium}}. {{edition}}. {{production}}, {{date}}. {{series}}. {{extent}}. {{identifier}}. {{location}}. {{access}}."
   # 8.10 patents
   - type: patent
     template: "{{creator}}. {{title}}. {{identifier}}. {{date}}."
@@ -47,3 +47,33 @@ perType:
     template: "{{creator}}. {{title}}. {{componentPart}}. {{edition}}. {{production}}, {{date}}. {{updated}}. {{identifier}}. {{location}}. {{access}}."
   - type: online
     template: "{{creator}}. {{title}}. {{date}}. {{identifier}}. {{location}}. {{access}}."
+  # 8.5 computer programs: the version, then the file size after the location
+  - type: program
+    template: "{{creator}}. {{title}}. {{edition}}. {{production}}, {{date}}. {{updated}}. {{identifier}}. {{location}}. {{size}}. {{access}}."
+    creatorFallback: publisher_name
+  # 8.6 cartographic materials
+  - type: cartographic
+    template: "{{creator}}. {{title}}. {{series}}. {{edition}}. {{production}}, {{date}}. {{size}}. {{updated}}. {{identifier}}. {{location}}. {{access}}."
+    creatorFallback: publisher_name
+  # 8.7 audiovisual, 8.9 music
+  - type: audiovisual
+    template: "{{creator}}. {{title}}{{medium}}. {{edition}}. {{series}}. {{production}}, {{date}}. {{updated}}. {{identifier}}. {{location}}. {{access}}."
+  - type: music
+    template: "{{creator}}. {{title}}{{medium}}. {{edition}}. {{series}}. {{production}}, {{date}}. {{updated}}. {{identifier}}. {{location}}. {{access}}."
+  # 8.8 art and graphic material: the medium and size follow the title
+  - type: graphic
+    template: "{{creator}}. {{title}}{{medium}}. {{size}}. {{edition}}. {{series}}. {{production}}, {{date}}. {{updated}}. {{identifier}}. {{location}}. {{access}}."
+  # 8.12 unpublished and archival materials
+  - type: archival
+    template: "{{creator}}. {{title}}{{medium}}. {{production}}, {{date}}. {{identifier}}. {{location}}. {{access}}."
+    creatorFallback: publisher_name
+  # 8.13 datasets: the host archive before the date, the file size last
+  - type: dataset
+    template: "{{creator}}. {{title}}. {{edition}}. {{medium}}. {{componentPart}}. {{date}}. {{identifier}}. {{location}}. {{size}}. {{access}}."
+    creatorFallback: publisher_name
+  # 8.15 social media posts: the service after the message
+  - type: social
+    template: "{{creator}}. {{title}}. {{componentPart}}. {{medium}}. {{date}}. {{identifier}}. {{location}}. {{access}}."
+  # 8.16 unpublished works: the resource type, the host archive
+  - type: unpublished
+    template: "{{creator}}. {{title}}{{medium}}. {{date}}. {{componentPart}}. {{identifier}}. {{location}}. {{access}}."

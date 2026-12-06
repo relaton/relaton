@@ -96,6 +96,12 @@ perType:
     noPlace: true       # suppress the place placeholder
     fallbacks:          # slot -> literal when the record lacks it
       date: "n.d"
+    creatorFallback: publisher_name   # the kind's creator when the record
+                                      # names none: publisher_name |
+                                      # publisher_abbrev (8.5, 8.6, 8.12 and
+                                      # 8.13 require a creator, and the
+                                      # organisation behind the resource is
+                                      # its publisher in the data)
 ```
 
 Variants merge per `(type, home)` key over `extends` chains: a child's
@@ -123,8 +129,10 @@ rendering an edition number N tries, in order: the worded label
 (`第N版`), the `edition_cardinal` template, and only then the Latin
 ordinal form (`Nth ed.`). A specific label outranks a template that
 would apply to any number. Worded editions are document editions
-(monograph, component part, serial part, report — a standard is one);
-other kinds read as `version N`.
+(monograph, component part, serial part, report, standard, and the
+cartographic, audiovisual, graphic, music and archival kinds); programs
+and datasets read a numbered build as `version N`; an edition given in
+words stands as given ("Enterprise edition").
 
 ## Parsing: the inverse direction
 
@@ -194,6 +202,21 @@ written against them renders identically on any conforming engine:
   emphasised; the host or serial carries the emphasis. A kind's
   `title:` form, when declared, carries the whole emphasis including
   any inline markup the style wants.
+- **Medium designation.** The bracket closes the title it describes —
+  `_Title_ [online].` — so the element carries the space that joins it:
+  a template writes `{{title}}{{medium}}.` where the table places the
+  medium right after the title, and `{{medium}}.` as its own slot where
+  the table places it later (after a host, a service, an edition).
+- **The resource kinds.** Every type of information resource of clause 8
+  is a kind: the nine beyond the monograph, the standard, the report,
+  the patent, the serials and their parts and the web document —
+  programs (8.5), cartographic materials (8.6), audiovisual resources
+  (8.7), art and graphic material (8.8), music (8.9), archival materials
+  (8.12), datasets (8.13), social media posts (8.15) and unpublished
+  works (8.16) — reached through the wire types `software`, `map`,
+  `audiovisual`/`film`/`video`/`broadcast`, `music`, `archival`,
+  `dataset`, `message` and `unpublished`; art and graphic material has
+  no wire type and is declared through `types`.
 
 ## Conformance
 

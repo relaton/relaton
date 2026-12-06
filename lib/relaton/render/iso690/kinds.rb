@@ -29,9 +29,23 @@ module Relaton
           "incollection" => "component_part",
           "inproceedings" => "component_part",
           "article" => "serial_part",
-          "software" => "online",
-          "unpublished" => "online",
-          "dataset" => "online",
+          # 8.5 computer programs, 8.6 cartographic materials, 8.7
+          # audiovisual resources, 8.9 music, 8.12 unpublished and
+          # archival materials, 8.13 datasets, 8.15 social media posts,
+          # 8.16 unpublished works. Art and graphic material (8.8) has no
+          # wire type: a pack declares it through `types`.
+          "software" => "program",
+          "map" => "cartographic",
+          "audiovisual" => "audiovisual",
+          "film" => "audiovisual",
+          "video" => "audiovisual",
+          "broadcast" => "audiovisual",
+          "music" => "music",
+          "archival" => "archival",
+          "dataset" => "dataset",
+          "message" => "social",
+          "unpublished" => "unpublished",
+          "alert" => "online",
           "website" => "webdoc",
           "webresource" => "webdoc",
           "webpage" => "webdoc",
