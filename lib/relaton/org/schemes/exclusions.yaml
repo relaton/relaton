@@ -1,6 +1,6 @@
-# Rows of the section 2 tables of relaton/org-units-research that are not units, with the class
-# of the addendum to the rulings (relaton/relaton#661) that says why. Together with kinds.yaml
-# every row of every file is accounted for, except the rows listed in the report of relaton/relaton#685.
+# Rows of relaton/org-units-research that are not units, with the class of the addendum to the
+# rulings (relaton/relaton#661) that says why. Together with kinds.yaml every section 2 row of
+# every file is accounted for: each part of a row is in exactly one of the two.
 version: 1
 classes:
   posts-and-officers: Posts and officers, which are org:Post with a holder and a term and not units
@@ -33,6 +33,8 @@ bodies:
       class: organizations
     - term: Liaison Organization
       class: functions-and-relations
+    - term: Project Leader
+      class: posts-and-officers
   cie:
     - term: National Committee
       class: memberships
@@ -82,19 +84,21 @@ bodies:
       class: functions-and-relations
     - term: Independent Stream Editor
       class: functions-and-relations
-    - term: milestone
-      class: functions-and-relations
-      note: a datatracker event that is not a lifecycle event
     - term: Standards organization
       class: organizations
     - term: ISOC
       class: organizations
+    - term: milestone
+      class: functions-and-relations
+      note: a datatracker event that is not a lifecycle event
   jcgm:
     - term: Chair
       class: posts-and-officers
     - term: Executive Secretary
       class: posts-and-officers
   jis:
+    - term: 日本産業標準調査会
+      class: organizations
     - term: 原案作成団体
       class: organizations
     - term: 認定産業標準作成機関
@@ -119,6 +123,8 @@ bodies:
     - term: NIST
       class: organizations
   ogc:
+    - term: Open Geospatial Consortium
+      class: organizations
     - term: Sub-group chair posts
       class: posts-and-officers
   oiml:
@@ -138,6 +144,8 @@ bodies:
   plateau:
     - term: 国土交通省
       class: organizations
+    - term: 一般社団法人社会基盤情報流通推進協議会
+      class: authorities-and-operators
     - term: 公共ユーザー / 民間ユーザー / ソリューション
       class: memberships
     - term: 整備主体

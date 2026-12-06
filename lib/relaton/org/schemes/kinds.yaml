@@ -270,6 +270,11 @@ bodies:
       abbreviations:
         - TC-XXX
       shared: technical-committee
+    - term: Provisional Committee
+      abbreviations:
+        - PC-XXX
+      alias: exploratory-group
+      shared: ad-hoc-group
     - term: Ad-hoc committee
       shared: ad-hoc-group
     - term: Working group
@@ -299,6 +304,18 @@ bodies:
     - term: Other structure kinds on the BOSS index
       alias: joint coordination group
       shared: coordination-group
+    - term: Ad Hoc Group
+      shared: ad-hoc-group
+    - term: Chairpersons' Advisory Group
+      abbreviations:
+        - CAG
+      shared: advisory-group
+    - term: Task Force
+      alias: task-force
+      shared: task-group
+    - term: Editing Committee
+      alias: editing committee
+      shared: working-group
   cie:
     - term: General Assembly
       shared: general-assembly
@@ -319,6 +336,11 @@ bodies:
     - term: Central Bureau
       shared: secretariat
   csa:
+    - term: Strategic Steering Committee
+      abbreviations:
+        - SSC
+      alias: strategic steering committee
+      shared: steering-committee
     - term: Technical Committee
       abbreviations:
         - TC
@@ -533,9 +555,19 @@ bodies:
       abbreviations:
         - area
       shared: area
+    - term: Area Group
+      abbreviations:
+        - ag
+      alias: area open meeting
+      shared: area
     - term: Directorate
       abbreviations:
         - dir
+      shared: review-body
+    - term: Directorate (with reviews) (review)
+      abbreviations:
+        - review
+      alias: review-team
       shared: review-body
     - term: Program
       abbreviations:
@@ -572,6 +604,11 @@ bodies:
         - irtf
       alias: research-task-force
       shared: task-group
+    - term: Administrative Group
+      abbreviations:
+        - adm
+      alias: secretariat / trust
+      shared: secretariat
   iho:
     - term: Assembly
       shared: general-assembly
@@ -684,6 +721,11 @@ bodies:
       abbreviations:
         - TG
       shared: task-group
+    - term: Joint Task Group
+      abbreviations:
+        - JTG
+      alias: joint task group
+      shared: task-group
     - term: World Telecommunication Standardization Assembly
       abbreviations:
         - WTSA
@@ -771,6 +813,8 @@ bodies:
       alias: programme
       shared: program
   ogc:
+    - term: Board of Directors
+      shared: board
     - term: Strategic Member Advisory Committee
       abbreviations:
         - SMAC
@@ -798,6 +842,9 @@ bodies:
         - DWG
       alias: domain / requirements working group
       shared: domain-working-group
+    - term: Ad-hoc group / submission team
+      alias: exploratory group
+      shared: ad-hoc-group
     - term: OGC Innovation Program bodies
       alias: project programmes
       shared: program
@@ -856,6 +903,11 @@ bodies:
       abbreviations:
         - TWG
       shared: technical-committee
+    - term: Liaison Working Group
+      abbreviations:
+        - LWG
+      alias: liaison-group
+      shared: working-group
     - term: Marketing Working Group
       abbreviations:
         - MWG
@@ -870,6 +922,9 @@ bodies:
     - term: 3D都市モデルの整備・活用促進に関する検討分科会
       alias: study subcommittee
       shared: ad-hoc-group
+    - term: スマートシティ官民連携プラットフォーム itself
+      alias: cross-ministerial platform
+      shared: platform
     - term: PLATEAUコンソーシアム
       shared: consortium
     - term: 定例会議
@@ -901,6 +956,11 @@ bodies:
         - T
       alias: governing organs
       shared: governing-board
+    - term: Main Committees of the General Assembly
+      abbreviations:
+        - Legal
+      alias: main committee
+      shared: committee
     - term: Regional Commission
       abbreviations:
         - ECE
@@ -919,6 +979,9 @@ bodies:
     - term: Governmental expert group / informal ad hoc group
       alias: expert group
       shared: expert-team
+    - term: UN/CEFACT — United Nations Centre for Trade Facilitation and Electronic Business, with its Plenary and Bureau
+      alias: subsidiary intergovernmental body with a bureau
+      shared: committee
     - term: UNECE secretariat
       shared: secretariat
   wmo:
@@ -946,6 +1009,12 @@ bodies:
     - term: Task Team
       alias: task-team
       shared: task-group
+    - term: Research Board
+      alias: research-board
+      shared: advisory-board
+    - term: Scientific Steering Committee
+      alias: scientific-steering-committee
+      shared: steering-committee
     - term: Affiliated Research Programme
       alias: programme
       shared: program

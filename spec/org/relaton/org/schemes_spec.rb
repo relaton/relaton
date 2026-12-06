@@ -6,48 +6,26 @@ RESEARCH_BODIES = %w[
   un wmo
 ].freeze
 
-# Section 2 rows that fit no class of the addendum to the rulings
-# (relaton/relaton#661), in the words of their file, kept out of the data until
-# they are ruled. The Joint Task Group half of the ITU task group row is in the
-# same case; the row itself is accounted for by its Task Group half.
+# Section 2 rows that are compound and are split at their own separators, as the
+# rulings of relaton/relaton#661 place their parts; every other row is one part,
+# its head. The keys are the words of the files, kept verbatim.
 # rubocop:disable-next Layout/LineLength
-PENDING_ROWS = {
-  "calconnect" => [
-    "Provisional Committee (PC-XXX)",
-  ],
-  "cen" => [
-    "Project Leader, Ad Hoc Group, Chairpersons' Advisory Group (CAG), Task Force, Editing Committee",
-  ],
-  "csa" => [
-    "Strategic Steering Committee (SSC), e.g. \"Strategic Steering Committee on Transit and Passenger Rail\", \"Strategic Steering Committee on Requirements for Electrical Safety\"",
-  ],
-  "ietf" => [
-    "Area Group (ag)",
-    "Directorate (with reviews) (review)",
-    "Administrative Group (adm)",
-  ],
-  "jis" => [
-    "日本産業標準調査会 (Japanese Industrial Standards Committee, JISC), \"調査会\"",
-  ],
-  "ogc" => [
-    "Open Geospatial Consortium (OGC); Board of Directors",
-    "Ad-hoc group / submission team",
-  ],
-  "pdfa" => [
-    "Liaison Working Group (LWG)",
-  ],
-  "plateau" => [
-    "スマートシティ官民連携プラットフォーム itself",
-    "一般社団法人社会基盤情報流通推進協議会 (AIGID)",
-  ],
-  "un" => [
-    "Main Committees of the General Assembly (C.1–C.6), e.g. C.2 \"Economic and Financial Committee\", C.6 \"Sixth Committee (Legal)\"",
-    "UN/CEFACT — United Nations Centre for Trade Facilitation and Electronic Business, with its Plenary and Bureau",
-  ],
-  "wmo" => [
-    "Research Board",
-    "Scientific Steering Committee (SSC-EPAC, SSC)",
-  ],
+COMPOUND_ROWS = {
+  ["iec", "Project team (PT), maintenance team (MT)"] => %w[Project\ team
+                                                            maintenance\ team],
+  ["itu",
+   "Task Group (TG), e.g. TG 1/5; Joint Task Group (JTG), e.g. JTG 1-6-8-9"] =>
+    %w[Task\ Group Joint\ Task\ Group],
+  ["un", "Working Party, e.g. WP.1 Road Traffic Safety, WP.5 Transport Trends and " \
+         "Economics, WP.6 Regulatory Cooperation and Standardization Policies, WP.15; " \
+         '"SC.1" Road Transport, "SC.2" Rail Transport'] =>
+    ["Working Party", '"SC.1" Road Transport, "SC.2" Rail Transport'],
+  ["cen", "Project Leader, Ad Hoc Group, Chairpersons' Advisory Group (CAG), Task Force, " \
+          "Editing Committee"] => ["Project Leader", "Ad Hoc Group",
+                                   "Chairpersons' Advisory Group", "Task Force",
+                                   "Editing Committee"],
+  ["ogc", "Open Geospatial Consortium (OGC); Board of Directors"] =>
+    %w[Open\ Geospatial\ Consortium Board\ of\ Directors],
 }.freeze
 
 describe Relaton::Org::Schemes do
@@ -69,6 +47,10 @@ describe Relaton::Org::Schemes do
 
   def research_row?(term)
     term && !term.empty? && !term.start_with?("---", "The SDO")
+  end
+
+  def row_parts(body, term)
+    COMPOUND_ROWS.fetch([body, term]) { [row_head(term)] }
   end
 
   def row_head(term)
@@ -149,7 +131,7 @@ describe Relaton::Org::Schemes do
         entries.select { |entry| entry["alias"] }
           .map { |entry| [body, entry["alias"], entry["shared"]] }
       end
-      expect(aliases.size).to eq(54)
+      expect(aliases.size).to eq(69)
       expect(aliases).to include(
         ["wmo", "technical-commission", "technical-committee"],
         ["ietf", "nominating-committee", "oversight-committee"],
@@ -185,14 +167,14 @@ describe Relaton::Org::Schemes do
            *entry.fetch("abbreviations", [])]
         end
       end
-      expect(mappings.size).to eq(234)
+      expect(mappings.size).to eq(252)
       mappings.each do |body, shared, *terms|
         expect(data["concepts"]).to have_key(shared), "#{body}: #{shared}"
         terms.each do |term|
           expect(schemes.resolve(:kinds, body, term)).to eq(shared)
         end
       end
-      expect(mappings.map { |_, shared, *_| shared }.uniq.size).to eq(63)
+      expect(mappings.map { |_, shared, *_| shared }.uniq.size).to eq(64)
     end
   end
 
@@ -212,7 +194,7 @@ describe Relaton::Org::Schemes do
       entries = data["bodies"].flat_map do |body, rows|
         rows.map { |row| [body, row["term"], row["class"]] }
       end
-      expect(entries.size).to eq(63)
+      expect(entries.size).to eq(67)
       entries.each do |body, term, klass|
         expect(data["classes"]).to have_key(klass), "#{body}: #{term}"
         expect(schemes.exclusion(body, term)).to eq(klass)
@@ -472,35 +454,74 @@ describe Relaton::Org::Schemes do
       ENV.fetch("ORG_UNITS_RESEARCH", "/tmp/org-units-research-read")
     end
 
-    it "accounts for every row once: a concept, or an exclusion, never both" do
+    it "places every part of every row in exactly one of the two lists" do
       skip "no research clone at #{research}" unless File.directory?(research)
 
-      accounted = 0
+      rows = 0
+      parts = 0
       RESEARCH_BODIES.each do |body|
-        pending = PENDING_ROWS.fetch(body, [])
         research_terms(research, body).each do |term|
-          next if pending.include?(term)
-
-          row = row_head(term)
-          where = "#{body}: #{term}"
-          resolved = schemes.known?(:kinds, body, row)
-          excluded = schemes.excluded?(body, row)
-          expect(resolved || excluded).to be(true), where
-          expect(resolved && excluded).to be(false), "#{where} is both"
-          accounted += 1
+          rows += 1
+          row_parts(body, term).each do |part|
+            parts += 1
+            where = "#{body}: #{part}"
+            lists = [schemes.known?(:kinds, body, part),
+                     schemes.excluded?(body, part)]
+            expect(lists.count(true)).to eq(1), where
+          end
         end
       end
-      expect(accounted).to eq(294)
+      expect(rows).to eq(310)
+      expect(parts).to eq(318)
     end
 
-    it "names a pending row for every entry of the pending list" do
+    it "splits the compound rows as ruled and leaves nothing pending" do
       skip "no research clone at #{research}" unless File.directory?(research)
 
-      PENDING_ROWS.each do |body, terms|
-        rows = research_terms(research, body)
-        terms.each { |term| expect(rows).to include(term), body }
+      COMPOUND_ROWS.each do |(body, term), parts|
+        expect(research_terms(research, body)).to include(term), body
+        expect(row_parts(body, term)).to eq(parts), body
       end
-      expect(PENDING_ROWS.values.sum(&:size)).to eq(16)
+      expect(COMPOUND_ROWS.size).to eq(5)
+      expect(schemes.exclusion("cen",
+                               "Project Leader")).to eq("posts-and-officers")
+      expect(schemes.exclusion("ogc", "Open Geospatial Consortium"))
+        .to eq("organizations")
+    end
+
+    it "places the seventeen rows of the third ruling" do
+      expect(schemes.resolve(:kinds, "calconnect", "Provisional Committee"))
+        .to eq("ad-hoc-group")
+      expect(schemes.resolve(:kinds, "ogc", "Ad-hoc group / submission team"))
+        .to eq("ad-hoc-group")
+      expect(schemes.resolve(:kinds, "cen",
+                             "Ad Hoc Group")).to eq("ad-hoc-group")
+      expect(schemes.resolve(:kinds, "cen", "Task Force")).to eq("task-group")
+      expect(schemes.resolve(:kinds, "cen", "Editing Committee"))
+        .to eq("working-group")
+      expect(schemes.resolve(:kinds, "csa", "Strategic Steering Committee"))
+        .to eq("steering-committee")
+      expect(schemes.resolve(:kinds, "ietf", "Area Group")).to eq("area")
+      expect(schemes.resolve(:kinds, "ietf",
+                             "Directorate (with reviews) (review)"))
+        .to eq("review-body")
+      expect(schemes.resolve(:kinds, "ietf", "Administrative Group"))
+        .to eq("secretariat")
+      expect(schemes.resolve(:kinds, "itu",
+                             "Joint Task Group")).to eq("task-group")
+      expect(schemes.resolve(:kinds, "ogc",
+                             "Board of Directors")).to eq("board")
+      expect(schemes.resolve(:kinds, "pdfa", "Liaison Working Group"))
+        .to eq("working-group")
+      uncefact = "UN/CEFACT — United Nations Centre for Trade Facilitation " \
+                 "and Electronic Business, with its Plenary and Bureau"
+      expect(schemes.resolve(:kinds, "un", uncefact)).to eq("committee")
+      expect(schemes.resolve(:kinds, "wmo",
+                             "Research Board")).to eq("advisory-board")
+      expect(schemes.exclusion("jis", "日本産業標準調査会")).to eq("organizations")
+      aigid = "一般社団法人社会基盤情報流通推進協議会"
+      expect(schemes.exclusion("plateau", aigid))
+        .to eq("authorities-and-operators")
     end
   end
 end
