@@ -2,8 +2,12 @@
 # names (P-member, O-member, observer, delegate, national body; chair, secretary, convener,
 # liaison manager) beside the words the per-body files use for a member that is neither
 # a national body in a P/O register nor a post (member, liaison, expert, representative,
-# voting member). Per body, its own term as its file records it (section 6 and section 8).
-version: 1
+# voting member), and the officer posts a body names a person holding in a unit (president,
+# vice-president, vice-chair, executive secretary, treasurer, rapporteur, editor, technical
+# advisor, area director). Per body, its own term as its file records it (section 6 and
+# section 8). The lookup is case-insensitive, so a body carries one entry per spelling of a
+# term and not one per casing, and a state of a post, interim or acting, is the post.
+version: 2
 values:
   - p-member
   - o-member
@@ -19,6 +23,15 @@ values:
   - secretary
   - convener
   - liaison-manager
+  - president
+  - vice-president
+  - vice-chair
+  - executive-secretary
+  - treasurer
+  - rapporteur
+  - editor
+  - technical-advisor
+  - area-director
 bodies:
   3gpp:
     - term: Individual Members
@@ -27,21 +40,50 @@ bodies:
       shared: voting-member
     - term: Chair
       shared: chair
+    - term: TSG Chair
+      shared: chair
+    - term: WG Chair
+      shared: chair
+    - term: SWG Chair
+      shared: chair
+    - term: TSG Vice Chairs
+      shared: vice-chair
+    - term: WG Vice Chairs
+      shared: vice-chair
+    - term: Vice Chair
+      shared: vice-chair
     - term: Secretary
       shared: secretary
     - term: Convenor
       shared: convener
+    - term: Work Item Rapporteur
+      shared: rapporteur
+  bipm:
+    - term: President
+      shared: president
+    - term: Interim President
+      shared: president
+    - term: Executive Secretary
+      shared: executive-secretary
+    - term: Interim Secretary
+      shared: secretary
   bsi:
     - term: Nominating organizations
       shared: member
     - term: Committee Chair
       shared: chair
+    - term: Convenor
+      shared: convener
   calconnect:
     - term: member
       shared: member
     - term: outside expert
       shared: expert
     - term: TC Chair
+      shared: chair
+    - term: TCC Chair
+      shared: chair
+    - term: Co-Chair
       shared: chair
   cen:
     - term: CEN Members
@@ -52,11 +94,30 @@ bodies:
       shared: delegate
     - term: WG members
       shared: expert
+    - term: Chairperson
+      shared: chair
+    - term: Secretary
+      shared: secretary
+    - term: WG Convenor
+      shared: convener
   cie:
     - term: National Committees
       shared: national-body
     - term: voting member
       shared: voting-member
+    - term: chair
+      shared: chair
+    - term: Vice-President Technical
+      shared: vice-president
+    - term: Vice-President Standards
+      shared: vice-president
+  csa:
+    - term: chair
+      shared: chair
+    - term: vice-chair
+      shared: vice-chair
+    - term: secretary
+      shared: secretary
   dsa:
     - term: Charter Members
       shared: member
@@ -65,9 +126,23 @@ bodies:
   elf:
     - term: Member
       shared: member
+    - term: President
+      shared: president
+    - term: Vice-President
+      shared: vice-president
+    - term: Secretary
+      shared: secretary
+    - term: TC chair
+      shared: chair
+    - term: TCC chair
+      shared: chair
   enosema:
     - term: members
       shared: member
+    - term: President
+      shared: president
+    - term: Vice-President
+      shared: vice-president
   evs:
     - term: representative
       shared: representative
@@ -82,6 +157,8 @@ bodies:
       shared: liaison
     - term: 主任委员
       shared: chair
+    - term: 副主任委员
+      shared: vice-chair
   iec:
     - term: P-members
       shared: p-member
@@ -95,17 +172,27 @@ bodies:
       shared: liaison
     - term: Chair
       shared: chair
+    - term: Vice-Chair
+      shared: vice-chair
     - term: Secretary
       shared: secretary
     - term: Convenor
+      shared: convener
+    - term: WG Convenor
       shared: convener
   ieee:
     - term: voting members
       shared: voting-member
     - term: Working Group Chair
       shared: chair
+    - term: Chair
+      shared: chair
+    - term: Vice Chair
+      shared: vice-chair
     - term: Secretary
       shared: secretary
+    - term: Treasurer
+      shared: treasurer
   ietf:
     - term: chair
       shared: chair
@@ -119,6 +206,16 @@ bodies:
       shared: liaison
     - term: member
       shared: member
+    - term: ad
+      shared: area-director
+    - term: Area Director
+      shared: area-director
+    - term: techadv
+      shared: technical-advisor
+    - term: Tech Advisor
+      shared: technical-advisor
+    - term: editor
+      shared: editor
   iho:
     - term: Member States
       shared: national-body
@@ -126,6 +223,8 @@ bodies:
       shared: observer
     - term: Chair
       shared: chair
+    - term: Vice-Chair
+      shared: vice-chair
     - term: Secretary
       shared: secretary
   iala:
@@ -133,6 +232,14 @@ bodies:
       shared: national-body
     - term: Chair
       shared: chair
+    - term: Vice Chair
+      shared: vice-chair
+    - term: President
+      shared: president
+    - term: Vice President
+      shared: vice-president
+    - term: Treasurer
+      shared: treasurer
   iso:
     - term: pMembers
       shared: p-member
@@ -143,16 +250,33 @@ bodies:
   itu:
     - term: Chair
       shared: chair
+    - term: Acting Chair
+      shared: chair
+    - term: Vice-Chair
+      shared: vice-chair
+    - term: Acting Vice-Chair
+      shared: vice-chair
+    - term: Rapporteur
+      shared: rapporteur
   jcgm:
     - term: member organizations
       shared: member
     - term: Chair
       shared: chair
+    - term: Executive Secretary
+      shared: executive-secretary
   jis:
     - term: 委員
       shared: member
     - term: 会長
       shared: chair
+    - term: 部会長
+      shared: chair
+  m3aawg:
+    - term: Board of Directors Chair
+      shared: chair
+    - term: Board Co-Vice Chairs
+      shared: vice-chair
   mbxif:
     - term: User Group members
       shared: member
@@ -171,7 +295,23 @@ bodies:
       shared: liaison
     - term: Chairperson
       shared: chair
+    - term: MC Chairperson
+      shared: chair
+    - term: Review Committee Chairperson
+      shared: chair
+    - term: President
+      shared: president
+    - term: First Vice-President
+      shared: vice-president
+    - term: Second Vice-President
+      shared: vice-president
+    - term: Secretary
+      shared: secretary
+    - term: Executive Secretary
+      shared: executive-secretary
     - term: Convener
+      shared: convener
+    - term: Maintenance Group Convener
       shared: convener
   ogc:
     - term: voting members
@@ -179,6 +319,10 @@ bodies:
     - term: Observer
       shared: observer
     - term: Chair
+      shared: chair
+    - term: SWG Chair
+      shared: chair
+    - term: WG Chair
       shared: chair
     - term: Co-chair
       shared: chair
@@ -191,11 +335,39 @@ bodies:
       shared: liaison
     - term: Working Group chair
       shared: chair
+    - term: community chairs
+      shared: chair
+  plateau:
+    - term: 座長
+      shared: chair
+  swf:
+    - term: Chair
+      shared: chair
+    - term: Vice Chair
+      shared: vice-chair
+    - term: Secretary
+      shared: secretary
+    - term: Technical Editor
+      shared: editor
   un:
     - term: Member States
       shared: national-body
+    - term: Chairs
+      shared: chair
+    - term: vice-chairs
+      shared: vice-chair
   wmo:
     - term: experts
       shared: expert
     - term: Member representatives
       shared: representative
+    - term: President
+      shared: president
+    - term: Vice-President
+      shared: vice-president
+    - term: First VP
+      shared: vice-president
+    - term: Second VP
+      shared: vice-president
+    - term: Third VP
+      shared: vice-president

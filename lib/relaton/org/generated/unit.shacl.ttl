@@ -271,7 +271,7 @@ shape:Membership_period
 shape:Membership_role
     rdf:type sh:PropertyShape ;
     sh:datatype xsd:string ;
-    sh:in ( "p-member" "o-member" "observer" "delegate" "national-body" "member" "liaison" "expert" "representative" "voting-member" "chair" "secretary" "convener" "liaison-manager" ) ;
+    sh:in ( "p-member" "o-member" "observer" "delegate" "national-body" "member" "liaison" "expert" "representative" "voting-member" "chair" "secretary" "convener" "liaison-manager" "president" "vice-president" "vice-chair" "executive-secretary" "treasurer" "rapporteur" "editor" "technical-advisor" "area-director" ) ;
     sh:maxCount 1 ;
     sh:minCount 1 ;
     sh:name "role" ;
@@ -355,7 +355,7 @@ shape:Post_role
     rdf:type sh:PropertyShape ;
     sh:datatype xsd:string ;
     sh:description "the post itself" ;
-    sh:in ( "p-member" "o-member" "observer" "delegate" "national-body" "member" "liaison" "expert" "representative" "voting-member" "chair" "secretary" "convener" "liaison-manager" ) ;
+    sh:in ( "p-member" "o-member" "observer" "delegate" "national-body" "member" "liaison" "expert" "representative" "voting-member" "chair" "secretary" "convener" "liaison-manager" "president" "vice-president" "vice-chair" "executive-secretary" "treasurer" "rapporteur" "editor" "technical-advisor" "area-director" ) ;
     sh:maxCount 1 ;
     sh:minCount 1 ;
     sh:name "role" ;
