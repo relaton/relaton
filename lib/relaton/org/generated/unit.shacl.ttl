@@ -315,13 +315,21 @@ shape:Name_valid
     sh:path rel:valid .
 shape:Parentage
     rdf:type sh:NodeShape ;
+    sh:property shape:Parentage_organization ;
     sh:property shape:Parentage_unit ;
     sh:property shape:Parentage_valid ;
     sh:targetClass rel:Parentage .
+shape:Parentage_organization
+    rdf:type sh:PropertyShape ;
+    sh:description "the organization a joint committee is a committee of; the subject of the ORG property is the unit and not the parentage row that carries its interval, so the alignment is related and not a subproperty" ;
+    sh:maxCount 1 ;
+    sh:name "organization" ;
+    sh:node shape:Agent ;
+    sh:path rel:organization .
 shape:Parentage_unit
     rdf:type sh:PropertyShape ;
+    sh:description "the unit a subcommittee is under, stated by the register URI of that unit; a parentage names this or an organization" ;
     sh:maxCount 1 ;
-    sh:minCount 1 ;
     sh:name "unit" ;
     sh:node shape:UnitReference ;
     sh:path rel:unit .
@@ -645,7 +653,7 @@ shape:Unit_names
     sh:path rel:name .
 shape:Unit_parents
     rdf:type sh:PropertyShape ;
-    sh:description "a parent is stated with the interval the parentage held, so the term is the reified form of the ORG property; a unit with several parents has one record and one row per parent" ;
+    sh:description "a parent is stated with the interval the parentage held, so the term is the reified form of the ORG property; a unit with several parents has one record and one row per parent, and a row names either the unit a subcommittee is under or the organization a joint committee is a committee of" ;
     sh:name "parents" ;
     sh:node shape:Parentage ;
     sh:path rel:parent .

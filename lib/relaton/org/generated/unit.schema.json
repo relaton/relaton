@@ -345,13 +345,14 @@
         "unit": {
           "$ref": "#/$defs/UnitReference"
         },
+        "organization": {
+          "$ref": "#/$defs/Agent"
+        },
         "valid": {
           "$ref": "#/$defs/Validity"
         }
       },
-      "required": [
-        "unit"
-      ],
+      "required": [],
       "additionalProperties": false
     },
     "UnitReference": {

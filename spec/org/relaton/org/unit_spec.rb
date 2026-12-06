@@ -242,6 +242,11 @@ describe Relaton::Org::Unit do
                            scheme: "itu-t-sg", notation: "SG15"),
             valid: validity("2020"),
           ),
+          Relaton::Org::Unit::Parentage.new(
+            organization: Relaton::Org::Unit::Agent.new(
+              ref: "https://relaton.org/orgs/itu", abbreviation: "ITU",
+            ),
+          ),
         ],
         members: [
           Relaton::Org::Unit::Membership.new(
@@ -398,6 +403,31 @@ describe Relaton::Org::Unit do
       expect(unit.diagnostics.map(&:to_s))
         .to eq(["#{id} status[1]: \"disbanded\" is not a shared value of " \
                 "status v#{Relaton::Org::Schemes.version(:status)}"])
+    end
+
+    it "reports a parentage that states neither a unit nor an organization" do
+      unit = described_class.new(
+        id: id,
+        parents: [Relaton::Org::Unit::Parentage.new(valid: validity("2020"))],
+      )
+      expect(unit.diagnostics.map(&:to_s))
+        .to eq(["#{id} parents[0]: states neither a unit nor an organization"])
+    end
+
+    it "reports a parentage that states both a unit and an organization" do
+      unit = described_class.new(
+        id: id,
+        parents: [
+          Relaton::Org::Unit::Parentage.new(
+            unit: unit_ref(ref: "https://relaton.org/units/iso/45020"),
+            organization: Relaton::Org::Unit::Agent.new(
+              ref: "https://relaton.org/orgs/iec", abbreviation: "IEC",
+            ),
+          ),
+        ],
+      )
+      expect(unit.diagnostics.map(&:to_s))
+        .to eq(["#{id} parents[0]: states both a unit and an organization"])
     end
 
     it "reports a role, an event type and a liaison type no scheme holds" do

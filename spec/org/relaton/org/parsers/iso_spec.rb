@@ -96,16 +96,20 @@ describe Relaton::Org::Parsers::Iso do
 
   it "states the unit the feed states a subcommittee is under" do
     sc = unit_of(units, "ISO/TC 202/SC 2")
-    expect(sc.parents.map { |parent| [parent.unit.ref, parent.unit.notation] })
-      .to eq([["https://relaton.org/units/iso/54674", nil]])
+    expect(sc.parents.map { |parent| parent.unit.ref })
+      .to eq(["https://relaton.org/units/iso/54674"])
+    expect(sc.parents.map(&:organization)).to all(be_nil)
     expect(tc.parents).to be_empty
   end
 
-  it "states a joint technical committee as one record with two parents" do
+  it "states a joint technical committee as one record with two " \
+     "organizations as its parents" do
     jtc = unit_of(units, "ISO/IEC JTC 1")
-    expect(jtc.parents.map { |parent| [parent.unit.ref, parent.unit.notation] })
-      .to eq([["https://relaton.org/units/iso", "ISO"],
-              ["https://relaton.org/units/iec", "IEC"]])
+    expect(jtc.parents.map(&:organization).map do |organization|
+      [organization.abbreviation, organization.ref]
+    end).to eq([["ISO", "https://relaton.org/orgs/iso"],
+                ["IEC", "https://relaton.org/orgs/iec"]])
+    expect(jtc.parents.map(&:unit)).to all(be_nil)
   end
 
   it "states the status the feed states, with where it was read" do
