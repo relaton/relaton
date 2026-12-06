@@ -275,10 +275,13 @@ module Relaton
             end.first
           end
 
-          # The first clause of what an event says, stripped of the markup the
-          # datatracker writes in it
+          # The first clause of what an event says: the text before its first
+          # comma, with the whitespace around it removed and nothing else. It is
+          # a term to look up and never a text to show, so where the datatracker
+          # writes markup in a clause the lookup misses and the event is read
+          # from the type the datatracker gives it
           def clause_of(desc)
-            desc.to_s.gsub(%r{<[^>]*>}, "").split(",").first.to_s.strip
+            desc.to_s.split(",").first.to_s.strip
           end
 
           def charter_approval?(record)

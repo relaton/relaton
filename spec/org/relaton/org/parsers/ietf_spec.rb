@@ -272,6 +272,24 @@ describe Relaton::Org::Parsers::Ietf do
     )
   end
 
+  it "reads the type of an event from its type where the datatracker writes " \
+     "markup in what it says, and from the first clause of what it says " \
+     "where the scheme holds that clause" do
+    changes = JSON.parse(feed("fixtures/ietf-quic-state-transitions.json"))
+    descriptions = changes["objects"].to_h do |record|
+      [record["time"], record["desc"]]
+    end
+    expect(quic.events.map do |event|
+      [descriptions[event.date], event.type]
+    end).to eq(
+      [
+        ["Group created in state BOF", "state-change"],
+        ["State changed to <b>Proposed</b> from BOF", "state-change"],
+        ["Charter approved, group active", "charter"],
+      ],
+    )
+  end
+
   it "states who made each change, by the reference the datatracker gives " \
      "them" do
     actor = "---\nref: https://datatracker.ietf.org/api/v1/person/person/" \
