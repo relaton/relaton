@@ -400,7 +400,7 @@ describe Relaton::Org::Unit do
                 "status v#{Relaton::Org::Schemes.version(:status)}"])
     end
 
-    it "reports a member role, a post role, an event type and a liaison type" do
+    it "reports a role, an event type and a liaison type no scheme holds" do
       unit = described_class.new(
         id: id,
         members: [Relaton::Org::Unit::Membership.new(role: "co-ordinator")],
@@ -424,17 +424,21 @@ describe Relaton::Org::Unit do
                ])
     end
 
-    it "reports the one post of two whose role the scheme does not hold" do
+    # A record states the shared value and never the word its own body uses: the
+    # word belongs to the scheme, which maps it, and not to the record
+    it "reports the one post of two that states a body word for its role" do
       unit = described_class.new(
         id: id,
         posts: [
+          Relaton::Org::Unit::Post.new(role: "manager"),
           Relaton::Org::Unit::Post.new(role: "Project Leader"),
-          Relaton::Org::Unit::Post.new(role: "chair"),
         ],
       )
       expect(unit.diagnostics.map(&:to_s))
-        .to eq(["#{id} posts[0]: \"Project Leader\" is not a shared value of " \
+        .to eq(["#{id} posts[1]: \"Project Leader\" is not a shared value of " \
                 "member_roles v#{Relaton::Org::Schemes.version(:member_roles)}"])
+      expect(Relaton::Org::Schemes.resolve(:member_roles, "cen",
+                                           "Project Leader")).to eq("manager")
     end
 
     it "raises every finding of a record together" do

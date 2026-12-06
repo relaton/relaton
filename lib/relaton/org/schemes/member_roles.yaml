@@ -2,12 +2,17 @@
 # names (P-member, O-member, observer, delegate, national body; chair, secretary, convener,
 # liaison manager) beside the words the per-body files use for a member that is neither
 # a national body in a P/O register nor a post (member, liaison, expert, representative,
-# voting member), and the officer posts a body names a person holding in a unit (president,
+# voting member), the officer posts a body names a person holding in a unit (president,
 # vice-president, vice-chair, executive secretary, treasurer, rapporteur, editor, technical
-# advisor, area director). Per body, its own term as its file records it (section 6 and
-# section 8). The lookup is case-insensitive, so a body carries one entry per spelling of a
-# term and not one per casing, and a state of a post, interim or acting, is the post.
-version: 2
+# advisor, area director) and the staff posts the same files name (secretary general,
+# director, executive director, executive officer, manager, coordinator, advisor, reviewer,
+# author, deputy, assistant director, facilitator, leader, bureau member, emeritus).
+# Per body, its own term as its file records it (section 6 and section 8), with a note
+# where a term means something the shared value does not say. The lookup is
+# case-insensitive, so a body carries one entry per spelling of a term and not one per
+# casing; a state of a post, interim or acting, is the post, and a post that has ended is
+# the post it was.
+version: 3
 values:
   - p-member
   - o-member
@@ -32,6 +37,21 @@ values:
   - editor
   - technical-advisor
   - area-director
+  - secretary-general
+  - director
+  - executive-director
+  - executive-officer
+  - manager
+  - coordinator
+  - advisor
+  - reviewer
+  - author
+  - deputy
+  - assistant-director
+  - facilitator
+  - leader
+  - bureau-member
+  - emeritus
 bodies:
   3gpp:
     - term: Individual Members
@@ -74,6 +94,14 @@ bodies:
       shared: chair
     - term: Convenor
       shared: convener
+    - term: UK Expert
+      shared: expert
+    - term: Committee Manager
+      shared: manager
+    - term: Associate Committee Manager
+      shared: manager
+    - term: BSI Contact
+      shared: manager
   calconnect:
     - term: member
       shared: member
@@ -85,6 +113,10 @@ bodies:
       shared: chair
     - term: Co-Chair
       shared: chair
+    - term: Executive Director
+      shared: executive-director
+    - term: Director of External Relations
+      shared: director
   cen:
     - term: CEN Members
       shared: p-member
@@ -100,6 +132,8 @@ bodies:
       shared: secretary
     - term: WG Convenor
       shared: convener
+    - term: Project Leader
+      shared: manager
   cie:
     - term: National Committees
       shared: national-body
@@ -111,6 +145,13 @@ bodies:
       shared: vice-president
     - term: Vice-President Standards
       shared: vice-president
+    - term: Secretary General
+      shared: secretary-general
+    - term: Division Director
+      shared: director
+    - term: reporter
+      shared: rapporteur
+      note: a reportership is led by its rapporteur, one named person
   csa:
     - term: chair
       shared: chair
@@ -143,11 +184,15 @@ bodies:
       shared: president
     - term: Vice-President
       shared: vice-president
+    - term: Chief Financial Officer
+      shared: executive-officer
   evs:
     - term: representative
       shared: representative
     - term: observer
       shared: observer
+    - term: co-ordinator
+      shared: coordinator
   gb:
     - term: 委员
       shared: member
@@ -159,6 +204,14 @@ bodies:
       shared: chair
     - term: 副主任委员
       shared: vice-chair
+    - term: 秘书长
+      shared: secretary-general
+    - term: 副秘书长
+      shared: secretary-general
+      note: a deputy secretary general
+    - term: 顾问
+      shared: advisor
+      note: an advisor with no vote
   iec:
     - term: P-members
       shared: p-member
@@ -193,6 +246,12 @@ bodies:
       shared: secretary
     - term: Treasurer
       shared: treasurer
+    - term: Past Chair
+      shared: chair
+      note: the post has ended; the end belongs to the term of the post and not to
+        the role
+    - term: TAB Rep.
+      shared: representative
   ietf:
     - term: chair
       shared: chair
@@ -216,6 +275,29 @@ bodies:
       shared: technical-advisor
     - term: editor
       shared: editor
+    - term: Secretary
+      shared: secretary
+    - term: reviewer
+      shared: reviewer
+    - term: lead
+      shared: leader
+    - term: auth
+      shared: author
+      note: a document author in a working group
+    - term: advisor
+      shared: advisor
+    - term: exofficio
+      shared: advisor
+      note: a standing and not a role, held ex officio
+    - term: matman
+      shared: manager
+      note: the mail team manager
+    - term: recman
+      shared: manager
+      note: the recording manager
+    - term: atlarge
+      shared: member
+      note: a member at large, with no area of their own
   iho:
     - term: Member States
       shared: national-body
@@ -227,6 +309,8 @@ bodies:
       shared: vice-chair
     - term: Secretary
       shared: secretary
+    - term: Assistant Director
+      shared: assistant-director
   iala:
     - term: Member State
       shared: national-body
@@ -258,6 +342,9 @@ bodies:
       shared: vice-chair
     - term: Rapporteur
       shared: rapporteur
+    - term: Associate rapporteur
+      shared: rapporteur
+      note: an associate rapporteur assists the rapporteur of a question
   jcgm:
     - term: member organizations
       shared: member
@@ -277,11 +364,40 @@ bodies:
       shared: chair
     - term: Board Co-Vice Chairs
       shared: vice-chair
+    - term: Chairperson Emeritus
+      shared: emeritus
+    - term: Executive Director
+      shared: executive-director
+    - term: SIG leaders
+      shared: leader
   mbxif:
     - term: User Group members
       shared: member
     - term: Implementor Group members
       shared: member
+    - term: facilitator
+      shared: facilitator
+  nist:
+    - term: Director
+      shared: director
+    - term: Deputy Director
+      shared: director
+    - term: Associate Director
+      shared: director
+    - term: Assistant Director
+      shared: assistant-director
+    - term: Chief of a division
+      shared: director
+      note: heads a division, as a division director does
+    - term: Chief of Staff
+      shared: manager
+      note: runs the office of the director
+    - term: Senior Advisor
+      shared: advisor
+    - term: Senior Science Advisor
+      shared: advisor
+    - term: Executive Officer
+      shared: executive-officer
   oiml:
     - term: P-Members
       shared: p-member
@@ -313,6 +429,8 @@ bodies:
       shared: convener
     - term: Maintenance Group Convener
       shared: convener
+    - term: Deputy
+      shared: deputy
   ogc:
     - term: voting members
       shared: voting-member
@@ -337,6 +455,14 @@ bodies:
       shared: chair
     - term: community chairs
       shared: chair
+    - term: community manager
+      shared: manager
+    - term: CEO
+      shared: executive-officer
+    - term: CTO
+      shared: executive-officer
+    - term: CFO
+      shared: executive-officer
   plateau:
     - term: 座長
       shared: chair
@@ -349,6 +475,10 @@ bodies:
       shared: secretary
     - term: Technical Editor
       shared: editor
+    - term: Past Chair
+      shared: chair
+      note: the post has ended; the end belongs to the term of the post and not to
+        the role
   un:
     - term: Member States
       shared: national-body
@@ -356,6 +486,8 @@ bodies:
       shared: chair
     - term: vice-chairs
       shared: vice-chair
+    - term: bureau members
+      shared: bureau-member
   wmo:
     - term: experts
       shared: expert
