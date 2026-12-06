@@ -191,6 +191,30 @@ namespace :spec do
   end
 end
 
+# The artifacts generated from the unit record and its table of alignments
+# (lib/relaton/org/alignments.yaml): the SHACL shapes, the JSON Schema, the OWL
+# ontology and the JSON-LD context. They are committed under
+# lib/relaton/org/generated/, as the CLI's frontend dist is committed, so a
+# consumer needs no generator run — and spec/org fails while the committed
+# copies and a fresh generation differ.
+namespace :org do
+  desc "Regenerate the org unit record's shapes, schema, ontology and context"
+  task :generate do
+    require "relaton/org"
+    written = Relaton::Org::Schema.write
+    puts "Wrote #{written.keys.join(', ')} to #{Relaton::Org::Schema::DIR}"
+  end
+
+  desc "Fail if the generated org unit record artifacts are stale"
+  task :check do
+    require "relaton/org"
+    stale = Relaton::Org::Schema.stale
+    abort "stale: #{stale.join(', ')} — run rake org:generate" if stale.any?
+
+    puts "The org unit record artifacts are current."
+  end
+end
+
 desc "Run every flavor's spec suite in parallel " \
      "(JOBS=N sets workers, JOBS=1 = sequential; VERBOSE=1 dumps each suite)"
 task :spec do

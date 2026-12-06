@@ -4,11 +4,15 @@
 # (relaton/relaton#661, relaton/relaton#668): the kinds, statuses, document
 # functions, member roles, event types, liaison types and identifier schemes
 # that every standards body's units are described with, each as a versioned
-# scheme in data. The unit record itself (Relaton::Org::Unit) is the next step.
+# scheme in data; the record itself (Relaton::Org::Unit, relaton/relaton#669);
+# and the shapes, schema, ontology and context generated from it
+# (Relaton::Org::Schema).
 module Relaton
   module Org
     class Error < StandardError; end
 
     autoload :Schemes, "relaton/org/schemes"
+    autoload :Unit, "relaton/org/unit"
+    autoload :Schema, "relaton/org/schema"
   end
 end

@@ -1,0 +1,57 @@
+<unit id="https://relaton.org/units/cie/jtc/08">
+  <sdo ref="https://www.cie.co.at" name="CIE"/>
+  <kind>
+    <scheme>cie</scheme>
+    <concept>Joint Technical Committee</concept>
+    <shared>joint-technical-committee</shared>
+    <duration>time-bound</duration>
+  </kind>
+  <identifier scheme="cie-jtc">
+    <notation>JTC 08 (D1/D2/D3/D4/D6/D8)</notation>
+    <path>JTC 08</path>
+    <path>D1</path>
+    <path>D2</path>
+    <path>D3</path>
+    <path>D4</path>
+    <path>D6</path>
+    <path>D8</path>
+  </identifier>
+  <status status="active">
+    <source>
+      <feed>cie-web</feed>
+      <at>2026-12-05</at>
+    </source>
+    <certainty>inferred</certainty>
+  </status>
+  <parent>
+    <unit ref="https://relaton.org/units/cie/division/1" scheme="cie-division" notation="1"/>
+  </parent>
+  <parent>
+    <unit ref="https://relaton.org/units/cie/division/2" scheme="cie-division" notation="2"/>
+  </parent>
+  <parent>
+    <unit ref="https://relaton.org/units/cie/division/3" scheme="cie-division" notation="3"/>
+  </parent>
+  <parent>
+    <unit ref="https://relaton.org/units/cie/division/4" scheme="cie-division" notation="4"/>
+  </parent>
+  <parent>
+    <unit ref="https://relaton.org/units/cie/division/6" scheme="cie-division" notation="6"/>
+  </parent>
+  <parent>
+    <unit ref="https://relaton.org/units/cie/division/8" scheme="cie-division" notation="8"/>
+  </parent>
+  <event>
+    <type>formation</type>
+    <decidedBy name="TMB"/>
+    <certainty>stated</certainty>
+  </event>
+  <source>
+    <page>https://www.cie.co.at/technical-work/division/div1/technical-committees</page>
+    <at>2026-12-05</at>
+  </source>
+  <source>
+    <page>https://www.cie.co.at/about-cie/how-it-organized/technical-management-board</page>
+    <at>2026-12-05</at>
+  </source>
+</unit>

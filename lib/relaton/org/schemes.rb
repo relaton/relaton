@@ -119,6 +119,15 @@ module Relaton
         end
 
         #
+        # Every duration a kind of unit can have, as the families of kinds
+        # state them
+        #
+        # @return [Array<String>]
+        def durations
+          families.values.flatten.uniq
+        end
+
+        #
         # Every shared concept of kinds
         #
         # @return [Array<String>]

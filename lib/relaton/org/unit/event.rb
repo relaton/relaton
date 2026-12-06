@@ -1,0 +1,43 @@
+# frozen_string_literal: true
+
+module Relaton
+  module Org
+    class Unit < Lutaml::Model::Serializable
+      # An event in the life of a unit: what happened, when, who decided it and
+      # on what document, which units it concluded and which it brought about,
+      # and whether the body states it or the register infers it.
+      class Event < Lutaml::Model::Serializable
+        attribute :type, :string
+        attribute :date, :string, pattern: DATE_PATTERN
+        attribute :decided_by, Agent
+        attribute :decision, DocumentRef
+        attribute :predecessors, UnitRef, collection: true,
+                                          initialize_empty: true
+        attribute :successors, UnitRef, collection: true, initialize_empty: true
+        attribute :certainty, :string, values: %w[stated inferred]
+
+        xml do
+          root "event"
+
+          map_element "type", to: :type
+          map_element "date", to: :date
+          map_element "decidedBy", to: :decided_by
+          map_element "decision", to: :decision
+          map_element "predecessor", to: :predecessors
+          map_element "successor", to: :successors
+          map_element "certainty", to: :certainty
+        end
+
+        key_value do
+          map "type", to: :type
+          map "date", to: :date
+          map "decidedBy", to: :decided_by
+          map "decision", to: :decision
+          map "predecessors", to: :predecessors
+          map "successors", to: :successors
+          map "certainty", to: :certainty
+        end
+      end
+    end
+  end
+end

@@ -1,0 +1,243 @@
+# The alignment of the unit record (relaton/relaton#669) to the vocabularies
+# its facts mean the same as: W3C ORG for the structure, PROV-O for the
+# association of an agent with a role, SKOS for the controlled vocabularies and
+# OWL-Time for validity. Relaton::Org::Schema reads this table and the models
+# and writes the SHACL shapes, the JSON Schema, the OWL ontology and the
+# JSON-LD context into generated/. A class, an attribute, a vocabulary or an
+# alignment joins this table, never the generators that read it.
+#
+# A class is named by its Ruby constant and states `as`, the term it is emitted
+# as; `subclass_of`, the vocabulary classes it is a kind of; and `label`.
+#
+# An attribute row states: `as`, the term it is emitted as, which is rel: and
+# its own key where absent; `aligned`, the vocabulary terms it carries, the
+# strongest first; `mapping`, how strong that alignment is — equivalent,
+# subproperty or related, which is the default, because a fact of this record
+# carries an interval and a scheme that the general vocabularies hold apart;
+# `range`, the datatypes of an attribute whose model type does not say them,
+# more than one where a date may be stated at several precisions; `context`,
+# the term the JSON-LD context gives the key where it is not the term aligned;
+# `required`, whether a record must state it; `scheme`, the scheme of
+# Relaton::Org::Schemes whose shared values are the attribute's values, and
+# `values` where no scheme holds them; and `note`, a constraint the artifacts
+# state beside the term.
+ontology:
+  iri: https://relaton.org/ns/units
+  label: The Relaton organizational unit record
+  comment: The classes and properties of one organizational unit of a standards
+    body, with the validity of every mutable fact and the source of every fact
+    read.
+
+prefixes:
+  rel: https://relaton.org/ns/units#
+  shape: https://relaton.org/ns/units/shape/
+  org: http://www.w3.org/ns/org#
+  prov: http://www.w3.org/ns/prov#
+  skos: http://www.w3.org/2004/02/skos/core#
+  time: http://www.w3.org/2006/time#
+  owl: http://www.w3.org/2002/07/owl#
+  rdf: http://www.w3.org/1999/02/22-rdf-syntax-ns#
+  rdfs: http://www.w3.org/2000/01/rdf-schema#
+  sh: http://www.w3.org/ns/shacl#
+  xsd: http://www.w3.org/2001/XMLSchema#
+
+classes:
+  Relaton::Org::Unit:
+    as: rel:Unit
+    subclass_of: org:OrganizationalUnit
+    label: an organizational unit of a standards body
+    attributes:
+      id: { as: rel:id, range: xsd:anyURI, context: "@id", required: true }
+      sdo: { as: rel:sdo, note: the standards body the unit is a unit of }
+      kind: { as: rel:kind, required: true }
+      identifiers:
+        as: rel:identifier
+        aligned: org:identifier
+        note: an identifier is stated with its scheme, the interval it held and
+          whether it is the canonical one, so the term is the reified form of
+          the ORG property
+      names: { as: rel:name }
+      abbreviations: { as: rel:abbreviation }
+      status: { as: rel:status, note: a unit holds one assignment per interval, so
+          the register answers its status at a date }
+      parents:
+        as: rel:parent
+        aligned: org:subOrganizationOf
+        note: a parent is stated with the interval the parentage held, so the term
+          is the reified form of the ORG property; a unit with several parents
+          has one record and one row per parent
+      members: { as: rel:membership }
+      posts: { as: rel:post }
+      liaisons: { as: rel:liaison }
+      charter: { as: rel:charter }
+      scope: { as: rel:scope }
+      events: { as: rel:event }
+      sources: { as: rel:source }
+
+  Relaton::Org::Unit::Agent:
+    as: rel:Agent
+    subclass_of: [org:Agent, prov:Agent]
+    label: an organization or a person a record names
+    attributes:
+      ref: { as: rel:ref, range: xsd:anyURI, note: referred to by its own identifier,
+          ROR where one exists }
+      name: { as: rel:agentName }
+      abbreviation: { as: rel:agentAbbreviation, note: the short form the body prints
+          beside the name }
+
+  Relaton::Org::Unit::Kind:
+    as: rel:UnitKind
+    subclass_of: skos:Concept
+    label: what a unit is, in its own body's words and in the shared scheme
+    attributes:
+      scheme: { as: rel:conceptScheme, aligned: skos:inScheme, required: true, note: the
+          body whose kinds the concept is stated in }
+      concept: { as: rel:concept, required: true, note: the body's own term for the
+          kind of unit }
+      shared: { as: rel:shared, aligned: skos:broader, scheme: kinds, required: true,
+          note: the shared concept the body's term maps to }
+      duration: { as: rel:duration, values: [standing, period-bound, time-bound], note: how
+          long the body's kind of unit stands; a study group is reconstituted
+          at each period and a working group ends with its task }
+
+  Relaton::Org::Unit::Identifier:
+    as: rel:Identifier
+    label: an identifier a body gives a unit
+    attributes:
+      scheme: { as: rel:identifierScheme, required: true }
+      notation: { as: rel:notation, aligned: skos:notation, required: true, note: kept
+          whole as the body writes it, TC8/SC1/p12, and it is the identity }
+      canonical: { as: rel:canonical, note: whether the body names this identifier
+          the primary one }
+      path: { as: rel:path, note: the parts of a positional notation, stated where
+          the notation decomposes and never the identity }
+      valid: { as: rel:valid }
+
+  Relaton::Org::Unit::Validity:
+    as: rel:Validity
+    subclass_of: time:Interval
+    label: the interval a fact of the record holds for
+    attributes:
+      from: { as: rel:from, aligned: time:hasBeginning, range: [xsd:gYear, xsd:date,
+          xsd:dateTime], note: a date at the precision the body states it }
+      to: { as: rel:to, aligned: time:hasEnd, range: [xsd:gYear, xsd:date, xsd:dateTime],
+          note: absent where the fact still holds }
+
+  Relaton::Org::Unit::Name:
+    as: rel:Name
+    label: a name or an abbreviation of a unit in one language and script
+    attributes:
+      language: { as: rel:language }
+      script: { as: rel:script }
+      text: { as: rel:text }
+      valid: { as: rel:valid }
+
+  Relaton::Org::Unit::StatusAssignment:
+    as: rel:StatusAssignment
+    label: one assignment of a status to a unit
+    attributes:
+      status: { as: rel:statusValue, scheme: status, required: true }
+      period: { as: rel:period, note: the term of the body in its own words, 2025-2028
+          for an ITU-T study period, and absent where the body has no terms }
+      valid: { as: rel:valid }
+      source: { as: rel:source }
+      certainty: { as: rel:certainty, note: stated by the body, or inferred by the
+          register from a snapshot }
+
+  Relaton::Org::Unit::Source:
+    as: rel:Source
+    label: where the facts of a record were read
+    attributes:
+      feed: { as: rel:feed }
+      page: { as: rel:page, range: xsd:anyURI }
+      at: { as: rel:fetchedAt, range: [xsd:date, xsd:dateTime] }
+      sha256: { as: rel:sha256, note: the digest of what the feed held when it was
+          read }
+
+  Relaton::Org::Unit::Parentage:
+    as: rel:Parentage
+    label: a parent of a unit over an interval
+    attributes:
+      unit: { as: rel:unit, required: true }
+      valid: { as: rel:valid }
+
+  Relaton::Org::Unit::UnitRef:
+    as: rel:UnitReference
+    label: a unit as another record means it
+    attributes:
+      ref: { as: rel:ref, range: xsd:anyURI }
+      scheme: { as: rel:identifierScheme }
+      notation: { as: rel:notation, aligned: skos:notation }
+      at: { as: rel:at, range: [xsd:gYear, xsd:date], note: the date the unit is
+          meant at, where a document dated 2019 means the structure of 2019 }
+
+  Relaton::Org::Unit::Membership:
+    as: rel:Membership
+    subclass_of: [org:Membership, prov:Association]
+    label: a member of a unit with the role the member holds
+    attributes:
+      member: { as: rel:member, aligned: org:member, mapping: subproperty, required: true }
+      role: { as: rel:memberRole, aligned: [org:role, prov:hadRole], scheme: member_roles,
+          required: true }
+      period: { as: rel:period }
+      valid: { as: rel:valid }
+
+  Relaton::Org::Unit::Post:
+    as: rel:Post
+    subclass_of: org:Post
+    label: a post of a unit, held for a term
+    attributes:
+      role: { as: rel:postRole, aligned: prov:hadRole, required: true, note: the post
+          itself, chair or president or secretary; no scheme of post roles is
+          shipped yet, so the values are not enumerated }
+      holder: { as: rel:holder, aligned: org:heldBy, mapping: subproperty, required: true }
+      term: { as: rel:term, note: the interval the post is held for }
+      period: { as: rel:period }
+
+  Relaton::Org::Unit::Liaison:
+    as: rel:Liaison
+    label: a liaison a unit holds to another unit or to an organization
+    attributes:
+      target: { as: rel:target, required: true }
+      type: { as: rel:liaisonType, scheme: liaison_types, required: true }
+      valid: { as: rel:valid }
+
+  Relaton::Org::Unit::Charter:
+    as: rel:Charter
+    label: the charter a unit works under
+    attributes:
+      document: { as: rel:document, required: true }
+      valid: { as: rel:valid }
+
+  Relaton::Org::Unit::DocumentRef:
+    as: rel:Document
+    label: a document a record cites without holding it
+    attributes:
+      ref: { as: rel:ref, range: xsd:anyURI }
+      identifier: { as: rel:documentIdentifier }
+
+  Relaton::Org::Unit::Scope:
+    as: rel:Scope
+    label: what a body constitutes a unit to do, in one language
+    attributes:
+      language: { as: rel:language }
+      text: { as: rel:text }
+      period: { as: rel:period }
+      valid: { as: rel:valid }
+
+  Relaton::Org::Unit::Event:
+    as: rel:LifecycleEvent
+    subclass_of: org:ChangeEvent
+    label: an event in the life of a unit
+    attributes:
+      type: { as: rel:eventType, scheme: event_types, required: true }
+      date: { as: rel:date, range: [xsd:gYear, xsd:date], note: the date the body
+          states, a year where it states no more }
+      decidedBy: { as: rel:decidedBy, aligned: prov:agent, note: the body that decided
+          the event, CIPM in 1997 or WTSA-24 }
+      decision: { as: rel:decision, note: the document that decided it, where the
+          body cites one }
+      predecessors: { as: rel:predecessor, note: the units the event concluded,
+          SG 9 and SG 16 of a merger }
+      successors: { as: rel:successor }
+      certainty: { as: rel:certainty }
