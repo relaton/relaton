@@ -27,14 +27,15 @@ module Relaton
 
           # The register's word for the kind of a body, read from the last part
           # of the reference, as the kinds scheme holds the CEN term for it:
-          # CEN/TC n, CEN/TC n/SC m, CEN/TC n/WG p, CEN/CLC/JTC n and
-          # CEN/WS NAME. CEN/SS nnn is the kind the research leaves not
-          # established, so the word is carried, no shared kind is set for it,
-          # and #diagnostics reports it
+          # CEN/TC n, CEN/TC n/SC m, CEN/TC n/WG p, CEN/CLC/JTC n,
+          # CEN/CLC/JWG n and CEN/WS NAME. CEN/SS nnn is the kind the research
+          # leaves not established, so the word is carried, no shared kind is
+          # set for it, and #diagnostics reports it
           TERMS = {
             "TC" => "Technical Committee",
             "SC" => "Subcommittee",
             "WG" => "Working Group",
+            "JWG" => "Joint Working Group (JWG)",
             "JTC" => "CEN-CENELEC Joint Technical Committee",
             "WS" => "CEN Workshop",
             "TF" => "Task Force",
@@ -139,7 +140,11 @@ module Relaton
           # its last part, as the register writes CEN/TC 250/WG 5 and
           # CEN/CLC/JTC 21
           def term
-            reference.split("/").last.split(/\s+/).first
+            word_of(reference.split("/").last)
+          end
+
+          def word_of(segment)
+            segment.split(/\s+/).first
           end
 
           def reference
@@ -213,14 +218,43 @@ module Relaton
             snapshot.sources_of(row).first
           end
 
-          # The body whose structure page states the unit under it
+          # The parents of the unit: the bodies its reference states it is a
+          # committee of, where it names more than one, and the committee whose
+          # structure page states it under another. A joint working group is a
+          # unit of every body its reference names and of the committee it works
+          # under, and a unit of one body is a root
           def parents
+            organizations + committees
+          end
+
+          def organizations
+            return [] if bodies.length < 2
+
+            bodies.map do |body|
+              Unit::Parentage.new(organization: Unit::Agent.new(
+                ref: format(BODIES, body: body.downcase),
+                abbreviation: body,
+              ))
+            end
+          end
+
+          def committees
             parent = row[PARENT]
             return [] unless parent
 
             [Unit::Parentage.new(
               unit: Unit::UnitRef.new(ref: format(UNITS, id: parent)),
             )]
+          end
+
+          # The bodies the reference names before the part that states the kind
+          # of the unit, where it states a kind the terms hold: a reference of
+          # one body names one, and a reference of an associated body, which
+          # states no kind, names none
+          def bodies
+            segments = reference.split("/")
+            kind = segments.index { |segment| TERMS.key?(word_of(segment)) }
+            kind ? segments.first(kind).uniq : []
           end
 
           def scope

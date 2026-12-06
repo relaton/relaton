@@ -167,7 +167,7 @@ describe Relaton::Org::Schemes do
            *entry.fetch("abbreviations", [])]
         end
       end
-      expect(mappings.size).to eq(254)
+      expect(mappings.size).to eq(255)
       mappings.each do |body, shared, *terms|
         expect(data["concepts"]).to have_key(shared), "#{body}: #{shared}"
         terms.each do |term|
