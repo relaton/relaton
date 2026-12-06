@@ -17,20 +17,6 @@ PREVIOUS = "fixtures/iso-technical-committees-previous.jsonl".freeze
 AT = "2026-12-05".freeze
 EARLIER = "2026-11-05".freeze
 
-def feed(path)
-  File.read(path, encoding: "UTF-8")
-end
-
-def unit_of(units, reference)
-  units.find do |unit|
-    unit.identifiers.any? { |identifier| identifier.notation == reference }
-  end
-end
-
-def statuses_of(unit)
-  unit.status.map(&:status)
-end
-
 describe Relaton::Org::Parsers::Iso do
   let(:content) { feed(CURRENT) }
   let(:units) { described_class.parse(content, at: AT) }

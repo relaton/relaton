@@ -36,35 +36,21 @@ EVENTS = %w[
 ].freeze
 ROLES = %w[ietf-quic-roles.json ietf-iesg-roles.json].freeze
 
-def feed(path)
-  File.read(path, encoding: "UTF-8")
-end
-
-def unit_of(units, acronym)
-  units.find do |unit|
-    unit.identifiers.any? { |identifier| identifier.notation == acronym }
-  end
-end
-
-def statuses_of(unit)
-  unit.status.map(&:status)
-end
-
-def parse(groups, at:, events: EVENTS, roles: ROLES, previous: [])
-  queries = events.map { |name| feed("fixtures/#{name}") }
-  holdings = roles.map { |name| feed("fixtures/#{name}") }
-  Relaton::Org::Parsers::Ietf.parse(
-    feed(groups),
-    at: at,
-    states: feed(STATES),
-    types: feed(TYPES),
-    events: queries,
-    roles: holdings,
-    previous: previous,
-  )
-end
-
 describe Relaton::Org::Parsers::Ietf do
+  def parse(groups, at:, events: EVENTS, roles: ROLES, previous: [])
+    queries = events.map { |name| feed("fixtures/#{name}") }
+    holdings = roles.map { |name| feed("fixtures/#{name}") }
+    described_class.parse(
+      feed(groups),
+      at: at,
+      states: feed(STATES),
+      types: feed(TYPES),
+      events: queries,
+      roles: holdings,
+      previous: previous,
+    )
+  end
+
   let(:units) { parse(GROUPS, at: FETCHED_AT) }
   let(:quic) { unit_of(units, "quic") }
 
