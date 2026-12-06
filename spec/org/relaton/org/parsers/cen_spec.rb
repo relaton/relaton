@@ -3,77 +3,65 @@ require "tmpdir"
 
 # The register of technical bodies on 2026-12-06
 # (relaton/org-units-research cen.md section 1 and section 4), cut to the rows
-# that cover every shape its pages hold. The active view states six bodies: a
-# technical committee, a joint technical committee, a body of the kind the
-# research leaves not established, and three technical committees a disbanded
-# note names as successors. The disbanded view states six: the model case of
-# the issue, with a dated note, a successor and a decision of the Technical
-# Board; a body whose note carries a date and a successor and no decision; one
-# whose note cites a decision and names a successor and carries no date; one
-# whose successor the register does not state; and one the register states
-# Disbanded with no note at all. The record page states the scope, the
-# secretariat and the CCMC programme manager of the technical committee, and its
-# structure page the subcommittee and the working group under it.
+# that cover every shape its pages hold. The active view states seven bodies: a
+# technical committee, a joint technical committee, a joint working group of
+# three bodies, a body of the kind the research leaves not established, and
+# three technical committees a disbanded note names as successors. The
+# disbanded view states six: the model case of the issue, with a dated note, a
+# successor and a decision of the Technical Board; a body whose note carries a
+# date and a successor and no decision; one whose note cites a decision and
+# names a successor and carries no date; one whose successor the register does
+# not state; and one the register states Disbanded with no note at all. The
+# record page states the scope, the secretariat and the CCMC programme manager
+# of the technical committee, and its structure page the subcommittee and the
+# working group under it.
 #
 # The previous snapshot is the same active view with CEN/TC 1 still in it and
 # with CEN/TC 180 still active. The register dates no removal from the active
 # view, so the fact the snapshot rule needs is stated on those records.
-REGISTER = "fixtures/cen-register.html".freeze
-PREVIOUS = "fixtures/cen-register-previous.html".freeze
-DISBANDED = "fixtures/cen-register-disbanded.html".freeze
-RECORD = "fixtures/cen-record-6231.html".freeze
-STRUCTURE = "fixtures/cen-structure-6231.html".freeze
-AT = "2026-12-06".freeze
-EARLIER = "2026-11-06".freeze
+CEN_REGISTER = "fixtures/cen-register.html".freeze
+CEN_PREVIOUS = "fixtures/cen-register-previous.html".freeze
+CEN_DISBANDED = "fixtures/cen-register-disbanded.html".freeze
+CEN_RECORD = "fixtures/cen-record-6231.html".freeze
+CEN_STRUCTURE = "fixtures/cen-structure-6231.html".freeze
+CEN_AT = "2026-12-06".freeze
+CEN_EARLIER = "2026-11-06".freeze
 
 SCOPE_TEXT = "Standardization of structural and geotechnical design rules " \
              "for building and civil engineering works taking into account " \
              "the relationship between design rules and the assumptions to " \
              "be made for materials, execution and control.".freeze
 
-def page(path)
-  File.read(path, encoding: "UTF-8")
-end
-
-def unit_of(units, reference)
-  units.find do |unit|
-    unit.identifiers.any? { |identifier| identifier.notation == reference }
-  end
-end
-
-def statuses_of(unit)
-  unit.status.map(&:status)
-end
-
-def references_of(refs)
-  refs.map { |ref| [ref.notation, ref.ref] }
-end
-
-def parse(register: REGISTER, at: AT, disbanded: DISBANDED, previous: [])
-  Relaton::Org::Parsers::Cen.parse(
-    page(register),
-    at: at,
-    disbanded: disbanded && page(disbanded),
-    records: { "6231" => page(RECORD) },
-    structures: { "6231" => page(STRUCTURE) },
-    previous: previous,
-  )
-end
-
 describe Relaton::Org::Parsers::Cen do
+  def parse(register: CEN_REGISTER, at: CEN_AT, disbanded: CEN_DISBANDED,
+            previous: [])
+    Relaton::Org::Parsers::Cen.parse(
+      feed(register),
+      at: at,
+      disbanded: disbanded && feed(disbanded),
+      records: { "6231" => feed(CEN_RECORD) },
+      structures: { "6231" => feed(CEN_STRUCTURE) },
+      previous: previous,
+    )
+  end
+
+  def references_of(refs)
+    refs.map { |ref| [ref.notation, ref.ref] }
+  end
+
   let(:units) { parse }
   let(:tc) { unit_of(units, "CEN/TC 250") }
 
   it "states one record per body the pages state" do
-    expect(units.length).to eq(14)
-    expect(units.map(&:id).uniq.length).to eq(14)
+    expect(units.length).to eq(15)
+    expect(units.map(&:id).uniq.length).to eq(15)
   end
 
   it "gives each unit the register URI of the FSP_ORG_ID the register " \
      "addresses it by" do
     expect(units.map(&:id)).to eq(
-      %w[887985 982066 6113 6187 6229 6231 399170 5985 6031 6239 637692 6349
-         6455 954086].map { |id| "https://relaton.org/units/cen/#{id}" },
+      %w[855949 887985 982066 6113 6187 6229 6231 399170 5985 6031 6239 637692
+         6349 6455 954086].map { |id| "https://relaton.org/units/cen/#{id}" },
     )
   end
 
@@ -83,6 +71,8 @@ describe Relaton::Org::Parsers::Cen do
        unit.kind.duration]
     end).to eq(
       [
+        ["CEN/CLC/ETSI/JWG eAcc", "Joint Working Group (JWG)", "working-group",
+         "time-bound"],
         ["CEN/CLC/JTC 5", "CEN-CENELEC Joint Technical Committee",
          "joint-technical-committee", "standing"],
         ["CEN/SS C20", "SS", nil, nil],
@@ -135,7 +125,7 @@ describe Relaton::Org::Parsers::Cen do
     expect(assignment.certainty).to eq("stated")
     expect(assignment.valid).to be_nil
     expect([assignment.source.feed, assignment.source.at]).to eq(
-      ["cen-apex-register", AT],
+      ["cen-apex-register", CEN_AT],
     )
   end
 
@@ -147,6 +137,21 @@ describe Relaton::Org::Parsers::Cen do
     expect(unit_of(units, "CEN/TC 250/SC 1").parents.map(&:unit))
       .to eq(child.parents.map(&:unit))
     expect(tc.parents).to be_empty
+  end
+
+  it "states the bodies a joint reference names as the organizations the " \
+     "unit is a committee of" do
+    joint = unit_of(units, "CEN/CLC/ETSI/JWG eAcc")
+    expect(joint.parents.map do |parent|
+      [parent.organization.abbreviation, parent.organization.ref]
+    end).to eq([["CEN", "https://relaton.org/orgs/cen"],
+                ["CLC", "https://relaton.org/orgs/clc"],
+                ["ETSI", "https://relaton.org/orgs/etsi"]])
+    expect(joint.parents.map(&:unit)).to all(be_nil)
+    expect(unit_of(units, "CEN/CLC/JTC 5").parents.map do |parent|
+      parent.organization.abbreviation
+    end).to eq(%w[CEN CLC])
+    expect(unit_of(units, "ASD/MAT").parents).to be_empty
   end
 
   it "reads the scope, the secretariat and the CCMC programme manager from " \
@@ -164,8 +169,8 @@ describe Relaton::Org::Parsers::Cen do
 
   it "names every page a body was read from, with its digest" do
     expect(tc.sources.map { |source| [source.feed, source.sha256] }).to eq(
-      [["cen-apex-register", Digest::SHA256.hexdigest(page(REGISTER))],
-       ["cen-apex-record", Digest::SHA256.hexdigest(page(RECORD))]],
+      [["cen-apex-register", Digest::SHA256.hexdigest(feed(CEN_REGISTER))],
+       ["cen-apex-record", Digest::SHA256.hexdigest(feed(CEN_RECORD))]],
     )
     expect(unit_of(units, "CEN/TC 250/WG 5").sources.map(&:feed))
       .to eq(["cen-apex-structure"])
@@ -257,19 +262,20 @@ describe Relaton::Org::Parsers::Cen do
     )
   end
 
-  it "reports nothing on any record whose kind the scheme holds" do
-    reported = ["CEN/SS C20", "ASD/MAT"]
-    expect(units.reject do |unit|
-      reported.include?(unit.identifiers.first.notation)
-    end.flat_map(&:diagnostics)).to be_empty
+  it "reports the kind of the two bodies the kinds scheme holds no CEN term " \
+     "for, and nothing on any other record" do
+    reporting = units.select { |unit| unit.diagnostics.any? }
+    expect(reporting.map do |unit|
+      [unit.identifiers.first.notation, unit.kind.concept, unit.kind.shared]
+    end).to eq([["CEN/SS C20", "SS", nil], ["ASD/MAT", "MAT", nil]])
   end
 
   describe "a snapshot read against the previous one" do
-    let(:previous) { parse(register: PREVIOUS, at: EARLIER, disbanded: nil) }
+    let(:previous) { parse(register: CEN_PREVIOUS, at: CEN_EARLIER, disbanded: nil) }
     let(:snapshot) { parse(previous: previous) }
 
     it "states one record for each body of the two readings" do
-      expect(snapshot.length).to eq(15)
+      expect(snapshot.length).to eq(16)
     end
 
     it "concludes a body the reading no longer states, with the certainty " \
@@ -277,13 +283,13 @@ describe Relaton::Org::Parsers::Cen do
       concluded = unit_of(snapshot, "CEN/TC 180")
       event = concluded.events.last
       expect(event.type).to eq("conclusion")
-      expect(event.date).to eq(AT)
+      expect(event.date).to eq(CEN_AT)
       expect(event.certainty).to eq("inferred")
       expect(event.decision.identifier).to eq(
-        "previous sha256:#{Digest::SHA256.hexdigest(page(PREVIOUS))}; " \
-        "current sha256:#{Digest::SHA256.hexdigest(page(REGISTER))}",
+        "previous sha256:#{Digest::SHA256.hexdigest(feed(CEN_PREVIOUS))}; " \
+        "current sha256:#{Digest::SHA256.hexdigest(feed(CEN_REGISTER))}",
       )
-      expect(concluded.sources.map(&:at)).to eq([EARLIER, AT])
+      expect(concluded.sources.map(&:at)).to eq([CEN_EARLIER, CEN_AT])
     end
 
     it "keeps the status the previous record held and adds the one the " \
@@ -292,7 +298,7 @@ describe Relaton::Org::Parsers::Cen do
       expect(statuses_of(body)).to eq(%w[active concluded])
       expect(body.status.map(&:certainty)).to eq(%w[stated stated])
       expect(body.status.map { |assignment| assignment.source.at })
-        .to eq([EARLIER, AT])
+        .to eq([CEN_EARLIER, CEN_AT])
       expect(body.events.map(&:type)).to eq(["conclusion"])
     end
 
@@ -307,7 +313,7 @@ describe Relaton::Org::Parsers::Cen do
       concluded = unit_of(again, "CEN/TC 180")
       expect(concluded.events.map(&:type)).to eq(["conclusion"])
       expect(statuses_of(concluded)).to eq(%w[active concluded])
-      expect(concluded.sources.map(&:at)).to eq([EARLIER, AT])
+      expect(concluded.sources.map(&:at)).to eq([CEN_EARLIER, CEN_AT])
     end
 
     it "adds nothing to a record the register states replaced, across a " \
@@ -316,7 +322,7 @@ describe Relaton::Org::Parsers::Cen do
       replaced = unit_of(again, "ASD/MAT")
       expect(statuses_of(replaced)).to eq(["replaced"])
       expect(replaced.events.map(&:type)).to eq(["replacement"])
-      expect(replaced.sources.map(&:at)).to eq([AT])
+      expect(replaced.sources.map(&:at)).to eq([CEN_AT])
     end
 
     it "states the predecessor of a successor once, across the readings " \
@@ -335,13 +341,13 @@ describe Relaton::Org::Parsers::Cen do
       Dir.mktmpdir do |dir|
         paths = described_class.write(units, dir)
         expect(paths.map { |path| File.basename(path) }).to eq(
-          %w[887985.yaml 982066.yaml 6113.yaml 6187.yaml 6229.yaml 6231.yaml
-             399170.yaml 5985.yaml 6031.yaml 6239.yaml 637692.yaml 6349.yaml
-             6455.yaml 954086.yaml],
+          %w[855949.yaml 887985.yaml 982066.yaml 6113.yaml 6187.yaml
+             6229.yaml 6231.yaml 399170.yaml 5985.yaml 6031.yaml 6239.yaml
+             637692.yaml 6349.yaml 6455.yaml 954086.yaml],
         )
         read = Relaton::Org::Unit.from_yaml(File.read(paths.first))
         expect(read.to_yaml)
-          .to eq(unit_of(units, "CEN/CLC/JTC 5").to_yaml)
+          .to eq(unit_of(units, "CEN/CLC/ETSI/JWG eAcc").to_yaml)
       end
     end
   end

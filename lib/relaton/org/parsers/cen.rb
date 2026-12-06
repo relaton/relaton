@@ -74,9 +74,11 @@ module Relaton
         PARENT = "parent"
 
         # The register URIs the parser mints: one per body from the FSP_ORG_ID
-        # the register addresses it by, stable across snapshots, and one per
-        # organization the register numbers, which it publishes no URI for
+        # the register addresses it by, stable across snapshots; one per body a
+        # joint reference names a unit a committee of; and one per organization
+        # the register numbers, which it publishes no URI for
         UNITS = "https://relaton.org/units/cen/%<id>s"
+        BODIES = "https://relaton.org/orgs/%<body>s"
         ORGANIZATIONS = "https://relaton.org/orgs/cen/%<id>s"
 
         STATED = "stated"
