@@ -139,7 +139,7 @@ rel:agentName
     rdfs:range xsd:string .
 rel:at
     rdf:type owl:DatatypeProperty ;
-    rdfs:comment "the date the unit is meant at" ;
+    rdfs:comment "the date the unit is meant at, where a document dated 2019 means the structure of 2019" ;
     rdfs:domain rel:UnitReference ;
     rdfs:range _:b14 .
 rel:canonical
@@ -149,7 +149,7 @@ rel:canonical
     rdfs:range xsd:boolean .
 rel:certainty
     rdf:type owl:DatatypeProperty ;
-    rdfs:comment "stated by the body" ;
+    rdfs:comment "stated by the body, or inferred by the register from a snapshot" ;
     rdfs:domain _:b11 ;
     rdfs:range xsd:string .
 rel:charter
@@ -183,18 +183,18 @@ rel:contactValue
     rdfs:range xsd:string .
 rel:date
     rdf:type owl:DatatypeProperty ;
-    rdfs:comment "the date the body states" ;
+    rdfs:comment "the date the body states, a year where it states no more" ;
     rdfs:domain rel:LifecycleEvent ;
     rdfs:range _:b15 .
 rel:decidedBy
     rdf:type owl:ObjectProperty ;
-    rdfs:comment "the body that decided the event" ;
+    rdfs:comment "the body that decided the event, CIPM in 1997 or WTSA-24" ;
     rdfs:domain rel:LifecycleEvent ;
     rdfs:range rel:Agent ;
     rdfs:seeAlso prov:agent .
 rel:decision
     rdf:type owl:ObjectProperty ;
-    rdfs:comment "the document that decided it" ;
+    rdfs:comment "the document that decided it, where the body cites one" ;
     rdfs:domain rel:LifecycleEvent ;
     rdfs:range rel:Document .
 rel:document
@@ -288,14 +288,14 @@ rel:name
     rdfs:range rel:Name .
 rel:notation
     rdf:type owl:DatatypeProperty ;
-    rdfs:comment "kept whole as the body writes it" ;
+    rdfs:comment "kept whole as the body writes it, TC8/SC1/p12, and it is the identity" ;
     rdfs:domain _:b04 ;
     rdfs:range xsd:string ;
     rdfs:seeAlso skos:notation ;
     rdfs:seeAlso skos:notation .
 rel:organization
     rdf:type owl:ObjectProperty ;
-    rdfs:comment "referred to by its own identifier" ;
+    rdfs:comment "referred to by its own identifier, ROR where one exists" ;
     rdfs:comment "the organization a joint committee is a committee of; the subject of the ORG property is the unit and not the parentage row that carries its interval, so the alignment is related and not a subproperty" ;
     rdfs:domain _:b13 ;
     rdfs:range rel:Agent ;
@@ -312,12 +312,12 @@ rel:parent
     rdfs:seeAlso org:subOrganizationOf .
 rel:path
     rdf:type owl:DatatypeProperty ;
-    rdfs:comment "the parts of a positional notation" ;
+    rdfs:comment "the parts of a positional notation, stated where the notation decomposes and never the identity" ;
     rdfs:domain rel:Identifier ;
     rdfs:range xsd:string .
 rel:period
     rdf:type owl:DatatypeProperty ;
-    rdfs:comment "the term of the body in its own words" ;
+    rdfs:comment "the term of the body in its own words, 2025-2028 for an ITU-T study period, and absent where the body has no terms" ;
     rdfs:domain _:b10 ;
     rdfs:range xsd:string .
 rel:post
@@ -326,18 +326,18 @@ rel:post
     rdfs:range rel:Post .
 rel:postRole
     rdf:type owl:DatatypeProperty ;
-    rdfs:comment "the post itself" ;
+    rdfs:comment "the post itself, chair or secretary or convener, which the member_roles scheme holds beside the member roles; a title a body gives an officer that the scheme does not hold is reported" ;
     rdfs:domain rel:Post ;
     rdfs:range xsd:string ;
     rdfs:seeAlso prov:hadRole .
 rel:predecessor
     rdf:type owl:ObjectProperty ;
-    rdfs:comment "the units the event concluded" ;
+    rdfs:comment "the units the event concluded, SG 9 and SG 16 of a merger" ;
     rdfs:domain rel:LifecycleEvent ;
     rdfs:range rel:UnitReference .
 rel:ref
     rdf:type owl:DatatypeProperty ;
-    rdfs:comment "referred to by its own identifier" ;
+    rdfs:comment "referred to by its own identifier, ROR where one exists" ;
     rdfs:domain _:b02 ;
     rdfs:range xsd:anyURI .
 rel:scope
@@ -375,7 +375,7 @@ rel:source
     rdfs:range rel:Source .
 rel:status
     rdf:type owl:ObjectProperty ;
-    rdfs:comment "a unit holds one assignment per interval" ;
+    rdfs:comment "a unit holds one assignment per interval, so the register answers its status at a date" ;
     rdfs:domain rel:Unit ;
     rdfs:range rel:StatusAssignment .
 rel:statusValue

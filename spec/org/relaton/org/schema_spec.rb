@@ -180,6 +180,16 @@ describe Relaton::Org::Schema::Table do
       .to raise_error(Relaton::Org::Error,
                       /attributes it does not declare: nope/)
   end
+
+  # A note written in flow style is cut at its first comma, and the rest of it
+  # becomes a key of its row that no reader knows, so the artifacts state a
+  # shorter note than the table wrote
+  it "holds no key a row may not state, so no note is cut at a comma" do
+    allowed = %w[as aligned mapping range context required scheme values note]
+    classes = described_class.load.fetch("classes").values
+    rows = classes.flat_map { |klass| klass.fetch("attributes").values }
+    expect(rows.flat_map(&:keys).uniq - allowed).to be_empty
+  end
 end
 
 describe "the generated SHACL shapes" do

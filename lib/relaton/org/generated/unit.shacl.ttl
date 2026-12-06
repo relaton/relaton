@@ -55,7 +55,7 @@ shape:Agent_name
 shape:Agent_ref
     rdf:type sh:PropertyShape ;
     sh:datatype xsd:anyURI ;
-    sh:description "referred to by its own identifier" ;
+    sh:description "referred to by its own identifier, ROR where one exists" ;
     sh:maxCount 1 ;
     sh:name "ref" ;
     sh:path rel:ref .
@@ -139,7 +139,7 @@ shape:Identifier_canonical
 shape:Identifier_notation
     rdf:type sh:PropertyShape ;
     sh:datatype xsd:string ;
-    sh:description "kept whole as the body writes it" ;
+    sh:description "kept whole as the body writes it, TC8/SC1/p12, and it is the identity" ;
     sh:maxCount 1 ;
     sh:minCount 1 ;
     sh:name "notation" ;
@@ -147,7 +147,7 @@ shape:Identifier_notation
 shape:Identifier_path
     rdf:type sh:PropertyShape ;
     sh:datatype xsd:string ;
-    sh:description "the parts of a positional notation" ;
+    sh:description "the parts of a positional notation, stated where the notation decomposes and never the identity" ;
     sh:name "path" ;
     sh:path rel:path .
 shape:Identifier_scheme
@@ -209,7 +209,7 @@ shape:LifecycleEvent_certainty
     sh:path rel:certainty .
 shape:LifecycleEvent_date
     rdf:type sh:PropertyShape ;
-    sh:description "the date the body states" ;
+    sh:description "the date the body states, a year where it states no more" ;
     sh:maxCount 1 ;
     sh:name "date" ;
     sh:or ( _:b11 _:b12 ) ;
@@ -217,21 +217,21 @@ shape:LifecycleEvent_date
     sh:pattern "^\\d{4}(-\\d{2}(-\\d{2}(T\\d{2}:\\d{2}(:\\d{2})?Z)?)?)?$" .
 shape:LifecycleEvent_decidedBy
     rdf:type sh:PropertyShape ;
-    sh:description "the body that decided the event" ;
+    sh:description "the body that decided the event, CIPM in 1997 or WTSA-24" ;
     sh:maxCount 1 ;
     sh:name "decidedBy" ;
     sh:node shape:Agent ;
     sh:path rel:decidedBy .
 shape:LifecycleEvent_decision
     rdf:type sh:PropertyShape ;
-    sh:description "the document that decided it" ;
+    sh:description "the document that decided it, where the body cites one" ;
     sh:maxCount 1 ;
     sh:name "decision" ;
     sh:node shape:Document ;
     sh:path rel:decision .
 shape:LifecycleEvent_predecessors
     rdf:type sh:PropertyShape ;
-    sh:description "the units the event concluded" ;
+    sh:description "the units the event concluded, SG 9 and SG 16 of a merger" ;
     sh:name "predecessors" ;
     sh:node shape:UnitReference ;
     sh:path rel:predecessor .
@@ -362,7 +362,7 @@ shape:Post_period
 shape:Post_role
     rdf:type sh:PropertyShape ;
     sh:datatype xsd:string ;
-    sh:description "the post itself" ;
+    sh:description "the post itself, chair or secretary or convener, which the member_roles scheme holds beside the member roles; a title a body gives an officer that the scheme does not hold is reported" ;
     sh:in ( "p-member" "o-member" "observer" "delegate" "national-body" "member" "liaison" "expert" "representative" "voting-member" "chair" "secretary" "convener" "liaison-manager" "president" "vice-president" "vice-chair" "executive-secretary" "treasurer" "rapporteur" "editor" "technical-advisor" "area-director" "secretary-general" "director" "executive-director" "executive-officer" "manager" "coordinator" "advisor" "reviewer" "author" "deputy" "assistant-director" "facilitator" "leader" "bureau-member" "emeritus" ) ;
     sh:maxCount 1 ;
     sh:minCount 1 ;
@@ -413,7 +413,7 @@ shape:Secretariat
     sh:targetClass rel:Secretariat .
 shape:Secretariat_organization
     rdf:type sh:PropertyShape ;
-    sh:description "referred to by its own identifier" ;
+    sh:description "referred to by its own identifier, ROR where one exists" ;
     sh:maxCount 1 ;
     sh:minCount 1 ;
     sh:name "organization" ;
@@ -470,7 +470,7 @@ shape:StatusAssignment
 shape:StatusAssignment_certainty
     rdf:type sh:PropertyShape ;
     sh:datatype xsd:string ;
-    sh:description "stated by the body" ;
+    sh:description "stated by the body, or inferred by the register from a snapshot" ;
     sh:in ( "stated" "inferred" ) ;
     sh:maxCount 1 ;
     sh:name "certainty" ;
@@ -478,7 +478,7 @@ shape:StatusAssignment_certainty
 shape:StatusAssignment_period
     rdf:type sh:PropertyShape ;
     sh:datatype xsd:string ;
-    sh:description "the term of the body in its own words" ;
+    sh:description "the term of the body in its own words, 2025-2028 for an ITU-T study period, and absent where the body has no terms" ;
     sh:maxCount 1 ;
     sh:name "period" ;
     sh:path rel:period .
@@ -570,7 +570,7 @@ shape:UnitReference
     sh:targetClass rel:UnitReference .
 shape:UnitReference_at
     rdf:type sh:PropertyShape ;
-    sh:description "the date the unit is meant at" ;
+    sh:description "the date the unit is meant at, where a document dated 2019 means the structure of 2019" ;
     sh:maxCount 1 ;
     sh:name "at" ;
     sh:or ( _:b09 _:b10 ) ;
@@ -687,7 +687,7 @@ shape:Unit_sources
     sh:path rel:source .
 shape:Unit_status
     rdf:type sh:PropertyShape ;
-    sh:description "a unit holds one assignment per interval" ;
+    sh:description "a unit holds one assignment per interval, so the register answers its status at a date" ;
     sh:name "status" ;
     sh:node shape:StatusAssignment ;
     sh:path rel:status .

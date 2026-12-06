@@ -59,8 +59,10 @@ classes:
           the ORG property
       names: { as: rel:name }
       abbreviations: { as: rel:abbreviation }
-      status: { as: rel:status, note: a unit holds one assignment per interval, so
-          the register answers its status at a date }
+      status:
+        as: rel:status
+        note: a unit holds one assignment per interval, so the register answers its
+          status at a date
       parents:
         as: rel:parent
         aligned: org:subOrganizationOf
@@ -92,8 +94,10 @@ classes:
     subclass_of: [org:Agent, prov:Agent]
     label: an organization or a person a record names
     attributes:
-      ref: { as: rel:ref, range: xsd:anyURI, note: referred to by its own identifier,
-          ROR where one exists }
+      ref:
+        as: rel:ref
+        range: xsd:anyURI
+        note: referred to by its own identifier, ROR where one exists
       name: { as: rel:agentName }
       abbreviation: { as: rel:agentAbbreviation, note: the short form the body prints
           beside the name }
@@ -118,12 +122,18 @@ classes:
     label: an identifier a body gives a unit
     attributes:
       scheme: { as: rel:identifierScheme, required: true }
-      notation: { as: rel:notation, aligned: skos:notation, required: true, note: kept
-          whole as the body writes it, TC8/SC1/p12, and it is the identity }
+      notation:
+        as: rel:notation
+        aligned: skos:notation
+        required: true
+        note: kept whole as the body writes it, TC8/SC1/p12, and it is the
+          identity
       canonical: { as: rel:canonical, note: whether the body names this identifier
           the primary one }
-      path: { as: rel:path, note: the parts of a positional notation, stated where
-          the notation decomposes and never the identity }
+      path:
+        as: rel:path
+        note: the parts of a positional notation, stated where the notation
+          decomposes and never the identity
       valid: { as: rel:valid }
 
   Relaton::Org::Unit::Validity:
@@ -150,12 +160,15 @@ classes:
     label: one assignment of a status to a unit
     attributes:
       status: { as: rel:statusValue, scheme: status, required: true }
-      period: { as: rel:period, note: the term of the body in its own words, 2025-2028
-          for an ITU-T study period, and absent where the body has no terms }
+      period:
+        as: rel:period
+        note: the term of the body in its own words, 2025-2028 for an ITU-T study
+          period, and absent where the body has no terms
       valid: { as: rel:valid }
       source: { as: rel:source }
-      certainty: { as: rel:certainty, note: stated by the body, or inferred by the
-          register from a snapshot }
+      certainty:
+        as: rel:certainty
+        note: stated by the body, or inferred by the register from a snapshot
 
   Relaton::Org::Unit::Source:
     as: rel:Source
@@ -190,8 +203,11 @@ classes:
       ref: { as: rel:ref, range: xsd:anyURI }
       scheme: { as: rel:identifierScheme }
       notation: { as: rel:notation, aligned: skos:notation }
-      at: { as: rel:at, range: [xsd:gYear, xsd:date], note: the date the unit is
-          meant at, where a document dated 2019 means the structure of 2019 }
+      at:
+        as: rel:at
+        range: [xsd:gYear, xsd:date]
+        note: the date the unit is meant at, where a document dated 2019 means
+          the structure of 2019
 
   Relaton::Org::Unit::Membership:
     as: rel:Membership
@@ -209,10 +225,14 @@ classes:
     subclass_of: org:Post
     label: a post of a unit, held for a term
     attributes:
-      role: { as: rel:postRole, aligned: prov:hadRole, scheme: member_roles,
-          required: true, note: the post itself, chair or secretary or convener,
-          which the member_roles scheme holds beside the member roles; a title a
-          body gives an officer that the scheme does not hold is reported }
+      role:
+        as: rel:postRole
+        aligned: prov:hadRole
+        scheme: member_roles
+        required: true
+        note: the post itself, chair or secretary or convener, which the
+          member_roles scheme holds beside the member roles; a title a body
+          gives an officer that the scheme does not hold is reported
       holder: { as: rel:holder, aligned: org:heldBy, mapping: subproperty,
           required: true }
       term: { as: rel:term, note: the interval the post is held for }
@@ -222,8 +242,10 @@ classes:
     as: rel:Secretariat
     label: the secretariat of a unit, held by an organization
     attributes:
-      organization: { as: rel:organization, required: true, note: referred to by
-          its own identifier, ROR where one exists }
+      organization:
+        as: rel:organization
+        required: true
+        note: referred to by its own identifier, ROR where one exists
       valid: { as: rel:valid }
 
   Relaton::Org::Unit::Liaison:
@@ -272,13 +294,19 @@ classes:
     label: an event in the life of a unit
     attributes:
       type: { as: rel:eventType, scheme: event_types, required: true }
-      date: { as: rel:date, range: [xsd:gYear, xsd:date], note: the date the body
-          states, a year where it states no more }
-      decidedBy: { as: rel:decidedBy, aligned: prov:agent, note: the body that decided
-          the event, CIPM in 1997 or WTSA-24 }
-      decision: { as: rel:decision, note: the document that decided it, where the
-          body cites one }
-      predecessors: { as: rel:predecessor, note: the units the event concluded,
-          SG 9 and SG 16 of a merger }
+      date:
+        as: rel:date
+        range: [xsd:gYear, xsd:date]
+        note: the date the body states, a year where it states no more
+      decidedBy:
+        as: rel:decidedBy
+        aligned: prov:agent
+        note: the body that decided the event, CIPM in 1997 or WTSA-24
+      decision:
+        as: rel:decision
+        note: the document that decided it, where the body cites one
+      predecessors:
+        as: rel:predecessor
+        note: the units the event concluded, SG 9 and SG 16 of a merger
       successors: { as: rel:successor }
       certainty: { as: rel:certainty }
