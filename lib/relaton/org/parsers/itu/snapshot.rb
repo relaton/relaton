@@ -146,7 +146,7 @@ module Relaton
             @sector = sector
             @rows = {}
             @set_aside = []
-            @period = nil
+            @period = @earlier = nil
             @sources = {}
             @pages = pages.values.flatten.compact
             @sha256 = Digest::SHA256.hexdigest(@pages.map(&:content).join)
@@ -215,6 +215,91 @@ module Relaton
             read_concluded(pages.fetch(:concluded, []))
             read_disbanded(pages.fetch(:disbanded, []))
             merge_terminated_changes
+            split_reused_designations
+          end
+
+          # A designation a sector states for a unit its structure
+          # constitutes and for a unit a disbanded list concludes names two
+          # units, and two units never share one register URI: the URI of each
+          # carries the year of the first assignment its pages state for it,
+          # and each record keeps the designation as its identifier. The facts
+          # a period states belong to the unit the structure constitutes, and
+          # the facts no page dates to the unit the list concluded
+          def split_reused_designations
+            @rows = @rows.each_with_object({}) do |(slug, row), units|
+              pair = reused_pair_of(row, slug) || [row]
+              pair.each { |unit| units[unit.slug] = unit }
+            end
+          end
+
+          # The two units one designation names, where a disbanded list
+          # concludes a unit a structure also constitutes, and nil where it
+          # names one
+          def reused_pair_of(row, slug)
+            constituted = constituted_of(row)
+            return nil unless reused?(row, constituted)
+
+            years = years_of(constituted.first[:period])
+            return nil if years.compact.uniq.length < 2
+
+            [reused_row_of(row, slug, years.first, constituted.first),
+             reused_row_of(row, slug, years.last, undated_of(row))]
+          end
+
+          # Whether one designation names a unit a structure constitutes and a
+          # unit a list concluded
+          def reused?(row, constituted)
+            !constituted.empty? && constituted.length != row.statuses.length
+          end
+
+          # The assignments a period states, which are the ones a structure
+          # constitutes a unit in
+          def constituted_of(row)
+            row.statuses.select { |entry| entry[:period] }
+          end
+
+          # The assignment no page dates, which a list that concludes a unit
+          # states
+          def undated_of(row)
+            row.statuses.find { |entry| entry[:period].nil? }
+          end
+
+          # The years that tell the two units one designation names apart: the
+          # first year of the period that constitutes one of them, and the first
+          # year of the period the sector states before it, which constituted
+          # the other
+          def years_of(period)
+            [year_of(period), year_of(@earlier)]
+          end
+
+          # One of the two units a reused designation names, from the assignment
+          # that states it: one a period states, with the names, the posts and
+          # the scope a period states, or one no page dates, with the rest
+          def reused_row_of(row, slug, year, assignment)
+            dated = !assignment[:period].nil?
+            facts = reused_facts_of(row, dated)
+            Row.new(facts.merge(slug: "#{slug}-#{year}", kind: row.kind,
+                                designations: row.designations,
+                                parents: row.parents, sources: row.sources))
+          end
+
+          # The facts of one of the two units a reused designation names, by
+          # whether a page dates them
+          def reused_facts_of(row, dated)
+            {
+              names: stated_of(row.names, dated) { |entry| entry[:period] },
+              statuses: stated_of(row.statuses, dated) do |entry|
+                entry[:period]
+              end,
+              events: stated_of(row.events, dated) { |entry| entry[:date] },
+              posts: dated ? row.posts : [], scopes: dated ? row.scopes : []
+            }
+          end
+
+          # The facts of a unit that a page dates or dates not, by whether the
+          # field that dates them states one
+          def stated_of(facts, dated, &)
+            facts.select { |entry| dated == !yield(entry).nil? }
           end
 
           # A unit whose merger a page states carries that event and not the
@@ -249,8 +334,10 @@ module Relaton
           def read_indexes(list)
             list.each do |page|
               doc = document_of(page)
-              @period ||= period_of(doc)
-              period = period_of(doc) || @period
+              stated = periods_of(doc)
+              @period ||= stated.first
+              @earlier ||= stated[1]
+              period = stated.first || @period
               read_study_groups(doc, period, page)
               read_terminated(doc, period, page)
               read_related(doc, period, page)
@@ -926,11 +1013,29 @@ module Relaton
           # neither way is stated as the page states it, and the record reports
           # it
           def kind_of(words, acronym)
-            stated = words.to_s.split(/\d/, 2).first.to_s.strip
-            return stated if Schemes.known?(:kinds, SCHEME, stated)
+            stated = kind_words_in(words) || words.to_s.split(/\d/, 2).first
+            return stated.strip if stated && Schemes.known?(:kinds, SCHEME,
+                                                            stated)
 
             letters = acronym.to_s.split(/[^A-Za-z]+/).first
-            Schemes.known?(:kinds, SCHEME, letters) ? letters : stated
+            if Schemes.known?(:kinds, SCHEME,
+                              letters)
+              letters
+            else
+              stated.to_s.strip
+            end
+          end
+
+          # The words a page states a unit's kind by, where the vocabularies
+          # hold them: the longest run of its words from the first, because a
+          # page states a kind before what the unit is about, as Special
+          # Committee on Regulatory/Procedural Matters states Special Committee
+          def kind_words_in(words)
+            tokens = words.to_s.split(/\d/, 2).first.to_s.split
+            (1..tokens.length).filter_map do |count|
+              candidate = tokens.first(count).join(" ")
+              candidate if Schemes.known?(:kinds, SCHEME, candidate)
+            end.last
           end
 
           # A designation as a page states it: the acronym it prints in
@@ -1028,13 +1133,21 @@ module Relaton
           # names
           # a study period
           def period_of(doc)
-            text = doc.xpath(PERIOD_STATEMENTS).map do |node|
-              text_of(node)
-            end.first
-            years = text.to_s.scan(YEARS)
-            return nil unless years.length == 2 && years.first < years.last
+            periods_of(doc).first
+          end
 
-            years.join("-")
+          # The study periods a page states, in the order it states them: the
+          # period it constitutes before the ones before it
+          def periods_of(doc)
+            doc.xpath(PERIOD_STATEMENTS).filter_map do |node|
+              years = text_of(node).scan(YEARS)
+              years.join("-") if years.length == 2 && years.first < years.last
+            end
+          end
+
+          # The first year of a period a page states
+          def year_of(period)
+            period.to_s[YEARS]
           end
 
           # The text of a node as the page states it, with the whitespace run

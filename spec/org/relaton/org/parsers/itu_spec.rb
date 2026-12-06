@@ -69,7 +69,9 @@ describe Relaton::Org::Parsers::Itu do
       index: [page("#{ITU_R}/study-groups/Pages/default.aspx",
                    "itu-r-study-groups.html")],
       structures: [page("#{ITU_R}/study-groups/rsg5",
-                        "itu-r-study-group-5.html")],
+                        "itu-r-study-group-5.html"),
+                   page("#{ITU_R}/study-groups/rsg6",
+                        "itu-r-study-group-6.html")],
       disbanded: [page("#{ITU_R}/study-groups/Pages/Disbanded-Groups.aspx",
                        "itu-r-disbanded-groups.html")],
     }
@@ -121,7 +123,7 @@ describe Relaton::Org::Parsers::Itu do
        "advisory-group", "standing"],
       ["scv", "Standardization Committee for Vocabulary", "technical-committee",
        "standing"],
-      ["fg-aienergy", "FG", "focus-group", "time-bound"],
+      ["fg-aienergy", "Focus Group", "focus-group", "time-bound"],
     )
   end
 
@@ -227,14 +229,13 @@ describe Relaton::Org::Parsers::Itu do
       .to eq(["chair", "Glenn PARSONS", "2025-2028"])
     expect([chair.term.from, chair.term.to]).to eq(%w[2025 2028])
     expect(unit_of(units, "SG15").posts.map(&:role))
-      .to eq(%w[chair vice-chair vice-chair])
+      .to eq(%w[chair vice-chair vice-chair advisor])
   end
 
-  it "sets a post aside whose title no vocabulary holds, and says so" do
+  it "sets aside a row that states no kind it holds, and says so" do
     snapshot = parser::Snapshot.new(pages, at: ITU_AT, sector: "itu-t")
-    expect(snapshot.set_aside)
-      .to eq(["Regional groups", "SG15RG-AFR", "sg15 Advisor"])
-    expect(unit_of(units, "SG15").posts.length).to eq(3)
+    expect(snapshot.set_aside).to eq(["Regional groups", "SG15RG-AFR"])
+    expect(unit_of(units, "SG15").posts.length).to eq(4)
   end
 
   it "holds the scope the mandate page states, for the period it names" do
@@ -287,23 +288,34 @@ describe Relaton::Org::Parsers::Itu do
     expect(units.flat_map(&:diagnostics)).to be_empty
   end
 
+  it "reads the kind of a committee from the words its item states before " \
+     "what it is about" do
+    committee = unit_of(radio_units, "SC")
+    expect([committee.kind.concept, committee.kind.shared,
+            committee.kind.duration]).to eq(["Special Committee", "committee",
+                                             "standing"])
+    expect(committee.diagnostics).to be_empty
+  end
+
   it "reports a kind no vocabulary holds, and carries it as the page states " \
      "it" do
-    committee = unit_of(radio_units, "SC")
-    expect(committee.kind.concept)
-      .to eq("Special Committee on Regulatory/Procedural Matters")
-    expect(committee.diagnostics.map(&:to_s)).to eq(
-      [
-        "#{committee.id} kind.concept: kinds v2 " \
-        "(relaton/org/schemes/kinds.yaml): itu has no shared value for " \
-        "\"Special Committee on Regulatory/Procedural Matters\" at " \
-        "#{committee.id}",
-        "#{committee.id} kind.shared: \"Special Committee on Regulatory/" \
-        "Procedural Matters\" is not a shared value of kinds v2",
-        "#{committee.id} kind.duration: nil is not a shared value of kinds v2",
-      ],
+    page = radios[:disbanded].first
+    altered = parser::Page.new(
+      url: page.url,
+      content: page.content.gsub("Special Committee", "Scrutiny Committee"),
     )
-    expect(radio_units.flat_map(&:diagnostics).length).to eq(3)
+    records = parser.parse(radios.merge(disbanded: [altered]),
+                           at: ITU_AT, sector: "itu-r")
+    committee = unit_of(records, "SC")
+    expect(committee.kind.concept)
+      .to eq("Scrutiny Committee on Regulatory/Procedural Matters")
+    expect(committee.diagnostics.map(&:to_s).first)
+      .to start_with("#{committee.id} kind.concept: kinds v2 ")
+  end
+
+  it "reports nothing on any record of either register" do
+    expect(units.flat_map(&:diagnostics)).to be_empty
+    expect(radio_units.flat_map(&:diagnostics)).to be_empty
   end
 
   it "reads the ITU-R register from the pages of the sector, and dates its " \
@@ -345,10 +357,32 @@ describe Relaton::Org::Parsers::Itu do
       .to eq(["https://relaton.org/orgs/itu-r"])
   end
 
+  it "states a designation the sector used again after it disbanded the unit " \
+     "that held it as two units, each with its own register URI carrying the " \
+     "year of its first assignment, and each keeping the designation" do
+    pair = radio_units.select { |unit| unit.id.include?("/wp-6b-") }
+    constituted = pair.find { |unit| unit.id.end_with?("2023") }
+    disbanded = pair.find { |unit| unit.id.end_with?("2019") }
+    expect(disbanded.id).to eq("https://relaton.org/units/itu-r/wp-6b-2019")
+    expect(constituted.id).to eq("https://relaton.org/units/itu-r/wp-6b-2023")
+    expect(constituted.identifiers.map(&:notation)).to eq(["WP 6B"])
+    expect(disbanded.identifiers.map(&:notation)).to eq(["WP 6B"])
+    expect(constituted.status.map { |a| [a.status, a.period] })
+      .to eq([["active", "2023-2027"]])
+    expect(disbanded.status.map { |a| [a.status, a.period] })
+      .to eq([["concluded", nil]])
+    expect(disbanded.events.map(&:type)).to eq(["state-change"])
+    expect(constituted.events).to be_empty
+    expect(constituted.parents.map { |parent| parent.unit&.ref })
+      .to eq(["https://relaton.org/units/itu-r/sg6"])
+    expect(disbanded.parents.map { |parent| parent.unit&.ref })
+      .to eq(["https://relaton.org/units/itu-r/sg6"])
+  end
+
   it "concludes every group the Disbanded Groups page names, which it dates " \
      "not, with no period and no validity" do
     %w[TG\ 1/5 TG\ 1/6 TG\ 1/7 TG\ 1/8 TG\ 1/9 TG\ 6/1 TG\ 6/9
-       JTG\ 1-6-8-9 WP\ 6B WP\ 6E WP\ 6J WP\ 6M WP\ 6P WP\ 6Q WP\ 6S SC
+       JTG\ 1-6-8-9 WP\ 6E WP\ 6J WP\ 6M WP\ 6P WP\ 6Q WP\ 6S SC
        SG\ 2 SG\ 8].each do |notation|
       expect(unit_of(radio_units, notation).status.map do |assignment|
         [assignment.status, assignment.period, assignment.valid,
