@@ -102,7 +102,7 @@ describe Relaton::Org::Parsers::Iec do
         ["SC 31A", "Subcommittee", "subcommittee", "standing"],
         ["SC 14B", "Subcommittee", "subcommittee", "standing"],
         ["PC 118", "Project committee", "project-committee", "time-bound"],
-        ["TA 15", "Technical Area", "technical-area", nil],
+        ["TA 15", "Technical Area", "technical-area", "standing"],
         ["SyC COMM", "Systems committee", "systems-committee", "standing"],
       ],
     )
@@ -181,6 +181,21 @@ describe Relaton::Org::Parsers::Iec do
     expect(unit_of(units, "IEC/ISO JTC 3/JSC 3A").parents.map do |parent|
       parent.unit.ref
     end).to eq(["https://relaton.org/units/iec/49854"])
+  end
+
+  it "gives a joint committee and its subcommittees the reference ISO holds " \
+     "them by, as an identifier the index resolves both records by" do
+    expect(unit_of(units, "ISO/IEC JTC 1").identifiers.map do |identifier|
+      [identifier.scheme, identifier.notation, identifier.canonical]
+    end).to eq(
+      [["iec-reference", "ISO/IEC JTC 1", true],
+       ["iso-reference", "ISO/IEC JTC 1", nil],
+       ["iec-org-id", "3387", nil]],
+    )
+    expect(units.select { |unit| unit.identifiers.length == 3 }
+      .map { |unit| unit.identifiers.first.notation })
+      .to eq(["ISO/IEC JTC 1", "ISO/IEC JTC 1/SC 29", "IEC/ISO JTC 3",
+              "IEC/ISO JTC 3/JSC 3A"])
   end
 
   it "states IEC as an organization over a root, and CISPR over its " \
@@ -310,13 +325,12 @@ describe Relaton::Org::Parsers::Iec do
       .to eq("https://www.iec.ch/technical-committees-and-subcommittees")
   end
 
-  it "reports nothing on any record but the technical area, whose duration " \
-     "the kinds scheme does not state" do
-    expect(units.flat_map(&:diagnostics).map(&:to_s)).to eq(
-      [
-        "https://relaton.org/units/iec/ta-15 kind.duration: nil is not a " \
-        "shared value of kinds v2",
-      ],
+  it "reports nothing on any record, because the schemes hold all the list " \
+     "states, the duration of a technical area among it" do
+    expect(units.flat_map(&:diagnostics)).to be_empty
+    expect(unit_of(units, "TA 15").kind.to_yaml).to eq(
+      "---\nscheme: iec\nconcept: Technical Area\nshared: technical-area\n" \
+      "duration: standing\n",
     )
   end
 
@@ -412,13 +426,8 @@ describe Relaton::Org::Parsers::Iec do
       expect(concluded.sources.map(&:at)).to eq([EARLIER, AT])
     end
 
-    it "reports nothing on any record but the technical area" do
-      expect(snapshot.flat_map(&:diagnostics).map(&:to_s)).to eq(
-        [
-          "https://relaton.org/units/iec/10039 kind.duration: nil is not a " \
-          "shared value of kinds v2",
-        ],
-      )
+    it "reports nothing on any record of the two snapshots" do
+      expect(snapshot.flat_map(&:diagnostics)).to be_empty
     end
   end
 

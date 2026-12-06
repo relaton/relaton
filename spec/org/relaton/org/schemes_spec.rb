@@ -115,7 +115,7 @@ describe Relaton::Org::Schemes do
       expect(schemes.duration_of("technical-committee")).to eq("standing")
       expect(schemes.duration_of("study-group")).to eq("period-bound")
       expect(schemes.duration_of("working-group")).to eq("time-bound")
-      expect(schemes.duration_of("technical-area")).to be_nil
+      expect(schemes.duration_of("technical-area")).to eq("standing")
       expect(schemes.duration_of("colour")).to be_nil
     end
 
