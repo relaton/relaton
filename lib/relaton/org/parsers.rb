@@ -1,0 +1,13 @@
+# frozen_string_literal: true
+
+module Relaton
+  module Org
+    # The readers of the registers the standards bodies publish, one per body:
+    # each reads one feed and states what the feed states as unit records, and
+    # what the feed does not state as a fact the register infers, with the
+    # certainty that inference has.
+    module Parsers
+      autoload :Iso, "relaton/org/parsers/iso"
+    end
+  end
+end

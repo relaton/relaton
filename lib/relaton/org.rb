@@ -13,6 +13,7 @@ module Relaton
 
     autoload :Schemes, "relaton/org/schemes"
     autoload :Unit, "relaton/org/unit"
+    autoload :Parsers, "relaton/org/parsers"
     autoload :Schema, "relaton/org/schema"
   end
 end
