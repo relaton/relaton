@@ -62,6 +62,14 @@ CANONICAL = <<~JSON
       {"@type": "MemorableDate", "date": "1987-11-01",
        "description": "Established jointly by ISO and IEC"}
     ],
+    "relaton:identifiers": [
+      {"@type": "Identifier", "scheme": "iso-reference",
+       "notation": "ISO/IEC JTC 1", "canonical": true},
+      {"@type": "Identifier", "scheme": "iso-id", "notation": "60676"}
+    ],
+    "relaton:kind": {"@type": "Kind", "concept": "Joint technical committee",
+                     "shared": "joint-technical-committee",
+                     "duration": "standing", "scheme": "iso"},
     "relaton:status": [
       {"@type": "Status", "value": "active", "certainty": "stated"}
     ],
@@ -127,6 +135,37 @@ RSpec.describe Relaton::CommonProfile::Organization do
       .to eq("e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855")
     expect(doc.keys).to include("relaton:status", "relaton:dissolvedOn",
                                 "relaton:sources")
+  end
+
+  it "carries the identifiers the body gives the organization" do
+    doc = JSON.parse(organization.to_json)
+    expect(organization.identifiers.map(&:class))
+      .to eq([Relaton::CommonProfile::Identifier] * 2)
+    canonical, other = organization.identifiers
+    expect(canonical.scheme).to eq("iso-reference")
+    expect(canonical.notation).to eq("ISO/IEC JTC 1")
+    expect(canonical.canonical).to be(true)
+    expect(other.canonical).to be_nil
+    expect(doc["relaton:identifiers"].first)
+      .to include("scheme" => "iso-reference", "canonical" => true)
+  end
+
+  it "carries what the organization is in its body's own words" do
+    doc = JSON.parse(organization.to_json)
+    expect(organization.kind).to be_a(Relaton::CommonProfile::Kind)
+    expect(organization.kind.concept).to eq("Joint technical committee")
+    expect(organization.kind.shared).to eq("joint-technical-committee")
+    expect(organization.kind.duration).to eq("standing")
+    expect(organization.kind.scheme).to eq("iso")
+    expect(doc["relaton:kind"]).to include("@type" => "Kind",
+                                           "shared" =>
+                                             "joint-technical-committee")
+  end
+
+  it "states neither identifiers nor a kind where a document carries none" do
+    bare = described_class.new(uid: "https://relaton.org/orgs/iso")
+    expect(JSON.parse(bare.to_json).keys)
+      .not_to include("relaton:identifiers", "relaton:kind")
   end
 
   it "requires a uid" do

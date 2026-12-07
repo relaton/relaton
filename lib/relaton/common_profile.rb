@@ -43,6 +43,8 @@ module Relaton
     autoload :Website, "relaton/common_profile/website"
     autoload :Status, "relaton/common_profile/status"
     autoload :Source, "relaton/common_profile/source"
+    autoload :Identifier, "relaton/common_profile/identifier"
+    autoload :Kind, "relaton/common_profile/kind"
     autoload :OrganizationalInformation,
              "relaton/common_profile/organizational_information"
     autoload :Organization, "relaton/common_profile/organization"
