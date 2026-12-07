@@ -104,7 +104,7 @@ module Relaton
 
         class << self
           #
-          # Writes one organization document per vCard of a file
+          # Writes one organization document per organization of a file
           #
           # @param input [String] the vCard file
           # @param out [String] the directory to write into
@@ -115,35 +115,62 @@ module Relaton
         end
 
         #
-        # Writes one organization document per vCard of a file
+        # Writes one organization document per organization of a file: the
+        # cards of one organization are the information entries of its
+        # document, the latest period first
         #
         # @param input [String] the vCard file
         # @param out [String] the directory to write into
         # @return [Report]
         def convert(input, out)
           report = Report.new
-          @slugs = {}
-          VCard.read(input).each { |card| convert_card(card, out, report) }
+          by_organization(input).each do |slug, cards|
+            if slug.empty?
+              next report.set_aside!("cards stating no identifier",
+                                     cards.length)
+            end
+
+            write(organization_of(eras_of(cards), report), out, slug, report)
+          end
           report
         end
 
         private
 
-        # Writes the document of one card, where the card states an
-        # organization; a card that states no identifier is set aside
+        # The cards of a file by the organization each states
         #
-        # @param card [VCard::Record]
-        # @param out [String]
+        # @param input [String]
+        # @return [Hash{String => Array<VCard::Record>}]
+        def by_organization(input)
+          VCard.read(input).group_by { |card| slug_of(card) }
+        end
+
+        # The cards of one organization by the period each states, the latest
+        # first
+        #
+        # @param cards [Array<VCard::Record>]
+        # @return [Array<VCard::Record>]
+        def eras_of(cards)
+          cards.sort_by { |card| card.value("DTSTART").to_s }.reverse
+        end
+
+        # Writes the document of the cards of one organization: a body states
+        # one card per period of its presentation, and each card is one
+        # information entry of the document, the latest period first
+        #
+        # @param cards [Array<VCard::Record>] the cards of one organization,
+        #   the latest period first
         # @param report [Report]
-        # @return [Array<String>]
-        def convert_card(card, out, report)
-          slug = slug_of(card)
-          return report.set_aside!("cards stating no identifier") if slug.empty?
-
-          raise Error, "#{slug} is stated by two cards" if @slugs.key?(slug)
-
-          @slugs[slug] = true
-          write(organization_of(card, slug, report), out, slug, report)
+        # @return [Organization]
+        def organization_of(cards, report)
+          entries = cards.each_with_index.filter_map do |card, index|
+            information_of(card, report, latest: index.zero?)
+          end
+          Organization.new(
+            uid: UID_PREFIX + slug_of(cards.first),
+            information: entries,
+            sources: cards.filter_map { |card| source_of(card) }.uniq,
+          )
         end
 
         # The slug of the organization a card states
@@ -157,20 +184,6 @@ module Relaton
           card.components("ORG").first.to_s.downcase
         end
 
-        # The organization document of a card
-        #
-        # @param card [VCard::Record]
-        # @param slug [String]
-        # @param report [Report]
-        # @return [Organization]
-        def organization_of(card, slug, report)
-          Organization.new(
-            uid: UID_PREFIX + slug,
-            information: [information_of(card, report)].compact,
-            sources: [source_of(card)].compact,
-          )
-        end
-
         # The information entry of a card: the names it presents itself by,
         # its abbreviation, the contacts the card states and the interval the
         # card dates them in. A card that states no name states no entry.
@@ -178,7 +191,7 @@ module Relaton
         # @param card [VCard::Record]
         # @param report [Report]
         # @return [OrganizationalInformation, nil]
-        def information_of(card, report)
+        def information_of(card, report, latest: false)
           name = name_of(card)
           return nil unless name
 
@@ -188,7 +201,7 @@ module Relaton
             type: ORGANIZATION_TYPE,
             logo: logo_of(card),
             contacts: contacts_of(card, report),
-            validity: validity_of(card, report),
+            validity: validity_of(card, report, latest: latest),
           )
         end
 
@@ -340,15 +353,21 @@ module Relaton
         end
 
         # The validity of the information entry: the interval from DTSTART to
-        # DTEND, at the precision of a date. An entry whose card states no
-        # DTSTART applies at present, and states no validity.
+        # DTEND, at the precision of a date. The entry of the latest card of
+        # an organization states no end, for its DTEND dates the snapshot the
+        # card was written for and not the organization. An entry whose card
+        # states no DTSTART applies at present, and states no validity.
         #
         # @param card [VCard::Record]
         # @param report [Report]
         # @return [Validity, nil]
-        def validity_of(card, report)
+        def validity_of(card, report, latest: false)
           from = date_of(card.value("DTSTART"))
           to = date_of(card.value("DTEND"))
+          if latest && to
+            report.set_aside!("snapshot ends of the latest cards")
+            to = nil
+          end
           report.set_aside!("undated ends of validity") if to && !from
           return nil unless from
 

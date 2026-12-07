@@ -38,6 +38,11 @@ module Relaton
       class FromRegister
         # The family of the kinds scheme whose concepts are divisions of their
         # body rather than groups that do its work
+        # The prefix of the identifier of a body of the register, which is
+        # the identifier its units' records state for their parent and the
+        # identifier of the document of the body the vCards write
+        ORGANIZATION_PREFIX = "https://relaton.org/orgs/"
+
         GOVERNANCE_FAMILY = "governance"
 
         # The OrganizationType of the profile a unit is written with
@@ -59,9 +64,11 @@ module Relaton
         READINGS = "readings"
 
         # The collections of a record whose entries state a source of their
-        # own, which the profile states once per document
+        # own; the profile states the provenance once per document, so every
+        # reading they cite is named on the document
         SOURCED = %i[names abbreviations identifiers scope status events
-                     parents].freeze
+                     parents members posts secretariats liaisons relations
+                     contacts].freeze
 
         class << self
           #
@@ -84,7 +91,11 @@ module Relaton
         def convert(dir, out)
           report = Report.new
           @paths = {}
+          @organizations = {}
           records_in(dir).each { |unit| convert_unit(unit, out, report) }
+          @organizations.each do |ref, agent|
+            convert_organization(ref, agent, out, report)
+          end
           report
         end
 
@@ -101,7 +112,77 @@ module Relaton
           body, key = directory_of(unit.id)
           return report.set_aside!("records stating no uid") unless body && key
 
+          organization_of_body(body, unit.sdo)
           write(organization_of(unit, report), out, body, key, report)
+        end
+
+        # Notes the agent a record states for the body its uid places it
+        # under, as the agent of that body's document
+        #
+        # @param body [String]
+        # @param agent [Relaton::Org::Unit::Agent, nil]
+        # @return [Hash]
+        def organization_of_body(body, agent)
+          @organizations[ORGANIZATION_PREFIX + body] ||= agent
+        end
+
+        # Writes the document of a body of the register from the agent its
+        # records state -- the name, the abbreviation and the address the
+        # body is reached at -- where no document of the body is on disk: a
+        # document written from what the body publishes of itself is richer,
+        # and stands
+        #
+        # @param body [String]
+        # @param agent [Relaton::Org::Unit::Agent]
+        # @param out [String]
+        # @param report [Report]
+        # @return [Array<String>]
+        # Writes the document of an organization the records name as a
+        # parent, from the agent they state -- the name, the abbreviation and
+        # the address the organization is reached at -- where no document of
+        # the organization is on disk: a document written from what the
+        # organization publishes of itself is richer, and stands
+        #
+        # @param ref [String] the identifier of the organization
+        # @param agent [Relaton::Org::Unit::Agent]
+        # @param out [String]
+        # @param report [Report]
+        # @return [Array<String>]
+        def convert_organization(ref, agent, out, report)
+          body = ref.delete_prefix(ORGANIZATION_PREFIX)
+          return if agent.nil? || File.exist?(File.join(out, body,
+                                                        "main.jsonld"))
+
+          write(organization_stated_by(agent, ref), out, body, "main", report)
+        end
+
+        # The organization document of an organization the records name as a
+        # parent, from the agent they state
+        #
+        # @param ref [String] the identifier of the organization
+        # @param agent [Relaton::Org::Unit::Agent]
+        # @return [Organization]
+        def organization_stated_by(agent, ref)
+          Organization.new(
+            uid: ref,
+            information: [OrganizationalInformation.new(
+              name: LocalizedText.cast(stated_name_of(agent)),
+              abbreviation: LocalizedText.cast(agent.abbreviation.to_s),
+              type: "standards-body",
+              contacts: [Website.new(uri: agent.ref)].compact,
+            )],
+          )
+        end
+
+        # The name a record states for an organization it names as a parent:
+        # its name, or its abbreviation where the record states no other, for
+        # a record that names an organization by its abbreviation alone names
+        # it by that abbreviation
+        #
+        # @param agent [Relaton::Org::Unit::Agent]
+        # @return [String]
+        def stated_name_of(agent)
+          agent.name.to_s.empty? ? agent.abbreviation.to_s : agent.name
         end
 
         # The unit records of a register root, in name order
@@ -181,11 +262,32 @@ module Relaton
         # @return [Array<OrganizationalInformation>]
         def information_of(unit, report)
           groups = name_groups(unit)
-          report.set_aside!("records stating no name") if groups.empty?
+          return [reference_entry(unit, report)] if groups.empty?
+
           description = description_of(unit, report)
           groups.map do |interval, names|
             information_entry(unit, names, interval, description, report)
           end
+        end
+
+        # The information entry of a unit the body names by its reference
+        # alone, as the committees a body lists by reference and no title: the
+        # canonical notation is the name, and the entry applies at present
+        #
+        # @param unit [Relaton::Org::Unit]
+        # @param report [Report]
+        # @return [OrganizationalInformation]
+        def reference_entry(unit, report)
+          notation = unit.identifiers.find(&:canonical)&.notation ||
+            unit.identifiers.first&.notation
+          unless notation
+            raise Error, "#{unit.id} states neither a name nor an identifier"
+          end
+
+          OrganizationalInformation.new(
+            name: LocalizedText.cast(notation), type: type_of(unit),
+            description: description_of(unit, report)
+          )
         end
 
         # One information entry of a unit: the names of one interval, the
@@ -335,22 +437,67 @@ module Relaton
         # @param report [Report]
         # @return [Array<String>]
         def parents_of(unit, report)
-          unit.parents.flat_map do |parent|
-            refs = [parent.unit&.ref, parent.organization&.ref].compact
-            report.set_aside!("parents stating no uid") if refs.empty?
-            refs
+          refs = unit.parents.flat_map do |parent|
+            parent_refs_of(parent, report)
           end
+          return refs unless refs.empty?
+
+          # A record that states no parent is a unit of the body its uid
+          # places it under, and the body is its parent
+          body, = directory_of(unit.id)
+          [ORGANIZATION_PREFIX + body]
         end
 
-        # The provenance of the facts the record holds
+        # The identifiers a parentage states: the unit it names or the
+        # organization it names, never both
+        #
+        # @param parent [Relaton::Org::Unit::Parentage]
+        # @param report [Report]
+        # @return [Array<String>]
+        def parent_refs_of(parent, report)
+          organization_stated(parent.organization)
+          stated = [parent.unit&.ref, parent.organization&.ref].compact
+          report.set_aside!("parents stating no uid") if stated.empty?
+          stated
+        end
+
+        # Notes the agent a record states for an organization it names as a
+        # parent, as the agent of that organization's document
+        #
+        # @param agent [Relaton::Org::Unit::Agent, nil]
+        # @return [Hash]
+        def organization_stated(agent)
+          return unless agent&.ref&.start_with?(ORGANIZATION_PREFIX)
+
+          @organizations[agent.ref] ||= agent
+        end
+
+        # The sources of the document: every reading any fact of the record
+        # cites, the record's own sources and the sources stated per fact
+        # alike, each once. The profile states the provenance once per
+        # document, so a fact's own reading is named on the document and not
+        # on the fact.
         #
         # @param unit [Relaton::Org::Unit]
         # @return [Array<Source>]
         def sources_of(unit)
-          unit.sources.map do |source|
+          stated_sources_of(unit).uniq do |source|
+            [source.feed, source.page, source.at, source.sha256]
+          end.map do |source|
             Source.new(feed: source.feed, page: source.page, at: source.at,
                        sha256: source.sha256)
           end
+        end
+
+        # The record's own sources and the source every fact of it states
+        #
+        # @param unit [Relaton::Org::Unit]
+        # @return [Array<Relaton::Org::Unit::Source>]
+        def stated_sources_of(unit)
+          per_fact = SOURCED.flat_map do |name|
+            unit.public_send(name).map(&:source)
+          end
+          (unit.sources + per_fact).compact
         end
 
         # What the events of a record state in the profile, by the member that
@@ -463,7 +610,6 @@ module Relaton
           bookkeeping = unit.generated_by || unit.schema_version
           report.set_aside!("record bookkeeping") if bookkeeping
           report.set_aside!("status periods", unit.status.count(&:period))
-          report.set_aside!("sources stated per fact", fact_sources(unit))
           report_untitled(unit, report)
           report_deferred(unit, report)
         end
@@ -477,16 +623,6 @@ module Relaton
           names = unit.names + unit.abbreviations + unit.scope
           report.set_aside!("names stating no text",
                             names.count { |name| name.text.to_s.empty? })
-        end
-
-        # The sources the record states per fact, which the profile states once
-        # per document
-        #
-        # @param unit [Relaton::Org::Unit]
-        # @return [Integer]
-        def fact_sources(unit)
-          facts = SOURCED.flat_map { |name| unit.public_send(name) }
-          facts.count(&:source) + (unit.kind&.source ? 1 : 0)
         end
 
         # Counts the entries of the collections the persons wave carries
