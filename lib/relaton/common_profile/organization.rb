@@ -17,11 +17,12 @@ module Relaton
     #
     # The members whose representation carries the prefix +relaton:+ are an
     # extension of the profile that the organizational register of relaton
-    # states: the statuses of the organization over time, the organizations
-    # that succeed and precede it, the date it was dissolved on, the
-    # organization it was renamed to, and the provenance of the facts the
-    # register holds. A consumer of the profile that does not know the
-    # extension ignores these members.
+    # states: the identifiers the body gives the organization, what the
+    # organization is, the statuses it had over time, the organizations that
+    # succeed and precede it, the date it was dissolved on, the organization
+    # it was renamed to, and the provenance of the facts the register holds.
+    # A consumer of the profile that does not know the extension ignores
+    # these members.
     class Organization < Lutaml::Model::Serializable
       # The context IRI of the organization document, which names the class
       # of the resource in the JSON-LD representation of the profile.
@@ -73,6 +74,21 @@ module Relaton
       # @return [Array<MemorableDate>]
       attribute :memorable_dates, MemorableDate, collection: true,
                                                  initialize_empty: true
+
+      # The identifiers the body gives the organization, in the schemes the
+      # body identifies its units by. The member is an extension of the
+      # register, carried as +relaton:identifiers+ in the representation.
+      #
+      # @return [Array<Identifier>]
+      attribute :identifiers, Identifier, collection: true,
+                                          initialize_empty: true
+
+      # What the organization is, in its own body's words and in the shared
+      # concepts of the kinds scheme. The member is an extension of the
+      # register, carried as +relaton:kind+ in the representation.
+      #
+      # @return [Kind, nil]
+      attribute :kind, Kind
 
       # The statuses of the organization, each over the interval it held
       # for. The member is an extension of the register, carried as
@@ -133,6 +149,8 @@ module Relaton
           },
         }
         map "memorableDates", to: :memorable_dates
+        map "relaton:identifiers", to: :identifiers
+        map "relaton:kind", to: :kind
         map "relaton:status", to: :status
         map "relaton:successor", to: :successor
         map "relaton:predecessor", to: :predecessor
