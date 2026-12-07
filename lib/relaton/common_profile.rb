@@ -22,6 +22,10 @@ module Relaton
   #   org = Relaton::CommonProfile::Organization.from_json(document)
   #   org.validate!
   #   org.to_json
+  #
+  # The readers that write a document out of what a standards body or the
+  # organizational register of relaton publishes are the {Converters}, and the
+  # reader of the vCard files the SDOs publish is the {VCard}.
   module CommonProfile
     # The error the model's own rules raise: a constraint of the profile
     # that no attribute-level check expresses, such as the geographic
@@ -46,6 +50,7 @@ module Relaton
     autoload :Identifier, "relaton/common_profile/identifier"
     autoload :Kind, "relaton/common_profile/kind"
     autoload :VCard, "relaton/common_profile/vcard"
+    autoload :Converters, "relaton/common_profile/converters"
     autoload :OrganizationalInformation,
              "relaton/common_profile/organizational_information"
     autoload :Organization, "relaton/common_profile/organization"
