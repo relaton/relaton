@@ -37,6 +37,12 @@ module Relaton
 
       EMPTY = [].freeze
 
+      # A date as the records state one: a year, a year and a month, a full
+      # date, or a full date with a time of day
+      VALIDITY_PATTERN = /
+        \A(\d{4})(?:-(\d{2}))?(?:-(\d{2}))?(?:T\d{2}:\d{2}(?::\d{2})?Z)?\z
+      /x
+
       attr_reader :dir, :records
 
       class << self
@@ -266,8 +272,8 @@ module Relaton
         record.identifiers.each do |identifier|
           next unless identifier.scheme && identifier.notation
 
-          @identities[identity_key(identifier.scheme,
-                                   identifier.notation)][record.id] = identifier
+          key = identity_key(identifier.scheme, identifier.notation)
+          @identities[key][record.id] = identifier
         end
       end
 
@@ -277,28 +283,47 @@ module Relaton
       # parent and which OIML states again as its derived lookup attributes),
       # every notation any record states, and every scheme-notation pair
       def file_lookups
-        @canonical_whole = Hash.new { |hash, key| hash[key] = [] }
-        @canonical_local = Hash.new { |hash, key| hash[key] = [] }
-        @any_whole = Hash.new { |hash, key| hash[key] = [] }
-        @by_scheme = Hash.new { |hash, key| hash[key] = [] }
-        @records.each do |record|
-          group = @group_of_by_id[record.id]
-          record.identifiers.each do |identifier|
-            next unless identifier.scheme && identifier.notation
+        init_lookups
+        @records.each { |record| file_lookup_record(record) }
+        dedupe_lookups
+      end
 
-            notation = identifier.notation.downcase
-            @by_scheme[identity_key(identifier.scheme, notation)] << group
-            @any_whole[notation] << group
-            next unless identifier.canonical
+      def init_lookups
+        @canonical_whole = lookup_map
+        @canonical_local = lookup_map
+        @any_whole = lookup_map
+        @by_scheme = lookup_map
+      end
 
-            @canonical_whole[notation] << group
-            local = local_designation(notation)
-            @canonical_local[local] << group if local
-          end
-        end
-        [@canonical_whole, @canonical_local, @any_whole, @by_scheme].each do |map|
+      def lookup_map
+        Hash.new { |hash, key| hash[key] = [] }
+      end
+
+      def dedupe_lookups
+        maps = [@canonical_whole, @canonical_local, @any_whole, @by_scheme]
+        maps.each do |map|
           map.transform_values! { |groups| groups.uniq(&:key) }
         end
+      end
+
+      def file_lookup_record(record)
+        group = @group_of_by_id[record.id]
+        record.identifiers.each do |identifier|
+          next unless identifier.scheme && identifier.notation
+
+          file_lookup_identifier(group, identifier)
+        end
+      end
+
+      def file_lookup_identifier(group, identifier)
+        notation = identifier.notation.downcase
+        @by_scheme[identity_key(identifier.scheme, notation)] << group
+        @any_whole[notation] << group
+        return unless identifier.canonical
+
+        @canonical_whole[notation] << group
+        local = local_designation(notation)
+        @canonical_local[local] << group if local
       end
 
       # The records that share an identifier of the same scheme with the same
@@ -322,13 +347,17 @@ module Relaton
         parent = Hash.new { |hash, key| hash[key] = key }
         @identities.each_value do |by_record|
           by_record.to_a.combination(2) do |(one_id, one), (other_id, other)|
-            next unless one.canonical || other.canonical
-            next unless validity_overlaps?(one.valid, other.valid)
-
-            union(parent, one_id, other_id)
+            join_on_identifier(parent, one_id, one, other_id, other)
           end
         end
         parent
+      end
+
+      def join_on_identifier(parent, one_id, one, other_id, other)
+        canonical = one.canonical || other.canonical
+        return unless canonical && validity_overlaps?(one.valid, other.valid)
+
+        union(parent, one_id, other_id)
       end
 
       def group_of_records(unit_records)
@@ -365,10 +394,6 @@ module Relaton
         [scheme, notation.downcase]
       end
 
-      VALIDITY_PATTERN = /
-        \A(\d{4})(?:-(\d{2}))?(?:-(\d{2}))?(?:T\d{2}:\d{2}(?::\d{2})?Z)?\z
-      /x
-
       # Whether the validity two records state for an identifier overlaps. A
       # validity one side states no bound on is open, so the two records are
       # kept apart only where both state bounds that do not meet; a record
@@ -399,10 +424,20 @@ module Relaton
       def last_day(stated)
         match = VALIDITY_PATTERN.match(stated.to_s)
         return nil unless match
-        return ::Date.new(match[1].to_i, match[2].to_i, -1).jd if match[2] && !match[3]
 
-        ::Date.new(match[1].to_i, match[2]&.to_i || 12,
-                   match[3]&.to_i || -1).jd
+        year, month, day = match.captures
+        return end_of_month(year, 12) unless month
+        return end_of_month(year, month) unless day
+
+        end_of_day(year, month, day)
+      end
+
+      def end_of_month(year, month)
+        ::Date.new(year.to_i, month.to_i, -1).jd
+      end
+
+      def end_of_day(year, month, day)
+        ::Date.new(year.to_i, month.to_i, day.to_i).jd
       end
 
       def union(parent, one, other)
@@ -483,8 +518,8 @@ module Relaton
         record_ids = @identities[identity].keys
         return nil if record_ids.empty?
 
-        keys = record_ids.map { |record_id| @group_of_by_id[record_id].key }.uniq
-        @group_by_key[keys.first] if keys.length == 1
+        keys = record_ids.map { |record_id| @group_of_by_id[record_id].key }
+        @group_by_key[keys.first] if keys.uniq.length == 1
       end
 
       # The units a bare notation names: the whole canonical notations and the
@@ -492,8 +527,8 @@ module Relaton
       # record states canonically only where no canonical notation answers
       def groups_of_notation(id)
         notation = id.to_s.downcase
-        canonical = (@canonical_whole[notation] + @canonical_local[notation])
-                    .uniq(&:key)
+        canonical = @canonical_whole[notation] + @canonical_local[notation]
+        canonical = canonical.uniq(&:key)
         canonical.empty? ? @any_whole[notation] : canonical
       end
 
@@ -518,14 +553,19 @@ module Relaton
         notation = id.to_s.downcase
         group.records.flat_map do |record|
           record.identifiers.filter_map do |identifier|
-            next unless identifier.scheme && identifier.notation
-
-            stated = identifier.notation.downcase
-            identifier.scheme if stated == notation ||
-                                 (identifier.canonical &&
-                                  local_designation(stated) == notation)
+            scheme_stating(identifier, notation)
           end
         end.uniq.sort
+      end
+
+      def scheme_stating(identifier, notation)
+        return nil unless identifier.scheme && identifier.notation
+
+        stated = identifier.notation.downcase
+        return identifier.scheme if stated == notation
+        return nil unless identifier.canonical
+
+        identifier.scheme if local_designation(stated) == notation
       end
 
       # The designation a unit is known by inside its parent: the part after

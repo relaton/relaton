@@ -226,22 +226,24 @@ RSpec.describe Relaton::Org::Index do
 
     it "raises for the subcommittee designation every OIML technical " \
        "committee numbers, instead of answering one arbitrary subcommittee" do
-      expect { index.find("SC1") }.to raise_error(Relaton::Org::Error) do |error|
-        expect(error.message).to include("SC1 names several units")
-        expect(error.message).to include("oiml/tc8-sc1")
-        expect(error.message).to include("oiml/tc10-sc1")
-        expect(error.message).to include("oiml-tc-path")
-      end
+      expect { index.find("SC1") }
+        .to raise_error(Relaton::Org::Error) do |error|
+          expect(error.message).to include("SC1 names several units")
+          expect(error.message).to include("oiml/tc8-sc1")
+          expect(error.message).to include("oiml/tc10-sc1")
+          expect(error.message).to include("oiml-tc-path")
+        end
     end
 
     it "raises for the designation TC 1, which ISO, IEC and CEN each state, " \
        "instead of silently answering the IEC unit" do
-      expect { index.find("TC 1") }.to raise_error(Relaton::Org::Error) do |error|
-        expect(error.message).to include("TC 1 names several units")
-        expect(error.message).to include("iso/45432", "iso-reference")
-        expect(error.message).to include("iec/1231", "iec-reference")
-        expect(error.message).to include("cen/5985", "cen-reference")
-      end
+      expect { index.find("TC 1") }
+        .to raise_error(Relaton::Org::Error) do |error|
+          expect(error.message).to include("TC 1 names several units")
+          expect(error.message).to include("iso/45432", "iso-reference")
+          expect(error.message).to include("iec/1231", "iec-reference")
+          expect(error.message).to include("cen/5985", "cen-reference")
+        end
     end
 
     it "resolves a notation that is the whole canonical notation of one " \
@@ -266,11 +268,12 @@ RSpec.describe Relaton::Org::Index do
         group.records.any? { |record| record.id.include?("itu-r/wp-6b") }
       end
       expect(reused.length).to eq(2)
-      expect { index.find("WP 6B") }.to raise_error(Relaton::Org::Error) do |error|
-        expect(error.message).to include("WP 6B names several units")
-        expect(error.message).to include("itu-r/wp-6b-2019")
-        expect(error.message).to include("itu-r/wp-6b-2023")
-      end
+      expect { index.find("WP 6B") }
+        .to raise_error(Relaton::Org::Error) do |error|
+          expect(error.message).to include("WP 6B names several units")
+          expect(error.message).to include("itu-r/wp-6b-2019")
+          expect(error.message).to include("itu-r/wp-6b-2023")
+        end
     end
 
     it "joins the ISO and IEC records of the joint committee through the " \

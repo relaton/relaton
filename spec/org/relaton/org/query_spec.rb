@@ -293,22 +293,23 @@ RSpec.describe Relaton::Org::Query do
     let(:register) { register_cases }
 
     it "names both units for the bare designation" do
-      expect { query.find("WP 6B") }.to raise_error(Relaton::Org::Error) do |error|
-        expect(error.message).to include("wp-6b-2019")
-        expect(error.message).to include("wp-6b-2023")
-      end
+      expect { query.find("WP 6B") }
+        .to raise_error(Relaton::Org::Error) do |error|
+          expect(error.message).to include("wp-6b-2019")
+          expect(error.message).to include("wp-6b-2023")
+        end
     end
 
     it "answers the unit whose stated validity covers the date" do
-      before_2023 = query.at("WP 6B", "2020-01-01")
-      after_2023 = query.at("WP 6B", "2024-01-01")
+      earlier = query.at("WP 6B", "2020-01-01")
+      later = query.at("WP 6B", "2024-01-01")
 
-      expect(before_2023.record.id)
+      expect(earlier.record.id)
         .to eq("https://relaton.org/units/itu-r/wp-6b-2019")
-      expect(before_2023.status.status).to eq("concluded")
-      expect(after_2023.record.id)
+      expect(earlier.status.status).to eq("concluded")
+      expect(later.record.id)
         .to eq("https://relaton.org/units/itu-r/wp-6b-2023")
-      expect(after_2023.status.status).to eq("active")
+      expect(later.status.status).to eq("active")
     end
   end
 
