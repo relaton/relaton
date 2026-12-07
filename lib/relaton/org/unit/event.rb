@@ -20,6 +20,7 @@ module Relaton
         # supplies it from the snapshot that first states the change: the
         # state of a change is stated by a feed while its date is not.
         attribute :date_certainty, :string, values: %w[stated inferred]
+        attribute :source, Source
 
         xml do
           root "event"
@@ -33,6 +34,7 @@ module Relaton
           map_element "successor", to: :successors
           map_element "certainty", to: :certainty
           map_element "dateCertainty", to: :date_certainty
+          map_element "source", to: :source
         end
 
         key_value do
@@ -45,6 +47,7 @@ module Relaton
           map "successors", to: :successors
           map "certainty", to: :certainty
           map "dateCertainty", to: :date_certainty
+          map "source", to: :source
         end
       end
     end

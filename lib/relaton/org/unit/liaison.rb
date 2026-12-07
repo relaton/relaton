@@ -9,6 +9,7 @@ module Relaton
         attribute :target, UnitRef
         attribute :type, :string
         attribute :valid, Validity
+        attribute :source, Source
 
         xml do
           root "liaison"
@@ -16,12 +17,14 @@ module Relaton
           map_element "target", to: :target
           map_element "type", to: :type
           map_element "valid", to: :valid
+          map_element "source", to: :source
         end
 
         key_value do
           map "target", to: :target
           map "type", to: :type
           map "valid", to: :valid
+          map "source", to: :source
         end
       end
     end

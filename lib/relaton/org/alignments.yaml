@@ -127,6 +127,7 @@ classes:
       duration: { as: rel:duration, values: [standing, period-bound, time-bound], note: how
           long the body's kind of unit stands; a study group is reconstituted
           at each period and a working group ends with its task }
+      source: { as: rel:source }
 
   Relaton::Org::Unit::Identifier:
     as: rel:Identifier
@@ -146,6 +147,7 @@ classes:
         note: the parts of a positional notation, stated where the notation
           decomposes and never the identity
       valid: { as: rel:valid }
+      source: { as: rel:source }
 
   Relaton::Org::Unit::Validity:
     as: rel:Validity
@@ -165,6 +167,7 @@ classes:
       script: { as: rel:script }
       text: { as: rel:text }
       valid: { as: rel:valid }
+      source: { as: rel:source }
 
   Relaton::Org::Unit::StatusAssignment:
     as: rel:StatusAssignment
@@ -206,6 +209,7 @@ classes:
           ORG property is the unit and not the parentage row that carries its
           interval, so the alignment is related and not a subproperty
       valid: { as: rel:valid }
+      source: { as: rel:source }
 
   Relaton::Org::Unit::UnitRef:
     as: rel:UnitReference
@@ -230,6 +234,7 @@ classes:
           required: true }
       period: { as: rel:period }
       valid: { as: rel:valid }
+      source: { as: rel:source }
 
   Relaton::Org::Unit::Post:
     as: rel:Post
@@ -248,6 +253,7 @@ classes:
           required: true }
       term: { as: rel:term, note: the interval the post is held for }
       period: { as: rel:period }
+      source: { as: rel:source }
 
   Relaton::Org::Unit::Secretariat:
     as: rel:Secretariat
@@ -258,6 +264,7 @@ classes:
         required: true
         note: referred to by its own identifier, ROR where one exists
       valid: { as: rel:valid }
+      source: { as: rel:source }
 
   Relaton::Org::Unit::Liaison:
     as: rel:Liaison
@@ -266,6 +273,7 @@ classes:
       target: { as: rel:target, required: true }
       type: { as: rel:liaisonType, scheme: liaison_types, required: true }
       valid: { as: rel:valid }
+      source: { as: rel:source }
 
   Relaton::Org::Unit::Charter:
     as: rel:Charter
@@ -273,6 +281,7 @@ classes:
     attributes:
       document: { as: rel:document, required: true }
       valid: { as: rel:valid }
+      source: { as: rel:source }
 
   Relaton::Org::Unit::DocumentRef:
     as: rel:Document
@@ -289,6 +298,7 @@ classes:
       text: { as: rel:text }
       period: { as: rel:period }
       valid: { as: rel:valid }
+      source: { as: rel:source }
 
   Relaton::Org::Unit::Contact:
     as: rel:Contact
@@ -298,6 +308,7 @@ classes:
           the kinds of contact belong to the Common Profile }
       value: { as: rel:contactValue, required: true }
       valid: { as: rel:valid }
+      source: { as: rel:source }
 
   Relaton::Org::Unit::Event:
     as: rel:LifecycleEvent
@@ -334,6 +345,7 @@ classes:
         note: whether the body states the date of the event or the register
           supplies it from the snapshot that states the change; the state of an
           inferred status-change is stated by the feed while its date is not
+      source: { as: rel:source }
 
   Relaton::Org::Unit::GeneratedBy:
     as: rel:GeneratedBy
@@ -357,3 +369,4 @@ classes:
       organization: { as: rel:organization, note: the organization the relation
           names; a relation states this or a unit and never both }
       valid: { as: rel:valid }
+      source: { as: rel:source }

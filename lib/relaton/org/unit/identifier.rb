@@ -12,6 +12,7 @@ module Relaton
         attribute :canonical, :boolean
         attribute :path, :string, collection: true, initialize_empty: true
         attribute :valid, Validity
+        attribute :source, Source
 
         xml do
           root "identifier"
@@ -21,6 +22,7 @@ module Relaton
           map_element "notation", to: :notation
           map_element "path", to: :path
           map_element "valid", to: :valid
+          map_element "source", to: :source
         end
 
         key_value do
@@ -29,6 +31,7 @@ module Relaton
           map "canonical", to: :canonical
           map "path", to: :path
           map "valid", to: :valid
+          map "source", to: :source
         end
       end
     end

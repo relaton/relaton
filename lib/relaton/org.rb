@@ -22,6 +22,7 @@ module Relaton
     autoload :Manifest, "relaton/org/manifest"
     autoload :Backfill, "relaton/org/backfill"
     autoload :Migration, "relaton/org/migration"
+    autoload :Provenance, "relaton/org/provenance"
     autoload :Resolver, "relaton/org/resolver"
   end
 end

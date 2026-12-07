@@ -14,17 +14,17 @@ _:b01
 _:b02
     sh:datatype xsd:dateTime .
 _:b03
-    sh:datatype xsd:gYear .
+    sh:datatype xsd:date .
 _:b04
-    sh:datatype xsd:date .
+    sh:datatype xsd:dateTime .
 _:b05
-    sh:datatype xsd:dateTime .
-_:b06
     sh:datatype xsd:gYear .
-_:b07
+_:b06
     sh:datatype xsd:date .
-_:b08
+_:b07
     sh:datatype xsd:dateTime .
+_:b08
+    sh:datatype xsd:gYear .
 _:b09
     sh:datatype xsd:date .
 _:b10
@@ -66,6 +66,7 @@ shape:Agent_ref
 shape:Charter
     rdf:type sh:NodeShape ;
     sh:property shape:Charter_document ;
+    sh:property shape:Charter_source ;
     sh:property shape:Charter_valid ;
     sh:targetClass rel:Charter .
 shape:Charter_document
@@ -75,6 +76,12 @@ shape:Charter_document
     sh:name "document" ;
     sh:node shape:Document ;
     sh:path rel:document .
+shape:Charter_source
+    rdf:type sh:PropertyShape ;
+    sh:maxCount 1 ;
+    sh:name "source" ;
+    sh:node shape:Source ;
+    sh:path rel:source .
 shape:Charter_valid
     rdf:type sh:PropertyShape ;
     sh:maxCount 1 ;
@@ -83,10 +90,17 @@ shape:Charter_valid
     sh:path rel:valid .
 shape:Contact
     rdf:type sh:NodeShape ;
+    sh:property shape:Contact_source ;
     sh:property shape:Contact_type ;
     sh:property shape:Contact_valid ;
     sh:property shape:Contact_value ;
     sh:targetClass rel:Contact .
+shape:Contact_source
+    rdf:type sh:PropertyShape ;
+    sh:maxCount 1 ;
+    sh:name "source" ;
+    sh:node shape:Source ;
+    sh:path rel:source .
 shape:Contact_type
     rdf:type sh:PropertyShape ;
     sh:datatype xsd:string ;
@@ -159,6 +173,7 @@ shape:Identifier
     sh:property shape:Identifier_notation ;
     sh:property shape:Identifier_path ;
     sh:property shape:Identifier_scheme ;
+    sh:property shape:Identifier_source ;
     sh:property shape:Identifier_valid ;
     sh:targetClass rel:Identifier .
 shape:Identifier_canonical
@@ -189,6 +204,12 @@ shape:Identifier_scheme
     sh:minCount 1 ;
     sh:name "scheme" ;
     sh:path rel:identifierScheme .
+shape:Identifier_source
+    rdf:type sh:PropertyShape ;
+    sh:maxCount 1 ;
+    sh:name "source" ;
+    sh:node shape:Source ;
+    sh:path rel:source .
 shape:Identifier_valid
     rdf:type sh:PropertyShape ;
     sh:maxCount 1 ;
@@ -197,10 +218,17 @@ shape:Identifier_valid
     sh:path rel:valid .
 shape:Liaison
     rdf:type sh:NodeShape ;
+    sh:property shape:Liaison_source ;
     sh:property shape:Liaison_target ;
     sh:property shape:Liaison_type ;
     sh:property shape:Liaison_valid ;
     sh:targetClass rel:Liaison .
+shape:Liaison_source
+    rdf:type sh:PropertyShape ;
+    sh:maxCount 1 ;
+    sh:name "source" ;
+    sh:node shape:Source ;
+    sh:path rel:source .
 shape:Liaison_target
     rdf:type sh:PropertyShape ;
     sh:maxCount 1 ;
@@ -231,6 +259,7 @@ shape:LifecycleEvent
     sh:property shape:LifecycleEvent_decidedBy ;
     sh:property shape:LifecycleEvent_decision ;
     sh:property shape:LifecycleEvent_predecessors ;
+    sh:property shape:LifecycleEvent_source ;
     sh:property shape:LifecycleEvent_successors ;
     sh:property shape:LifecycleEvent_type ;
     sh:targetClass rel:LifecycleEvent .
@@ -284,6 +313,12 @@ shape:LifecycleEvent_predecessors
     sh:name "predecessors" ;
     sh:node shape:UnitReference ;
     sh:path rel:predecessor .
+shape:LifecycleEvent_source
+    rdf:type sh:PropertyShape ;
+    sh:maxCount 1 ;
+    sh:name "source" ;
+    sh:node shape:Source ;
+    sh:path rel:source .
 shape:LifecycleEvent_successors
     rdf:type sh:PropertyShape ;
     sh:name "successors" ;
@@ -302,6 +337,7 @@ shape:Membership
     sh:property shape:Membership_member ;
     sh:property shape:Membership_period ;
     sh:property shape:Membership_role ;
+    sh:property shape:Membership_source ;
     sh:property shape:Membership_valid ;
     sh:targetClass rel:Membership .
 shape:Membership_member
@@ -325,6 +361,12 @@ shape:Membership_role
     sh:minCount 1 ;
     sh:name "role" ;
     sh:path rel:memberRole .
+shape:Membership_source
+    rdf:type sh:PropertyShape ;
+    sh:maxCount 1 ;
+    sh:name "source" ;
+    sh:node shape:Source ;
+    sh:path rel:source .
 shape:Membership_valid
     rdf:type sh:PropertyShape ;
     sh:maxCount 1 ;
@@ -335,6 +377,7 @@ shape:Name
     rdf:type sh:NodeShape ;
     sh:property shape:Name_language ;
     sh:property shape:Name_script ;
+    sh:property shape:Name_source ;
     sh:property shape:Name_text ;
     sh:property shape:Name_valid ;
     sh:targetClass rel:Name .
@@ -350,6 +393,12 @@ shape:Name_script
     sh:maxCount 1 ;
     sh:name "script" ;
     sh:path rel:script .
+shape:Name_source
+    rdf:type sh:PropertyShape ;
+    sh:maxCount 1 ;
+    sh:name "source" ;
+    sh:node shape:Source ;
+    sh:path rel:source .
 shape:Name_text
     rdf:type sh:PropertyShape ;
     sh:datatype xsd:string ;
@@ -365,6 +414,7 @@ shape:Name_valid
 shape:Parentage
     rdf:type sh:NodeShape ;
     sh:property shape:Parentage_organization ;
+    sh:property shape:Parentage_source ;
     sh:property shape:Parentage_unit ;
     sh:property shape:Parentage_valid ;
     sh:targetClass rel:Parentage .
@@ -375,6 +425,12 @@ shape:Parentage_organization
     sh:name "organization" ;
     sh:node shape:Agent ;
     sh:path rel:organization .
+shape:Parentage_source
+    rdf:type sh:PropertyShape ;
+    sh:maxCount 1 ;
+    sh:name "source" ;
+    sh:node shape:Source ;
+    sh:path rel:source .
 shape:Parentage_unit
     rdf:type sh:PropertyShape ;
     sh:description "the unit a subcommittee is under, stated by the register URI of that unit; a parentage names this or an organization" ;
@@ -393,6 +449,7 @@ shape:Post
     sh:property shape:Post_holder ;
     sh:property shape:Post_period ;
     sh:property shape:Post_role ;
+    sh:property shape:Post_source ;
     sh:property shape:Post_term ;
     sh:targetClass rel:Post .
 shape:Post_holder
@@ -417,6 +474,12 @@ shape:Post_role
     sh:minCount 1 ;
     sh:name "role" ;
     sh:path rel:postRole .
+shape:Post_source
+    rdf:type sh:PropertyShape ;
+    sh:maxCount 1 ;
+    sh:name "source" ;
+    sh:node shape:Source ;
+    sh:path rel:source .
 shape:Post_term
     rdf:type sh:PropertyShape ;
     sh:description "the interval the post is held for" ;
@@ -427,6 +490,7 @@ shape:Post_term
 shape:Relation
     rdf:type sh:NodeShape ;
     sh:property shape:Relation_organization ;
+    sh:property shape:Relation_source ;
     sh:property shape:Relation_type ;
     sh:property shape:Relation_unit ;
     sh:property shape:Relation_valid ;
@@ -438,6 +502,12 @@ shape:Relation_organization
     sh:name "organization" ;
     sh:node shape:Agent ;
     sh:path rel:organization .
+shape:Relation_source
+    rdf:type sh:PropertyShape ;
+    sh:maxCount 1 ;
+    sh:name "source" ;
+    sh:node shape:Source ;
+    sh:path rel:source .
 shape:Relation_type
     rdf:type sh:PropertyShape ;
     sh:datatype xsd:string ;
@@ -464,6 +534,7 @@ shape:Scope
     rdf:type sh:NodeShape ;
     sh:property shape:Scope_language ;
     sh:property shape:Scope_period ;
+    sh:property shape:Scope_source ;
     sh:property shape:Scope_text ;
     sh:property shape:Scope_valid ;
     sh:targetClass rel:Scope .
@@ -479,6 +550,12 @@ shape:Scope_period
     sh:maxCount 1 ;
     sh:name "period" ;
     sh:path rel:period .
+shape:Scope_source
+    rdf:type sh:PropertyShape ;
+    sh:maxCount 1 ;
+    sh:name "source" ;
+    sh:node shape:Source ;
+    sh:path rel:source .
 shape:Scope_text
     rdf:type sh:PropertyShape ;
     sh:datatype xsd:string ;
@@ -494,6 +571,7 @@ shape:Scope_valid
 shape:Secretariat
     rdf:type sh:NodeShape ;
     sh:property shape:Secretariat_organization ;
+    sh:property shape:Secretariat_source ;
     sh:property shape:Secretariat_valid ;
     sh:targetClass rel:Secretariat .
 shape:Secretariat_organization
@@ -504,6 +582,12 @@ shape:Secretariat_organization
     sh:name "organization" ;
     sh:node shape:Agent ;
     sh:path rel:organization .
+shape:Secretariat_source
+    rdf:type sh:PropertyShape ;
+    sh:maxCount 1 ;
+    sh:name "source" ;
+    sh:node shape:Source ;
+    sh:path rel:source .
 shape:Secretariat_valid
     rdf:type sh:PropertyShape ;
     sh:maxCount 1 ;
@@ -521,7 +605,7 @@ shape:Source_at
     rdf:type sh:PropertyShape ;
     sh:maxCount 1 ;
     sh:name "at" ;
-    sh:or ( _:b09 _:b10 ) ;
+    sh:or ( _:b03 _:b04 ) ;
     sh:path rel:fetchedAt ;
     sh:pattern "^\\d{4}(-\\d{2}(-\\d{2}(T\\d{2}:\\d{2}(:\\d{2})?Z)?)?)?$" .
 shape:Source_feed
@@ -616,6 +700,7 @@ shape:UnitKind
     sh:property shape:UnitKind_duration ;
     sh:property shape:UnitKind_scheme ;
     sh:property shape:UnitKind_shared ;
+    sh:property shape:UnitKind_source ;
     sh:targetClass rel:UnitKind .
 shape:UnitKind_concept
     rdf:type sh:PropertyShape ;
@@ -649,6 +734,12 @@ shape:UnitKind_shared
     sh:minCount 1 ;
     sh:name "shared" ;
     sh:path rel:shared .
+shape:UnitKind_source
+    rdf:type sh:PropertyShape ;
+    sh:maxCount 1 ;
+    sh:name "source" ;
+    sh:node shape:Source ;
+    sh:path rel:source .
 shape:UnitReference
     rdf:type sh:NodeShape ;
     sh:property shape:UnitReference_at ;
@@ -809,7 +900,7 @@ shape:Validity_from
     sh:description "a date at the precision the body states it" ;
     sh:maxCount 1 ;
     sh:name "from" ;
-    sh:or ( _:b03 _:b04 _:b05 ) ;
+    sh:or ( _:b05 _:b06 _:b07 ) ;
     sh:path rel:from ;
     sh:pattern "^\\d{4}(-\\d{2}(-\\d{2}(T\\d{2}:\\d{2}(:\\d{2})?Z)?)?)?$" .
 shape:Validity_to
@@ -817,6 +908,6 @@ shape:Validity_to
     sh:description "absent where the fact still holds" ;
     sh:maxCount 1 ;
     sh:name "to" ;
-    sh:or ( _:b06 _:b07 _:b08 ) ;
+    sh:or ( _:b08 _:b09 _:b10 ) ;
     sh:path rel:to ;
     sh:pattern "^\\d{4}(-\\d{2}(-\\d{2}(T\\d{2}:\\d{2}(:\\d{2})?Z)?)?)?$" .

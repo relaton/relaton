@@ -642,6 +642,22 @@ task "org:migrate-relations", %i[dir] do |_t, args|
   puts "Moved #{result} in #{args[:dir]}"
 end
 
+# Every fact of a record names what it was read from (the critique's D5),
+# where the record states one source: the run stamps the facts of every
+# record whose sources hold one entry with it, and leaves the records that
+# carry several sources for stating which fact rested on which reading.
+desc "Stamp each fact of the records that name one source with it: " \
+     "org:migrate-provenance[dir] takes the directory of unit records"
+task "org:migrate-provenance", %i[dir] do |_t, args|
+  require "relaton/org"
+  unless args[:dir]
+    abort "org:migrate-provenance needs the directory of unit records"
+  end
+
+  result = Relaton::Org::Provenance.run(args[:dir])
+  puts "Stamped #{result} in #{args[:dir]}"
+end
+
 desc "Run every flavor's spec suite in parallel " \
      "(JOBS=N sets workers, JOBS=1 = sequential; VERBOSE=1 dumps each suite)"
 task :spec do
