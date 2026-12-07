@@ -152,6 +152,18 @@ RSpec.describe Relaton::Render::Iso690::Template do
     end
   end
 
+  context "with a group close before the first present element" do
+    let(:fields) do
+      { "production" => field_class[false, ""],
+        "date" => field_class[true, "1971"] }
+    end
+    let(:source) { "({{production}}) {{date}}." }
+
+    it "drops the close with no element to bridge from" do
+      expect(output).to eq "1971."
+    end
+  end
+
   context "with slot names differing in case or underscores" do
     let(:fields) do
       { "componentpart" => field_class[true, "In: _A host_"],

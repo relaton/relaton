@@ -149,9 +149,12 @@ module Relaton
         end
 
         # The texts between this close and the last present slot are
-        # all parenthetical-group parts (each dropped or partial)
+        # all parenthetical-group parts (each dropped or partial); with no
+        # present element to bridge from, nothing separates
         def group_gap?(index, present)
           left = present.select { |i| i < index }.max
+          return false unless left
+
           @chunks[(left + 1)...index].all? do |(_, text)|
             text.to_s.match?(/\A[）)]|[（(]\z/)
           end
