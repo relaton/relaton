@@ -5,22 +5,18 @@ require "yaml"
 
 module Relaton
   module Org
-    # The register surface a consumer can pin (the critique's D8, D9): one
+    # The register surface a consumer can pin (the critique's D8): one
     # MANIFEST.yaml at the root of a register, one entry per register directory
     # with what a consumer needs to cite a snapshot — the record count, the
     # feed, the fetch time, the relaton commit, the model version, the
     # vocabulary versions, and the rows the parser set aside where it reports
-    # them — and the coverage of the register against the research: the bodies
-    # it holds and the bodies the research examined that it does not.
+    # them.
     #
-    #   Relaton::Org::Manifest.write("register", research: "org-units-research")
+    #   Relaton::Org::Manifest.write("register")
     module Manifest
       # The file a parser's rake task writes beside the records it reads, with
       # the rows the vocabularies held no role and no kind for
       SET_ASIDE = ".set_aside.json"
-
-      # The file of a research checkout that declares its bodies
-      BODIES = "bodies.yaml"
 
       # One register directory as the manifest states it
       Entry = Struct.new(:dir, :records, :feed, :fetched_at, :relaton_commit,
@@ -32,18 +28,15 @@ module Relaton
         # The manifest of a register directory
         #
         # @param dir [String] the root of the register
-        # @param research [String, nil] the research repository, whose
-        #   bodies.yaml names the bodies the register is covered against
         # @param commit [String, nil] the relaton commit that wrote the
         #   records, read from the repository where none is given
         # @return [Hash]
-        def build(dir, research: nil, commit: nil)
+        def build(dir, commit: nil)
           {
             "generated_by" => generated_by(commit || git_commit),
             "model_version" => Unit::SCHEMA_VERSION,
             "vocabularies" => vocabularies,
             "registers" => registers(dir, commit || git_commit),
-            "coverage" => coverage(dir, research),
           }
         end
 
@@ -51,13 +44,11 @@ module Relaton
         # Writes the manifest of a register directory
         #
         # @param dir [String] the root of the register
-        # @param research [String, nil]
         # @param commit [String, nil]
         # @return [String] the path written
-        def write(dir, research: nil, commit: nil)
+        def write(dir, commit: nil)
           path = File.join(dir, "MANIFEST.yaml")
-          File.write(path, YAML.dump(build(dir, research: research,
-                                                commit: commit)),
+          File.write(path, YAML.dump(build(dir, commit: commit)),
                      encoding: "UTF-8")
           path
         end
@@ -133,61 +124,6 @@ module Relaton
           Schemes.schemes.sort.to_h do |scheme|
             [scheme.to_s, Schemes.version(scheme)]
           end
-        end
-
-        # The coverage of the register: the bodies it holds, and against the
-        # bodies the research checkout declares the bodies it does not. The
-        # research repository states its bodies itself, in bodies.yaml at its
-        # root; no file is counted by its name here. A research body names a
-        # body whose register may be split (ITU's two sectors) or named
-        # otherwise (JISC), so a body is held where a register directory
-        # begins with its name.
-        def coverage(dir, research)
-          bodies = register_dirs(dir)
-          stated = { "bodies" => bodies }
-          return stated unless research
-
-          researched = research_bodies(research)
-          stated.merge(
-            "research_bodies" => researched,
-            "missing" => researched.reject do |body|
-              bodies.any? { |name| name.start_with?(body) }
-            end,
-          )
-        end
-
-        # The bodies the research checkout declares, one file per body beside
-        # the declaration
-        def research_bodies(dir)
-          declared_of(dir).sort
-        end
-
-        # The declaration the research checkout holds, with the bodies it
-        # names checked against the files it holds
-        def declared_of(dir)
-          path = File.join(dir, BODIES)
-          unless File.exist?(path)
-            raise Error, "the research checkout #{dir} states its bodies " \
-                         "in #{BODIES} and holds none"
-          end
-
-          declared = YAML.safe_load(File.read(path, encoding: "UTF-8"),
-                                    permitted_classes: [], aliases: false)
-            .fetch("bodies")
-          files_of(dir, declared)
-        end
-
-        # The declared bodies that hold the file each names, refusing the
-        # declaration that names a body the checkout holds no file for
-        def files_of(dir, declared)
-          absent = declared.reject do |name|
-            File.exist?(File.join(dir, "#{name}.md"))
-          end
-          if absent.any?
-            raise Error, "the research checkout #{dir} declares " \
-                         "#{absent.join(', ')} and holds no file for it"
-          end
-          declared
         end
 
         def git_commit

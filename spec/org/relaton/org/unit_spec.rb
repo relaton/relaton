@@ -1,14 +1,13 @@
 require "json"
 
 # The three reference instances of relaton/relaton#669, each a real document in
-# the three formats the record maps. Every name and date in them is read from
-# the per-body research files of relaton/org-units-research: cie.md sections 2
-# and 3 for JTC 08 and its six parents, bipm.md section 4 for the renaming the
-# CIPM decided in 1997, itu.md section 4 for the merger WTSA-24 decided.
+# the three formats the record maps. Every name and date in them is what the
+# bodies state: CIE JTC 08 and its six parents, the renaming the CIPM decided
+# in 1997, the merger WTSA-24 decided.
 INSTANCES = %w[cie-jtc-08 bipm-cctf itu-sg-21].freeze
 
 # What each reference instance reports: nothing. The member_roles scheme holds
-# the officer posts the research files name, so the BIPM President and
+# the officer posts the bodies name, so the BIPM President and
 # Executive Secretary resolve like any other role.
 REPORTED = {
   "cie-jtc-08" => [
@@ -77,7 +76,7 @@ describe Relaton::Org::Unit do
       expect(identifier.canonical).to be_nil
     end
 
-    it "states no name, because the research establishes none" do
+    it "states no name, because no page states one" do
       expect(cie.names).to be_empty
     end
 

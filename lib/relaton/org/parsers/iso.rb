@@ -6,7 +6,7 @@ module Relaton
   module Org
     module Parsers
       # Reads the ISO Open Data feed of technical committees
-      # (relaton/org-units-research iso.md, relaton/relaton#671) into unit
+      # (relaton/relaton#671) into unit
       # records: one JSON object per line, a unit each. The feed states a unit's
       # reference, its status, its names in English and French, its secretariat,
       # its members, its liaisons, the unit it is a subcommittee of and the date

@@ -1,11 +1,10 @@
 require "digest"
 require "tmpdir"
 
-# The register of technical bodies on 2026-12-06
-# (relaton/org-units-research cen.md section 1 and section 4), cut to the rows
+# The register of technical bodies on 2026-12-06, cut to the rows
 # that cover every shape its pages hold. The active view states seven bodies: a
 # technical committee, a joint technical committee, a joint working group of
-# three bodies, a body of the kind the research leaves not established, and
+# three bodies, a body whose kind the register states as CEN/SS, and
 # three technical committees a disbanded note names as successors. The
 # disbanded view states six: the model case of the issue, with a dated note, a
 # successor and a decision of the Technical Board; a body whose note carries a

@@ -6,7 +6,7 @@ module Relaton
   module Org
     module Parsers
       # Reads the 3GPP site into unit records
-      # (relaton/org-units-research 3gpp.md, relaton/relaton#675): the Project
+      # (relaton/relaton#675): the Project
       # Coordination Group, the Technical Specification Groups and the working
       # groups, the ad hoc groups and the Mobile Competence Centre the pages of
       # the site list, the closed groups the page of the closed groups lists

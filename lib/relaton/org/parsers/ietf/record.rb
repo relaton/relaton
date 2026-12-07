@@ -39,7 +39,7 @@ module Relaton
 
           # The body that approves the charter of a unit, by the datatracker's
           # own value for its kind: the IESG charts a working group and the IRSG
-          # a research group (ietf.md section 2 and section 9). The datatracker
+          # a research group. The datatracker
           # states who operated a change of state and not the body that decided
           # it, so no other event names one
           DECIDED_BY = { "wg" => %w[iesg IESG], "rg" => %w[irsg IRSG] }.freeze
@@ -289,8 +289,8 @@ module Relaton
             event_type_of(record) == CHARTER
           end
 
-          # The body that approves the charter of a unit of this kind, where the
-          # research file names one
+          # The body that approves the charter of a unit of this kind, where
+          # the datatracker names one
           def decided_by
             acronym, abbreviation = DECIDED_BY.fetch(
               snapshot.kind_term_of(row), []

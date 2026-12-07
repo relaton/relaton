@@ -6,7 +6,7 @@ module Relaton
   module Org
     module Parsers
       # Reads the CEN and CENELEC APEX register of technical bodies
-      # (relaton/org-units-research cen.md, relaton/relaton#673) into unit
+      # (relaton/relaton#673) into unit
       # records. The register's active view states a reference, a title and the
       # FSP_ORG_ID a body is addressed by; its disbanded view states the same
       # and, for a body it no longer holds, the status Disbanded and a dated

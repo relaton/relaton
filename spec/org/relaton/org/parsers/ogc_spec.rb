@@ -2,8 +2,7 @@ require "digest"
 require "json"
 require "tmpdir"
 
-# The two registers of the OGC site on 2026-12-05
-# (relaton/org-units-research ogc.md section 3), read through its WordPress REST
+# The two registers of the OGC site on 2026-12-05, read through its WordPress REST
 # API and cut to whole records that cover every shape they hold. A record of the
 # Standards Working Groups (62 on that date, the post type
 # standards-working-gr) states its title with the abbreviation in parentheses,

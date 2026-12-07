@@ -49,8 +49,7 @@ module Relaton
             name: "Planning Committee", abbreviation: "PC"
           }.freeze
 
-          # The organization a unit of a shared kind is a unit of, by the
-          # structure the research file states (ogc.md section 3): a working
+          # The organization a unit of a shared kind is a unit of: a working
           # group supports the work of the Technical Committee, and every other
           # kind is a unit of the body itself
           PARENT_OF = {
@@ -61,7 +60,7 @@ module Relaton
           # The body that decides an event of a unit, by the shared type of the
           # event: the Planning Committee approves the formation of a subgroup
           # and its charter on the recommendation of the Technical Committee,
-          # which votes on every other change of a subgroup (ogc.md section 4)
+          # which votes on every other change of a subgroup
           DECIDED_BY = {
             "formation" => PLANNING_COMMITTEE,
             "charter" => PLANNING_COMMITTEE,
@@ -119,7 +118,7 @@ module Relaton
 
           # The slug the site gives the page, which is the canonical identifier,
           # the abbreviation its title states, and the number the site gives the
-          # page, in the order the research file lists them
+          # page, in that order
           def identifiers
             [identifier_of(SLUG, row["slug"]),
              abbreviation && identifier_of(ABBREVIATION, abbreviation),

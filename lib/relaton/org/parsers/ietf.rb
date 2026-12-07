@@ -6,7 +6,7 @@ module Relaton
   module Org
     module Parsers
       # Reads the IETF datatracker's register of groups
-      # (relaton/org-units-research ietf.md, relaton/relaton#672) into unit
+      # (relaton/relaton#672) into unit
       # records: areas, working groups, research groups, directorates, teams,
       # programs, the IAB and the IESG, each under the group the datatracker
       # states it is under. The register states the state of a group and its

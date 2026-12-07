@@ -586,27 +586,21 @@ task "org:index", %i[dir] do |_t, args|
   end
 end
 
-# The register surface a consumer can pin (the critique's D8 and D9): one
-# MANIFEST.yaml at the root of a register, one entry per register directory,
-# and the coverage of the register against the research repository's file list
-desc "Write the register's MANIFEST.yaml: org:manifest[dir,research] takes " \
-     "the root of the register and, where the coverage is stated, the " \
-     "org-units-research checkout whose file list names the bodies examined"
-task "org:manifest", %i[dir research] do |_t, args|
+# The register surface a consumer can pin (the critique's D8): one
+# MANIFEST.yaml at the root of a register, one entry per register directory
+desc "Write the register's MANIFEST.yaml: org:manifest[dir] takes the root " \
+     "of the register"
+task "org:manifest", %i[dir] do |_t, args|
   require "relaton/org"
   unless args[:dir]
     abort "org:manifest needs the root directory of the register"
   end
 
-  path = Relaton::Org::Manifest.write(args[:dir], research: args[:research])
+  path = Relaton::Org::Manifest.write(args[:dir])
   manifest = YAML.load_file(path)
   puts "Wrote #{path}: #{manifest.fetch('registers').length} register " \
        "directories, #{manifest.fetch('registers').sum { |entry| entry['records'] }} " \
        "records"
-  if manifest.dig("coverage", "missing")&.any?
-    puts "Bodies the research examines that the register does not hold: " \
-         "#{manifest.dig('coverage', 'missing').join(', ')}"
-  end
 end
 
 # One convention for the validity of an inferred status: an inferred

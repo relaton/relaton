@@ -2,7 +2,7 @@ require "digest"
 require "json"
 require "tmpdir"
 
-# The feed of 2026-12-05 (relaton/org-units-research iso.md section 1), cut to
+# The feed of 2026-12-05, cut to
 # whole records that cover every shape it holds: a technical committee with the
 # subcommittees under it, a joint technical committee and one of its
 # subcommittees, an IEC-led joint technical committee and the joint
