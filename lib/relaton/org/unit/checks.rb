@@ -21,7 +21,8 @@ module Relaton
         #
         # @return [Array<Relaton::Org::Unit::Checks::Finding>]
         def diagnostics
-          kind_findings + assignment_findings
+          kind_findings + assignment_findings + validity_findings +
+            relation_findings + provenance_findings
         end
 
         #
@@ -86,7 +87,58 @@ module Relaton
             *items_unknown(:member_roles, "posts", posts, &:role),
             *items_unknown(:event_types, "events", events, &:type),
             *items_unknown(:liaison_types, "liaisons", liaisons, &:type),
+            *items_unknown(:functions, "relations", relations, &:type),
           ]
+        end
+
+        # One convention for the validity of an inferred status (the critique's
+        # D8): the assignment in force holds from the date of the snapshot that
+        # states it and never ends, because the inference holds until a later
+        # snapshot states otherwise. An earlier assignment a later one
+        # supersedes may end where the later one begins, which is what the
+        # snapshot rule does to it, so only the assignment in force is read.
+        def validity_findings
+          last = status.last
+          return [] unless last&.certainty == "inferred"
+
+          fault = validity_fault_of(last)
+          fault ? [finding("status[#{status.length - 1}]", fault)] : []
+        end
+
+        def validity_fault_of(assignment)
+          valid = assignment.valid
+          unless valid&.from
+            return "an inferred status states no valid.from: the snapshot " \
+                   "date belongs on the assignment"
+          end
+
+          return nil unless valid.to
+
+          "an inferred status states a valid.to (#{valid.to}): only a " \
+            "stated status may end"
+        end
+
+        # A relation is a unit-to-unit fact of the functions vocabulary, and
+        # its target is the unit it relates to or the organization, never both
+        def relation_findings
+          relations.each_with_index.flat_map do |relation, index|
+            stated = [relation.unit, relation.organization].compact
+            fault = if stated.empty?
+                      "states neither a unit nor an organization"
+                    elsif stated.length == 2
+                      "states both a unit and an organization"
+                    end
+            fault ? [finding("relations[#{index}]", fault)] : []
+          end
+        end
+
+        # A record states how it was built: a hand-built record that states no
+        # generated_by is reported, not refused
+        def provenance_findings
+          return [] if generated_by
+
+          [finding("generated_by", "states no generated_by: the relaton " \
+                                   "version, the parser and the run time")]
         end
 
         # A parent is the unit a subcommittee is under or the organization a

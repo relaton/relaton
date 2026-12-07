@@ -49,6 +49,12 @@ classes:
     label: an organizational unit of a standards body
     attributes:
       id: { as: rel:id, range: xsd:anyURI, context: "@id", required: true }
+      schema_version: { as: rel:schemaVersion, note: the version of the record
+          model the record was written against }
+      generated_by:
+        as: rel:generatedBy
+        note: the relaton version and the run time that wrote the record; a
+          hand-built record states none of them and reports that
       sdo: { as: rel:sdo, note: the standards body the unit is a unit of }
       kind: { as: rel:kind, required: true }
       identifiers:
@@ -79,6 +85,11 @@ classes:
         note: the organization that holds the secretariat of a unit, with the
           interval it held it; W3C ORG holds no property for a secretariat
       liaisons: { as: rel:liaison }
+      relations:
+        as: rel:relation
+        note: a unit-to-unit fact of the functions vocabulary such as the
+          international body a mirror committee mirrors; a liaison holds the
+          types the liaison scheme states and a relation holds a function
       charter: { as: rel:charter }
       scope: { as: rel:scope }
       contacts:
@@ -317,3 +328,32 @@ classes:
         note: the units the event concluded, SG 9 and SG 16 of a merger
       successors: { as: rel:successor }
       certainty: { as: rel:certainty }
+      dateCertainty:
+        as: rel:dateCertainty
+        values: [stated, inferred]
+        note: whether the body states the date of the event or the register
+          supplies it from the snapshot that states the change; the state of an
+          inferred status-change is stated by the feed while its date is not
+
+  Relaton::Org::Unit::GeneratedBy:
+    as: rel:GeneratedBy
+    label: how a record was built
+    attributes:
+      relaton: { as: rel:relatonVersion, note: the relaton version that wrote
+          the record }
+      parser: { as: rel:parser, note: the parser that read the body }
+      at: { as: rel:generatedAt, range: [xsd:date, xsd:dateTime], note: when
+          the run read the body }
+
+  Relaton::Org::Unit::Relation:
+    as: rel:Relation
+    label: a unit-to-unit fact of the functions vocabulary
+    attributes:
+      type: { as: rel:relationType, scheme: functions, required: true, note: a
+          shared value of the functions scheme; mirror-of for a mirror
+          committee }
+      unit: { as: rel:unit, note: the unit the relation names and the register
+          URI or the identifier of that unit }
+      organization: { as: rel:organization, note: the organization the relation
+          names; a relation states this or a unit and never both }
+      valid: { as: rel:valid }

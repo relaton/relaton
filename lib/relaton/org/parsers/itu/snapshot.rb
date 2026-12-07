@@ -1005,16 +1005,24 @@ module Relaton
           # terminates or disbands over no interval at all, because no page
           # dates it
           def state(row, status, period, page, **options)
+            certainty = options.fetch(:certainty, STATED)
             assignment = {
               status: status, period: period,
-              certainty: options.fetch(:certainty, STATED),
-              valid: if options.fetch(:dated, true)
-                       validity_of(period,
-                                   options[:from])
-                     end,
+              certainty: certainty,
+              valid: validity_for(certainty, period, options),
               source: source_of(page)
             }
             row.statuses << assignment unless row.statuses.include?(assignment)
+          end
+
+          # The interval a status holds for: the snapshot date for a status the
+          # page states not and the register infers, and else the period or the
+          # date the page states
+          def validity_for(certainty, period, options)
+            return { from: at } if certainty == INFERRED
+            return unless options.fetch(:dated, true)
+
+            validity_of(period, options[:from])
           end
 
           def parent(row, slug)

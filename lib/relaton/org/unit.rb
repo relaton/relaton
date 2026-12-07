@@ -35,15 +35,23 @@ module Relaton
       autoload :Scope, "relaton/org/unit/scope"
       autoload :Contact, "relaton/org/unit/contact"
       autoload :Event, "relaton/org/unit/event"
+      autoload :Relation, "relaton/org/unit/relation"
+      autoload :GeneratedBy, "relaton/org/unit/generated_by"
       autoload :Checks, "relaton/org/unit/checks"
 
       # A date as a body states it, at the precision it states it: a year, a
       # year and a month, a full date, or a full date with a time of day.
       DATE_PATTERN = /\A\d{4}(-\d{2}(-\d{2}(T\d{2}:\d{2}(:\d{2})?Z)?)?)?\z/
 
+      # The version of the record model every record states, so a consumer can
+      # tell which model a record was written against (the critique's D8).
+      SCHEMA_VERSION = "1.0.0"
+
       include Checks
 
       attribute :id, :string
+      attribute :schema_version, :string, default: -> { SCHEMA_VERSION }
+      attribute :generated_by, GeneratedBy
       attribute :sdo, Agent
       attribute :kind, Kind
       attribute :identifiers, Identifier, collection: true,
@@ -58,6 +66,8 @@ module Relaton
       attribute :secretariats, Secretariat, collection: true,
                                             initialize_empty: true
       attribute :liaisons, Liaison, collection: true, initialize_empty: true
+      attribute :relations, Relation, collection: true,
+                                      initialize_empty: true
       attribute :charter, Charter
       attribute :scope, Scope, collection: true, initialize_empty: true
       attribute :contacts, Contact, collection: true, initialize_empty: true
@@ -68,6 +78,8 @@ module Relaton
         root "unit"
 
         map_attribute "id", to: :id
+        map_element "schema_version", to: :schema_version
+        map_element "generated_by", to: :generated_by
         map_element "sdo", to: :sdo
         map_element "kind", to: :kind
         map_element "identifier", to: :identifiers
@@ -79,6 +91,7 @@ module Relaton
         map_element "post", to: :posts
         map_element "secretariat", to: :secretariats
         map_element "liaison", to: :liaisons
+        map_element "relation", to: :relations
         map_element "charter", to: :charter
         map_element "scope", to: :scope
         map_element "contact", to: :contacts
@@ -88,6 +101,8 @@ module Relaton
 
       key_value do
         map "id", to: :id
+        map "schema_version", to: :schema_version
+        map "generated_by", to: :generated_by
         map "sdo", to: :sdo
         map "kind", to: :kind
         map "identifiers", to: :identifiers
@@ -99,6 +114,7 @@ module Relaton
         map "posts", to: :posts
         map "secretariats", to: :secretariats
         map "liaisons", to: :liaisons
+        map "relations", to: :relations
         map "charter", to: :charter
         map "scope", to: :scope
         map "contacts", to: :contacts

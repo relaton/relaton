@@ -10,28 +10,32 @@
 @prefix time: <http://www.w3.org/2006/time#> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 _:b01
-    sh:datatype xsd:gYear .
+    sh:datatype xsd:date .
 _:b02
-    sh:datatype xsd:date .
+    sh:datatype xsd:dateTime .
 _:b03
-    sh:datatype xsd:dateTime .
-_:b04
     sh:datatype xsd:gYear .
-_:b05
+_:b04
     sh:datatype xsd:date .
-_:b06
+_:b05
     sh:datatype xsd:dateTime .
+_:b06
+    sh:datatype xsd:gYear .
 _:b07
     sh:datatype xsd:date .
 _:b08
     sh:datatype xsd:dateTime .
 _:b09
-    sh:datatype xsd:gYear .
-_:b10
     sh:datatype xsd:date .
+_:b10
+    sh:datatype xsd:dateTime .
 _:b11
     sh:datatype xsd:gYear .
 _:b12
+    sh:datatype xsd:date .
+_:b13
+    sh:datatype xsd:gYear .
+_:b14
     sh:datatype xsd:date .
 shape:Agent
     rdf:type sh:NodeShape ;
@@ -121,6 +125,34 @@ shape:Document_ref
     sh:maxCount 1 ;
     sh:name "ref" ;
     sh:path rel:ref .
+shape:GeneratedBy
+    rdf:type sh:NodeShape ;
+    sh:property shape:GeneratedBy_at ;
+    sh:property shape:GeneratedBy_parser ;
+    sh:property shape:GeneratedBy_relaton ;
+    sh:targetClass rel:GeneratedBy .
+shape:GeneratedBy_at
+    rdf:type sh:PropertyShape ;
+    sh:description "when the run read the body" ;
+    sh:maxCount 1 ;
+    sh:name "at" ;
+    sh:or ( _:b01 _:b02 ) ;
+    sh:path rel:generatedAt ;
+    sh:pattern "^\\d{4}(-\\d{2}(-\\d{2}(T\\d{2}:\\d{2}(:\\d{2})?Z)?)?)?$" .
+shape:GeneratedBy_parser
+    rdf:type sh:PropertyShape ;
+    sh:datatype xsd:string ;
+    sh:description "the parser that read the body" ;
+    sh:maxCount 1 ;
+    sh:name "parser" ;
+    sh:path rel:parser .
+shape:GeneratedBy_relaton
+    rdf:type sh:PropertyShape ;
+    sh:datatype xsd:string ;
+    sh:description "the relaton version that wrote the record" ;
+    sh:maxCount 1 ;
+    sh:name "relaton" ;
+    sh:path rel:relatonVersion .
 shape:Identifier
     rdf:type sh:NodeShape ;
     sh:property shape:Identifier_canonical ;
@@ -195,6 +227,7 @@ shape:LifecycleEvent
     sh:property shape:LifecycleEvent_actor ;
     sh:property shape:LifecycleEvent_certainty ;
     sh:property shape:LifecycleEvent_date ;
+    sh:property shape:LifecycleEvent_dateCertainty ;
     sh:property shape:LifecycleEvent_decidedBy ;
     sh:property shape:LifecycleEvent_decision ;
     sh:property shape:LifecycleEvent_predecessors ;
@@ -220,9 +253,17 @@ shape:LifecycleEvent_date
     sh:description "the date the body states, a year where it states no more" ;
     sh:maxCount 1 ;
     sh:name "date" ;
-    sh:or ( _:b11 _:b12 ) ;
+    sh:or ( _:b13 _:b14 ) ;
     sh:path rel:date ;
     sh:pattern "^\\d{4}(-\\d{2}(-\\d{2}(T\\d{2}:\\d{2}(:\\d{2})?Z)?)?)?$" .
+shape:LifecycleEvent_dateCertainty
+    rdf:type sh:PropertyShape ;
+    sh:datatype xsd:string ;
+    sh:description "whether the body states the date of the event or the register supplies it from the snapshot that states the change; the state of an inferred status-change is stated by the feed while its date is not" ;
+    sh:in ( "stated" "inferred" ) ;
+    sh:maxCount 1 ;
+    sh:name "dateCertainty" ;
+    sh:path rel:dateCertainty .
 shape:LifecycleEvent_decidedBy
     rdf:type sh:PropertyShape ;
     sh:description "the body that decided the event, CIPM in 1997 or WTSA-24" ;
@@ -383,6 +424,42 @@ shape:Post_term
     sh:name "term" ;
     sh:node shape:Validity ;
     sh:path rel:term .
+shape:Relation
+    rdf:type sh:NodeShape ;
+    sh:property shape:Relation_organization ;
+    sh:property shape:Relation_type ;
+    sh:property shape:Relation_unit ;
+    sh:property shape:Relation_valid ;
+    sh:targetClass rel:Relation .
+shape:Relation_organization
+    rdf:type sh:PropertyShape ;
+    sh:description "the organization the relation names; a relation states this or a unit and never both" ;
+    sh:maxCount 1 ;
+    sh:name "organization" ;
+    sh:node shape:Agent ;
+    sh:path rel:organization .
+shape:Relation_type
+    rdf:type sh:PropertyShape ;
+    sh:datatype xsd:string ;
+    sh:description "a shared value of the functions scheme; mirror-of for a mirror committee" ;
+    sh:in ( "author" "responsible" "other" "former" "drafter" "approver" "secretariat" "proposer" "authority" "issuer" "drafting-organization" "mirror-of" "rapporteur" "editor" "sponsor" "performer" "publisher" "adapter" "translator" "distributor" "reader" "owner" "authorizer" "enabler" "subject" ) ;
+    sh:maxCount 1 ;
+    sh:minCount 1 ;
+    sh:name "type" ;
+    sh:path rel:relationType .
+shape:Relation_unit
+    rdf:type sh:PropertyShape ;
+    sh:description "the unit the relation names and the register URI or the identifier of that unit" ;
+    sh:maxCount 1 ;
+    sh:name "unit" ;
+    sh:node shape:UnitReference ;
+    sh:path rel:unit .
+shape:Relation_valid
+    rdf:type sh:PropertyShape ;
+    sh:maxCount 1 ;
+    sh:name "valid" ;
+    sh:node shape:Validity ;
+    sh:path rel:valid .
 shape:Scope
     rdf:type sh:NodeShape ;
     sh:property shape:Scope_language ;
@@ -444,7 +521,7 @@ shape:Source_at
     rdf:type sh:PropertyShape ;
     sh:maxCount 1 ;
     sh:name "at" ;
-    sh:or ( _:b07 _:b08 ) ;
+    sh:or ( _:b09 _:b10 ) ;
     sh:path rel:fetchedAt ;
     sh:pattern "^\\d{4}(-\\d{2}(-\\d{2}(T\\d{2}:\\d{2}(:\\d{2})?Z)?)?)?$" .
 shape:Source_feed
@@ -516,6 +593,7 @@ shape:Unit
     sh:property shape:Unit_charter ;
     sh:property shape:Unit_contacts ;
     sh:property shape:Unit_events ;
+    sh:property shape:Unit_generated_by ;
     sh:property shape:Unit_id ;
     sh:property shape:Unit_identifiers ;
     sh:property shape:Unit_kind ;
@@ -524,6 +602,8 @@ shape:Unit
     sh:property shape:Unit_names ;
     sh:property shape:Unit_parents ;
     sh:property shape:Unit_posts ;
+    sh:property shape:Unit_relations ;
+    sh:property shape:Unit_schema_version ;
     sh:property shape:Unit_scope ;
     sh:property shape:Unit_sdo ;
     sh:property shape:Unit_secretariats ;
@@ -581,7 +661,7 @@ shape:UnitReference_at
     sh:description "the date the unit is meant at, where a document dated 2019 means the structure of 2019" ;
     sh:maxCount 1 ;
     sh:name "at" ;
-    sh:or ( _:b09 _:b10 ) ;
+    sh:or ( _:b11 _:b12 ) ;
     sh:path rel:at ;
     sh:pattern "^\\d{4}(-\\d{2}(-\\d{2}(T\\d{2}:\\d{2}(:\\d{2})?Z)?)?)?$" .
 shape:UnitReference_notation
@@ -624,6 +704,13 @@ shape:Unit_events
     sh:name "events" ;
     sh:node shape:LifecycleEvent ;
     sh:path rel:event .
+shape:Unit_generated_by
+    rdf:type sh:PropertyShape ;
+    sh:description "the relaton version and the run time that wrote the record; a hand-built record states none of them and reports that" ;
+    sh:maxCount 1 ;
+    sh:name "generated_by" ;
+    sh:node shape:GeneratedBy ;
+    sh:path rel:generatedBy .
 shape:Unit_id
     rdf:type sh:PropertyShape ;
     sh:datatype xsd:anyURI ;
@@ -670,6 +757,19 @@ shape:Unit_posts
     sh:name "posts" ;
     sh:node shape:Post ;
     sh:path rel:post .
+shape:Unit_relations
+    rdf:type sh:PropertyShape ;
+    sh:description "a unit-to-unit fact of the functions vocabulary such as the international body a mirror committee mirrors; a liaison holds the types the liaison scheme states and a relation holds a function" ;
+    sh:name "relations" ;
+    sh:node shape:Relation ;
+    sh:path rel:relation .
+shape:Unit_schema_version
+    rdf:type sh:PropertyShape ;
+    sh:datatype xsd:string ;
+    sh:description "the version of the record model the record was written against" ;
+    sh:maxCount 1 ;
+    sh:name "schema_version" ;
+    sh:path rel:schemaVersion .
 shape:Unit_scope
     rdf:type sh:PropertyShape ;
     sh:name "scope" ;
@@ -709,7 +809,7 @@ shape:Validity_from
     sh:description "a date at the precision the body states it" ;
     sh:maxCount 1 ;
     sh:name "from" ;
-    sh:or ( _:b01 _:b02 _:b03 ) ;
+    sh:or ( _:b03 _:b04 _:b05 ) ;
     sh:path rel:from ;
     sh:pattern "^\\d{4}(-\\d{2}(-\\d{2}(T\\d{2}:\\d{2}(:\\d{2})?Z)?)?)?$" .
 shape:Validity_to
@@ -717,6 +817,6 @@ shape:Validity_to
     sh:description "absent where the fact still holds" ;
     sh:maxCount 1 ;
     sh:name "to" ;
-    sh:or ( _:b04 _:b05 _:b06 ) ;
+    sh:or ( _:b06 _:b07 _:b08 ) ;
     sh:path rel:to ;
     sh:pattern "^\\d{4}(-\\d{2}(-\\d{2}(T\\d{2}:\\d{2}(:\\d{2})?Z)?)?)?$" .

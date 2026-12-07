@@ -135,7 +135,8 @@ module Relaton
           def parse(pages, at:, sector:, previous: [])
             snapshot = Snapshot.new(pages, at: at, sector: sector)
             earlier = previous.to_h { |unit| [unit.id, unit] }
-            stated_of(snapshot, earlier) + dropped_of(earlier, snapshot)
+            units = stated_of(snapshot, earlier) + dropped_of(earlier, snapshot)
+            Parsers::Provenance.stamp(units, at: at, parser: name)
           end
 
           #
@@ -215,7 +216,8 @@ module Relaton
 
             [Unit::Event.new(
               type: STATE_CHANGE, date: snapshot.at,
-              decision: snapshots_of(earlier, snapshot), certainty: STATED
+              decision: snapshots_of(earlier, snapshot), certainty: STATED,
+              date_certainty: INFERRED
             )]
           end
 
@@ -233,10 +235,11 @@ module Relaton
           def conclude(earlier, snapshot)
             return earlier if last_status_of(earlier) == CONCLUDED
 
-            unit = earlier.dup
-            unit.status = earlier.status + [concluded_assignment_of(snapshot)]
-            unit.events = earlier.events + [conclusion_of(earlier, snapshot)]
-            unit
+            Parsers::SnapshotRule.conclude(
+              earlier, snapshot.at,
+              assignment: concluded_assignment_of(snapshot),
+              event: conclusion_of(earlier, snapshot)
+            )
           end
 
           # The status the pair of snapshots infers, dated by the later one and
@@ -254,7 +257,8 @@ module Relaton
           def conclusion_of(earlier, snapshot)
             Unit::Event.new(
               type: CONCLUSION, date: snapshot.at,
-              decision: snapshots_of(earlier, snapshot), certainty: INFERRED
+              decision: snapshots_of(earlier, snapshot), certainty: INFERRED,
+              date_certainty: INFERRED
             )
           end
 

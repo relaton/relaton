@@ -295,6 +295,7 @@ module Relaton
               decision: decision,
               successors: successors,
               certainty: STATED,
+              date_certainty: dated ? STATED : nil,
             )]
           end
 

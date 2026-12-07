@@ -46,6 +46,7 @@ module Relaton
       # own.
       FILTERS = {
         sdo: ->(match, value) { Matching.agent?(match.record.sdo, value) },
+        register: ->(match, value) { Matching.register?(match.record, value) },
         kind: ->(match, value) { Matching.kind?(match.record, value) },
         status: ->(match, value) { match.status&.status == value },
         status_at: ->(match, _value) { !match.status.nil? },
@@ -368,23 +369,26 @@ module Relaton
         end.compact
       end
 
+      # The one assignment in force at a date, in date order: the assignment
+      # whose validity begins latest answers, so an inferred conclusion dated
+      # by the snapshot masks the earlier assignment it closes; where two
+      # registers state the same date, the stated assignment answers.
       def status_at_date(group, date)
         in_force = group.records.flat_map(&:status)
           .select { |assignment| in_force?(assignment, date) }
-        stated_last(in_force)
+        in_force.max_by { |assignment| assignment_order(assignment) }
       end
 
       def in_force?(assignment, date)
         Dates.cover?(assignment.valid, date)
       end
 
-      # The last stated assignment in force, where two registers state the
-      # unit; the last in force where neither states it
-      def stated_last(in_force)
-        stated = in_force.reverse.find do |assignment|
-          assignment.certainty == "stated"
-        end
-        stated || in_force.last
+      # The order an assignment answers in: the day its validity begins, then
+      # whether the body states it
+      def assignment_order(assignment)
+        from = assignment.valid&.from
+        start = (from && Dates.span(from)&.first) || 0
+        [start, assignment.certainty == "stated" ? 1 : 0]
       end
 
       def facts_at_date(group, date, &)
@@ -560,13 +564,20 @@ module Relaton
           end
         end
 
+        # The register directory a record is held in, which is the only surface
+        # that separates ITU's two sectors: sdo=ITU cannot
+        def register?(record, value)
+          register = record.id.to_s[%r{\Ahttps://relaton\.org/units/([^/]+)}, 1]
+          register&.casecmp(value.to_s)&.zero?
+        end
+
         def kind?(record, value)
           kind = record.kind
           return false unless kind
 
           kind.shared == value ||
             kind.concept.to_s.casecmp(value.to_s).zero? ||
-            Schemes.family_of(kind.shared) == value
+            Schemes.kind_closure(value).include?(kind.shared)
         end
 
         def duration?(record, value)

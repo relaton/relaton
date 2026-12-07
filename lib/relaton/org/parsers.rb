@@ -14,6 +14,8 @@ module Relaton
       autoload :ThreeGpp, "relaton/org/parsers/three_gpp"
       autoload :Ogc, "relaton/org/parsers/ogc"
       autoload :Itu, "relaton/org/parsers/itu"
+      autoload :SnapshotRule, "relaton/org/parsers/snapshot_rule"
+      autoload :Provenance, "relaton/org/parsers/provenance"
     end
   end
 end

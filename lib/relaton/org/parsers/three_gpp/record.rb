@@ -204,7 +204,8 @@ module Relaton
 
             [Unit::Event.new(
               type: closure_type, date: closure["date"], successors: successors,
-              certainty: STATED
+              certainty: STATED,
+              date_certainty: closure["date"] ? STATED : nil
             )]
           end
 

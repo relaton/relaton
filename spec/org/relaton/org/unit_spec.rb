@@ -11,8 +11,14 @@ INSTANCES = %w[cie-jtc-08 bipm-cctf itu-sg-21].freeze
 # the officer posts the research files name, so the BIPM President and
 # Executive Secretary resolve like any other role.
 REPORTED = {
-  "cie-jtc-08" => [],
-  "bipm-cctf" => [],
+  "cie-jtc-08" => [
+    "status[0]: an inferred status states no valid.from: the snapshot date " \
+    "belongs on the assignment",
+  ],
+  "bipm-cctf" => [
+    "status[0]: an inferred status states no valid.from: the snapshot date " \
+    "belongs on the assignment",
+  ],
   "itu-sg-21" => [],
 }.freeze
 
@@ -166,9 +172,14 @@ describe Relaton::Org::Unit do
   end
 
   describe "a record that states a secretariat and a contact" do
+    let(:generated_by) do
+      Relaton::Org::Unit::GeneratedBy.new(relaton: "3.1.24", parser: "spec",
+                                          at: "2026-12-05")
+    end
     let(:unit) do
       described_class.new(
         id: "https://relaton.org/units/example/committee",
+        generated_by: generated_by,
         secretariats: [
           Relaton::Org::Unit::Secretariat.new(
             organization: Relaton::Org::Unit::Agent.new(
@@ -205,9 +216,15 @@ describe Relaton::Org::Unit do
   end
 
   describe "a record that states every attribute" do
+    let(:generated_by) do
+      Relaton::Org::Unit::GeneratedBy.new(relaton: "3.1.24", parser: "spec",
+                                          at: "2026-12-05")
+    end
     let(:unit) do
       described_class.new(
         id: "https://relaton.org/units/itu-t/wp/1/15",
+        schema_version: described_class::SCHEMA_VERSION,
+        generated_by: generated_by,
         sdo: Relaton::Org::Unit::Agent.new(ref: "https://www.itu.int",
                                            name: "ITU", abbreviation: "ITU"),
         kind: Relaton::Org::Unit::Kind.new(
@@ -332,8 +349,116 @@ describe Relaton::Org::Unit do
     end
   end
 
+  describe "the provenance of a record" do
+    let(:generated_by) do
+      Relaton::Org::Unit::GeneratedBy.new(relaton: "3.1.24", parser: "spec",
+                                          at: "2026-12-05")
+    end
+
+    it "states the model version, the relaton version, the parser and the " \
+       "run time" do
+      unit = described_class.new(
+        id: "https://relaton.org/units/example/one",
+        schema_version: described_class::SCHEMA_VERSION,
+        generated_by: generated_by,
+      )
+      expect(unit.schema_version).to eq("1.0.0")
+      expect([unit.generated_by.relaton, unit.generated_by.parser,
+              unit.generated_by.at]).to eq(%w[3.1.24 spec 2026-12-05])
+    end
+
+    it "loads a hand-built record that states neither, with the model " \
+       "version and a finding" do
+      unit = described_class.from_yaml(<<~YAML)
+        ---
+        id: https://relaton.org/units/example/one
+      YAML
+      expect(unit.schema_version).to eq(described_class::SCHEMA_VERSION)
+      expect(unit.generated_by).to be_nil
+      expect(unit.diagnostics.map(&:to_s)).to eq(
+        ["#{unit.id} generated_by: states no generated_by: the relaton " \
+         "version, the parser and the run time"],
+      )
+    end
+
+    it "reports an inferred status in force that states no valid.from" do
+      unit = described_class.new(
+        id: "https://relaton.org/units/example/one",
+        generated_by: generated_by,
+        status: [Relaton::Org::Unit::StatusAssignment.new(
+          status: "active", certainty: "inferred",
+        )],
+      )
+      expect(unit.diagnostics.map(&:to_s)).to eq(
+        ["#{unit.id} status[0]: an inferred status states no valid.from: " \
+         "the snapshot date belongs on the assignment"],
+      )
+    end
+
+    it "reports an inferred status in force that states a valid.to" do
+      unit = described_class.new(
+        id: "https://relaton.org/units/example/one",
+        generated_by: generated_by,
+        status: [Relaton::Org::Unit::StatusAssignment.new(
+          status: "active", certainty: "inferred", valid: validity("2025",
+                                                                   "2028")
+        )],
+      )
+      expect(unit.diagnostics.map(&:to_s)).to eq(
+        ["#{unit.id} status[0]: an inferred status states a valid.to " \
+         "(2028): only a stated status may end"],
+      )
+    end
+  end
+
+  describe "a relation" do
+    let(:generated_by) do
+      Relaton::Org::Unit::GeneratedBy.new(relaton: "3.1.24", parser: "spec",
+                                          at: "2026-12-05")
+    end
+    let(:unit) do
+      described_class.new(
+        id: "https://relaton.org/units/bsi/b-540-8",
+        schema_version: described_class::SCHEMA_VERSION,
+        generated_by: generated_by,
+        relations: [
+          Relaton::Org::Unit::Relation.new(
+            type: "mirror-of",
+            unit: unit_ref(scheme: "iso-reference", notation: "ISO/TC 163"),
+          ),
+        ],
+      )
+    end
+
+    it "round-trips through XML, YAML and JSON without loss" do
+      expect(described_class.from_xml(unit.to_xml).to_yaml).to eq(unit.to_yaml)
+      expect(described_class.from_yaml(unit.to_yaml).to_json)
+        .to eq(unit.to_json)
+      expect(described_class.from_json(unit.to_json).to_xml)
+        .to eq(unit.to_xml)
+      expect(unit.relations.map(&:type)).to eq(["mirror-of"])
+    end
+
+    it "reports a relation whose type no function holds" do
+      unit.relations = [
+        Relaton::Org::Unit::Relation.new(
+          type: "class-e",
+          unit: unit_ref(scheme: "iso-reference", notation: "ISO/TC 163"),
+        ),
+      ]
+      expect(unit.diagnostics.map(&:to_s)).to eq(
+        ["#{unit.id} relations[0]: \"class-e\" is not a shared value of " \
+         "functions v#{Relaton::Org::Schemes.version(:functions)}"],
+      )
+    end
+  end
+
   describe "the report of a record" do
     let(:id) { "https://relaton.org/units/iso/tc/1" }
+    let(:generated_by) do
+      Relaton::Org::Unit::GeneratedBy.new(relaton: "3.1.24", parser: "spec",
+                                          at: "2026-12-05")
+    end
 
     def kind_of(concept:, shared:, duration: "standing")
       Relaton::Org::Unit::Kind.new(
@@ -343,8 +468,9 @@ describe Relaton::Org::Unit do
 
     it "reports a kind that is not a concept of the body's kinds" do
       unit = described_class.new(
-        id: id, kind: kind_of(concept: "Working Party",
-                              shared: "working-party")
+        id: id, generated_by: generated_by,
+        kind: kind_of(concept: "Working Party",
+                      shared: "working-party")
       )
       finding = unit.diagnostics.first
       expect(finding.at).to eq("#{id} kind.concept")
@@ -357,6 +483,7 @@ describe Relaton::Org::Unit do
     it "reports a shared concept the kinds scheme does not hold" do
       unit = described_class.new(
         id: id,
+        generated_by: generated_by,
         kind: kind_of(concept: "Technical Committee",
                       shared: "sub-subcommittee"),
       )
@@ -373,6 +500,7 @@ describe Relaton::Org::Unit do
     it "reports a shared concept the body's term does not map to" do
       unit = described_class.new(
         id: id,
+        generated_by: generated_by,
         kind: kind_of(concept: "Technical Committee", shared: "working-group"),
       )
       expect(unit.diagnostics.map(&:to_s))
@@ -384,6 +512,7 @@ describe Relaton::Org::Unit do
     it "reports a duration the kinds scheme does not hold" do
       unit = described_class.new(
         id: id,
+        generated_by: generated_by,
         kind: kind_of(concept: "Technical Committee",
                       shared: "technical-committee", duration: "eternal"),
       )
@@ -395,6 +524,7 @@ describe Relaton::Org::Unit do
     it "reports a status that is not a shared status, and where it sits" do
       unit = described_class.new(
         id: id,
+        generated_by: generated_by,
         status: [
           Relaton::Org::Unit::StatusAssignment.new(status: "active"),
           Relaton::Org::Unit::StatusAssignment.new(status: "disbanded"),
@@ -408,6 +538,7 @@ describe Relaton::Org::Unit do
     it "reports a parentage that states neither a unit nor an organization" do
       unit = described_class.new(
         id: id,
+        generated_by: generated_by,
         parents: [Relaton::Org::Unit::Parentage.new(valid: validity("2020"))],
       )
       expect(unit.diagnostics.map(&:to_s))
@@ -417,6 +548,7 @@ describe Relaton::Org::Unit do
     it "reports a parentage that states both a unit and an organization" do
       unit = described_class.new(
         id: id,
+        generated_by: generated_by,
         parents: [
           Relaton::Org::Unit::Parentage.new(
             unit: unit_ref(ref: "https://relaton.org/units/iso/45020"),
@@ -433,6 +565,7 @@ describe Relaton::Org::Unit do
     it "reports a role, an event type and a liaison type no scheme holds" do
       unit = described_class.new(
         id: id,
+        generated_by: generated_by,
         members: [Relaton::Org::Unit::Membership.new(role: "co-ordinator")],
         posts: [Relaton::Org::Unit::Post.new(role: "Project Leader")],
         events: [Relaton::Org::Unit::Event.new(type: "milestone")],
@@ -459,6 +592,7 @@ describe Relaton::Org::Unit do
     it "reports the one post of two that states a body word for its role" do
       unit = described_class.new(
         id: id,
+        generated_by: generated_by,
         posts: [
           Relaton::Org::Unit::Post.new(role: "manager"),
           Relaton::Org::Unit::Post.new(role: "Project Leader"),
@@ -474,6 +608,7 @@ describe Relaton::Org::Unit do
     it "raises every finding of a record together" do
       unit = described_class.new(
         id: id,
+        generated_by: generated_by,
         status: [Relaton::Org::Unit::StatusAssignment.new(status: "disbanded")],
       )
       expect { unit.validate! }
@@ -481,7 +616,7 @@ describe Relaton::Org::Unit do
     end
 
     it "returns the record from validate when it reports nothing" do
-      expect(cie.validate!).to equal(cie)
+      expect(itu.validate!).to equal(itu)
     end
   end
 end

@@ -161,20 +161,30 @@ describe Relaton::Org::Parsers::Iso do
     expect(units.map do |unit|
       event = unit.events.first
       [unit.identifiers.first.notation, event.type, event.date,
-       event.certainty]
+       event.certainty, event.date_certainty]
     end).to eq(
       [
-        ["IEC/ISO JSyC BDC", "formation", "2024-04-16", "stated"],
-        ["IEC/ISO JTC 3", "formation", "2024-01-10", "stated"],
-        ["IEC/ISO JTC 3/JSC 3A", "formation", "2026-07-29", "stated"],
-        ["ISO/IEC JTC 1", "formation", "1987-01-01", "stated"],
-        ["ISO/IEC JTC 1/SC 6", "formation", "1988-01-12", "stated"],
-        ["ISO/PC 245", "formation", "2008-05-27", "stated"],
-        ["ISO/TC 18", "formation", "1947-01-01", "stated"],
-        ["ISO/TC 202", "formation", "1991-01-01", "stated"],
-        ["ISO/TC 202/SC 2", "formation", "1993-03-17", "stated"],
+        ["IEC/ISO JSyC BDC", "formation", "2024-04-16", "stated", "stated"],
+        ["IEC/ISO JTC 3", "formation", "2024-01-10", "stated", "stated"],
+        ["IEC/ISO JTC 3/JSC 3A", "formation", "2026-07-29", "stated", "stated"],
+        ["ISO/IEC JTC 1", "formation", "1987-01-01", "stated", "stated"],
+        ["ISO/IEC JTC 1/SC 6", "formation", "1988-01-12", "stated", "stated"],
+        ["ISO/PC 245", "formation", "2008-05-27", "stated", "stated"],
+        ["ISO/TC 18", "formation", "1947-01-01", "stated", "stated"],
+        ["ISO/TC 202", "formation", "1991-01-01", "stated", "stated"],
+        ["ISO/TC 202/SC 2", "formation", "1993-03-17", "stated", "stated"],
       ],
     )
+  end
+
+  it "stamps every record with the model version and the provenance of the " \
+     "run" do
+    expect(units.map(&:schema_version)).to all(eq("1.0.0"))
+    generated = units.map(&:generated_by)
+    expect(generated.map(&:relaton)).to all(eq(Relaton::VERSION))
+    expect(generated.map(&:parser))
+      .to all(eq("Relaton::Org::Parsers::Iso"))
+    expect(generated.map(&:at)).to all(eq(AT))
   end
 
   it "reads the facts of every record from the feed, named with its digest" do
@@ -231,6 +241,34 @@ describe Relaton::Org::Parsers::Iso do
       expect(concluded.status.first.source.at).to eq(EARLIER)
       expect(concluded.status.last.certainty).to eq("inferred")
       expect(concluded.status.last.valid.from).to eq(AT)
+    end
+
+    it "closes the assignment in force at the snapshot date, so no two " \
+       "assignments overlap and the date query answers the conclusion" do
+      concluded = unit_of(snapshot, "ISO/TC 11")
+      expect(concluded.status.map do |assignment|
+        [assignment.status, assignment.valid&.from, assignment.valid&.to]
+      end).to eq([["active", nil, AT], ["concluded", AT, nil]])
+
+      in_register_dir("iso-tc-11" => concluded.to_yaml) do |dir|
+        query = Relaton::Org::Query.new(Relaton::Org::Index.load(dir))
+        expect(query.at("ISO/TC 11", "2026-12-06").status.status)
+          .to eq("concluded")
+        expect(query.at("ISO/TC 11", "2026-12-06").status.certainty)
+          .to eq("inferred")
+        expect(query.at("ISO/TC 11", "2026-12-04").status.status)
+          .to eq("active")
+      end
+    end
+
+    it "dates the events a snapshot states by the snapshot, and says their " \
+       "date is inferred" do
+      concluded = unit_of(snapshot, "ISO/TC 11")
+      expect([concluded.events.last.date_certainty,
+              concluded.events.last.certainty]).to eq(%w[inferred inferred])
+      suspended = unit_of(snapshot, "ISO/TC 18")
+      expect([suspended.events.last.date_certainty,
+              suspended.events.last.certainty]).to eq(%w[inferred stated])
     end
 
     it "keeps what the previous record held of a concluded unit" do
