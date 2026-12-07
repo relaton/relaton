@@ -901,16 +901,25 @@ module Relaton
             event(row, { type: STATE_CHANGE, certainty: STATED }, page)
           end
 
-          # The parents of a disbanded group, by its kind and its notation
+          # The parents of a disbanded group, by its kind and its notation: a
+          # study group's, and of a group its module's heading names no study
+          # group for, is the sector
           def parents_of(row, kind, acronym, heading, page)
             numbers = acronym.to_s.scan(/\d+/)
             if kind == JOINT_TASK_GROUP && numbers.length > 1
               numbers.each { |number| parent_of_number(row, number, page) }
-            elsif kind == STUDY_GROUP_KIND
-              parent(row, SECTOR, page)
             else
-              parent(row, study_group_of(heading), page)
+              parent(row, parent_heading_of(kind, heading), page)
             end
+          end
+
+          # The parent a disbanded group's kind and its module's heading
+          # state: the sector for a study group and for a group its heading
+          # names no study group for, and the study group the heading names
+          # for every other group
+          def parent_heading_of(kind, heading)
+            group = study_group_of(heading)
+            kind == STUDY_GROUP_KIND || group.nil? ? SECTOR : group
           end
 
           # A study group a joint notation names, by the number it states
