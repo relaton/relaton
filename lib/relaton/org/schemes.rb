@@ -18,6 +18,10 @@ module Relaton
     #   # => "abandoned"
     #   Relaton::Org::Schemes.resolve(:kinds, "iso", "Working Party")
     #   # => #<Relaton::Org::Schemes::Diagnostic ...>
+    #   Relaton::Org::Schemes.broader("technical-committee")
+    #   # => "committee"
+    #   Relaton::Org::Schemes.kind_closure("committee")
+    #   # => ["committee", "technical-committee", ...]
     module Schemes
       DIR = File.expand_path("schemes", __dir__)
 
@@ -183,6 +187,38 @@ module Relaton
         end
 
         #
+        # The concept a concept is a kind of, where the scheme states one: the
+        # catch-all a specific committee or board concept is narrower than
+        #
+        # @param concept [String]
+        # @return [String, nil]
+        def broader(concept)
+          concepts_data.dig(concept.to_s, "broader")
+        end
+
+        #
+        # The concepts that state a concept as their broader
+        #
+        # @param concept [String]
+        # @return [Array<String>]
+        def narrower(concept)
+          concepts.select { |candidate| broader(candidate) == concept.to_s }
+        end
+
+        #
+        # The concepts a query for a concept matches: a family answers every
+        # concept of the family, as the family relation always has, and a
+        # concept answers itself and every concept narrower than it through the
+        # broader relation. A value the scheme does not hold answers nothing.
+        #
+        # @param concept [String]
+        # @return [Array<String>]
+        def kind_closure(concept)
+          key = concept.to_s
+          (@kind_closure ||= {})[key] ||= kind_closure_of(key)
+        end
+
+        #
         # The identifier schemes a body's units are named by, each with its
         # notations and the forms of its positional notations
         #
@@ -242,6 +278,26 @@ module Relaton
 
         def concepts_data
           data.fetch(:kinds).fetch("concepts")
+        end
+
+        # The closure of a value the kinds scheme holds: a family answers its
+        # concepts, and a concept answers itself and the concepts narrower than
+        # it. A value the scheme does not hold answers nothing.
+        def kind_closure_of(concept)
+          return descendants(concept) if families.key?(concept)
+          return [] unless concepts.include?(concept)
+
+          closure = []
+          add_with_narrower(concept, closure)
+          closure
+        end
+
+        # The concept and, below it, every concept narrower than it, each once
+        def add_with_narrower(concept, closure)
+          return if closure.include?(concept)
+
+          closure << concept
+          narrower(concept).each { |child| add_with_narrower(child, closure) }
         end
 
         def source(scheme)

@@ -88,6 +88,69 @@ describe Relaton::Org::Schemes do
       expect(schemes.concepts).to all(satisfy { |c| schemes.family_of(c) })
     end
 
+    it "states the catch-all a specific committee or board concept is " \
+       "narrower than" do
+      expect(schemes.broader("technical-committee")).to eq("committee")
+      expect(schemes.broader("governing-board")).to eq("board")
+      expect(schemes.broader("committee")).to be_nil
+      expect(schemes.broader("board")).to be_nil
+      expect(schemes.narrower("committee")).to match_array(
+        %w[technical-committee joint-technical-committee subcommittee
+           joint-subcommittee project-committee joint-project-committee
+           systems-committee standards-committee coordination-committee
+           joint-committee standards-coordinating-committee
+           standing-committee steering-committee policy-level-committee
+           oversight-committee],
+      )
+      expect(schemes.narrower("board")).to match_array(
+        %w[governing-board technical-management-board standards-board
+           architecture-board advisory-board],
+      )
+    end
+
+    it "keeps every broader value a concept of the kinds scheme" do
+      data = scheme_file(:kinds)
+      broadened = data["concepts"].filter_map do |concept, entry|
+        [concept, entry["broader"]] if entry["broader"]
+      end
+      expect(broadened.size).to eq(20)
+      broadened.each do |concept, broader|
+        expect(data["concepts"]).to have_key(broader), "#{concept}: #{broader}"
+        expect(schemes.broader(concept)).to eq(broader)
+      end
+    end
+
+    it "closes a concept over the concepts narrower than it" do
+      expect(schemes.kind_closure("committee")).to match_array(
+        ["committee", *schemes.narrower("committee")],
+      )
+      expect(schemes.kind_closure("board")).to match_array(
+        ["board", *schemes.narrower("board")],
+      )
+      expect(schemes.kind_closure("technical-committee"))
+        .to eq(["technical-committee"])
+    end
+
+    it "finds a term's concept by a query for the concept broader than it" do
+      committee = schemes.resolve(:kinds, "iso", "Technical committee")
+      expect(committee).to eq("technical-committee")
+      expect(schemes.kind_closure("committee")).to include(committee)
+
+      board = schemes.resolve(:kinds, "wmo", "Research Board")
+      expect(board).to eq("advisory-board")
+      expect(schemes.kind_closure("board")).to include(board)
+    end
+
+    it "answers a family with the concepts of the family, as before" do
+      expect(schemes.kind_closure("coordination"))
+        .to match_array(schemes.descendants("coordination"))
+      expect(schemes.kind_closure("governance"))
+        .to match_array(schemes.descendants("governance"))
+      expect(schemes.kind_closure("governance"))
+        .not_to include("technical-committee")
+      expect(schemes.kind_closure("colour")).to eq([])
+    end
+
     it "gives the thirteen concepts of the ruling their family and duration" do
       %w[board standing-committee steering-committee management-group committee
          society].each do |concept|
