@@ -603,6 +603,20 @@ task "org:manifest", %i[dir] do |_t, args|
        "records"
 end
 
+# The snapshot of a directory of Common Profile documents (the data of
+# relaton/data-sdo-metadata): one MANIFEST.jsonld at its root
+desc "Write the MANIFEST.jsonld of a directory of profile documents: " \
+     "cp:manifest[dir] takes the root of the directory"
+task "cp:manifest", %i[dir] do |_t, args|
+  require "relaton/common_profile"
+  unless args[:dir]
+    abort "cp:manifest needs the root directory of the documents"
+  end
+
+  manifest = Relaton::CommonProfile::Manifest.write(args[:dir])
+  puts "Wrote #{manifest}"
+end
+
 # One convention for the validity of an inferred status: an inferred
 # assignment holds from the date of the snapshot that states it. The records
 # of a register directory gain that date from the fetch time of the source
