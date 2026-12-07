@@ -73,6 +73,7 @@ module Relaton
                 scheme: scheme_of(designation[:key]),
                 notation: designation[:notation],
                 canonical: identifier_scheme(designation[:key])["canonical"],
+                source: designation[:source],
               )
             end
           end
@@ -81,7 +82,8 @@ module Relaton
           def names
             by_period(row.names).map do |entry|
               Unit::Name.new(language: ENGLISH, text: entry[:text],
-                             valid: validity_of_period(entry[:period]))
+                             valid: validity_of_period(entry[:period]),
+                             source: entry[:source])
             end
           end
 
@@ -111,8 +113,9 @@ module Relaton
           # sector
           # of the register where the unit is a study group
           def parents
-            row.parents.map do |slug|
-              Unit::Parentage.new(**parentage_of(slug))
+            row.parents.map do |entry|
+              Unit::Parentage.new(**parentage_of(entry[:slug]),
+                                  source: entry[:source])
             end
           end
 
@@ -139,7 +142,8 @@ module Relaton
               Unit::Post.new(
                 role: shared_of(:member_roles, entry[:title]),
                 holder: entry[:holder], period: entry[:period],
-                term: validity_of_period(entry[:period])
+                term: validity_of_period(entry[:period]),
+                source: entry[:source]
               )
             end
           end
@@ -148,7 +152,8 @@ module Relaton
             row.scopes.map do |entry|
               Unit::Scope.new(
                 language: ENGLISH, text: entry[:text], period: entry[:period],
-                valid: validity_of_period(entry[:period])
+                valid: validity_of_period(entry[:period]),
+                source: entry[:source]
               )
             end
           end
@@ -168,7 +173,8 @@ module Relaton
                 predecessors: references_of(entry[:predecessors]),
                 successors: references_of(entry[:successors]),
                 certainty: entry[:certainty],
-                date_certainty: entry[:date] ? STATED : nil
+                date_certainty: entry[:date] ? STATED : nil,
+                source: entry[:source]
               )
             end
           end
@@ -224,8 +230,8 @@ module Relaton
           # equal keys is not stable and Ruby leaves its order open
           def by_period(facts)
             facts.each_with_index
-                 .sort_by { |entry, index| [position_of(entry), index] }
-                 .map(&:first)
+              .sort_by { |entry, index| [position_of(entry), index] }
+              .map(&:first)
           end
 
           # The position of a fact in the life of a unit, from the date a page
