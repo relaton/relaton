@@ -683,6 +683,36 @@ task "cp:from-vcf", %i[input out] do |_t, args|
     .convert(args[:input], args[:out])
   puts report
 end
+# The register of organizational units of relaton (relaton/org-units-data) holds
+# one YAML record per unit. One record is one organization document, written at
+# <out>/<body>/<key>.jsonld from the last two segments of the unit's uid
+# (https://relaton.org/units/itu-t/tsag -> itu-t/tsag.jsonld); the identifier is
+# the unit's own uid, which the register declares stable.
+#
+# Every register unit is a part of its body, so its type in the profile is
+# `group`, and it is `division` where its kind is one of the governing organs
+# the kinds scheme groups in its governance family -- the assemblies, councils,
+# boards, committees, bureaux and secretariats that administer a body rather
+# than do its work. The family is read from the scheme (lib/relaton/org/
+# schemes/kinds.yaml), so a concept the scheme adds to the family needs no
+# change here.
+#
+# The members, posts, secretariats, liaisons, relations, charters and contacts
+# of a record are not carried: the persons wave carries them. The task reports
+# their counts as deferred, and reports what it set aside.
+desc "Write one Common Profile organization document per unit of a register: " \
+     "cp:from-register[dir,out] takes the directory of unit records and the " \
+     "directory to write one JSON-LD document per unit into"
+task "cp:from-register", %i[dir out] do |_t, args|
+  require "relaton/org"
+  require "relaton/common_profile"
+  abort "cp:from-register needs a directory of unit records" unless args[:dir]
+  abort "cp:from-register needs a directory to write into" unless args[:out]
+
+  converter = Relaton::CommonProfile::Converters::FromRegister
+  report = converter.convert(args[:dir], args[:out])
+  puts report
+end
 
 desc "Run every flavor's spec suite in parallel " \
      "(JOBS=N sets workers, JOBS=1 = sequential; VERBOSE=1 dumps each suite)"
