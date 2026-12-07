@@ -2,8 +2,8 @@ require "digest"
 require "json"
 require "tmpdir"
 
-# The 3GPP site on 2026-12-06 (relaton/org-units-research 3gpp.md sections 3
-# to 6), each page as the rows it states: the groups page with the three TSGs
+# The 3GPP site on 2026-12-06, each page as the rows it states: the groups
+# page with the three TSGs
 # and the sixteen working groups and ad hoc groups under them, the page of the
 # Project Coordination Group, the page of the Mobile Competence Centre, and the
 # page of the closed groups with the thirteen groups it lists and the closure

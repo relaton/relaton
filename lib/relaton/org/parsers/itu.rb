@@ -6,7 +6,7 @@ module Relaton
   module Org
     module Parsers
       # Reads the structure ITU publishes per study period
-      # (relaton/org-units-research itu.md, relaton/relaton#676) into unit
+      # (relaton/relaton#676) into unit
       # records. ITU states the structure of a study period on its own pages
       # and
       # in its lists application, keyed by the study group and the period, so a

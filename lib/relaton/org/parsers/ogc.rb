@@ -6,7 +6,7 @@ module Relaton
   module Org
     module Parsers
       # Reads the working groups the OGC site publishes
-      # (relaton/org-units-research ogc.md, relaton/relaton#677) into unit
+      # (relaton/relaton#677) into unit
       # records: the Standards Working Groups and the Domain Working Groups,
       # each a page of the site's own, read through its WordPress REST API. A
       # record states a group's title, its slug, the number the site gives the

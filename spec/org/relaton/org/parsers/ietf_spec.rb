@@ -2,8 +2,8 @@ require "digest"
 require "json"
 require "tmpdir"
 
-# The register of groups on 2026-12-05 (relaton/org-units-research ietf.md
-# section 1), cut to whole records that cover every shape it holds: the body
+# The register of groups on 2026-12-05, cut to whole records that cover
+# every shape it holds: the body
 # itself with the IESG and the IAB under it, the IRTF with two research groups
 # under it, an area with a working group, a review team and a BOF concluded
 # group under it, a directorate, a program under the IAB, a team, and a

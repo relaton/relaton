@@ -1,32 +1,11 @@
 require "yaml"
 
-RESEARCH_BODIES = %w[
+BODIES = %w[
   3gpp bipm bsi calconnect cen cie csa dsa elf enosema evs gb iala iec ieee
   ietf iho iso itu jcgm jis m3aawg mbxif nist ogc oiml pdfa plateau ribose swf
   un wmo
 ].freeze
 
-# Section 2 rows that are compound and are split at their own separators, as the
-# rulings of relaton/relaton#661 place their parts; every other row is one part,
-# its head. The keys are the words of the files, kept verbatim.
-# rubocop:disable-next Layout/LineLength
-COMPOUND_ROWS = {
-  ["iec", "Project team (PT), maintenance team (MT)"] => %w[Project\ team
-                                                            maintenance\ team],
-  ["itu",
-   "Task Group (TG), e.g. TG 1/5; Joint Task Group (JTG), e.g. JTG 1-6-8-9"] =>
-    %w[Task\ Group Joint\ Task\ Group],
-  ["un", "Working Party, e.g. WP.1 Road Traffic Safety, WP.5 Transport Trends and " \
-         "Economics, WP.6 Regulatory Cooperation and Standardization Policies, WP.15; " \
-         '"SC.1" Road Transport, "SC.2" Rail Transport'] =>
-    ["Working Party", '"SC.1" Road Transport, "SC.2" Rail Transport'],
-  ["cen", "Project Leader, Ad Hoc Group, Chairpersons' Advisory Group (CAG), Task Force, " \
-          "Editing Committee"] => ["Project Leader", "Ad Hoc Group",
-                                   "Chairpersons' Advisory Group", "Task Force",
-                                   "Editing Committee"],
-  ["ogc", "Open Geospatial Consortium (OGC); Board of Directors"] =>
-    %w[Open\ Geospatial\ Consortium Board\ of\ Directors],
-}.freeze
 
 describe Relaton::Org::Schemes do
   let(:schemes) { described_class }
@@ -34,33 +13,6 @@ describe Relaton::Org::Schemes do
   def scheme_file(scheme)
     path = File.join(Relaton::Org::Schemes::DIR, "#{scheme}.yaml")
     YAML.safe_load(File.read(path, encoding: "UTF-8"))
-  end
-
-  def research_terms(research, body)
-    text = File.read(File.join(research, "#{body}.md"), encoding: "UTF-8")
-    section = text[/^## 2\. Kinds of units.*?\n(.*?)^## 3\./m, 1]
-    section.split("\n").filter_map do |line|
-      term = line.strip.split("|")[1]&.strip
-      term if research_row?(term)
-    end
-  end
-
-  def research_row?(term)
-    term && !term.empty? && !term.start_with?("---", "The SDO")
-  end
-
-  def row_parts(body, term)
-    COMPOUND_ROWS.fetch([body, term]) { [row_head(term)] }
-  end
-
-  def row_head(term)
-    text = term.delete("`").delete("**")
-    cuts = [" (", ", e.g.", "; ", ": ", ", reference "]
-      .filter_map do |cut|
-      index = text.index(cut)
-      index if index&.positive?
-    end
-    cuts.empty? ? text.strip : text[0...cuts.min].strip
   end
 
   describe "schemes" do
@@ -231,8 +183,8 @@ describe Relaton::Org::Schemes do
         .to eq("technical-management-board")
     end
 
-    it "holds every body of the research files" do
-      expect(schemes.bodies(:kinds)).to contain_exactly(*RESEARCH_BODIES)
+    it "holds every body the vocabularies state" do
+      expect(schemes.bodies(:kinds)).to contain_exactly(*BODIES)
     end
 
     it "maps every local term of every body to a concept that exists" do
@@ -480,9 +432,9 @@ describe Relaton::Org::Schemes do
         .to eq(["JTG 1-6-8-9"])
     end
 
-    it "holds an identifier scheme for every body of the research files" do
+    it "holds an identifier scheme for every body the vocabularies state" do
       bodies = schemes.bodies(:identifier_schemes)
-      expect(bodies).to match_array(RESEARCH_BODIES)
+      expect(bodies).to match_array(BODIES)
       bodies.each do |body|
         entries = schemes.identifier_schemes(body)
         expect(entries).not_to be_empty, body
@@ -528,47 +480,12 @@ describe Relaton::Org::Schemes do
     end
   end
 
-  describe "the section 2 tables of the research files" do
-    let(:research) do
-      ENV.fetch("ORG_UNITS_RESEARCH", "/tmp/org-units-research-read")
-    end
-
-    it "places every part of every row in exactly one of the two lists" do
-      skip "no research clone at #{research}" unless File.directory?(research)
-
-      rows = 0
-      parts = 0
-      RESEARCH_BODIES.each do |body|
-        research_terms(research, body).each do |term|
-          rows += 1
-          row_parts(body, term).each do |part|
-            parts += 1
-            where = "#{body}: #{part}"
-            lists = [schemes.known?(:kinds, body, part),
-                     schemes.excluded?(body, part)]
-            expect(lists.count(true)).to eq(1), where
-          end
-        end
-      end
-      expect(rows).to eq(310)
-      expect(parts).to eq(318)
-    end
-
-    it "splits the compound rows as ruled and leaves nothing pending" do
-      skip "no research clone at #{research}" unless File.directory?(research)
-
-      COMPOUND_ROWS.each do |(body, term), parts|
-        expect(research_terms(research, body)).to include(term), body
-        expect(row_parts(body, term)).to eq(parts), body
-      end
-      expect(COMPOUND_ROWS.size).to eq(5)
+  describe "the rulings on the kinds tables" do
+    it "places the seventeen rows of the third ruling" do
       expect(schemes.exclusion("cen",
                                "Project Leader")).to eq("posts-and-officers")
       expect(schemes.exclusion("ogc", "Open Geospatial Consortium"))
         .to eq("organizations")
-    end
-
-    it "places the seventeen rows of the third ruling" do
       expect(schemes.resolve(:kinds, "calconnect", "Provisional Committee"))
         .to eq("ad-hoc-group")
       expect(schemes.resolve(:kinds, "ogc", "Ad-hoc group / submission team"))

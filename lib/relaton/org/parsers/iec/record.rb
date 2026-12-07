@@ -53,11 +53,10 @@ module Relaton
           # The status a word of the disbanded table holds where the remark
           # names no successor: the status scheme maps Obsolete to replaced, and
           # an obsolete unit nothing stands in the place of is concluded
-          # (iec.md section 4)
           ENDED = { "Obsolete" => CONCLUDED }.freeze
 
           # The bodies a remark states decided an event, by the token the list
-          # writes them by (iec.md section 4)
+          # writes them by
           DECIDED_BY = {
             "SMB" => { name: "Standardization Management Board",
                        abbreviation: "SMB" },

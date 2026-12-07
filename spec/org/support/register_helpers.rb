@@ -18,8 +18,7 @@ module Relaton
       JTC8_NOTATION = "JTC 08 (D1/D2/D3/D4/D6/D8)"
 
       # The units the built set holds, keyed by the file each is written to.
-      # Every fact in them is read from the reference instances and the
-      # research the register was generated from; the identifiers are the
+      # Every fact in them is what the bodies state; the identifiers are the
       # bodies' own.
       BUILT_RECORDS = {
         "iso-tc-1" => <<~YAML,

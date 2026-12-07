@@ -14,8 +14,8 @@ module Relaton
         # active view lists the bodies that stand, the disbanded view the
         # bodies that do not, each with the status Disbanded and, where the
         # register holds one, the note the decision was recorded in. The note
-        # is free text, so the record reads from it what the research file
-        # documents and holds the rest as the note writes it: the date is the
+        # is free text, so the record reads from it what it states and holds
+        # the rest as the note writes it: the date is the
         # first date of the note's first statement, the decision the first
         # Technical Board decision the note cites, and the successor the body a
         # transfer, a conversion or a replacement names. A note that cites no
@@ -28,8 +28,8 @@ module Relaton
           # The register's word for the kind of a body, read from the last part
           # of the reference, as the kinds scheme holds the CEN term for it:
           # CEN/TC n, CEN/TC n/SC m, CEN/TC n/WG p, CEN/CLC/JTC n,
-          # CEN/CLC/JWG n and CEN/WS NAME. CEN/SS nnn is the kind the research
-          # leaves not established, so the word is carried, no shared kind is
+          # CEN/CLC/JWG n and CEN/WS NAME. The expansion of the SS of CEN/SS nnn
+          # is not established, so the word is carried, no shared kind is
           # set for it, and #diagnostics reports it
           TERMS = {
             "TC" => "Technical Committee",
@@ -41,8 +41,8 @@ module Relaton
             "TF" => "Task Force",
           }.freeze
 
-          # The body that decides the disbandment of a technical committee
-          # (cen.md section 4), as its decision reference names it
+          # The body that decides the disbandment of a technical committee,
+          # as its decision reference names it
           TECHNICAL_BOARD = { name: "CEN Technical Board",
                               abbreviation: "BT" }.freeze
 
@@ -64,9 +64,8 @@ module Relaton
             (?![a-z])
           }x
 
-          # The words a note names the body that succeeded one by, as the
-          # research file documents them (cen.md section 4), whatever case the
-          # note writes them in
+          # The words a note names the body that succeeded one by, whatever
+          # case the note writes them in
           SUCCESSOR = %r{
             (?i:(?:became|
                    converted\ into|

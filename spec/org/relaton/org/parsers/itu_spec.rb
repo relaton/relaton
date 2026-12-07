@@ -1,8 +1,8 @@
 require "digest"
 require "tmpdir"
 
-# The pages ITU published on 2026-12-05 (relaton/org-units-research itu.md
-# section 1), cut to what the parser reads: the study groups page of the two
+# The pages ITU published on 2026-12-05, cut to what the parser reads: the
+# study groups page of the two
 # study periods the lists application still serves, the structure and the
 # management list of study group 15 for each of them, the mandate page of that
 # study group, the two pages that state a merger, the focus groups in operation

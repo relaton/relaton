@@ -82,7 +82,7 @@ module Relaton
 
           # The two mergers ITU states, in the words of the two pages that
           # state
-          # them (itu.md section 4): the SG 9 page names the assembly that
+          # them: the SG 9 page names the assembly that
           # consolidated two study groups and the period it consolidated them
           # for,
           # and dates nothing; the SG 17 history page dates the merger TSAG

@@ -6,7 +6,7 @@ module Relaton
   module Org
     module Parsers
       # Reads the IEC list of committees
-      # (relaton/org-units-research iec.md, relaton/relaton#674) into unit
+      # (relaton/relaton#674) into unit
       # records: the technical committees with the subcommittees and the
       # technical areas under them, the project committees, the systems
       # committees, the CISPR subcommittees and the joint technical committees
