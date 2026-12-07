@@ -26,10 +26,46 @@ RSpec.describe Relaton::CommonProfile::Converters::FromRegister do
     JSON.parse(File.read(File.join(out, body, "#{key}.jsonld")))
   end
 
-  it "writes one document per record, at the path its uid states" do
+  it "writes one document per record, at the path its uid states, and the " \
+     "document of each body of the records from the agent they state" do
     expect(report.written.map { |path| path.delete_prefix("#{out}/") }.sort)
-      .to eq(["bipm/ccl-cctf-wgfs.jsonld", "cen/1001498.jsonld",
-              "itu-t/sg9.jsonld", "itu-t/tsag.jsonld"])
+      .to eq(["bipm/ccl-cctf-wgfs.jsonld", "bipm/main.jsonld",
+              "cen/1001498.jsonld", "cen/main.jsonld", "clc/main.jsonld",
+              "itu-t/main.jsonld", "itu-t/sg9.jsonld", "itu-t/tsag.jsonld"])
+  end
+
+  it "states a body from the agent its records name it by, as a standards " \
+     "body reached at the address the agent states" do
+    body = document_of("itu-t", "main")
+    expect(body["@id"]).to eq("https://relaton.org/orgs/itu-t")
+    expect(body["information"].length).to eq(1)
+    information = body["information"].first
+    expect(information["name"]).to eq("ITU")
+    expect(information).not_to have_key("abbrevName")
+    expect(information["type"]).to eq("standards-body")
+    expect(information["contacts"]).to eq(
+      [{ "@type" => "Website", "uri" => "https://www.itu.int" }],
+    )
+  end
+
+  it "names an organization a record names by its abbreviation alone by " \
+     "that abbreviation" do
+    clc = document_of("clc", "main")
+    expect(clc["@id"]).to eq("https://relaton.org/orgs/clc")
+    expect(clc["information"].first.slice("name", "abbrevName")).to eq(
+      "name" => "CLC", "abbrevName" => "CLC",
+    )
+  end
+
+  it "leaves the document of a body that is on disk, written from what the " \
+     "body publishes of itself" do
+    report
+    rich = File.join(out, "itu-t", "main.jsonld")
+    File.write(rich, "{\"@id\": \"https://relaton.org/orgs/itu-t\"}\n")
+    second = described_class.convert(REGISTER, out)
+    written = second.written.map { |path| path.delete_prefix("#{out}/") }
+    expect(written).not_to include("itu-t/main.jsonld")
+    expect(File.read(rich)).to eq("{\"@id\": \"https://relaton.org/orgs/itu-t\"}\n")
   end
 
   it "states the uid of the unit as the identifier of the document" do
@@ -123,6 +159,21 @@ RSpec.describe Relaton::CommonProfile::Converters::FromRegister do
     expect(document["relaton:dissolvedOn"]).to eq("2024-10-31")
   end
 
+  it "states the body of the register as the parent of a unit whose record " \
+     "states no parent, for the unit is a unit of that body" do
+    source = File.join(REGISTER, "itu-t", "tsag.yaml")
+    record = Relaton::Org::Unit.from_yaml(File.read(source, encoding: "UTF-8"))
+    record.parents.clear
+    dir = File.join(out, "no-parent")
+    FileUtils.mkdir_p(dir)
+    File.write(File.join(dir, "no-parent.yaml"), record.to_yaml)
+    described_class.convert(dir, File.join(out, "documents"))
+    document = JSON.parse(File.read(File.join(out, "documents", "itu-t",
+                                              "tsag.jsonld")))
+    expect(document["parentOrganization"])
+      .to eq(["https://relaton.org/orgs/itu-t"])
+  end
+
   it "leaves a record whose uid is not a unit's out, and reports it" do
     dir = File.join(out, "no-uid")
     FileUtils.mkdir_p(dir)
@@ -140,35 +191,37 @@ RSpec.describe Relaton::CommonProfile::Converters::FromRegister do
   end
 
   it "counts what it set aside and what it deferred" do
-    # The four status assignments that state a period, and the seven facts
-    # that state a source of their own.
+    # The four status assignments that state a period.
     expect(report.set_aside).to eq(
       "sdo agents" => 4, "record bookkeeping" => 4,
-      "sources stated per fact" => 7,
       "status periods" => 4,
       "replacement events" => 1
     )
     expect(report.deferred).to eq("posts" => 12, "charters" => 1)
     expect(report.to_s).to eq(
-      "Wrote 4 organization documents\n" \
-      "Set aside: sdo agents 4, record bookkeeping 4, sources stated per " \
-      "fact 7, replacement events 1, status periods 4\n" \
+      "Wrote 8 organization documents\n" \
+      "Set aside: sdo agents 4, record bookkeeping 4, replacement events 1, " \
+      "status periods 4\n" \
       "Deferred: charters 1, posts 12",
     )
   end
 
-  it "counts a unit whose record states no name, and writes no entry for it" do
+  it "names a unit the body names by its reference alone by that " \
+     "reference, and sets nothing aside for it" do
     source = File.join(REGISTER, "itu-t", "tsag.yaml")
     record = Relaton::Org::Unit.from_yaml(File.read(source, encoding: "UTF-8"))
     record.names.clear
+    record.abbreviations.clear
     dir = File.join(out, "nameless")
     FileUtils.mkdir_p(dir)
     File.write(File.join(dir, "nameless.yaml"), record.to_yaml)
     report = described_class.convert(dir, File.join(out, "documents"))
-    expect(report.set_aside).to include("records stating no name" => 1)
+    expect(report.set_aside).not_to include("records stating no name")
     document = JSON.parse(File.read(File.join(out, "documents", "itu-t",
                                               "tsag.jsonld")))
-    expect(document).not_to have_key("information")
+    expect(document["information"].map do |entry|
+      [entry["name"], entry["validity"]]
+    end).to eq([["TSAG", nil]])
   end
 
   it "writes documents the profile reads back without loss" do

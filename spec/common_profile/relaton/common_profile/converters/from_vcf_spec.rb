@@ -76,10 +76,10 @@ RSpec.describe Relaton::CommonProfile::Converters::FromVcf do
     expect(contacts[3]["uri"]).to eq("https://www.iso.org")
   end
 
-  it "dates the information entry from DTSTART to DTEND" do
+  it "dates the information entry from DTSTART, and states no end for the " \
+     "latest card of the organization, whose DTEND dates the snapshot" do
     expect(document["information"].first["validity"])
-      .to eq("@type" => "Validity", "validFrom" => "2000-01-01",
-             "validTo" => "2023-05-15")
+      .to eq("@type" => "Validity", "validFrom" => "2000-01-01")
   end
 
   it "states the provenance of the document from SOURCE and URL" do
@@ -89,12 +89,17 @@ RSpec.describe Relaton::CommonProfile::Converters::FromVcf do
     )
   end
 
-  it "sets the fax numbers and the categories aside, and defers nothing" do
-    expect(report.set_aside).to eq("fax numbers" => 3, "category lists" => 11)
+  it "sets the fax numbers, the categories and the snapshot ends of the " \
+     "latest cards aside, and defers nothing" do
+    expect(report.set_aside).to eq(
+      "fax numbers" => 3, "category lists" => 11,
+      "snapshot ends of the latest cards" => 11
+    )
     expect(report.deferred).to be_empty
     expect(report.to_s).to eq(
       "Wrote 11 organization documents\n" \
-      "Set aside: fax numbers 3, category lists 11\n" \
+      "Set aside: fax numbers 3, category lists 11, " \
+      "snapshot ends of the latest cards 11\n" \
       "Deferred nothing",
     )
   end
@@ -153,21 +158,33 @@ RSpec.describe Relaton::CommonProfile::Converters::FromVcf do
     expect(report.set_aside).to eq("cards stating no identifier" => 1)
   end
 
-  it "refuses two cards that state one organization" do
-    source = File.join(out, "twice.vcf")
+  it "writes one document with one information entry per card of an " \
+     "organization, the latest period first and open-ended" do
+    source = File.join(out, "eras.vcf")
     File.write(source, <<~VCARD)
       BEGIN:VCARD
       VERSION:4.0
       ORG:ACME;Acme
-      UID:acme-vcard-2000-2023
+      UID:acme-vcard-2000-2010
+      DTSTART:20000101T000000Z
+      DTEND:20100601T000000Z
       END:VCARD
       BEGIN:VCARD
       VERSION:4.0
       ORG:ACME;Acme again
       UID:acme-vcard-2010-2023
+      DTSTART:20100601T000000Z
+      DTEND:20230515T103000Z
       END:VCARD
     VCARD
-    expect { described_class.convert(source, File.join(out, "twice")) }
-      .to raise_error(Relaton::CommonProfile::Error, /acme/)
+    report = described_class.convert(source, File.join(out, "eras"))
+    expect(report.written.length).to eq(1)
+    document = JSON.parse(File.read(report.written.first))
+    expect(document["information"].map { |entry| entry["name"] })
+      .to eq(["Acme again", "Acme"])
+    expect(document["information"].map do |entry|
+      entry["validity"].slice("validFrom", "validTo")
+    end).to eq([{ "validFrom" => "2010-06-01" },
+                { "validFrom" => "2000-01-01", "validTo" => "2010-06-01" }])
   end
 end
