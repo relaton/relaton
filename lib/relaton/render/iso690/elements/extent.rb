@@ -43,7 +43,7 @@ module Relaton
               next if loc.nil? || loc.reference_from.to_s.empty?
 
               unit(type, loc.reference_from)
-            end.join(", ")
+            end.join(group_sep)
           end
 
           def page_range
