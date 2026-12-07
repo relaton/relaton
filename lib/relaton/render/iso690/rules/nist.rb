@@ -327,8 +327,14 @@ module Relaton
               t.empty? ? nil : t
             end
 
+            # The updated date in its labeled, nested form ("(updated
+            # November 2018)"), as the creator date group cites it: the
+            # element's own bracket form stands alone in the clause 8
+            # tables, and reads "[]" for a record with no update at all
             def updated_date
-              Elements::Updated.new(@model, style: @style, i18n: @i18n).render
+              updated = Elements::Updated.new(@model, style: @style,
+                                                 i18n: @i18n)
+              updated.present? ? updated.nested : ""
             end
           end
 
