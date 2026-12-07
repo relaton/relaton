@@ -215,13 +215,26 @@ May be either a person or an organization</a:documentation>
 Detailed in https://www.relaton.org/model/creator/</a:documentation>
         <choice>
           <value>author</value>
+          <value>responsible</value>
+          <value>other</value>
+          <value>former</value>
+          <value>drafter</value>
+          <value>approver</value>
+          <value>secretariat</value>
+          <value>proposer</value>
+          <value>authority</value>
+          <value>issuer</value>
+          <value>drafting-organization</value>
+          <value>mirror-of</value>
+          <value>rapporteur</value>
+          <value>editor</value>
+          <value>sponsor</value>
           <value>performer</value>
           <value>publisher</value>
-          <value>editor</value>
           <value>adapter</value>
           <value>translator</value>
           <value>distributor</value>
-          <value>realizer</value>
+          <value>reader</value>
           <value>owner</value>
           <value>authorizer</value>
           <value>enabler</value>
