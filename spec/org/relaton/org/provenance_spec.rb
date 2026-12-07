@@ -24,10 +24,10 @@ RSpec.describe Relaton::Org::Provenance do
       status:
       - status: active
         source:
-          feed: org-units-research bsi.md
+          feed: bsi committee pages
           at: '2026-12-05'
       sources:
-      - feed: org-units-research bsi.md
+      - feed: bsi committee pages
         at: '2026-12-05'
         sha256: 1111111111111111111111111111111111111111111111111111111111111111
     YAML
@@ -45,11 +45,11 @@ RSpec.describe Relaton::Org::Provenance do
       unit = Relaton::Org::Unit.from_yaml(
         File.read(File.join(dir, "nfe-8.yaml"), encoding: "UTF-8"),
       )
-      expect(unit.kind.source.feed).to eq("org-units-research bsi.md")
+      expect(unit.kind.source.feed).to eq("bsi committee pages")
       expect(unit.identifiers.first.source.at).to eq("2026-12-05")
       expect(unit.names.first.source.sha256)
         .to eq("1" * 64)
-      expect(unit.status.first.source.feed).to eq("org-units-research bsi.md")
+      expect(unit.status.first.source.feed).to eq("bsi committee pages")
     end
   end
 
@@ -145,10 +145,10 @@ RSpec.describe Relaton::Org::Provenance do
           concept: Committee
           shared: technical-committee
           source:
-            feed: org-units-research bsi.md
+            feed: bsi committee pages
             at: '2026-12-05'
         sources:
-        - feed: org-units-research bsi.md
+        - feed: bsi committee pages
           at: '2026-12-05'
           sha256: 1111111111111111111111111111111111111111111111111111111111111111
       YAML
