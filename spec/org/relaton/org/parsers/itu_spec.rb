@@ -364,6 +364,23 @@ describe Relaton::Org::Parsers::Itu do
     )
   end
 
+  it "carries on every fact the page it was read from, so a fact names its " \
+     "own reading where the record names several" do
+    party = unit_of(units, "WP1/15")
+    expect(party.identifiers.first.source.page)
+      .to start_with("#{ITU_LISTS}/sgstructure.aspx?Group=15")
+    expect(party.parents.first.source.page)
+      .to start_with("#{ITU_LISTS}/sgstructure.aspx?Group=15")
+    expect(party.names.first.source.page)
+      .to start_with("#{ITU_LISTS}/sgstructure.aspx?Group=15")
+
+    merger = units.find do |unit|
+      unit.events.any? { |event| event.type == "merger" }
+    end
+    expect(merger.events.map { |event| event.source.page }.uniq.length)
+      .to eq(1)
+  end
+
   it "reports nothing on any record of ITU-T, because the vocabularies hold " \
      "all it states" do
     expect(units.flat_map(&:diagnostics)).to be_empty

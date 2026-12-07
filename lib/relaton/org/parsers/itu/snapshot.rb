@@ -366,8 +366,8 @@ module Relaton
 
               row = row_of(slug, STUDY_GROUP_KIND, page)
               designate(row, designation[:acronym], page)
-              name(row, designation[:title], period)
-              parent(row, SECTOR)
+              name(row, designation[:title], period, page)
+              parent(row, SECTOR, page)
               state(row, ACTIVE, period, page)
             end
           end
@@ -390,10 +390,10 @@ module Relaton
           def terminated_row_of(slug, stated, period, page)
             row = row_of(slug, STUDY_GROUP_KIND, page)
             designate(row, stated, page, acronym: false)
-            name(row, stated, period)
-            parent(row, SECTOR)
+            name(row, stated, period, page)
+            parent(row, SECTOR, page)
             state(row, CONCLUDED, period, page, dated: false)
-            event(row, type: STATE_CHANGE, certainty: STATED)
+            event(row, { type: STATE_CHANGE, certainty: STATED }, page)
           end
 
           # The groups related to the sector that are units of it, which the
@@ -404,8 +404,8 @@ module Relaton
               acronym = designation[:acronym]
               row = row_of(slug_of(acronym), designation[:words], page)
               designate(row, acronym, page)
-              name(row, designation[:words], period)
-              parent(row, SECTOR)
+              name(row, designation[:words], period, page)
+              parent(row, SECTOR, page)
               state(row, ACTIVE, period, page, certainty: INFERRED)
             end
           end
@@ -478,7 +478,7 @@ module Relaton
               next unless designation[:acronym]
 
               row = working_party_row_of(designation, group, page)
-              name(row, designation[:title], period)
+              name(row, designation[:title], period, page)
               state(row, ACTIVE, period, page)
             end
           end
@@ -497,7 +497,7 @@ module Relaton
             row = row_of(slug_of(acronym),
                          kind_of(designation[:words], acronym), page)
             designate(row, acronym, page)
-            parent(row, group)
+            parent(row, group, page)
             row
           end
 
@@ -527,7 +527,7 @@ module Relaton
             return party unless kind
 
             row = structure_row_unit_of(acronym, kind, party, group, page)
-            name(row, title_in(cells.last), period)
+            name(row, title_in(cells.last), period, page)
             state(row, ACTIVE, period, page)
             kind == WORKING_PARTY_LETTERS ? acronym : party
           end
@@ -538,22 +538,22 @@ module Relaton
           def structure_row_unit_of(acronym, kind, party, group, page)
             row = row_of(slug_of(acronym), kind, page)
             designate(row, acronym, page, key: kind)
-            structure_parents_of(row, acronym, kind, party, group)
+            structure_parents_of(row, acronym, kind,
+                                 kind == QUESTION_LETTERS ? slug_of(party) : group,
+                                 page)
             row
           end
 
-          # The parents of a unit a structure table states: the working party a
-          # question is under, the study groups a regional group or a joint
-          # coordination group names in its own letters and the sector where it
-          # names none, and the study group whose structure states every other
-          # unit
-          def structure_parents_of(row, acronym, kind, party, group)
-            if kind == QUESTION_LETTERS && party
-              parent(row, slug_of(party))
-            elsif named_parent_kind?(kind)
-              named_parents_of(row, acronym)
+          # The parents of a unit a structure table states: the unit the row
+          # sits under — the working party for a question, the study group for
+          # every other unit — or, where the designation names them, the study
+          # groups a regional group or a joint coordination group is a group
+          # of
+          def structure_parents_of(row, acronym, kind, under, page)
+            if named_parent_kind?(kind)
+              named_parents_of(row, acronym, page)
             else
-              parent(row, group)
+              parent(row, under, page)
             end
           end
 
@@ -565,11 +565,11 @@ module Relaton
 
           # The study groups a designation names, and the sector where it names
           # none
-          def named_parents_of(row, acronym)
+          def named_parents_of(row, acronym, page)
             slugs = study_groups_in(acronym)
-            return parent(row, SECTOR) if slugs.empty?
+            return parent(row, SECTOR, page) if slugs.empty?
 
-            slugs.each { |slug| parent(row, slug) }
+            slugs.each { |slug| parent(row, slug, page) }
           end
 
           # The study groups a designation names, in the letters a page states
@@ -671,7 +671,7 @@ module Relaton
           def mandate_row_of(doc, group, heading, page)
             period = period_of(doc) || @period
             row = row_of(group, STUDY_GROUP_KIND, page)
-            name(row, name_in(heading), period)
+            name(row, name_in(heading), period, page)
             responsibilities_of(doc).each do |text|
               row.scopes << { text: text, period: period,
                               source: source_of(page) }
@@ -710,7 +710,7 @@ module Relaton
             facts[:merged].each do |slug|
               replaced_by_merger_of(@rows[slug], facts, page)
             end
-            formed_by_merger_of(@rows[facts[:formed]], facts)
+            formed_by_merger_of(@rows[facts[:formed]], facts, page)
           end
 
           # What a merger states: the study groups it replaced, the one it
@@ -735,17 +735,17 @@ module Relaton
             state(row, REPLACED, facts[:period], page)
             event(row, { type: MERGER, date: facts[:date], certainty: STATED,
                          decided_by: facts[:decided_by],
-                         successors: [facts[:formed]] })
+                         successors: [facts[:formed]] }, page)
           end
 
           # The record of the study group a merger formed, with the event that
           # names the study groups it merged
-          def formed_by_merger_of(row, facts)
+          def formed_by_merger_of(row, facts, page)
             return unless row
 
             event(row, { type: MERGER, date: facts[:date], certainty: STATED,
                          decided_by: facts[:decided_by],
-                         predecessors: facts[:merged] })
+                         predecessors: facts[:merged] }, page)
           end
 
           # The focus groups in operation: the acronym the page states in a
@@ -773,7 +773,7 @@ module Relaton
 
             designation = designation_of(text_of(body.xpath(TITLES).first))
             row = focus_group_row_of(acronym, designation, page)
-            establisher_of(body, row)
+            establisher_of(body, row, page)
             since = in_operation_since(body)
             in_operation_since_(row, since, page)
           end
@@ -784,7 +784,7 @@ module Relaton
             row = row_of(slug_of(acronym),
                          kind_of(designation[:words], acronym), page)
             designate(row, acronym, page)
-            name(row, designation[:words], nil)
+            name(row, designation[:words], nil, page)
             row
           end
 
@@ -802,7 +802,8 @@ module Relaton
             return unless since
 
             state(row, ACTIVE, nil, page, from: since)
-            event(row, type: FORMATION, date: since, certainty: STATED)
+            event(row, { type: FORMATION, date: since, certainty: STATED },
+                  page)
           end
 
           # The focus groups that completed their activities: the acronym each
@@ -828,7 +829,7 @@ module Relaton
             return unless acronym
 
             row = focus_group_row_of(acronym, designation, page)
-            establisher_of(item, row)
+            establisher_of(item, row, page)
             dates = text_of(item).match(CONCLUDED_GROUP)
             completed_of(row, dates, page)
           end
@@ -839,8 +840,10 @@ module Relaton
             return unless dates
 
             state(row, CONCLUDED, nil, page, from: dates[:to])
-            event(row, type: FORMATION, date: dates[:from], certainty: STATED)
-            event(row, type: STATE_CHANGE, date: dates[:to], certainty: STATED)
+            event(row, { type: FORMATION, date: dates[:from],
+                         certainty: STATED }, page)
+            event(row, { type: STATE_CHANGE, date: dates[:to],
+                         certainty: STATED }, page)
           end
 
           # The groups ITU-R has disbanded: the study group each module of the
@@ -875,8 +878,8 @@ module Relaton
 
             acronym = designation[:acronym]
             row = disbanded_row_of(designation, text, page)
-            name(row, designation[:title], nil)
-            parents_of(row, row.kind, acronym, heading)
+            name(row, designation[:title], nil, page)
+            parents_of(row, row.kind, acronym, heading, page)
             concluded(row, page)
           end
 
@@ -895,33 +898,33 @@ module Relaton
           # which the page dates not
           def concluded(row, page)
             state(row, CONCLUDED, nil, page)
-            event(row, type: STATE_CHANGE, certainty: STATED)
+            event(row, { type: STATE_CHANGE, certainty: STATED }, page)
           end
 
           # The parents of a disbanded group, by its kind and its notation
-          def parents_of(row, kind, acronym, heading)
+          def parents_of(row, kind, acronym, heading, page)
             numbers = acronym.to_s.scan(/\d+/)
             if kind == JOINT_TASK_GROUP && numbers.length > 1
-              numbers.each { |number| parent_of_number(row, number) }
+              numbers.each { |number| parent_of_number(row, number, page) }
             elsif kind == STUDY_GROUP_KIND
-              parent(row, SECTOR)
+              parent(row, SECTOR, page)
             else
-              parent(row, study_group_of(heading))
+              parent(row, study_group_of(heading), page)
             end
           end
 
           # A study group a joint notation names, by the number it states
-          def parent_of_number(row, number)
-            parent(row, study_group_of("SG#{number}"))
+          def parent_of_number(row, number, page)
+            parent(row, study_group_of("SG#{number}"), page)
           end
 
           # The study group that established a focus group, where the page
           # states
           # it as a link to the study group's own page
-          def establisher_of(node, row)
+          def establisher_of(node, row, page)
             link = node.xpath(GROUP_LINKS).first
             number = link && link["href"].to_s[GROUP_PAGE, 2]
-            parent(row, study_group_of("SG#{number}")) if number
+            parent(row, study_group_of("SG#{number}"), page) if number
           end
 
           # The groups related to a sector that are units of it: a related
@@ -977,7 +980,7 @@ module Relaton
 
             key ||= designation_key_of(notation, acronym, row.kind)
             row.designations << { notation: notation, acronym: acronym,
-                                  key: key }
+                                  key: key, source: source_of(page) }
             add_source(row, page)
           end
 
@@ -989,11 +992,12 @@ module Relaton
             notation.split(/[^A-Za-z]+/).first
           end
 
-          def name(row, text, period)
+          def name(row, text, period, page)
             return if text.to_s.empty?
             return if row.names.any? { |entry| entry[:text] == text }
 
-            row.names << { text: text, period: period }
+            row.names << { text: text, period: period,
+                           source: source_of(page) }
           end
 
           # A status a page states a unit holds, for the period that states it
@@ -1025,13 +1029,21 @@ module Relaton
             validity_of(period, options[:from])
           end
 
-          def parent(row, slug)
-            row.parents << slug unless row.parents.include?(slug)
+          def parent(row, slug, page)
+            return if row.parents.any? { |entry| entry[:slug] == slug }
+
+            row.parents << { slug: slug, source: source_of(page) }
           end
 
-          # An event a page states, once, where a page states it twice
-          def event(row, facts)
-            row.events << facts unless row.events.include?(facts)
+          # An event a page states, once, where a page states it twice: the
+          # readings are one event where everything but the page they were
+          # read on agrees
+          def event(row, facts, page)
+            facts[:source] = source_of(page)
+            stated = facts.except(:source)
+            return if row.events.any? { |held| held.except(:source) == stated }
+
+            row.events << facts
           end
 
           def add_source(row, page)
