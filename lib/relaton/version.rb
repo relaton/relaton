@@ -1,3 +1,3 @@
 module Relaton
-  VERSION = "3.1.28".freeze
+  VERSION = "3.1.29".freeze
 end
