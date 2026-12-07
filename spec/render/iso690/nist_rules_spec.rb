@@ -177,4 +177,27 @@ RSpec.describe "the NIST rule set" do
     XML
     expect(out).to eq "_A dateless chapter_. 2018."
   end
+
+  it "cites the serial date's update in the labeled nested form" do
+    out = render(<<~XML, { "serialdate" => "nist_serial_date" }, "{{series}}{{serialdate}}.")
+      <bibitem type="standard">
+        <title>Guidelines for the Use of PIV Credentials</title>
+        <series><title>NIST Special Publication</title><number>800-116</number></series>
+        <date type="published"><on>2018</on></date>
+        <date type="updated"><on>2018-11</on></date>
+      </bibitem>
+    XML
+    expect(out).to eq "_NIST Special Publication_, no. 800-116, 2018 (updated November 2018)."
+  end
+
+  it "cites no update bracket for a serial date without one" do
+    out = render(<<~XML, { "serialdate" => "nist_serial_date" }, "{{series}}{{serialdate}}.")
+      <bibitem type="standard">
+        <title>Guidelines for the Use of PIV Credentials</title>
+        <series><title>NIST Special Publication</title><number>800-121</number></series>
+        <date type="published"><on>2018</on></date>
+      </bibitem>
+    XML
+    expect(out).to eq "_NIST Special Publication_, no. 800-121, 2018."
+  end
 end
