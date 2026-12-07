@@ -60,7 +60,7 @@ module Relaton
             kind = @style.kind_for(bibitem.type)
             template = @style.template_for(kind)
                            .gsub(/\{\{\s*relation\s*\}\}\.?\s*/, "")
-            ::Relaton::Render::Iso690::Template.new(template).evaluate(
+            ::Relaton::Render::Iso690::Template.new(template, i18n: @i18n).evaluate(
               Fields.new(bibitem, style: @style, i18n: @i18n,
                          elements: @elements).to_h,
             )

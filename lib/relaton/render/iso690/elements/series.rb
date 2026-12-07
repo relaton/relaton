@@ -14,7 +14,7 @@ module Relaton
 
           def render
             if (form = series_form) && !form.empty?
-              return ::Relaton::Render::Iso690::Template.new(form).evaluate(
+              return ::Relaton::Render::Iso690::Template.new(form, i18n: @i18n).evaluate(
                 "seriestitle" => Template::Field[!series_title.empty?,
                                                  series_title],
                 "seriesnumber" => Template::Field[!number.empty?, number],

@@ -56,7 +56,7 @@ module Relaton
             @style.scheme.name_form.org_upcase ? text.upcase : text
           end
           name = Array(contributor.organization&.name)
-            .map(&shown).join(", ")
+            .map(&shown).join(list_separator)
           abbrev = localized(contributor.organization&.abbreviation)
           return name if name.empty? || abbrev.empty?
 
@@ -121,16 +121,16 @@ module Relaton
 
         def join_names(names)
           # A style with no join word renders a plain serial list,
-          # separated per the locale (the comma, or the CJK 、)
+          # separated per the profile (", " in the Latin packs, the JIS
+          # 読点 "，" in the Japanese one)
+          sep = list_separator
           if @i18n.label("and").empty? && names.size > 1
-            sep = @i18n.label("list_separator")
-            sep = ", " if sep == "list_separator"
             return names.join(sep)
           end
 
           oxford = @i18n.label("oxford_comma")
           if serial_list? && names.size > 1 && !oxford.empty?
-            return "#{names[0..-2].join(', ')}#{oxford} " \
+            return "#{names[0..-2].join(sep)}#{oxford} " \
               "#{@i18n.label('and')} #{names.last}"
           end
 
@@ -139,9 +139,16 @@ module Relaton
           when 1 then names.first
           when 2 then names.join(" #{@i18n.label('and')} ")
           else
-            "#{names[0..-2].join(', ')}#{oxford} " \
+            "#{names[0..-2].join(sep)}#{oxford} " \
             "#{@i18n.label('and')} #{names.last}"
           end
+        end
+
+        # A list's separator as the profile declares it — the comma and
+        # the space that follows a separator: ", " in the Latin packs,
+        # "，" in the JIS one
+        def list_separator
+          @i18n.punctuation.serial_separator
         end
 
         # Serial list style: the oxford comma appears at every gap of a

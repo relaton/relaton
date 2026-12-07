@@ -123,6 +123,22 @@ Two layers, style instance winning over pack:
    (`and`, `in`, `availableAt`, `noDate`, `noAuthor`) map to their
    label keys; arbitrary `labels`/`punct` merge verbatim.
 
+`punct` is a language's punctuation profile, and it is the only place a
+citation's separator characters come from: the engine joins a name list
+or a locality group with `comma` followed by `separator-space`, and
+cleans stacked separators up over `period`, `comma`, `colon` and
+`semicolon`. A pack declares the characters of its own writing tradition
+and departs from the ISO 690 Latin set (`.` `,` `:` `;` `(` `)`, a space
+after a separator) only where that tradition differs — the Japanese pack
+declares JIS Z 8301's, whose comma is the 読点 `，` U+FF0C and whose
+separators take no space after them, so a Japanese citation reads
+`巻8，1号` and not `巻8, 1号`. The bracket pairs
+(`openParen`/`closeParen`, `openSquare`/`closeSquare`,
+`openTortoise`/`closeTortoise`) and the 引用符
+(`openQuote`/`closeQuote`) are declared in the same subtree, a reference
+nesting them in that order. No separator is decided by the script of a
+label, and none is written in an engine rule.
+
 Templates inside labels carry one substitution: `{{ var1 }}`, populated
 with a runtime number. The edition cascade is the worked example —
 rendering an edition number N tries, in order: the worded label

@@ -26,15 +26,12 @@ module Relaton
             label.gsub("%") { value }
           end
 
-          def cjk?(label)
-            label.match?(/\p{Han}|\p{Hiragana}|\p{Katakana}/)
-          end
-
+          # The separator between locality groups (clause 7.9: "vol. 8,
+          # no. 1, pp. 32–36") is the profile's serial separator, taken
+          # from the pack the style renders in — the Latin packs' comma,
+          # the JIS 読点. The script of a label decides nothing.
           def group_sep
-            sep = @i18n.label("extent_group_separator")
-            return sep unless sep == "extent_group_separator"
-
-            cjk?(@i18n.label("page")) ? "、 " : ", "
+            @i18n.punctuation.serial_separator
           end
 
           def numeration

@@ -21,7 +21,7 @@ module Relaton
             end
 
             text = if form && !form.empty?
-                     ::Relaton::Render::Iso690::Template.new(form).evaluate(
+                     ::Relaton::Render::Iso690::Template.new(form, i18n: @i18n).evaluate(
                        "uri" => Template::Field[!text.empty?, text],
                      )
                    else

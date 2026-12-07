@@ -38,7 +38,10 @@ module Relaton
             return "" unless IN_LEAD_KINDS.include?(item_kind)
 
             label = @i18n.label("in")
-            label.empty? ? "" : "#{label} "
+            # The label carries its own punctuation; the space after a
+            # separator is the profile's ("In: " in Latin, none after the
+            # fullwidth colon of a CJK pack)
+            label.empty? ? "" : "#{label}#{@i18n.punctuation.separator_space}"
           end
 
           def relation
@@ -86,7 +89,7 @@ module Relaton
             surname = person_surname(person)
             given = person_given(person)
             if first
-              [surname, given].reject(&:empty?).join(", ")
+              [surname, given].reject(&:empty?).join(list_separator)
             else
               [given, surname].reject(&:empty?).join(" ")
             end

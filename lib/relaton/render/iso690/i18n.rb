@@ -30,6 +30,13 @@ module Relaton
           punct.fetch(key, default)
         end
 
+        # The pack's punctuation profile, resolved on read: a caller's
+        # overlay and the style's own locale both land in `punct` after
+        # the pack loads, and the profile must see them
+        def punctuation
+          Punctuation.new(punct)
+        end
+
         # Style-instance localized strings win over the language pack.
         def overlay!(locale)
           labels.merge!(locale.label_map)

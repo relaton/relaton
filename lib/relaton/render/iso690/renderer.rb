@@ -45,7 +45,7 @@ module Relaton
         def render(model, disambiguator: nil)
           kind = @style.kind_for(model.type)
           template = @style.template_for(kind, home: home_docid?(model))
-          out = Template.new(template).evaluate(
+          out = Template.new(template, i18n: @i18n).evaluate(
             Fields.new(model, style: @style, i18n: @i18n,
                        disambiguator: disambiguator,
                        elements: @elements).to_h,
@@ -75,7 +75,7 @@ module Relaton
           template = @style.short_template_for(kind,
                                                home: home_docid?(model)) ||
             @style.template_for(kind, home: home_docid?(model))
-          Template.new(template).evaluate_short(
+          Template.new(template, i18n: @i18n).evaluate_short(
             Fields.new(model, style: @style, i18n: @i18n, short: true,
                        elements: @elements).to_h,
             delim,
@@ -144,7 +144,7 @@ module Relaton
 
         # In-text form: SURNAME, year + disambiguator (name-and-date)
         def citation(model, disambiguator: nil)
-          Template.new(@style.templates.citation).evaluate(
+          Template.new(@style.templates.citation, i18n: @i18n).evaluate(
             Fields.new(model, style: @style, i18n: @i18n,
                        disambiguator: disambiguator,
                        elements: @elements).to_h,

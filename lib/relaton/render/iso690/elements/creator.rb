@@ -41,7 +41,7 @@ module Relaton
             return truncated if truncated
             return fallback_name if creators.empty?
             if (form = @style.templates.creators) && !form.empty?
-              return ::Relaton::Render::Iso690::Template.new(form).evaluate(
+              return ::Relaton::Render::Iso690::Template.new(form, i18n: @i18n).evaluate(
                 "names" => Template::Field[true, join(names)],
               )
             end
