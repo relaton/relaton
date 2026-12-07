@@ -14,6 +14,22 @@ module Relaton
       class Template
         SLOT = /\{\{\s*([\w-]+)\s*\}\}/.freeze
 
+        # The template's literal group delimiters: parenthetical and
+        # bracketed pairs, ASCII and fullwidth (CJK). They balance on the
+        # template alone — data text (a series run "(N.S.)", a date
+        # "[2018-11]") carries delimiters of its own that are no part of
+        # the template's group structure
+        GROUP_CLOSE_RUN = /\A[）)\]］]+/.freeze
+        GROUP_CLOSE_HEAD = /\A[）)\]］]/.freeze
+        GROUP_PART = /\A[）)\]］]|[（(\[［]\z/.freeze
+        GROUP_OPEN = /[（(\[［]\z/.freeze
+        GROUP_OPEN_SPLIT = /\A(.*)([（(\[［])\z/.freeze
+        # Each closing delimiter and the opening it pairs with
+        GROUP_PAIRS = {
+          ")" => "(", "）" => "（",
+          "]" => "[", "］" => "［",
+        }.freeze
+
         Field = Struct.new(:present?, :text)
 
         def initialize(source)
@@ -76,26 +92,26 @@ module Relaton
           return "" if present.empty?
 
           out = +"".dup
-          # Parenthetical groups balance on the template's literal
-          # parens alone: data text (a series run "(N.S.)", a host
-          # creator's closing paren) carries parens of its own that
-          # are no part of the template's group structure
+          # Parenthetical and bracketed groups balance on the template's
+          # literal delimiters alone (GROUP_PAIRS): data text carries
+          # delimiters of its own that are no part of the template's
+          # group structure
           paren_balance = 0
           @chunks.each_with_index do |(kind, value), i|
             if kind == :slot
               field = fields[normalise(value)]
               out << field.text if field&.present?
-            elsif value.to_s.match?(/\A[）)]/)
-              # Symmetric close: with no pending open the close-paren
+            elsif value.to_s.match?(GROUP_CLOSE_HEAD)
+              # Symmetric close: with no pending open the close delimiter
               # drops, and any trailing punctuation bridges normally
-              closes = value.to_s[/\A[）)]+/]
+              closes = value.to_s[GROUP_CLOSE_RUN]
               emitted = [paren_balance, closes.size].min
               if emitted.positive?
                 out << closes[0, emitted] +
                   value.to_s[closes.size..].to_s
                 paren_balance -= emitted
               else
-                rest = value.to_s.sub(/\A[）)]+/, "")
+                rest = value.to_s.sub(GROUP_CLOSE_RUN, "")
                 # the trailing separator of a dropped group bridges as
                 # though the group were never there
                 if !rest.empty? && present.any? { |j| j > i } &&
@@ -103,12 +119,13 @@ module Relaton
                   out << rest
                 end
               end
-            elsif value.to_s.match?(/[（(]\z/)
-              # A literal opening a parenthetical group ("({{series}})",
-              # "。（{{series}}）") attaches its paren to the slot it
-              # opens — the pair drops with an absent element, while
-              # any leading punctuation bridges normally
-              lead, paren = value.to_s.match(/\A(.*)([（(])\z/).captures
+            elsif value.to_s.match?(GROUP_OPEN)
+              # A literal opening a parenthetical or bracketed group
+              # ("({{series}})", "[{{updated}}]", "。（{{series}}）")
+              # attaches its opening delimiter to the slot it opens —
+              # the pair drops with an absent element, while any leading
+              # punctuation bridges normally
+              lead, paren = value.to_s.match(GROUP_OPEN_SPLIT).captures
               out << lead if bridged_text?(i, lead, present)
               if present.include?(i + 1)
                 out << paren
@@ -149,14 +166,15 @@ module Relaton
         end
 
         # The texts between this close and the last present slot are
-        # all parenthetical-group parts (each dropped or partial); with no
-        # present element to bridge from, nothing separates
+        # all parenthetical- or bracketed-group parts (each dropped or
+        # partial); with no present element to bridge from, nothing
+        # separates
         def group_gap?(index, present)
           left = present.select { |i| i < index }.max
           return false unless left
 
           @chunks[(left + 1)...index].all? do |(_, text)|
-            text.to_s.match?(/\A[）)]|[（(]\z/)
+            text.to_s.match?(GROUP_PART)
           end
         end
 
@@ -220,6 +238,7 @@ module Relaton
           body = body.gsub(/\.\s*\./, ". ")
           body = body.gsub(/:\s*\.\s*/, ": ")
           body = body.gsub(/\(\s*\)/, "")
+          body = body.gsub(/\[\s*\]/, "")
           body = body.gsub(/ +/, " ").gsub(" ,", ",")
           terminator = unbalanced_close(body, @terminator)
           return body if terminator.strip.empty?
@@ -230,16 +249,20 @@ module Relaton
           "#{body}#{terminator}"
         end
 
-        # The terminator's closing parens stand only when the body
-        # opened them (their "(" died with an absent element)
+        # The terminator's closing delimiters stand only when the body
+        # opened them (their opening died with an absent element);
+        # parenthetical and bracketed pairs, ASCII and fullwidth, each
+        # counted against its own opening (GROUP_PAIRS)
         def unbalanced_close(body, terminator)
-          return terminator unless terminator.start_with?(")")
+          close = terminator[0]
+          open = GROUP_PAIRS[close]
+          return terminator unless open
 
-          open = body.count("(") - body.count(")")
-          return terminator.sub(/\A\)+/) { |closes| closes[0, open] } if
-            open.positive?
+          opened = body.count(open) - body.count(close)
+          return terminator.sub(/\A#{Regexp.escape(close)}+/) { |closes| closes[0, opened] } if
+            opened.positive?
 
-          terminator.sub(/\A\)+/, "")
+          terminator.sub(/\A#{Regexp.escape(close)}+/, "")
         end
 
         def normalise(slot)
