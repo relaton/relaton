@@ -95,7 +95,12 @@ gemspec
 # 0.4.0): the direct international adoptions (EVS-ISO/IEC), the joint
 # EVS-ISO/IEC designation, the CEN/CLC adoptions and the +A1 consolidated
 # forms, which the EVS processor's fetch routes on (relaton#655).
-gem "pubid", "~> 2.0.64" # was "~> 2.0.55", before it "~> 2.0.46", then a git ref at the dotted-versions fix: 2.0.49 types the Wmo flavor (pubid#763), 2.0.50 the dotted publication versions (pubid#770); earlier: the WES (E)/TR/TS parse (pubid#716), after the 2.0.24 no-sector ITU OB face (pubid#696); a cached 2.0.24 must not satisfy
+# parsanol 1.7 wave: the released lutaml-model still requires parsanol
+# ~> 1.5.0; drop after the wave releases.
+gem "lutaml-model", github: "lutaml/lutaml-model", branch: "chore/parsanol-1-7"
+# parsanol 1.7 wave: the released pubid still requires parsanol ~> 1.5.0; drop
+# after the wave releases.
+gem "pubid", github: "pubid/pubid", branch: "chore/parsanol-1-7"
 # parsanol 1.3.114 (ruby#361) carries the numeric capture editions —
 # the canonical edition 2 header and the integer envelope field — and
 # the edition-2 whitespace-class glue fix; pubid rides it
