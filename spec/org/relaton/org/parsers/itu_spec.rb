@@ -395,6 +395,15 @@ describe Relaton::Org::Parsers::Itu do
     expect(committee.diagnostics).to be_empty
   end
 
+  it "states the sector as the parent of a disbanded group whose module " \
+     "names no study group, held as an organization" do
+    parents = unit_of(radio_units, "SC").parents
+    expect(parents.length).to eq(1)
+    expect(parents.first.unit).to be_nil
+    expect(parents.first.organization.ref)
+      .to eq("https://relaton.org/orgs/itu-r")
+  end
+
   it "reports a kind no vocabulary holds, and carries it as the page states " \
      "it" do
     page = radios[:disbanded].first
