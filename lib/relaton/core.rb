@@ -5,6 +5,9 @@ module Relaton
   # specs load directly via require "relaton/<flavor>", never through
   # relaton.rb, and the boundary parsers need this constant either way.
   autoload :Json, "relaton/json"
+  # The bib subdivision references the org unit-reference type
+  # (relaton/relaton#680), and the bib suite loads relaton/bib directly.
+  autoload :Org, "relaton/org"
 end
 require_relative "version"
 require_relative "core/request_error"
