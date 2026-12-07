@@ -283,6 +283,7 @@ bodies:
       abbreviations:
         - TC-XXX
       shared: technical-committee
+      duration: time-bound
     - term: Provisional Committee
       abbreviations:
         - PC-XXX
@@ -333,6 +334,16 @@ bodies:
     - term: Editing Committee
       alias: editing committee
       shared: working-group
+    - term: JTF
+      shared: task-group
+    - term: SMCG
+      shared: coordination-group
+    - term: CG-SG
+      shared: coordination-group
+    - term: SF-SSCC
+      shared: forum
+    - term: "246"
+      shared: working-group
   cie:
     - term: General Assembly
       shared: general-assembly
@@ -346,8 +357,10 @@ bodies:
       shared: division
     - term: Technical Committee
       shared: technical-committee
+      duration: time-bound
     - term: Joint Technical Committee
       shared: joint-technical-committee
+      duration: time-bound
     - term: Reportership
       shared: reportership
     - term: Central Bureau
@@ -423,6 +436,7 @@ bodies:
       shared: technical-committee
     - term: Working Group
       shared: working-group
+      duration: standing
     - term: Forum
       shared: forum
     - term: Task Force
@@ -663,6 +677,7 @@ bodies:
       shared: subcommittee
     - term: Working Group
       shared: working-group
+      duration: standing
     - term: Project Team
       shared: project-team
     - term: Board / Guiding Committee
@@ -810,6 +825,8 @@ bodies:
     - term: JCGM Working Group 2
       shared: working-group
   jis:
+    - term: 調査会
+      shared: council
     - term: 総会
       abbreviations:
         - plenary
@@ -845,9 +862,11 @@ bodies:
     - term: Office of the Director
       alias: directorate / executive office
       shared: program
+      duration: standing
     - term: Laboratory Programs
       alias: programme directorate
       shared: program
+      duration: standing
     - term: Laboratory
       shared: laboratory
     - term: User Facility
@@ -862,14 +881,20 @@ bodies:
     - term: Innovation & Industry Services
       alias: programme directorate with programs
       shared: program
+      duration: standing
     - term: Management Resources
       alias: corporate directorate
       shared: program
+      duration: standing
     - term: Major Programs in the site menu
       abbreviations:
         - CIPP
         - MEP
       alias: programme
+      shared: program
+    - term: Major Program
+      shared: program
+    - term: Program
       shared: program
   ogc:
     - term: Board of Directors
@@ -929,11 +954,17 @@ bodies:
         - DTG
       alias: task-force
       shared: task-group
+      duration: standing
+    - term: Subgroup
+      shared: working-group
     - term: Emerging Metrology Systems
       abbreviations:
         - CEEMS
       alias: programme
       shared: program
+      duration: standing
+    - term: CEEMS Advisory Group
+      shared: advisory-group
     - term: RLMO Round Table
       abbreviations:
         - RLMO-RT
@@ -948,6 +979,7 @@ bodies:
       shared: subcommittee
     - term: OIML-CS Maintenance Group
       shared: working-group
+      duration: standing
     - term: OIML-CS Test Laboratories Forum
       shared: forum
     - term: OIML-CS Board of Appeal
@@ -1061,6 +1093,7 @@ bodies:
       shared: management-group
     - term: Study Group
       shared: study-group
+      duration: time-bound
     - term: Advisory Group
       shared: advisory-group
     - term: Working Group / Expert Team
@@ -1077,3 +1110,4 @@ bodies:
     - term: Affiliated Research Programme
       alias: programme
       shared: program
+      duration: standing
