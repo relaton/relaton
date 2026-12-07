@@ -153,6 +153,9 @@ concepts:
     family: coordination
   coordination-group:
     family: coordination
+  correspondence-group:
+    family: technical-bodies
+    duration: time-bound
   joint-committee:
     family: coordination
   standards-coordinating-committee:
@@ -713,11 +716,17 @@ bodies:
       shared: question
     - term: Rapporteur group
       shared: rapporteur-group
+    - term: Ad hoc Group
+      abbreviations:
+        - AHG
+      shared: ad-hoc-group
     - term: Telecommunication Standardization Advisory Group
       abbreviations:
         - TSAG
       shared: advisory-group
     - term: Regional Group
+      abbreviations:
+        - RG
       shared: regional-group
     - term: Focus Group
       abbreviations:
@@ -727,6 +736,15 @@ bodies:
       abbreviations:
         - JCA
       shared: coordination-group
+    - term: Joint Correspondence Group
+      abbreviations:
+        - JCG
+      note: a correspondence group that study groups coordinate through
+      shared: coordination-group
+    - term: Correspondence Group
+      abbreviations:
+        - CG
+      shared: correspondence-group
     - term: Intersector Rapporteur Group
       abbreviations:
         - IRG
@@ -752,6 +770,14 @@ bodies:
         - JTG
       alias: joint task group
       shared: task-group
+    - term: Quality of Service Development Group
+      abbreviations:
+        - QSDG
+      shared: working-group
+    - term: Joint Video Experts Team
+      abbreviations:
+        - JVET
+      shared: joint-committee
     - term: World Telecommunication Standardization Assembly
       abbreviations:
         - WTSA
@@ -768,6 +794,10 @@ bodies:
     - term: Special Committee
       shared: committee
       note: a committee of the sector on regulatory and procedural matters
+    - term: Conformity Assessment Steering Committee
+      abbreviations:
+        - CASC
+      shared: steering-committee
     - term: TSB
       shared: secretariat
   jcgm:

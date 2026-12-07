@@ -79,7 +79,7 @@ describe Relaton::Org::Schemes do
 
   describe "kinds" do
     it "groups the shared concepts in their families" do
-      expect(schemes.concepts.size).to eq(66)
+      expect(schemes.concepts.size).to eq(67)
       expect(schemes.descendants("coordination")).to eq(
         %w[coordination-committee coordination-group joint-committee
            standards-coordinating-committee],
@@ -180,14 +180,14 @@ describe Relaton::Org::Schemes do
            *entry.fetch("abbreviations", [])]
         end
       end
-      expect(mappings.size).to eq(257)
+      expect(mappings.size).to eq(263)
       mappings.each do |body, shared, *terms|
         expect(data["concepts"]).to have_key(shared), "#{body}: #{shared}"
         terms.each do |term|
           expect(schemes.resolve(:kinds, body, term)).to eq(shared)
         end
       end
-      expect(mappings.map { |_, shared, *_| shared }.uniq.size).to eq(65)
+      expect(mappings.map { |_, shared, *_| shared }.uniq.size).to eq(66)
     end
   end
 

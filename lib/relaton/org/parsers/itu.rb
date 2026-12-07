@@ -12,8 +12,9 @@ module Relaton
       # in its lists application, keyed by the study group and the period, so a
       # reading takes those pages as it fetched them: the study groups of a
       # period and the study groups it terminates, the working parties and the
-      # questions a study group's structure states, the posts its management
-      # list states, the scope its mandate states, the mergers a history page
+      # questions a study group's structure states and the other groups it
+      # lists there (relaton/relaton#699), the posts its management list
+      # states, the scope its mandate states, the mergers a history page
       # states, the focus groups in operation and those that completed their
       # activities, and the groups ITU-R has disbanded.
       #
