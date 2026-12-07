@@ -219,9 +219,13 @@ module Relaton
 
           # The facts of a unit in the order the periods stated them: by the
           # date
-          # each holds from, and the ones no page dates last
+          # each holds from, and the ones no page dates last. Facts the same
+          # date holds keep the order the pages stated them in, for a sort of
+          # equal keys is not stable and Ruby leaves its order open
           def by_period(facts)
-            facts.sort_by { |entry| position_of(entry) }
+            facts.each_with_index
+                 .sort_by { |entry, index| [position_of(entry), index] }
+                 .map(&:first)
           end
 
           # The position of a fact in the life of a unit, from the date a page
