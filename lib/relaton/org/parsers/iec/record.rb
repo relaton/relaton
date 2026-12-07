@@ -272,7 +272,8 @@ module Relaton
             [Unit::Event.new(
               type: event_type_of, date: date_of,
               decided_by: decided_by, decision: decision,
-              successors: event_successors, certainty: STATED
+              successors: event_successors, certainty: STATED,
+              date_certainty: date_of ? STATED : nil
             )]
           end
 

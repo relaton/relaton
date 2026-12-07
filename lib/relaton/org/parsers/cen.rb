@@ -127,7 +127,7 @@ module Relaton
             earlier = previous.to_h { |unit| [id_of(unit), unit] }
             units = stated_of(snapshot, earlier) +
               dropped_of(earlier, snapshot)
-            link(units)
+            Parsers::Provenance.stamp(link(units), at: at, parser: name)
           end
           # rubocop:enable Metrics/ParameterLists
 
@@ -191,11 +191,12 @@ module Relaton
           def conclude(earlier, snapshot)
             return earlier if ended?(earlier)
 
-            unit = earlier.dup
-            unit.status = earlier.status + [concluded_assignment_of(snapshot)]
-            unit.events = earlier.events + [conclusion_of(earlier, snapshot)]
-            unit.sources = earlier.sources + [snapshot.source]
-            unit
+            Parsers::SnapshotRule.conclude(
+              earlier, snapshot.at,
+              assignment: concluded_assignment_of(snapshot),
+              event: conclusion_of(earlier, snapshot),
+              sources: [snapshot.source]
+            )
           end
 
           # Whether a record already states the body ended
@@ -219,6 +220,7 @@ module Relaton
               date: snapshot.at,
               decision: snapshots_of(earlier, snapshot),
               certainty: INFERRED,
+              date_certainty: INFERRED,
             )
           end
 

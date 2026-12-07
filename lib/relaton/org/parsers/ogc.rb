@@ -121,7 +121,8 @@ module Relaton
               swgs, dwgs, at: at, swg_areas: swg_areas, dwg_areas: dwg_areas
             )
             earlier = previous.to_h { |unit| [slug_of(unit), unit] }
-            stated_of(snapshot, earlier) + dropped_of(earlier, snapshot)
+            units = stated_of(snapshot, earlier) + dropped_of(earlier, snapshot)
+            Parsers::Provenance.stamp(units, at: at, parser: name)
           end
           # rubocop:enable Metrics/ParameterLists
 
@@ -215,9 +216,11 @@ module Relaton
           # the assignment that states the state the unit reached where that
           # dates it, and by the snapshot where it does not
           def transition_of(type, unit, earlier, feed)
+            from = unit.status.last&.valid&.from
             Unit::Event.new(
-              type: type, date: unit.status.last&.valid&.from || feed.at,
-              decision: snapshots_of(earlier, feed), certainty: STATED
+              type: type, date: from || feed.at,
+              decision: snapshots_of(earlier, feed), certainty: STATED,
+              date_certainty: from ? STATED : INFERRED
             )
           end
 
@@ -229,11 +232,12 @@ module Relaton
           def conclude(earlier, feed)
             return earlier if last_status_of(earlier) == CONCLUDED
 
-            unit = earlier.dup
-            unit.status = earlier.status + [concluded_assignment_of(feed)]
-            unit.events = earlier.events + [conclusion_of(earlier, feed)]
-            unit.sources = earlier.sources + [feed.source]
-            unit
+            Parsers::SnapshotRule.conclude(
+              earlier, feed.at,
+              assignment: concluded_assignment_of(feed),
+              event: conclusion_of(earlier, feed),
+              sources: [feed.source]
+            )
           end
 
           # The register a previous record was read from, by the feed it cites:
@@ -260,7 +264,8 @@ module Relaton
           def conclusion_of(earlier, feed)
             Unit::Event.new(
               type: CONCLUSION, date: feed.at,
-              decision: snapshots_of(earlier, feed), certainty: INFERRED
+              decision: snapshots_of(earlier, feed), certainty: INFERRED,
+              date_certainty: INFERRED
             )
           end
 

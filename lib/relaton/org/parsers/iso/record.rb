@@ -232,6 +232,7 @@ module Relaton
               type: shared_of(:event_types, FORMATION),
               date: row["creationDate"],
               certainty: STATED,
+              date_certainty: row["creationDate"] ? STATED : nil,
             )]
           end
 

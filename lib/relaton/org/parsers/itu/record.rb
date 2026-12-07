@@ -167,7 +167,8 @@ module Relaton
                 decided_by: decided_by_of(entry),
                 predecessors: references_of(entry[:predecessors]),
                 successors: references_of(entry[:successors]),
-                certainty: entry[:certainty]
+                certainty: entry[:certainty],
+                date_certainty: entry[:date] ? STATED : nil
               )
             end
           end

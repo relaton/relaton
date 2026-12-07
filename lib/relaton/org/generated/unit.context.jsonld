@@ -13,6 +13,7 @@
     "sh": "http://www.w3.org/ns/shacl#",
     "xsd": "http://www.w3.org/2001/XMLSchema#",
     "Unit": "rel:Unit",
+    "GeneratedBy": "rel:GeneratedBy",
     "Agent": "rel:Agent",
     "UnitKind": "rel:UnitKind",
     "Identifier": "rel:Identifier",
@@ -26,12 +27,22 @@
     "Post": "rel:Post",
     "Secretariat": "rel:Secretariat",
     "Liaison": "rel:Liaison",
+    "Relation": "rel:Relation",
     "Charter": "rel:Charter",
     "Document": "rel:Document",
     "Scope": "rel:Scope",
     "Contact": "rel:Contact",
     "LifecycleEvent": "rel:LifecycleEvent",
     "id": "@id",
+    "schema_version": "rel:schemaVersion",
+    "generated_by": {
+      "@id": "rel:generatedBy",
+      "@context": {
+        "relaton": "rel:relatonVersion",
+        "parser": "rel:parser",
+        "at": "rel:generatedAt"
+      }
+    },
     "sdo": {
       "@id": "rel:sdo",
       "@context": {
@@ -234,6 +245,36 @@
         }
       }
     },
+    "relations": {
+      "@id": "rel:relation",
+      "@context": {
+        "type": "rel:relationType",
+        "unit": {
+          "@id": "rel:unit",
+          "@context": {
+            "ref": "rel:ref",
+            "scheme": "rel:identifierScheme",
+            "notation": "skos:notation",
+            "at": "rel:at"
+          }
+        },
+        "organization": {
+          "@id": "rel:organization",
+          "@context": {
+            "ref": "rel:ref",
+            "name": "rel:agentName",
+            "abbreviation": "rel:agentAbbreviation"
+          }
+        },
+        "valid": {
+          "@id": "rel:valid",
+          "@context": {
+            "from": "time:hasBeginning",
+            "to": "time:hasEnd"
+          }
+        }
+      }
+    },
     "charter": {
       "@id": "rel:charter",
       "@context": {
@@ -328,7 +369,8 @@
             "at": "rel:at"
           }
         },
-        "certainty": "rel:certainty"
+        "certainty": "rel:certainty",
+        "dateCertainty": "rel:dateCertainty"
       }
     },
     "sources": {

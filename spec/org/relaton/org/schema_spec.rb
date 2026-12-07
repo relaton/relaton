@@ -148,7 +148,7 @@ describe Relaton::Org::Schema::Table do
   it "holds every class the record composes, once, from the record itself" do
     expect(table.classes.map(&:klass)).to start_with(Relaton::Org::Unit)
     expect(table.classes.map(&:klass)).to eq(table.classes.map(&:klass).uniq)
-    expect(table.classes.size).to eq(19)
+    expect(table.classes.size).to eq(21)
   end
 
   it "aligns a secretariat and a contact with nothing, and says so" do
@@ -210,7 +210,7 @@ describe "the generated SHACL shapes" do
   it "state the shared values of every attribute a scheme holds" do
     rows = table.rows.select(&:scheme)
     expect(rows.map(&:scheme).uniq)
-      .to contain_exactly(:event_types, :kinds, :liaison_types,
+      .to contain_exactly(:event_types, :functions, :kinds, :liaison_types,
                           :member_roles, :status)
     expect(rows.select { |row| row.scheme == :member_roles }.map(&:name))
       .to eq(%w[role role])

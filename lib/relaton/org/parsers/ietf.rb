@@ -105,8 +105,7 @@ module Relaton
               events: events,
               roles: roles,
             )
-            earlier = previous.to_h { |unit| [acronym_of(unit), unit] }
-            stated_of(snapshot, earlier) + dropped_of(earlier, snapshot)
+            parse_snapshot(snapshot, previous)
           end
           # rubocop:enable Metrics/ParameterLists
 
@@ -127,6 +126,14 @@ module Relaton
           end
 
           private
+
+          # The records a snapshot states and the ones it drops, each with the
+          # provenance of the run
+          def parse_snapshot(snapshot, previous)
+            earlier = previous.to_h { |unit| [acronym_of(unit), unit] }
+            units = stated_of(snapshot, earlier) + dropped_of(earlier, snapshot)
+            Parsers::Provenance.stamp(units, at: snapshot.at, parser: name)
+          end
 
           # The units this snapshot states, each carrying what the register
           # already held of it; a unit stated here leaves the previous records
@@ -182,7 +189,8 @@ module Relaton
 
             [Unit::Event.new(
               type: STATE_CHANGE, date: snapshot.at,
-              decision: snapshots_of(earlier, snapshot), certainty: STATED
+              decision: snapshots_of(earlier, snapshot), certainty: STATED,
+              date_certainty: INFERRED
             )]
           end
 
@@ -194,11 +202,12 @@ module Relaton
           def conclude(earlier, snapshot)
             return earlier if last_status_of(earlier) == CONCLUDED
 
-            unit = earlier.dup
-            unit.status = earlier.status + [concluded_assignment_of(snapshot)]
-            unit.events = earlier.events + [conclusion_of(earlier, snapshot)]
-            unit.sources = earlier.sources + [snapshot.source]
-            unit
+            Parsers::SnapshotRule.conclude(
+              earlier, snapshot.at,
+              assignment: concluded_assignment_of(snapshot),
+              event: conclusion_of(earlier, snapshot),
+              sources: [snapshot.source]
+            )
           end
 
           # The status the pair of snapshots infers, dated by the later one
@@ -214,7 +223,8 @@ module Relaton
           def conclusion_of(earlier, snapshot)
             Unit::Event.new(
               type: CONCLUSION, date: snapshot.at,
-              decision: snapshots_of(earlier, snapshot), certainty: INFERRED
+              decision: snapshots_of(earlier, snapshot), certainty: INFERRED,
+              date_certainty: INFERRED
             )
           end
 

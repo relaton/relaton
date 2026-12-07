@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require "relaton/version"
+
 # Relaton::Org holds the vocabularies of the organizational-unit record
 # (relaton/relaton#661, relaton/relaton#668): the kinds, statuses, document
 # functions, member roles, event types, liaison types and identifier schemes
@@ -17,5 +19,8 @@ module Relaton
     autoload :Schema, "relaton/org/schema"
     autoload :Index, "relaton/org/index"
     autoload :Query, "relaton/org/query"
+    autoload :Manifest, "relaton/org/manifest"
+    autoload :Backfill, "relaton/org/backfill"
+    autoload :Migration, "relaton/org/migration"
   end
 end

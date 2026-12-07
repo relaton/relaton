@@ -16,6 +16,10 @@ module Relaton
                                           initialize_empty: true
         attribute :successors, UnitRef, collection: true, initialize_empty: true
         attribute :certainty, :string, values: %w[stated inferred]
+        # Whether the body states the date of the event, or the register
+        # supplies it from the snapshot that first states the change: the
+        # state of a change is stated by a feed while its date is not.
+        attribute :date_certainty, :string, values: %w[stated inferred]
 
         xml do
           root "event"
@@ -28,6 +32,7 @@ module Relaton
           map_element "predecessor", to: :predecessors
           map_element "successor", to: :successors
           map_element "certainty", to: :certainty
+          map_element "dateCertainty", to: :date_certainty
         end
 
         key_value do
@@ -39,6 +44,7 @@ module Relaton
           map "predecessors", to: :predecessors
           map "successors", to: :successors
           map "certainty", to: :certainty
+          map "dateCertainty", to: :date_certainty
         end
       end
     end

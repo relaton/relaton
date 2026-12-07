@@ -251,7 +251,8 @@ module Relaton
               actor: actor_of(record),
               decided_by: approval ? decided_by : nil,
               decision: approval ? charter_document : nil,
-              successors: successors_of(record), certainty: STATED
+              successors: successors_of(record), certainty: STATED,
+              date_certainty: record["time"] ? STATED : nil
             )
           end
 

@@ -198,7 +198,8 @@ module Relaton
               type = shared_of(:event_types, entry["type"])
               Unit::Event.new(
                 type: type, date: entry["date"], decided_by: decided_by(type),
-                decision: document_of(entry), certainty: STATED
+                decision: document_of(entry), certainty: STATED,
+                date_certainty: entry["date"] ? STATED : nil
               )
             end
           end

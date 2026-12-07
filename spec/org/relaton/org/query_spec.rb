@@ -125,6 +125,30 @@ RSpec.describe Relaton::Org::Query do
        "organizations" do
       expect(query.search(parent: jtc1_notation).total).to eq(0)
     end
+
+    it "filters by the register a record is held in, which separates the two " \
+       "ITU sectors that sdo=ITU cannot" do
+      records = register_cases.merge("itu-sg-21" =>
+        built_register.fetch("itu-sg-21.yaml"))
+      in_register_dir(records) do |dir|
+        sectors = described_class.new(Relaton::Org::Index.load(dir))
+        expect(sectors.search(sdo: "ITU").records.map(&:id))
+          .to contain_exactly("https://relaton.org/units/itu-t/sg/21",
+                              "https://relaton.org/units/itu-r/wp-6b-2019",
+                              "https://relaton.org/units/itu-r/wp-6b-2023")
+        expect(sectors.search(register: "itu-t").records.map(&:id))
+          .to eq(["https://relaton.org/units/itu-t/sg/21"])
+        expect(sectors.search(register: "itu-r").records.map(&:id))
+          .to contain_exactly("https://relaton.org/units/itu-r/wp-6b-2019",
+                              "https://relaton.org/units/itu-r/wp-6b-2023")
+      end
+    end
+
+    it "answers a query for a broader kind with every concept narrower than " \
+       "it" do
+      expect(query.search(kind: "committee").records.map(&:id))
+        .to include("https://relaton.org/units/iso/tc/1")
+    end
   end
 
   describe "the status of an answer" do

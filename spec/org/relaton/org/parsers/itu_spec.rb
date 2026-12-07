@@ -347,7 +347,9 @@ describe Relaton::Org::Parsers::Itu do
     expect(assignments_of(tsag))
       .to eq([%w[active 2022-2024], %w[active 2025-2028]])
     expect(tsag.status.map(&:certainty)).to all(eq("inferred"))
-    expect(tsag.status.last.valid.from).to eq("2025")
+    expect(tsag.status.map { |assignment| assignment.valid.from })
+      .to eq([ITU_AT, ITU_AT])
+    expect(tsag.status.map { |assignment| assignment.valid.to }).to all(be_nil)
   end
 
   it "reads the facts of every record from the page that states them, named " \

@@ -255,17 +255,23 @@ task "org:parse:ietf", %i[url previous out] do |_t, args|
   parser = Relaton::Org::Parsers::Ietf
   groups = paged_content(args[:url] || parser::FEED_URL)
   previous = args[:previous] ? records_in(args[:previous]) : []
+  at = Time.now.utc.iso8601
+  states = feed_content(parser::STATES_URL)
+  types = feed_content(parser::TYPES_URL)
   units = parser.parse(
     groups,
-    at: Time.now.utc.iso8601,
-    states: feed_content(parser::STATES_URL),
-    types: feed_content(parser::TYPES_URL),
+    at: at,
+    states: states,
+    types: types,
     previous: previous,
   )
   written = parser.write(units, args[:out]).length
+  reading = parser::Snapshot.new(groups, at: at, states: states, types: types)
+  File.write(File.join(args[:out], ".set_aside.json"),
+             JSON.generate("count" => reading.set_aside.length))
   puts "Read #{JSON.parse(groups).length} groups, wrote #{written} unit " \
-       "records to #{args[:out]}: the rest are the rows the exclusions " \
-       "scheme holds as not units"
+       "records to #{args[:out]} and set aside #{reading.set_aside.length} " \
+       "rows the exclusions scheme holds as not units"
 end
 
 # The IEC list is published as a page and states its rows as HTML behind a
@@ -525,6 +531,8 @@ task "org:parse:itu", %i[out sector previous] do |_t, args|
   units = parser.parse(pages, at: at, sector: sector, previous: previous)
   written = parser.write(units, args[:out]).length
   reading = parser::Snapshot.new(pages, at: at, sector: sector)
+  File.write(File.join(args[:out], ".set_aside.json"),
+             JSON.generate("count" => reading.set_aside.length))
   puts "Wrote #{written} unit records to #{args[:out]} and set aside " \
        "#{reading.set_aside.length} rows the vocabularies hold no role and " \
        "no kind for"
@@ -576,6 +584,62 @@ task "org:index", %i[dir] do |_t, args|
       puts "  #{value}: #{count}"
     end
   end
+end
+
+# The register surface a consumer can pin (the critique's D8 and D9): one
+# MANIFEST.yaml at the root of a register, one entry per register directory,
+# and the coverage of the register against the research repository's file list
+desc "Write the register's MANIFEST.yaml: org:manifest[dir,research] takes " \
+     "the root of the register and, where the coverage is stated, the " \
+     "org-units-research checkout whose file list names the bodies examined"
+task "org:manifest", %i[dir research] do |_t, args|
+  require "relaton/org"
+  unless args[:dir]
+    abort "org:manifest needs the root directory of the register"
+  end
+
+  path = Relaton::Org::Manifest.write(args[:dir], research: args[:research])
+  manifest = YAML.load_file(path)
+  puts "Wrote #{path}: #{manifest.fetch('registers').length} register " \
+       "directories, #{manifest.fetch('registers').sum { |entry| entry['records'] }} " \
+       "records"
+  if manifest.dig("coverage", "missing")&.any?
+    puts "Bodies the research examines that the register does not hold: " \
+         "#{manifest.dig('coverage', 'missing').join(', ')}"
+  end
+end
+
+# One convention for the validity of an inferred status: an inferred
+# assignment holds from the date of the snapshot that states it. The records
+# of a register directory gain that date from the fetch time of the source
+# each was read from.
+desc "Backfill valid.from on the inferred statuses of a register directory " \
+     "from the fetch time of the source: org:backfill-validity[dir] takes " \
+     "the directory of unit records"
+task "org:backfill-validity", %i[dir] do |_t, args|
+  require "relaton/org"
+  unless args[:dir]
+    abort "org:backfill-validity needs the directory of unit records"
+  end
+
+  result = Relaton::Org::Backfill.run(args[:dir])
+  puts "Filled #{result} in #{args[:dir]}"
+end
+
+# A unit-to-unit fact is a relation, not a liaison (the critique's D4): the
+# three BSI mirror committees carry mirror-of inside liaisons, where the
+# liaison scheme holds no such value. The task moves every liaison whose type
+# is a shared value of the functions scheme into relations.
+desc "Move the liaisons whose type is a document function into relations: " \
+     "org:migrate-relations[dir] takes the directory of unit records"
+task "org:migrate-relations", %i[dir] do |_t, args|
+  require "relaton/org"
+  unless args[:dir]
+    abort "org:migrate-relations needs the directory of unit records"
+  end
+
+  result = Relaton::Org::Migration.run(args[:dir])
+  puts "Moved #{result} in #{args[:dir]}"
 end
 
 desc "Run every flavor's spec suite in parallel " \
