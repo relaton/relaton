@@ -1,3 +1,11 @@
+# The Japanese language pack: the punctuation of JIS Z 8301:2019, the
+# tradition the JIS citation styles follow (Annex H, and the reference
+# forms of clause 10.3). The bytes are censused from the standard's own
+# text: ，U+FF0C is the 読点 (4,638 occurrences; 、U+3001 appears in none,
+# being the 公用文 form), ～U+FF5E is the range (36; 〜U+301C in none), and
+# no ASCII space follows a fullwidth separator — the 分かち書き space of
+# H.2.5 separates a CJK run from a Latin one and is typesetting, never
+# part of a separator string.
 lang: ja
 labels:
   edition: "版"
@@ -23,17 +31,28 @@ labels:
   edition_ordinal: "第{{ var1 }}版"
   version_cardinal: "第{{ var1 }}版"
   in_series: "シリーズ"
-  list_separator: "、 "
   and: ""
   oxford_comma: ""
-  date_range: "〜"
+  date_range: "～"
 punct:
-  size-join: ""
-  marker-space: ""
-  production_sep: "： "
-  cjk-latin-separator: "、 "
   period: "。"
-  comma: "、"
+  comma: "，"
   colon: "："
   open-paren: "（"
   close-paren: "）"
+  # The bracket pairs, nested in this order within a reference (10.3.1
+  # cites a standard's title in ［］, with （） inside it)
+  open-square: "［"
+  close-square: "］"
+  open-tortoise: "〔"
+  close-tortoise: "〕"
+  # The reference's 引用符 (Annex H: 「」 is not the JIS form)
+  open-quote: "“"
+  close-quote: "”"
+  # No ASCII space follows a fullwidth separator: the serial separator
+  # this pack renders is its comma alone
+  separator-space: ""
+  production_sep: "："
+  cjk-latin-separator: "，"
+  size-join: ""
+  marker-space: ""

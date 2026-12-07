@@ -29,9 +29,10 @@ RSpec.describe "render_all per-item language" do
     expect(ret["en1"][:formattedref]).to include("English standard title")
   end
 
-  # The volume and the issue of a serial part join with the locale's
-  # separator, the one the extent already puts before the pages: a comma
-  # in the Latin packs, the CJK comma in the Japanese one
+  # The volume and the issue of a serial part join with the separator the
+  # language pack declares: a comma and a space in the Latin packs, the
+  # JIS 読点 with no space after it (relaton#730 — the pack decides, and
+  # the script of a label decides nothing)
   it "joins a serial part's volume and issue with the locale's separator" do
     item = Relaton::Bib::Item.from_xml(<<~XML)
       <bibitem type="article">
@@ -49,7 +50,7 @@ RSpec.describe "render_all per-item language" do
     expect(Relaton::Render::Iso690::Renderer.render(item, lang: "en"))
       .to end_with("2020. vol. 8, no. 1, pp. 32–36.")
     expect(Relaton::Render::Iso690::Renderer.render(item, lang: "ja"))
-      .to end_with("2020. 巻8、 1号、 32〜36頁.")
+      .to end_with("2020. 巻8，1号，32～36頁.")
   end
 
   it "falls back to the document language for items without one" do

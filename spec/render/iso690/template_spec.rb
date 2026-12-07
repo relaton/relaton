@@ -219,4 +219,72 @@ RSpec.describe Relaton::Render::Iso690::Template do
       expect(output).to eq "In: _A host_ 1971."
     end
   end
+
+  context "with a run of stacked separators" do
+    let(:fields) do
+      { "title" => field_class[true, "_A book_."],
+        "production" => field_class[false, ""],
+        "date" => field_class[true, "1971"] }
+    end
+    let(:source) { "{{title}}. {{production}} : {{date}}." }
+
+    it "collapses the run into the sentence separator" do
+      expect(output).to eq "_A book_. 1971."
+    end
+  end
+
+  # The cleanup works in the profile's own characters: the Japanese pack
+  # sets nothing after its fullwidth separators, so its stacks collapse
+  # without a space and its empty pair is the fullwidth one
+  describe "the Japanese punctuation profile" do
+    let(:ja) { Relaton::Render::Iso690::I18n.load("ja") }
+    let(:field_class) { Relaton::Render::Iso690::Template::Field }
+
+    def evaluate(source, fields)
+      described_class.new(source, i18n: ja).evaluate(fields)
+    end
+
+    it "collapses a stacked fullwidth run into the 句点" do
+      out = evaluate("{{title}}。{{edition}}。{{date}}。",
+                     { "title" => field_class[true, "規格"],
+                       "edition" => field_class[false, ""],
+                       "date" => field_class[true, "2020"] })
+      expect(out).to eq "規格。2020。"
+    end
+
+    it "yields a 句点 before a 読点 to the 読点" do
+      out = evaluate("{{title}}，{{date}}",
+                     { "title" => field_class[true, "規格。"],
+                       "date" => field_class[true, "2020"] })
+      expect(out).to eq "規格，2020"
+    end
+
+    it "keeps a Latin initial's period before a 読点" do
+      out = evaluate("{{title}}，{{date}}",
+                     { "title" => field_class[true, "Smith, J."],
+                       "date" => field_class[true, "2020"] })
+      expect(out).to eq "Smith, J.，2020"
+    end
+
+    it "yields a 句点 after a fullwidth colon to the colon" do
+      out = evaluate("{{production}}。{{date}}。",
+                     { "production" => field_class[true, "出版地不明："],
+                       "date" => field_class[true, "東京"] })
+      expect(out).to eq "出版地不明：東京。"
+    end
+
+    it "drops an empty fullwidth pair" do
+      out = evaluate("（{{series}}）{{date}}。",
+                     { "series" => field_class[false, ""],
+                       "date" => field_class[true, "規格"] })
+      expect(out).to eq "規格。"
+    end
+
+    it "strips a space before a 読点" do
+      out = evaluate("{{title}} {{date}}。",
+                     { "title" => field_class[true, "規格"],
+                       "date" => field_class[true, "，2020"] })
+      expect(out).to eq "規格，2020。"
+    end
+  end
 end

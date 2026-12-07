@@ -20,6 +20,7 @@ module Relaton
       autoload :IdentifierKinds, "relaton/render/iso690/identifier_kinds"
       autoload :Kinds, "relaton/render/iso690/kinds"
       autoload :Parser, "relaton/render/iso690/parser"
+      autoload :Punctuation, "relaton/render/iso690/punctuation"
       autoload :Renderer, "relaton/render/iso690/renderer"
         autoload :Rules, "relaton/render/iso690/rules"
       autoload :Style, "relaton/render/iso690/style"

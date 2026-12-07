@@ -32,9 +32,10 @@ module Relaton
 
         Field = Struct.new(:present?, :text)
 
-        def initialize(source)
+        def initialize(source, i18n: nil)
           @chunks = []
           @terminator = ""
+          @punctuation = i18n.nil? ? Punctuation.new : i18n.punctuation
           scan(source.to_s)
         end
 
@@ -225,21 +226,86 @@ module Relaton
           opens > closes
         end
 
+        # 1.x punctuation cleanup, in the profile's own characters, then the
+        # terminator: a fullwidth stack collapses without a space, the CJK
+        # packs declaring none after their separators
         def terminate(body)
-          # 1.x punctuation cleanup: a sentence period before a spaced
-          # comma yields to the comma (", 2013" over ". , 2013"; an
-          # initials period before a comma ("P.,") stands, being
-          # unspaced), and stacked separators around absent elements
-          # collapse into one (". : ." into ". "); an empty pair left
-          # by an absent element drops
-          body = body.gsub(/:\s*\.\s*/, ": ")
-          body = body.gsub(/\.\s+,/, ",")
-          body = body.gsub(/(?:[.,:;]\s+)+[.,:;]/, ". ")
-          body = body.gsub(/\.\s*\./, ". ")
-          body = body.gsub(/:\s*\.\s*/, ": ")
-          body = body.gsub(/\(\s*\)/, "")
-          body = body.gsub(/\[\s*\]/, "")
-          body = body.gsub(/ +/, " ").gsub(" ,", ",")
+          body = colon_before_period(body)
+          body = period_before_comma(body)
+          body = comma_before_period(body)
+          body = stacked_separators(body)
+          body = doubled_period(body)
+          body = colon_before_period(body)
+          body = empty_pair_dropped(body)
+          body = stray_spaces(body)
+          append_terminator(body)
+        end
+
+        # A colon before a sentence period keeps its own spacing (": ."
+        # into ": "): the no-place production's separator stays open
+        def colon_before_period(body)
+          colon = Regexp.escape(@punctuation.colon)
+          period = Regexp.escape(@punctuation.period)
+          body.gsub(/#{colon}\s*#{period}\s*/) do
+            "#{@punctuation.colon}#{@punctuation.separator_space}"
+          end
+        end
+
+        # A sentence period before a comma yields to the comma — the
+        # serial date owns the separator (", 2013" over ". , 2013"). The
+        # spaced form is the Latin one; the CJK packs set no space, and
+        # there a period following a word character is a name's initial
+        # and stands ("P.,", "GPS.，")
+        def period_before_comma(body)
+          period = Regexp.escape(@punctuation.period)
+          comma = Regexp.escape(@punctuation.comma)
+          body = body.gsub(/#{period}\s+#{comma}/) { @punctuation.comma }
+          body.gsub(/(?<!\w)#{period}\s*#{comma}/) { @punctuation.comma }
+        end
+
+        # The reverse stack, unspaced: a comma's element went absent and
+        # the sentence period stands
+        def comma_before_period(body)
+          period = Regexp.escape(@punctuation.period)
+          comma = Regexp.escape(@punctuation.comma)
+          body.gsub(/(?<!\w)#{comma}\s*#{period}/) do
+            @punctuation.sentence_separator
+          end
+        end
+
+        # Stacked separators around absent elements collapse into the
+        # sentence separator (". : ." into ". ")
+        def stacked_separators(body)
+          separators = @punctuation.separator_class
+          body.gsub(/(?:#{separators}\s+)+#{separators}/) do
+            @punctuation.sentence_separator
+          end
+        end
+
+        def doubled_period(body)
+          period = Regexp.escape(@punctuation.period)
+          body.gsub(/#{period}\s*#{period}/) do
+            @punctuation.sentence_separator
+          end
+        end
+
+        # An empty pair left by an absent element drops: every grouped
+        # pair (GROUP_PAIRS, ASCII and fullwidth, parenthetical and
+        # bracketed) and the profile's own pair
+        def empty_pair_dropped(body)
+          pairs = GROUP_PAIRS.map { |close, open| [open, close] }
+          pairs << [@punctuation.open_paren, @punctuation.close_paren]
+          pairs.uniq.each_with_object(body) do |(open, close), out|
+            out.gsub!(/#{Regexp.escape(open)}\s*#{Regexp.escape(close)}/, "")
+          end
+        end
+
+        def stray_spaces(body)
+          body.gsub(/ +/, " ")
+            .gsub(" #{@punctuation.comma}", @punctuation.comma)
+        end
+
+        def append_terminator(body)
           terminator = unbalanced_close(body, @terminator)
           return body if terminator.strip.empty?
           if terminator !~ /[<\w]/ && body.rstrip.end_with?(terminator.strip)

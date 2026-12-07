@@ -16,7 +16,7 @@ module Relaton
 
           def render
             if (form = production_form) && !form.empty?
-              return Template.new(form).evaluate(
+              return Template.new(form, i18n: @i18n).evaluate(
                 "production" => Template::Field[true, render_production],
               )
             end
@@ -40,7 +40,7 @@ module Relaton
           end
 
           # A CJK locale's place names carry the CJK-Latin separator
-        # ("Cambridge、UK" over "Cambridge, UK")
+          # ("Cambridge，UK" over "Cambridge, UK")
         def cjk_place(place)
           sep = @i18n.punct_fetch("cjk-latin-separator", "")
           sep.empty? ? place : place.gsub(", ", sep)

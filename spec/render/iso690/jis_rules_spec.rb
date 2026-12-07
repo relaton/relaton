@@ -52,6 +52,9 @@ RSpec.describe "the JIS rule set" do
     expect(out).to eq "_A chapter_. _Host Series_."
   end
 
+  # The volume and the page of a book-family extent join as every
+  # locality group does (clause 7.9: "vol. 3, p. 19"), with the
+  # separator the language pack declares
   it "keeps the last locality per type in the book-family extent" do
     out = render(<<~XML, { "extent" => "jis_extent" }, "{{title}}. {{extent}}.")
       <bibitem type="book">
@@ -64,6 +67,6 @@ RSpec.describe "the JIS rule set" do
         <date type="published"><on>2020</on></date>
       </bibitem>
     XML
-    expect(out).to eq "_A repeated book_. vol. 3 p. 19."
+    expect(out).to eq "_A repeated book_. vol. 3, p. 19."
   end
 end

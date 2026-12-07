@@ -23,7 +23,7 @@ module Relaton
             if !@short &&
                (form = @style.title_form_for(@style.kind_for(@model.type)))
               # the kind's own form carries the whole emphasis
-              return ::Relaton::Render::Iso690::Template.new(form)
+              return ::Relaton::Render::Iso690::Template.new(form, i18n: @i18n)
                 .evaluate("title" => Template::Field[!text.empty?, text])
             end
 

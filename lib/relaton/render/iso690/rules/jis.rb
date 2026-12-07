@@ -18,6 +18,10 @@ module Relaton
             def render
               return "" if host_title_text.empty?
 
+              # The host title and the host creator are two words of one
+              # citation, joined by a word space in either script (the
+              # JIS 分かち書き space, Z 8301 H.2.5) — not a separator the
+              # profile declares
               "#{host_title_text} #{host_creators}#{close_paren}".strip
             end
 
@@ -30,7 +34,7 @@ module Relaton
               person = author.person
               if person.nil?
                 Array(author.organization&.name).map { |n| localized(n) }
-                  .reject(&:empty?).join(", ")
+                  .reject(&:empty?).join(list_separator)
               else
                 host_person_name(author, first: true)
               end
@@ -59,12 +63,13 @@ module Relaton
 
           # The book-family extent carries the volume and the page
           # only, and repeated localities of one type collapse to the
-          # last declared (the 1.x per-type merge)
+          # last declared (the 1.x per-type merge). The two groups join
+          # as every locality group does, with the profile's separator.
           class JisExtent < Elements::Extent
             def render
               return super unless book_family?
 
-              [volume_part, page_part].reject(&:empty?).join(" ")
+              [volume_part, page_part].reject(&:empty?).join(group_sep)
             end
 
             private

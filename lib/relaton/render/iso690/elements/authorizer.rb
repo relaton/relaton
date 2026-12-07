@@ -14,7 +14,7 @@ module Relaton
 
           def render
             if (form = authorizer_form) && !form.empty?
-              return Template.new(form).evaluate(
+              return Template.new(form, i18n: @i18n).evaluate(
                 "authorizer" => Template::Field[true, authorizer_name],
               )
             end
