@@ -33,6 +33,10 @@ describe Relaton::Org::Parsers::Itu do
            "itu-t-sgstructure-15-2022-2024.html"),
       page("#{ITU_LISTS}/sgstructure.aspx?Group=15&Period=18",
            "itu-t-sgstructure-15-2025-2028.html"),
+      page("#{ITU_LISTS}/sgstructure.aspx?Group=20&Period=18",
+           "itu-t-sgstructure-20-2025-2028.html"),
+      page("#{ITU_LISTS}/sgstructure.aspx?Group=21&Period=18",
+           "itu-t-sgstructure-21-2025-2028.html"),
     ]
   end
   let(:pages) do
@@ -90,8 +94,8 @@ describe Relaton::Org::Parsers::Itu do
   end
 
   it "states one record per unit the pages state, in one register" do
-    expect(units.length).to eq(32)
-    expect(units.map(&:id).uniq.length).to eq(32)
+    expect(units.length).to eq(46)
+    expect(units.map(&:id).uniq.length).to eq(46)
     expect(units.map(&:id)).to all(start_with("https://relaton.org/units/itu-t/"))
   end
 
@@ -177,6 +181,75 @@ describe Relaton::Org::Parsers::Itu do
       .to eq(["https://relaton.org/orgs/itu-t", "ITU-T"])
   end
 
+  it "states a regional group a structure table names as a unit, keyed from " \
+     "its designation, under the study group its acronym names" do
+    group = unit_of(units, "SG15RG-AFR")
+    expect(group.id).to eq("https://relaton.org/units/itu-t/sg15rg-afr")
+    expect([group.kind.concept, group.kind.shared, group.kind.duration])
+      .to eq(["RG", "regional-group", "standing"])
+    expect(group.parents.map { |parent| parent.unit&.ref })
+      .to eq(["https://relaton.org/units/itu-t/sg15"])
+    expect(group.identifiers.map do |identifier|
+      [identifier.scheme, identifier.notation]
+    end).to eq([[nil, "SG15RG-AFR"]])
+  end
+
+  it "states an ad hoc group and a joint coordination activity a structure " \
+     "table names as units, each under the units the page states" do
+    ad_hoc = unit_of(units, "AHG-EEM")
+    expect([ad_hoc.id.split("/").last, ad_hoc.kind.concept,
+            ad_hoc.kind.shared]).to eq(["ahg-eem", "AHG", "ad-hoc-group"])
+    expect(ad_hoc.parents.map { |parent| parent.unit&.ref })
+      .to eq(["https://relaton.org/units/itu-t/sg20"])
+
+    joint = unit_of(units, "JCA-IoT, DT and SSC&C")
+    expect([joint.kind.concept, joint.kind.shared])
+      .to eq(["JCA", "coordination-group"])
+    expect(joint.parents.map { |parent| parent.organization&.ref })
+      .to eq(["https://relaton.org/orgs/itu-t"])
+  end
+
+  it "states every group a structure table names that is neither a working " \
+     "party nor a question, in the kind the vocabularies give its word" do
+    kinds = units.to_h do |unit|
+      [unit.identifiers.first&.notation,
+       [unit.kind.concept, unit.kind.shared]]
+    end
+    expect(kinds).to include(
+      "SG15RG-AFR" => ["RG", "regional-group"],
+      "SG20RG-AFR" => ["RG", "regional-group"],
+      "AHG-EAI" => ["AHG", "ad-hoc-group"],
+      "AHG-EEM" => ["AHG", "ad-hoc-group"],
+      "JCA-IoT, DT and SSC&C" => ["JCA", "coordination-group"],
+      "JCG-IoTSec" => ["JCG", "coordination-group"],
+      "JCG-Trust" => ["JCG", "coordination-group"],
+      "IRG-AVA" => ["IRG", "rapporteur-group"],
+      "JVET" => ["JVET", "joint-committee"],
+      "FG-EAI" => ["FG", "focus-group"],
+    )
+  end
+
+  it "reads a focus group a structure table lists as the unit its own page " \
+     "records, with the study group the table states as its parent" do
+    group = unit_of(units, "FG-AI4SSC")
+    expect(group.kind.shared).to eq("focus-group")
+    expect(group.parents.map { |parent| parent.unit&.ref })
+      .to eq(["https://relaton.org/units/itu-t/sg20"])
+    expect(assignments_of(group)).to eq([%w[active 2025-2028],
+                                         ["active", nil]])
+  end
+
+  it "holds the kind of every word a structure table names a group by, " \
+     "including the ones no other page of the sector records" do
+    expect(%w[RG AHG JCA JCG IRG QSDG CASC CG JVET FG].map do |word|
+      Relaton::Org::Schemes.resolve(:kinds, "itu", word)
+    end).to eq(
+      %w[regional-group ad-hoc-group coordination-group coordination-group
+         rapporteur-group working-group steering-committee
+         correspondence-group joint-committee focus-group],
+    )
+  end
+
   it "states the merger of the study groups WTSA-24 consolidated, decided by " \
      "the assembly and with both predecessors, and dates it not because the " \
      "page dates it not" do
@@ -232,9 +305,15 @@ describe Relaton::Org::Parsers::Itu do
       .to eq(%w[chair vice-chair vice-chair advisor])
   end
 
-  it "sets aside a row that states no kind it holds, and says so" do
+  it "sets aside the headings of a structure table, which name no unit, and " \
+     "says so" do
     snapshot = parser::Snapshot.new(pages, at: ITU_AT, sector: "itu-t")
-    expect(snapshot.set_aside).to eq(["Regional groups", "SG15RG-AFR"])
+    expect(snapshot.set_aside).to eq(
+      ["Regional groups", "Regional groups", "Focus Groups", "PLEN",
+       "Focus Groups", "Other groups under SG21"],
+    )
+    expect(units.map { |unit| unit.id.split("/").last })
+      .not_to include("plen", "regional-groups", "focus-groups")
     expect(unit_of(units, "SG15").posts.length).to eq(4)
   end
 
@@ -400,7 +479,7 @@ describe Relaton::Org::Parsers::Itu do
     end
     let(:snapshot) do
       parser.parse(
-        { index: [indexes.last], structures: [structures.last],
+        { index: [indexes.last], structures: [structures[1]],
           histories: pages[:histories] },
         at: ITU_AT, sector: "itu-t", previous: previous,
       )
@@ -419,7 +498,7 @@ describe Relaton::Org::Parsers::Itu do
       expect(concluded.status.last.source.sha256).to eq(
         Digest::SHA256.hexdigest(
           ([indexes.last,
-            structures.last] + pages[:histories]).map(&:content).join,
+            structures[1]] + pages[:histories]).map(&:content).join,
         ),
       )
     end

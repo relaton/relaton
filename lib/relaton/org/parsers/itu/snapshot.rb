@@ -26,7 +26,10 @@ module Relaton
         # post is recorded with a role the vocabularies support or not at all,
         # and
         # a unit whose kind no vocabulary holds is stated as the page states it
-        # and reported by the record.
+        # and reported by the record. A row of a structure table states its
+        # kind in a word the vocabularies hold, so the row whose word none
+        # holds is a heading of a section of the table, which names no unit,
+        # and is set aside with the rest.
         class Snapshot
           # One unit as the pages state it: its designations, its names, one
           # status per period that states it, its parents, its posts, its
@@ -46,14 +49,25 @@ module Relaton
           ACRONYM = /\(([^()]+)\)/
           SEPARATOR = /[[:space:]]+[-–][[:space:]]+/
 
-          # The two kinds of unit a structure table states in the grammar of
-          # its
-          # own acronyms, by the word the acronym opens with. Every other row
-          # of
-          # the table is a group of another kind or the heading of a section of
-          # them, which the reading sets aside
-          STRUCTURE_KINDS = { /\AWP\d+\// => "WP", /\AQ\d+\// => "Q" }.freeze
+          # The letters a question states its kind by, and the letters a
+          # working party does: the questions are the units under the working
+          # party the rows before them state, and every other row of a
+          # structure table stands on its own
           QUESTION_LETTERS = "Q"
+          WORKING_PARTY_LETTERS = "WP"
+
+          # The study groups a designation names in its own letters, where it
+          # states the ones it is a group of: a regional group states the study
+          # group it is of (SG15RG-AFR) and a joint group the study groups it
+          # coordinates where it names them
+          STUDY_GROUPS_IN_DESIGNATION = /SG(\d+)/
+
+          # The shared concepts of the kinds a structure table states a unit of
+          # the study groups its designation names, and of the sector where it
+          # names none: a regional group, which states the study group it is of
+          # in its acronym, and a joint coordination group, which the sector
+          # constitutes where no acronym names a study group of it
+          NAMED_PARENT_KINDS = %w[regional-group coordination-group].freeze
 
           # The number a study group has, in the acronym one period prints for
           # it
@@ -487,11 +501,10 @@ module Relaton
             row
           end
 
-          # A structure table: a row that states an acronym is a working party,
-          # and
-          # the rows that link to a question text after it are the questions
-          # under
-          # that working party
+          # A structure table: a row that states a working party, the rows that
+          # link to a question text after it, and the rows of the other groups
+          # the table lists, each read where the vocabularies hold the word its
+          # designation states its kind by
           def structure_rows_of(table, group, period, page)
             party = nil
             table.xpath(".//tr[td]").each do |tr|
@@ -499,9 +512,12 @@ module Relaton
             end
           end
 
-          # One row of a structure table, which states a working party or a
-          # question under the working party the rows before it state. A row
-          # whose acronym states neither is set aside, and the party stands
+          # One row of a structure table, which states a working party, a
+          # question under the working party the rows before it state, or
+          # another group the vocabularies hold a kind for, under the units the
+          # page states it under. A row whose word no vocabulary holds is set
+          # aside — the heading of a section of the table names no unit — and
+          # the working party stands
           def structure_row_of(row_node, party, group, period, page)
             cells = row_node.xpath("./td")
             acronym = text_of(cells.first)
@@ -510,38 +526,90 @@ module Relaton
             kind = structure_kind_of(acronym)
             return party unless kind
 
-            row = structure_row_unit_of(acronym, kind, [party, group], page)
+            row = structure_row_unit_of(acronym, kind, party, group, page)
             name(row, title_in(cells.last), period)
             state(row, ACTIVE, period, page)
-            kind == QUESTION_LETTERS ? party : acronym
+            kind == WORKING_PARTY_LETTERS ? acronym : party
           end
 
           # The row of the unit a structure table states in one of its rows,
-          # under the working party it is a question of or under the study group
-          def structure_row_unit_of(acronym, kind, under, page)
-            question = kind == QUESTION_LETTERS
-            structure_unit_of(acronym, kind, question, under, page)
+          # keyed from its designation as the working parties and the questions
+          # are
+          def structure_row_unit_of(acronym, kind, party, group, page)
+            row = row_of(slug_of(acronym), kind, page)
+            designate(row, acronym, page, key: kind)
+            structure_parents_of(row, acronym, kind, party, group)
+            row
           end
 
-          # The kind of unit a row of a structure table states, by the word its
-          # acronym opens with; a row that states neither is set aside
+          # The parents of a unit a structure table states: the working party a
+          # question is under, the study groups a regional group or a joint
+          # coordination group names in its own letters and the sector where it
+          # names none, and the study group whose structure states every other
+          # unit
+          def structure_parents_of(row, acronym, kind, party, group)
+            if kind == QUESTION_LETTERS && party
+              parent(row, slug_of(party))
+            elsif named_parent_kind?(kind)
+              named_parents_of(row, acronym)
+            else
+              parent(row, group)
+            end
+          end
+
+          # Whether a row states a kind whose parent is the study group its
+          # designation names, in the concept the kinds scheme maps its word to
+          def named_parent_kind?(kind)
+            NAMED_PARENT_KINDS.include?(shared_kind_of(kind))
+          end
+
+          # The study groups a designation names, and the sector where it names
+          # none
+          def named_parents_of(row, acronym)
+            slugs = study_groups_in(acronym)
+            return parent(row, SECTOR) if slugs.empty?
+
+            slugs.each { |slug| parent(row, slug) }
+          end
+
+          # The study groups a designation names, in the letters a page states
+          # a study group by
+          def study_groups_in(acronym)
+            numbers = acronym.to_s.scan(STUDY_GROUPS_IN_DESIGNATION).flatten
+            numbers.uniq.map { |number| study_group_of("SG#{number}") }
+          end
+
+          # The kind of unit a row of a structure table states, in the word its
+          # designation states it by, where the vocabularies hold that word; a
+          # row that states none is set aside
           def structure_kind_of(acronym)
-            kind = STRUCTURE_KINDS.find { |pattern, _| acronym.match?(pattern) }
-            return kind.last if kind
+            word = structure_kind_word_of(acronym)
+            return word if word && Schemes.known?(:kinds, SCHEME, word)
 
             @set_aside << acronym
             nil
           end
 
-          # The row of a unit a structure table states, under the working party
-          # it
-          # is a question of or under the study group
-          def structure_unit_of(acronym, kind, question, under, page)
-            party, group = under
-            row = row_of(slug_of(acronym), kind, page)
-            designate(row, acronym, page)
-            parent(row, question && party ? slug_of(party) : group)
-            row
+          # The word a designation states a unit's kind by: the letters the
+          # designation opens with, except where it states the study group it
+          # is a group of before them, as a regional group's acronym does
+          # (SG15RG-AFR), which the letters its acronym closes with state. A
+          # designation of more than one word is the heading of a section of
+          # the table
+          def structure_kind_word_of(acronym)
+            head, tail = acronym.split("-", 2)
+            head = head.to_s.strip
+            return if head.empty? || head.match?(/[[:space:]]/)
+
+            closing = tail && head[/[A-Za-z]+\z/]
+            closing || head[/\A[A-Za-z]+/]
+          end
+
+          # The shared concept the kinds scheme maps the word a row states a
+          # unit's kind by
+          def shared_kind_of(kind)
+            shared = Schemes.resolve(:kinds, SCHEME, kind)
+            shared unless shared.is_a?(Schemes::Diagnostic)
           end
 
           # The title a row of a structure table states, which sits in its own
@@ -897,8 +965,9 @@ module Relaton
 
           # A designation a page states: an acronym where it prints one, and a
           # name
-          # where it prints none, keyed by the word the page states the kind by
-          def designate(row, notation, page, acronym: true)
+          # where it prints none, keyed by the word the page states the kind by,
+          # or by the word the reading read its kind through where it read one
+          def designate(row, notation, page, acronym: true, key: nil)
             return if notation.to_s.empty?
 
             stated = row.designations.any? do |entry|
@@ -906,7 +975,7 @@ module Relaton
             end
             return if stated
 
-            key = designation_key_of(notation, acronym, row.kind)
+            key ||= designation_key_of(notation, acronym, row.kind)
             row.designations << { notation: notation, acronym: acronym,
                                   key: key }
             add_source(row, page)
