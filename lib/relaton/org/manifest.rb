@@ -19,8 +19,8 @@ module Relaton
       # the rows the vocabularies held no role and no kind for
       SET_ASIDE = ".set_aside.json"
 
-      # The files of the research repository that are not a body's file
-      RESEARCH_FILES = %w[README SCHEME TEMPLATE].freeze
+      # The file of a research checkout that declares its bodies
+      BODIES = "bodies.yaml"
 
       # One register directory as the manifest states it
       Entry = Struct.new(:dir, :records, :feed, :fetched_at, :relaton_commit,
@@ -32,8 +32,8 @@ module Relaton
         # The manifest of a register directory
         #
         # @param dir [String] the root of the register
-        # @param research [String, nil] the research repository, whose file
-        #   list states the bodies the register does not hold
+        # @param research [String, nil] the research repository, whose
+        #   bodies.yaml names the bodies the register is covered against
         # @param commit [String, nil] the relaton commit that wrote the
         #   records, read from the repository where none is given
         # @return [Hash]
@@ -136,9 +136,11 @@ module Relaton
         end
 
         # The coverage of the register: the bodies it holds, and against the
-        # research repository's file list the bodies it does not. A research
-        # file names a body whose register may be split (ITU's two sectors) or
-        # named otherwise (JISC), so a body is held where a register directory
+        # bodies the research checkout declares the bodies it does not. The
+        # research repository states its bodies itself, in bodies.yaml at its
+        # root; no file is counted by its name here. A research body names a
+        # body whose register may be split (ITU's two sectors) or named
+        # otherwise (JISC), so a body is held where a register directory
         # begins with its name.
         def coverage(dir, research)
           bodies = register_dirs(dir)
@@ -154,10 +156,38 @@ module Relaton
           )
         end
 
+        # The bodies the research checkout declares, one file per body beside
+        # the declaration
         def research_bodies(dir)
-          Dir[File.join(dir, "*.md")].map do |path|
-            File.basename(path, ".md")
-          end.reject { |name| RESEARCH_FILES.include?(name) }.sort
+          declared_of(dir).sort
+        end
+
+        # The declaration the research checkout holds, with the bodies it
+        # names checked against the files it holds
+        def declared_of(dir)
+          path = File.join(dir, BODIES)
+          unless File.exist?(path)
+            raise Error, "the research checkout #{dir} states its bodies " \
+                         "in #{BODIES} and holds none"
+          end
+
+          declared = YAML.safe_load(File.read(path, encoding: "UTF-8"),
+                                    permitted_classes: [], aliases: false)
+            .fetch("bodies")
+          files_of(dir, declared)
+        end
+
+        # The declared bodies that hold the file each names, refusing the
+        # declaration that names a body the checkout holds no file for
+        def files_of(dir, declared)
+          absent = declared.reject do |name|
+            File.exist?(File.join(dir, "#{name}.md"))
+          end
+          if absent.any?
+            raise Error, "the research checkout #{dir} declares " \
+                         "#{absent.join(', ')} and holds no file for it"
+          end
+          declared
         end
 
         def git_commit
