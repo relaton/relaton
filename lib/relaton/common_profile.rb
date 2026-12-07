@@ -45,6 +45,7 @@ module Relaton
     autoload :Source, "relaton/common_profile/source"
     autoload :Identifier, "relaton/common_profile/identifier"
     autoload :Kind, "relaton/common_profile/kind"
+    autoload :VCard, "relaton/common_profile/vcard"
     autoload :OrganizationalInformation,
              "relaton/common_profile/organizational_information"
     autoload :Organization, "relaton/common_profile/organization"
