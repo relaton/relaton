@@ -652,6 +652,38 @@ task "org:migrate-provenance", %i[dir] do |_t, args|
   puts "Stamped #{result} in #{args[:dir]}"
 end
 
+# The SDOs state their own records as vCard 4.0 (relaton/data-sdo-metadata), the
+# format the Common Profile succeeds. One vCard is one organization document,
+# written at <out>/<slug>/main.jsonld.
+#
+# The identifier of a document is MINTED from the card, because a vCard states
+# no identifier a profile can carry: the slug is the part of the card's UID
+# before "-vcard-" (iso, iec, itu-t), or the abbreviation the card's ORG states
+# where the UID states none, and the identifier is
+# https://relaton.org/orgs/<slug>.
+# That form is a rule, not a convention: the organizational register of relaton
+# states the parent of a unit as exactly that identifier (a unit of ITU-T states
+# https://relaton.org/orgs/itu-t), so a document minted any other way states an
+# organization nothing refers to.
+#
+# The name of the information entry is the card's FN, localized where the
+# language of a name is known and written as a plain string where it is not; the
+# abbreviation is the first component of ORG; the address, the telephone number,
+# the email address and the website are the contacts of the entry, which the
+# card dates from DTSTART to DTEND.
+desc "Write one Common Profile organization document per vCard of a file: " \
+     "cp:from-vcf[input,out] takes the vCard 4.0 file and the directory to " \
+     "write one JSON-LD document per vCard into"
+task "cp:from-vcf", %i[input out] do |_t, args|
+  require "relaton/common_profile"
+  abort "cp:from-vcf needs a vCard file to read" unless args[:input]
+  abort "cp:from-vcf needs a directory to write into" unless args[:out]
+
+  report = Relaton::CommonProfile::Converters::FromVcf
+    .convert(args[:input], args[:out])
+  puts report
+end
+
 desc "Run every flavor's spec suite in parallel " \
      "(JOBS=N sets workers, JOBS=1 = sequential; VERBOSE=1 dumps each suite)"
 task :spec do
