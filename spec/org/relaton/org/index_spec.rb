@@ -196,4 +196,92 @@ RSpec.describe Relaton::Org::Index do
         .to contain_exactly(%w[itu-t-sg SG9], %w[itu-t-sg SG16])
     end
   end
+
+  # The identifier shapes the published register carries: OIML's canonical
+  # path with the oiml-tc and oiml-sc lookup attributes derived from it, the
+  # designation every body numbers for itself, and the designation ITU-R
+  # reuses across periods. The examples are named for the behaviour the
+  # critique of relaton/relaton#706 found wrong.
+  describe "identity over the register's own identifier shapes" do
+    let(:register) { register_cases }
+
+    it "keeps an OIML technical committee, its subcommittee and its project " \
+       "group apart: a derived lookup attribute is no identity" do
+      expect(index.find("TC8").id).to eq("https://relaton.org/units/oiml/tc8")
+      expect(index.find("TC8/SC1").id)
+        .to eq("https://relaton.org/units/oiml/tc8-sc1")
+      expect(index.find("TC10/p1").id)
+        .to eq("https://relaton.org/units/oiml/tc10-p1")
+      expect(index.records_of("TC8/SC1").map(&:id))
+        .to eq(["https://relaton.org/units/oiml/tc8-sc1"])
+    end
+
+    it "states the OIML technical committee as the parent of its " \
+       "subcommittee, never as its identity" do
+      expect(index.parent_keys_of("https://relaton.org/units/oiml/tc8-sc1"))
+        .to eq(["https://relaton.org/units/oiml/tc8"])
+      expect(index.descendant_keys_of("https://relaton.org/units/oiml/tc8"))
+        .to eq(["https://relaton.org/units/oiml/tc8-sc1"])
+    end
+
+    it "raises for the subcommittee designation every OIML technical " \
+       "committee numbers, instead of answering one arbitrary subcommittee" do
+      expect { index.find("SC1") }.to raise_error(Relaton::Org::Error) do |error|
+        expect(error.message).to include("SC1 names several units")
+        expect(error.message).to include("oiml/tc8-sc1")
+        expect(error.message).to include("oiml/tc10-sc1")
+        expect(error.message).to include("oiml-tc-path")
+      end
+    end
+
+    it "raises for the designation TC 1, which ISO, IEC and CEN each state, " \
+       "instead of silently answering the IEC unit" do
+      expect { index.find("TC 1") }.to raise_error(Relaton::Org::Error) do |error|
+        expect(error.message).to include("TC 1 names several units")
+        expect(error.message).to include("iso/45432", "iso-reference")
+        expect(error.message).to include("iec/1231", "iec-reference")
+        expect(error.message).to include("cen/5985", "cen-reference")
+      end
+    end
+
+    it "resolves a notation that is the whole canonical notation of one " \
+       "unit, and a non-canonical one only with its scheme" do
+      expect(index.find("ISO/TC 1").id)
+        .to eq("https://relaton.org/units/iso/45432")
+      expect(index.find("TC 1", scheme: "iec-reference").id)
+        .to eq("https://relaton.org/units/iec/1231")
+      expect(index.find("TC 1", scheme: "iso-reference")).to be_nil
+    end
+
+    it "does not make a locally scoped notation unique by qualifying it " \
+       "with its scheme" do
+      expect { index.find("SC1", scheme: "oiml-sc") }
+        .to raise_error(Relaton::Org::Error, /SC1 names several units/)
+      expect { index.find("TC10", scheme: "oiml-tc") }
+        .to raise_error(Relaton::Org::Error, /TC10 names several units/)
+    end
+
+    it "keeps a designation reused across periods apart, and raises for it" do
+      reused = index.groups.select do |group|
+        group.records.any? { |record| record.id.include?("itu-r/wp-6b") }
+      end
+      expect(reused.length).to eq(2)
+      expect { index.find("WP 6B") }.to raise_error(Relaton::Org::Error) do |error|
+        expect(error.message).to include("WP 6B names several units")
+        expect(error.message).to include("itu-r/wp-6b-2019")
+        expect(error.message).to include("itu-r/wp-6b-2023")
+      end
+    end
+
+    it "joins the ISO and IEC records of the joint committee through the " \
+       "ISO reference, canonical on the ISO side" do
+      expect(index.records_of("ISO/IEC JTC 1").map(&:id)).to contain_exactly(
+        "https://relaton.org/units/iso/45020",
+        "https://relaton.org/units/iec/3387",
+      )
+      expect(index.find("ISO/IEC JTC 1").id)
+        .to eq("https://relaton.org/units/iso/45020")
+      expect(index.groups.length).to eq(register.length - 1)
+    end
+  end
 end

@@ -397,6 +397,308 @@ module Relaton
         end,
       ).freeze
 
+      # The identifier shapes relaton/org-units-data publishes, copied from
+      # the records named: OIML's canonical path with the oiml-tc and oiml-sc
+      # lookup attributes it derives from it (oiml/tc8.yaml,
+      # oiml/tc8-sc1.yaml, oiml/tc10-sc1.yaml, oiml/tc10-p1.yaml), the same
+      # designation ISO, IEC and CEN each number for themselves
+      # (iso/45432.yaml, iec/1231.yaml, cen/5985.yaml), the ISO and IEC
+      # records of the joint committee (iso/45020.yaml, iec/3387.yaml), and
+      # the designation ITU-R reuses across periods (itu-r/wp-6b-2019.yaml,
+      # itu-r/wp-6b-2023.yaml).
+      REGISTER_CASE_RECORDS = {
+        "oiml-tc8" => <<~YAML,
+          ---
+          id: https://relaton.org/units/oiml/tc8
+          sdo:
+            ref: https://www.oiml.org
+            name: OIML
+          kind:
+            scheme: oiml
+            concept: Technical Committee
+            shared: technical-committee
+            duration: standing
+          identifiers:
+          - scheme: oiml-tc-path
+            notation: TC8
+            canonical: true
+            path:
+            - TC8
+          names:
+          - language: en
+            text: Measurement of quantities of fluids
+          parents:
+          - unit:
+              ref: https://relaton.org/units/oiml/ciml
+        YAML
+        "oiml-tc8-sc1" => <<~YAML,
+          ---
+          id: https://relaton.org/units/oiml/tc8-sc1
+          sdo:
+            ref: https://www.oiml.org
+            name: OIML
+          kind:
+            scheme: oiml
+            concept: Subcommittee
+            shared: subcommittee
+            duration: standing
+          identifiers:
+          - scheme: oiml-tc-path
+            notation: TC8/SC1
+            canonical: true
+            path:
+            - TC8
+            - SC1
+          - scheme: oiml-tc
+            notation: TC8
+          - scheme: oiml-sc
+            notation: SC1
+          names:
+          - language: en
+            text: Static volume and mass measurement
+          parents:
+          - unit:
+              ref: https://relaton.org/units/oiml/tc8
+        YAML
+        "oiml-tc10-sc1" => <<~YAML,
+          ---
+          id: https://relaton.org/units/oiml/tc10-sc1
+          sdo:
+            ref: https://www.oiml.org
+            name: OIML
+          kind:
+            scheme: oiml
+            concept: Subcommittee
+            shared: subcommittee
+            duration: standing
+          identifiers:
+          - scheme: oiml-tc-path
+            notation: TC10/SC1
+            canonical: true
+            path:
+            - TC10
+            - SC1
+          - scheme: oiml-tc
+            notation: TC10
+          - scheme: oiml-sc
+            notation: SC1
+          names:
+          - language: en
+            text: Pressure balances
+          parents:
+          - unit:
+              ref: https://relaton.org/units/oiml/tc10
+        YAML
+        "oiml-tc10-p1" => <<~YAML,
+          ---
+          id: https://relaton.org/units/oiml/tc10-p1
+          sdo:
+            ref: https://www.oiml.org
+            name: OIML
+          kind:
+            scheme: oiml
+            concept: Project Group
+            shared: project-group
+            duration: time-bound
+          identifiers:
+          - scheme: oiml-tc-path
+            notation: TC10/p1
+            canonical: true
+            path:
+            - TC10
+            - p1
+          - scheme: oiml-tc
+            notation: TC10
+          names:
+          - language: en
+            text: Tyre pressure gauges
+          parents:
+          - unit:
+              ref: https://relaton.org/units/oiml/tc10
+        YAML
+        "iso-45432" => <<~YAML,
+          ---
+          id: https://relaton.org/units/iso/45432
+          sdo:
+            ref: https://www.iso.org
+            name: ISO
+          kind:
+            scheme: iso
+            concept: Technical committee
+            shared: technical-committee
+            duration: standing
+          identifiers:
+          - scheme: iso-reference
+            notation: ISO/TC 1
+            canonical: true
+          - scheme: iso-id
+            notation: '45432'
+          names:
+          - language: en
+            text: Screw threads
+          - language: fr
+            text: Filetages
+        YAML
+        "iec-1231" => <<~YAML,
+          ---
+          id: https://relaton.org/units/iec/1231
+          sdo:
+            ref: https://www.iec.ch
+            name: IEC
+          kind:
+            scheme: iec
+            concept: Technical committee
+            shared: technical-committee
+            duration: standing
+          identifiers:
+          - scheme: iec-reference
+            notation: TC 1
+            canonical: true
+          - scheme: iec-org-id
+            notation: '1231'
+          names:
+          - language: en
+            text: Terminology
+        YAML
+        "cen-5985" => <<~YAML,
+          ---
+          id: https://relaton.org/units/cen/5985
+          sdo:
+            ref: https://www.cencenelec.eu
+            name: CEN
+          kind:
+            scheme: cen
+            concept: Technical Committee
+            shared: technical-committee
+            duration: standing
+          identifiers:
+          - scheme: cen-reference
+            notation: CEN/TC 1
+            canonical: true
+          - scheme: cen-org-id
+            notation: '5985'
+          names:
+          - language: en
+            text: Oil and gas pipelines; pipe requirements
+        YAML
+        "iso-45020" => <<~YAML,
+          ---
+          id: https://relaton.org/units/iso/45020
+          sdo:
+            ref: https://www.iso.org
+            name: ISO
+          kind:
+            scheme: iso
+            concept: Joint technical committee
+            shared: joint-technical-committee
+            duration: standing
+          identifiers:
+          - scheme: iso-reference
+            notation: ISO/IEC JTC 1
+            canonical: true
+          - scheme: iso-id
+            notation: '45020'
+          names:
+          - language: en
+            text: Information technology
+        YAML
+        "iec-3387" => <<~YAML,
+          ---
+          id: https://relaton.org/units/iec/3387
+          sdo:
+            ref: https://www.iec.ch
+            name: IEC
+          kind:
+            scheme: iec
+            concept: Joint technical committee
+            shared: joint-technical-committee
+            duration: standing
+          identifiers:
+          - scheme: iec-reference
+            notation: ISO/IEC JTC 1
+            canonical: true
+          - scheme: iso-reference
+            notation: ISO/IEC JTC 1
+          - scheme: iec-org-id
+            notation: '3387'
+          names:
+          - language: en
+            text: Information technology
+        YAML
+        "itu-r-wp-6b-2019" => <<~YAML,
+          ---
+          id: https://relaton.org/units/itu-r/wp-6b-2019
+          sdo:
+            ref: https://www.itu.int
+            name: ITU
+          kind:
+            scheme: itu
+            concept: Working Party
+            shared: working-party
+            duration: period-bound
+          identifiers:
+          - scheme: itu-r-wp
+            notation: WP 6B
+          names:
+          - language: en
+            text: Production, processing, archiving and exchange of baseband
+              signals for broadcasting
+          abbreviations:
+          - language: en
+            text: WP 6B
+          status:
+          - status: concluded
+            source:
+              feed: itu-r-disbanded-groups
+              page: https://www.itu.int/en/ITU-R/study-groups/Pages/Disbanded-Groups.aspx
+              at: '2026-12-06T07:16:06Z'
+              sha256: fbe175a4139eb07dc1fb731aad3c73982573b4401b209bbffe2c6eb4b2fb47e7
+            certainty: stated
+          parents:
+          - unit:
+              ref: https://relaton.org/units/itu-r/sg6
+        YAML
+        "itu-r-wp-6b-2023" => <<~YAML,
+          ---
+          id: https://relaton.org/units/itu-r/wp-6b-2023
+          sdo:
+            ref: https://www.itu.int
+            name: ITU
+          kind:
+            scheme: itu
+            concept: Working Party
+            shared: working-party
+            duration: period-bound
+          identifiers:
+          - scheme: itu-r-wp
+            notation: WP 6B
+          names:
+          - language: en
+            text: Broadcast service assembly and access
+            valid:
+              from: '2023'
+              to: '2027'
+          abbreviations:
+          - language: en
+            text: WP 6B
+          status:
+          - status: active
+            period: 2023-2027
+            valid:
+              from: '2023'
+              to: '2027'
+            source:
+              feed: itu-r-studygroups
+              page: https://www.itu.int/en/ITU-R/study-groups/rsg6
+              at: '2026-12-06T07:16:06Z'
+              sha256: c8a190bcb7cec7738cbf587d79fa592fbd918e14083bdbce06411d28fe8cbd28
+            certainty: stated
+          parents:
+          - unit:
+              ref: https://relaton.org/units/itu-r/sg6
+        YAML
+      }.freeze
+
       # The constants are read through these: a module included for its
       # methods does not bring its constants into the examples' scope
       def built_register
@@ -405,6 +707,10 @@ module Relaton
 
       def built_records
         BUILT_RECORDS
+      end
+
+      def register_cases
+        REGISTER_CASE_RECORDS
       end
 
       def jtc1_notation

@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+require "date"
 require "yaml"
 
 module Relaton
@@ -7,11 +8,21 @@ module Relaton
     # The index over a directory of unit records: every file under the
     # directory and its subdirectories read once into memory (relaton/
     # org-units-data holds one YAML file per unit), the records that resolve
-    # to one unit through a shared identifier grouped, and the maps the query
-    # surface reads from them, computed from the records and cached.
+    # to one unit through a canonical identifier grouped, and the maps the
+    # query surface reads from them, computed from the records and cached.
+    #
+    # Identity is the register URI: two records are one unit only through an
+    # identifier pair — scheme and notation — that is canonical in at least
+    # one of the two records joined, and whose stated validity overlaps. A
+    # derived or non-canonical identifier (OIML's oiml-tc and oiml-sc lookup
+    # attributes) and a designation reused across periods (ITU-R WP 6B) never
+    # join records. A bare notation resolves only where it is the whole
+    # canonical notation or the local designation of exactly one unit; a
+    # scheme-qualified lookup reaches the non-canonical identifiers.
     #
     #   index = Relaton::Org::Index.load("register")
     #   index.find("ISO/IEC JTC 1")   # the canonical record of the unit
+    #   index.find("SC1", scheme: "oiml-sc")  # raises: local to every TC
     #   index.records_of("ISO/IEC JTC 1").length  # every record that states it
     class Index
       # The records of one unit: every record that states it, across registers
@@ -59,29 +70,34 @@ module Relaton
         @dir = dir
         @records = records
         @by_id = {}
-        @identities = Hash.new { |hash, key| hash[key] = [] }
+        @identities = Hash.new { |hash, key| hash[key] = {} }
         file_records
         resolve_groups
+        file_lookups
       end
 
       #
       # The unit an identifier or a register URI names, as its canonical record
       #
       # @param id [String] a register URI, or an identifier notation of the
-      #   unit, in the scheme any of its records states it in
+      #   unit, in any of the schemes its records state it in
+      # @param scheme [String, nil] the identifier scheme the notation is
+      #   stated in, where the caller qualifies a lookup the bare notation
+      #   cannot resolve on its own
       # @return [Relaton::Org::Unit, nil]
-      # @raise [Relaton::Org::Error] when the identifier names several units
-      def find(id)
-        group_of(id)&.canonical
+      # @raise [Relaton::Org::Error] when the notation names several units
+      def find(id, scheme: nil)
+        group_of(id, scheme: scheme)&.canonical
       end
 
       #
       # Every record of the unit an identifier or a register URI names
       #
       # @param id [String]
+      # @param scheme [String, nil]
       # @return [Array<Relaton::Org::Unit>]
-      def records_of(id)
-        group = group_of(id)
+      def records_of(id, scheme: nil)
+        group = group_of(id, scheme: scheme)
         group ? group.records : EMPTY
       end
 
@@ -89,12 +105,39 @@ module Relaton
       # The unit an identifier or a register URI names
       #
       # @param id [String]
+      # @param scheme [String, nil]
       # @return [Relaton::Org::Index::Group, nil]
-      def group_of(id)
+      # @raise [Relaton::Org::Error] when the notation names several units
+      def group_of(id, scheme: nil)
         group = @group_of_by_id[id]
         return group if group
 
-        group_by_notation(id)
+        candidates = groups_of(id, scheme: scheme)
+        return nil if candidates.empty?
+        if candidates.length > 1
+          raise Error, "#{id} names several units: " \
+                       "#{describe_groups(candidates, id, scheme)}"
+        end
+
+        candidates.first
+      end
+
+      #
+      # Every unit an identifier or a register URI names. A bare notation
+      # names the units whose whole canonical notation or local designation
+      # it is, and the units that state it as an identifier only where no
+      # record states it canonically; a scheme-qualified notation names every
+      # unit that states it in that scheme, which may be several while the
+      # notation is local to a parent.
+      #
+      # @param id [String]
+      # @param scheme [String, nil]
+      # @return [Array<Relaton::Org::Index::Group>]
+      def groups_of(id, scheme: nil)
+        group = @group_of_by_id[id]
+        return [group] if group
+
+        scheme ? groups_of_scheme(scheme, id) : groups_of_notation(id)
       end
 
       #
@@ -116,11 +159,12 @@ module Relaton
 
       #
       # The units more than one register holds: those whose records carry
-      # different bodies in their register URIs
+      # more than one body in their register URIs, counted one per unit and
+      # not one per record
       #
       # @return [Integer]
       def cross_register_units
-        @groups.count { |group| bodies_of(group).length > 1 }
+        @groups.count { |group| bodies_of(group).uniq.length > 1 }
       end
 
       #
@@ -204,7 +248,6 @@ module Relaton
 
       def file_records
         @records.each { |record| file_record(record) }
-        file_notations
       end
 
       def file_record(record)
@@ -216,19 +259,45 @@ module Relaton
         file_identifiers(record)
       end
 
+      # Every identifier of a record, filed under the pair its scheme and its
+      # notation make: the identity a pair carries is read from the record's
+      # canonical flag and its validity, never from the pair alone
       def file_identifiers(record)
         record.identifiers.each do |identifier|
           next unless identifier.scheme && identifier.notation
 
-          @identities[identity_key(identifier.scheme, identifier.notation)] <<
-            record.id
+          @identities[identity_key(identifier.scheme,
+                                   identifier.notation)][record.id] = identifier
         end
       end
 
-      def file_notations
-        @by_notation = {}
-        @identities.each do |(_, notation), ids|
-          (@by_notation[notation] ||= []).concat(ids)
+      # The maps a lookup reads, built once the units are resolved: the whole
+      # canonical notations, the local designations the canonical notations
+      # carry (the part after the last slash, which names a unit inside its
+      # parent and which OIML states again as its derived lookup attributes),
+      # every notation any record states, and every scheme-notation pair
+      def file_lookups
+        @canonical_whole = Hash.new { |hash, key| hash[key] = [] }
+        @canonical_local = Hash.new { |hash, key| hash[key] = [] }
+        @any_whole = Hash.new { |hash, key| hash[key] = [] }
+        @by_scheme = Hash.new { |hash, key| hash[key] = [] }
+        @records.each do |record|
+          group = @group_of_by_id[record.id]
+          record.identifiers.each do |identifier|
+            next unless identifier.scheme && identifier.notation
+
+            notation = identifier.notation.downcase
+            @by_scheme[identity_key(identifier.scheme, notation)] << group
+            @any_whole[notation] << group
+            next unless identifier.canonical
+
+            @canonical_whole[notation] << group
+            local = local_designation(notation)
+            @canonical_local[local] << group if local
+          end
+        end
+        [@canonical_whole, @canonical_local, @any_whole, @by_scheme].each do |map|
+          map.transform_values! { |groups| groups.uniq(&:key) }
         end
       end
 
@@ -236,6 +305,10 @@ module Relaton
       # notation are one unit, however many registers hold it: the ISO record
       # and the IEC record of ISO/IEC JTC 1 both carry the ISO reference of
       # the joint committee, so they resolve to one unit of two records. The
+      # pair joins records only where it is canonical in at least one of the
+      # two joined, and only where their stated validity overlaps: a derived
+      # lookup attribute (OIML's oiml-tc and oiml-sc) joins nothing, and a
+      # designation reused across periods (ITU-R WP 6B) joins nothing. The
       # identity is read case-insensitively, as a query names it.
       def resolve_groups
         parent = identity_parents
@@ -247,8 +320,13 @@ module Relaton
 
       def identity_parents
         parent = Hash.new { |hash, key| hash[key] = key }
-        @identities.each_value do |ids|
-          ids.each { |id| union(parent, ids.first, id) }
+        @identities.each_value do |by_record|
+          by_record.to_a.combination(2) do |(one_id, one), (other_id, other)|
+            next unless one.canonical || other.canonical
+            next unless validity_overlaps?(one.valid, other.valid)
+
+            union(parent, one_id, other_id)
+          end
         end
         parent
       end
@@ -285,6 +363,46 @@ module Relaton
 
       def identity_key(scheme, notation)
         [scheme, notation.downcase]
+      end
+
+      VALIDITY_PATTERN = /
+        \A(\d{4})(?:-(\d{2}))?(?:-(\d{2}))?(?:T\d{2}:\d{2}(?::\d{2})?Z)?\z
+      /x
+
+      # Whether the validity two records state for an identifier overlaps. A
+      # validity one side states no bound on is open, so the two records are
+      # kept apart only where both state bounds that do not meet; a record
+      # that states no validity at all is compatible with every other.
+      def validity_overlaps?(one, other)
+        one_from, one_to = validity_span(one)
+        other_from, other_to = validity_span(other)
+        (one_to.nil? || other_from.nil? || one_to >= other_from) &&
+          (other_to.nil? || one_from.nil? || other_to >= one_from)
+      end
+
+      # The first and the last day a validity covers, at the precision its
+      # bounds state; nil where a bound is open
+      def validity_span(validity)
+        return [nil, nil] unless validity
+
+        [validity.from && first_day(validity.from),
+         validity.to && last_day(validity.to)]
+      end
+
+      def first_day(stated)
+        match = VALIDITY_PATTERN.match(stated.to_s)
+        return nil unless match
+
+        ::Date.new(match[1].to_i, match[2]&.to_i || 1, match[3]&.to_i || 1).jd
+      end
+
+      def last_day(stated)
+        match = VALIDITY_PATTERN.match(stated.to_s)
+        return nil unless match
+        return ::Date.new(match[1].to_i, match[2].to_i, -1).jd if match[2] && !match[3]
+
+        ::Date.new(match[1].to_i, match[2]&.to_i || 12,
+                   match[3]&.to_i || -1).jd
       end
 
       def union(parent, one, other)
@@ -362,27 +480,62 @@ module Relaton
       end
 
       def groups_of_identity(identity)
-        ids = @identities[identity]
-        return nil if ids.empty?
+        record_ids = @identities[identity].keys
+        return nil if record_ids.empty?
 
-        keys = ids.map { |record_id| @group_of_by_id[record_id].key }.uniq
+        keys = record_ids.map { |record_id| @group_of_by_id[record_id].key }.uniq
         @group_by_key[keys.first] if keys.length == 1
       end
 
-      def group_by_notation(id)
-        ids = @by_notation[id.to_s.downcase]
-        return nil if ids.nil? || ids.empty?
-
-        keys = ids.uniq.map { |record_id| @group_of_by_id[record_id].key }
-        resolve_notation_group(id, keys.uniq)
+      # The units a bare notation names: the whole canonical notations and the
+      # local designations of the canonical notations, and the notations no
+      # record states canonically only where no canonical notation answers
+      def groups_of_notation(id)
+        notation = id.to_s.downcase
+        canonical = (@canonical_whole[notation] + @canonical_local[notation])
+                    .uniq(&:key)
+        canonical.empty? ? @any_whole[notation] : canonical
       end
 
-      def resolve_notation_group(id, keys)
-        if keys.length > 1
-          raise Error, "#{id} names several units: #{keys.join(', ')}"
-        end
+      # The units that state a notation in a scheme
+      def groups_of_scheme(scheme, notation)
+        @by_scheme[identity_key(scheme, notation.to_s)]
+      end
 
-        @group_of_by_id[@by_notation[id.to_s.downcase].first]
+      # The scheme and the units the error of an ambiguous lookup names, so the
+      # caller sees which body's notation answered where
+      def describe_groups(candidates, id, scheme)
+        candidates.map do |group|
+          "#{group.key} (#{schemes_of(group, id, scheme).join(', ')})"
+        end.join(", ")
+      end
+
+      # The schemes the records of a unit state a notation by, or the scheme
+      # the lookup qualified it by
+      def schemes_of(group, id, scheme)
+        return [scheme] if scheme
+
+        notation = id.to_s.downcase
+        group.records.flat_map do |record|
+          record.identifiers.filter_map do |identifier|
+            next unless identifier.scheme && identifier.notation
+
+            stated = identifier.notation.downcase
+            identifier.scheme if stated == notation ||
+                                 (identifier.canonical &&
+                                  local_designation(stated) == notation)
+          end
+        end.uniq.sort
+      end
+
+      # The designation a unit is known by inside its parent: the part after
+      # the last slash of its canonical notation, which names it there and
+      # nowhere else. A notation without a slash is already a whole notation.
+      def local_designation(notation)
+        parts = notation.split("/")
+        return nil if parts.length < 2 || parts.last.to_s.empty?
+
+        parts.last
       end
 
       def reachable(key)
