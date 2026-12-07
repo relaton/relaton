@@ -284,4 +284,53 @@ RSpec.describe Relaton::Org::Query do
         .to raise_error(Relaton::Org::Error, /in 1985/)
     end
   end
+
+  # The identifier shapes the published register carries, named for the
+  # behaviour the critique of relaton/relaton#706 found wrong: a designation
+  # reused across periods is two units, resolved by a date, and a designation
+  # several bodies state is resolved only by its scheme.
+  describe "a designation reused across periods" do
+    let(:register) { register_cases }
+
+    it "names both units for the bare designation" do
+      expect { query.find("WP 6B") }.to raise_error(Relaton::Org::Error) do |error|
+        expect(error.message).to include("wp-6b-2019")
+        expect(error.message).to include("wp-6b-2023")
+      end
+    end
+
+    it "answers the unit whose stated validity covers the date" do
+      before_2023 = query.at("WP 6B", "2020-01-01")
+      after_2023 = query.at("WP 6B", "2024-01-01")
+
+      expect(before_2023.record.id)
+        .to eq("https://relaton.org/units/itu-r/wp-6b-2019")
+      expect(before_2023.status.status).to eq("concluded")
+      expect(after_2023.record.id)
+        .to eq("https://relaton.org/units/itu-r/wp-6b-2023")
+      expect(after_2023.status.status).to eq("active")
+    end
+  end
+
+  describe "lookup by scheme" do
+    let(:register) { register_cases }
+
+    it "resolves a designation two bodies state only with the scheme" do
+      expect { query.find("TC 1") }
+        .to raise_error(Relaton::Org::Error, /TC 1 names several units/)
+      expect(query.find("TC 1", scheme: "iec-reference").id)
+        .to eq("https://relaton.org/units/iec/1231")
+      expect(query.find("TC 1", scheme: "iso-reference")).to be_nil
+    end
+
+    it "resolves a non-canonical attribute with the scheme it is stated in" do
+      expect(query.find("1231", scheme: "iec-org-id").id)
+        .to eq("https://relaton.org/units/iec/1231")
+    end
+
+    it "does not make a locally scoped notation unique" do
+      expect { query.find("SC1", scheme: "oiml-sc") }
+        .to raise_error(Relaton::Org::Error, /SC1 names several units/)
+    end
+  end
 end

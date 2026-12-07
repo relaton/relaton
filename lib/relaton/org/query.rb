@@ -109,18 +109,21 @@ module Relaton
       # The canonical record of the unit an identifier or a register URI names
       #
       # @param id [String]
+      # @param scheme [String, nil] the identifier scheme, where the bare
+      #   notation does not resolve on its own
       # @return [Relaton::Org::Unit, nil]
-      def find(id)
-        @index.find(id)
+      def find(id, scheme: nil)
+        @index.find(id, scheme: scheme)
       end
 
       #
       # Every record of the unit an identifier or a register URI names
       #
       # @param id [String]
+      # @param scheme [String, nil]
       # @return [Array<Relaton::Org::Unit>]
-      def records_of(id)
-        @index.records_of(id)
+      def records_of(id, scheme: nil)
+        @index.records_of(id, scheme: scheme)
       end
 
       #
@@ -194,18 +197,21 @@ module Relaton
       # The unit as it was at a date: the status assignment in force, the last
       # stated one where several registers state one, and the identifiers,
       # names, abbreviations, memberships and posts whose validity covers the
-      # date
+      # date. A notation several units share is pinned to the one whose
+      # stated validity covers the date; where no unit states one, the unit
+      # that states no validity at all answers.
       #
       # @param id [String]
       # @param date [String] a date at the precision the records state theirs
       # @return [Relaton::Org::Query::State, nil]
-      # @raise [Relaton::Org::Error] when the date states no date
+      # @raise [Relaton::Org::Error] when the date states no date, or the
+      #   notation names several units at the date
       def at(id, date)
         assert_date(date)
-        group = @index.group_of(id)
-        return nil unless group
+        groups = @index.groups_of(id)
+        return nil if groups.empty?
 
-        state_of(group, date)
+        state_of(group_at_date(groups, id, date), date)
       end
 
       #
@@ -319,6 +325,42 @@ module Relaton
           membership: facts_at_date(group, date, &:members),
           posts: facts_at_date(group, date, &:posts),
         )
+      end
+
+      # The one unit a notation shared by several names at a date: the unit
+      # whose stated validity covers the date, and where none states one, the
+      # unit that states no validity at all. The record a register splits a
+      # designation over states what it states: ITU-R WP 6B's 2019 record
+      # states no validity and its 2023 record states 2023-2027, so a date
+      # before 2023 answers the former and a date in 2023-2027 the latter.
+      def group_at_date(groups, id, date)
+        covering = groups.select { |group| designated_at?(group, date) }
+        return covering.first if covering.length == 1
+
+        undated = groups.reject { |group| designation_validities(group).any? }
+        return undated.first if covering.empty? && undated.length == 1
+
+        raise Error, "#{id} names several units at #{date}: " \
+                     "#{groups.map(&:key).join(', ')}"
+      end
+
+      # Whether a unit states a validity covering the date for the designation
+      # the query names it by
+      def designated_at?(group, date)
+        validities = designation_validities(group)
+        return false if validities.empty?
+
+        validities.any? { |valid| Dates.cover?(valid, date) }
+      end
+
+      # Every validity the records of a unit state for a fact that names it
+      def designation_validities(group)
+        group.records.flat_map do |record|
+          record.status.map(&:valid) +
+            record.names.map(&:valid) +
+            record.abbreviations.map(&:valid) +
+            record.identifiers.map(&:valid)
+        end.compact
       end
 
       def status_at_date(group, date)
