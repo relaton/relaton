@@ -16,8 +16,28 @@ module Relaton
         # @param hit [Relaton::Evs::Hit]
         # @return [Relaton::Evs::ItemData]
         def parse_page(hit)
-          doc = hit.hit_collection.agent.get hit.hit[:url]
-          id = hit.pubid
+          parse_doc(
+            hit.hit_collection.agent.get(hit.hit[:url]),
+            code: hit.hit[:code],
+            url: hit.hit[:url],
+          )
+        end
+
+        # Parses an already-fetched product page. The data crawler
+        # (relaton-data-evs) enumerates the shop's sitemap and calls this
+        # with the page it already requested, so each page is fetched once.
+        # `code` is the printed identifier the page is parsed as; it
+        # defaults to the page's own heading, which is what `fetch_docid`
+        # reads anyway. An unparseable code yields no id (the Hit#pubid
+        # semantics), never a raise.
+        #
+        # @param doc [Mechanize::Page] a product page
+        # @param code [String, nil] the printed reference
+        # @param url [String, nil] the page URL recorded as the source
+        # @return [Relaton::Evs::ItemData]
+        def parse_doc(doc, code: nil, url: nil)
+          code ||= doc.at_xpath("//h1")&.text&.strip
+          id = parse_id(code)
           lang = id&.language == "et" ? "et" : "en"
           date = fetch_date(doc)
 
@@ -32,14 +52,24 @@ module Relaton
             contributor: fetch_contributors,
             abstract: fetch_abstract(doc, lang),
             copyright: fetch_copyright(doc, id),
-            source: fetch_source(hit.hit[:url]),
+            source: fetch_source(url || doc.uri.to_s),
             relation: fetch_relations(doc),
             place: [Bib::Place.new(city: "Tallinn")],
-            ext: fetch_ext(doc, hit)
+            ext: fetch_ext(doc, id)
           )
         end
 
         private
+
+        # @param code [String, nil] a printed reference
+        # @return [Pubid::Evs::Identifier, nil]
+        def parse_id(code)
+          return unless code
+
+          Bibliography.parse code
+        rescue StandardError
+          nil
+        end
 
         # @param doc [Mechanize::Page]
         # @return [Array<Relaton::Evs::Docidentifier>]
@@ -169,12 +199,12 @@ module Relaton
         # @param doc [Mechanize::Page]
         # @param hit [Relaton::Evs::Hit]
         # @return [Relaton::Evs::Ext]
-        def fetch_ext(doc, hit)
+        def fetch_ext(doc, id)
           Ext.new(
-            doctype: fetch_doctype(hit.pubid),
+            doctype: fetch_doctype(id),
             flavor: "evs",
             ics: fetch_ics(doc),
-            structuredidentifier: fetch_structuredid(hit.pubid),
+            structuredidentifier: fetch_structuredid(id),
           )
         end
 
