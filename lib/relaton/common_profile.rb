@@ -51,6 +51,7 @@ module Relaton
     autoload :Kind, "relaton/common_profile/kind"
     autoload :VCard, "relaton/common_profile/vcard"
     autoload :Converters, "relaton/common_profile/converters"
+    autoload :Manifest, "relaton/common_profile/manifest"
     autoload :OrganizationalInformation,
              "relaton/common_profile/organizational_information"
     autoload :Organization, "relaton/common_profile/organization"
