@@ -14,7 +14,7 @@
     rdfs:comment "The classes and properties of one organizational unit of a standards body, with the validity of every mutable fact and the source of every fact read." ;
     rdfs:label "The Relaton organizational unit record" .
 _:b01
-    owl:unionOf ( rel:StatusAssignment rel:Unit ) ;
+    owl:unionOf ( rel:Charter rel:Contact rel:Identifier rel:Liaison rel:LifecycleEvent rel:Membership rel:Name rel:Parentage rel:Post rel:Relation rel:Scope rel:Secretariat rel:StatusAssignment rel:Unit rel:UnitKind ) ;
     rdf:type owl:Class .
 _:b02
     owl:unionOf ( xsd:date xsd:dateTime ) ;
@@ -23,34 +23,34 @@ _:b03
     owl:unionOf ( rel:Agent rel:Document rel:UnitReference ) ;
     rdf:type owl:Class .
 _:b04
-    owl:unionOf ( rel:Identifier rel:UnitReference ) ;
+    owl:unionOf ( xsd:date xsd:dateTime ) ;
     rdf:type owl:Class .
 _:b05
     owl:unionOf ( rel:Identifier rel:UnitReference ) ;
     rdf:type owl:Class .
 _:b06
-    owl:unionOf ( rel:Charter rel:Contact rel:Identifier rel:Liaison rel:Membership rel:Name rel:Parentage rel:Relation rel:Scope rel:Secretariat rel:StatusAssignment ) ;
+    owl:unionOf ( rel:Identifier rel:UnitReference ) ;
     rdf:type owl:Class .
 _:b07
-    owl:unionOf ( xsd:date xsd:dateTime xsd:gYear ) ;
+    owl:unionOf ( rel:Charter rel:Contact rel:Identifier rel:Liaison rel:Membership rel:Name rel:Parentage rel:Relation rel:Scope rel:Secretariat rel:StatusAssignment ) ;
     rdf:type owl:Class .
 _:b08
     owl:unionOf ( xsd:date xsd:dateTime xsd:gYear ) ;
     rdf:type owl:Class .
 _:b09
-    owl:unionOf ( rel:Name rel:Scope ) ;
+    owl:unionOf ( xsd:date xsd:dateTime xsd:gYear ) ;
     rdf:type owl:Class .
 _:b10
     owl:unionOf ( rel:Name rel:Scope ) ;
     rdf:type owl:Class .
 _:b11
-    owl:unionOf ( rel:Membership rel:Post rel:Scope rel:StatusAssignment ) ;
+    owl:unionOf ( rel:Name rel:Scope ) ;
     rdf:type owl:Class .
 _:b12
-    owl:unionOf ( rel:LifecycleEvent rel:StatusAssignment ) ;
+    owl:unionOf ( rel:Membership rel:Post rel:Scope rel:StatusAssignment ) ;
     rdf:type owl:Class .
 _:b13
-    owl:unionOf ( xsd:date xsd:dateTime ) ;
+    owl:unionOf ( rel:LifecycleEvent rel:StatusAssignment ) ;
     rdf:type owl:Class .
 _:b14
     owl:unionOf ( rel:Parentage rel:Relation ) ;
@@ -168,7 +168,7 @@ rel:canonical
 rel:certainty
     rdf:type owl:DatatypeProperty ;
     rdfs:comment "stated by the body, or inferred by the register from a snapshot" ;
-    rdfs:domain _:b12 ;
+    rdfs:domain _:b13 ;
     rdfs:range xsd:string .
 rel:charter
     rdf:type owl:ObjectProperty ;
@@ -248,12 +248,12 @@ rel:feed
 rel:fetchedAt
     rdf:type owl:DatatypeProperty ;
     rdfs:domain rel:Source ;
-    rdfs:range _:b13 .
+    rdfs:range _:b04 .
 rel:from
     rdf:type owl:DatatypeProperty ;
     rdfs:comment "a date at the precision the body states it" ;
     rdfs:domain rel:Validity ;
-    rdfs:range _:b07 ;
+    rdfs:range _:b08 ;
     rdfs:seeAlso time:hasBeginning .
 rel:generatedAt
     rdf:type owl:DatatypeProperty ;
@@ -282,7 +282,7 @@ rel:identifier
     rdfs:seeAlso org:identifier .
 rel:identifierScheme
     rdf:type owl:DatatypeProperty ;
-    rdfs:domain _:b04 ;
+    rdfs:domain _:b05 ;
     rdfs:range xsd:string .
 rel:kind
     rdf:type owl:ObjectProperty ;
@@ -290,7 +290,7 @@ rel:kind
     rdfs:range rel:UnitKind .
 rel:language
     rdf:type owl:DatatypeProperty ;
-    rdfs:domain _:b09 ;
+    rdfs:domain _:b10 ;
     rdfs:range xsd:string .
 rel:liaison
     rdf:type owl:ObjectProperty ;
@@ -322,7 +322,7 @@ rel:name
 rel:notation
     rdf:type owl:DatatypeProperty ;
     rdfs:comment "kept whole as the body writes it, TC8/SC1/p12, and it is the identity" ;
-    rdfs:domain _:b05 ;
+    rdfs:domain _:b06 ;
     rdfs:range xsd:string ;
     rdfs:seeAlso skos:notation ;
     rdfs:seeAlso skos:notation .
@@ -357,7 +357,7 @@ rel:path
 rel:period
     rdf:type owl:DatatypeProperty ;
     rdfs:comment "the term of the body in its own words, 2025-2028 for an ITU-T study period, and absent where the body has no terms" ;
-    rdfs:domain _:b11 ;
+    rdfs:domain _:b12 ;
     rdfs:range xsd:string .
 rel:post
     rdf:type owl:ObjectProperty ;
@@ -456,13 +456,13 @@ rel:term
     rdfs:range rel:Validity .
 rel:text
     rdf:type owl:DatatypeProperty ;
-    rdfs:domain _:b10 ;
+    rdfs:domain _:b11 ;
     rdfs:range xsd:string .
 rel:to
     rdf:type owl:DatatypeProperty ;
     rdfs:comment "absent where the fact still holds" ;
     rdfs:domain rel:Validity ;
-    rdfs:range _:b08 ;
+    rdfs:range _:b09 ;
     rdfs:seeAlso time:hasEnd .
 rel:unit
     rdf:type owl:ObjectProperty ;
@@ -472,5 +472,5 @@ rel:unit
     rdfs:range rel:UnitReference .
 rel:valid
     rdf:type owl:ObjectProperty ;
-    rdfs:domain _:b06 ;
+    rdfs:domain _:b07 ;
     rdfs:range rel:Validity .

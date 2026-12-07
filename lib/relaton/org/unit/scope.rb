@@ -10,6 +10,7 @@ module Relaton
         attribute :text, :string
         attribute :period, :string
         attribute :valid, Validity
+        attribute :source, Source
 
         xml do
           root "scope"
@@ -18,6 +19,7 @@ module Relaton
           map_element "text", to: :text
           map_element "period", to: :period
           map_element "valid", to: :valid
+          map_element "source", to: :source
         end
 
         key_value do
@@ -25,6 +27,7 @@ module Relaton
           map "text", to: :text
           map "period", to: :period
           map "valid", to: :valid
+          map "source", to: :source
         end
       end
     end

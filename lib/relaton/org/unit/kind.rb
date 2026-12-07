@@ -11,6 +11,7 @@ module Relaton
         attribute :concept, :string
         attribute :shared, :string
         attribute :duration, :string
+        attribute :source, Source
 
         xml do
           root "kind"
@@ -19,6 +20,7 @@ module Relaton
           map_element "concept", to: :concept
           map_element "shared", to: :shared
           map_element "duration", to: :duration
+          map_element "source", to: :source
         end
 
         key_value do
@@ -26,6 +28,7 @@ module Relaton
           map "concept", to: :concept
           map "shared", to: :shared
           map "duration", to: :duration
+          map "source", to: :source
         end
       end
     end

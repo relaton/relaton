@@ -16,11 +16,11 @@
     "GeneratedBy": "rel:GeneratedBy",
     "Agent": "rel:Agent",
     "UnitKind": "rel:UnitKind",
+    "Source": "rel:Source",
     "Identifier": "rel:Identifier",
     "Validity": "rel:Validity",
     "Name": "rel:Name",
     "StatusAssignment": "rel:StatusAssignment",
-    "Source": "rel:Source",
     "Parentage": "rel:Parentage",
     "UnitReference": "rel:UnitReference",
     "Membership": "rel:Membership",
@@ -57,7 +57,16 @@
         "scheme": "skos:inScheme",
         "concept": "rel:concept",
         "shared": "skos:broader",
-        "duration": "rel:duration"
+        "duration": "rel:duration",
+        "source": {
+          "@id": "rel:source",
+          "@context": {
+            "feed": "rel:feed",
+            "page": "rel:page",
+            "at": "rel:fetchedAt",
+            "sha256": "rel:sha256"
+          }
+        }
       }
     },
     "identifiers": {
@@ -72,6 +81,15 @@
           "@context": {
             "from": "time:hasBeginning",
             "to": "time:hasEnd"
+          }
+        },
+        "source": {
+          "@id": "rel:source",
+          "@context": {
+            "feed": "rel:feed",
+            "page": "rel:page",
+            "at": "rel:fetchedAt",
+            "sha256": "rel:sha256"
           }
         }
       }
@@ -88,6 +106,15 @@
             "from": "time:hasBeginning",
             "to": "time:hasEnd"
           }
+        },
+        "source": {
+          "@id": "rel:source",
+          "@context": {
+            "feed": "rel:feed",
+            "page": "rel:page",
+            "at": "rel:fetchedAt",
+            "sha256": "rel:sha256"
+          }
         }
       }
     },
@@ -102,6 +129,15 @@
           "@context": {
             "from": "time:hasBeginning",
             "to": "time:hasEnd"
+          }
+        },
+        "source": {
+          "@id": "rel:source",
+          "@context": {
+            "feed": "rel:feed",
+            "page": "rel:page",
+            "at": "rel:fetchedAt",
+            "sha256": "rel:sha256"
           }
         }
       }
@@ -156,6 +192,15 @@
             "from": "time:hasBeginning",
             "to": "time:hasEnd"
           }
+        },
+        "source": {
+          "@id": "rel:source",
+          "@context": {
+            "feed": "rel:feed",
+            "page": "rel:page",
+            "at": "rel:fetchedAt",
+            "sha256": "rel:sha256"
+          }
         }
       }
     },
@@ -177,6 +222,15 @@
           "@context": {
             "from": "time:hasBeginning",
             "to": "time:hasEnd"
+          }
+        },
+        "source": {
+          "@id": "rel:source",
+          "@context": {
+            "feed": "rel:feed",
+            "page": "rel:page",
+            "at": "rel:fetchedAt",
+            "sha256": "rel:sha256"
           }
         }
       }
@@ -200,7 +254,16 @@
             "to": "time:hasEnd"
           }
         },
-        "period": "rel:period"
+        "period": "rel:period",
+        "source": {
+          "@id": "rel:source",
+          "@context": {
+            "feed": "rel:feed",
+            "page": "rel:page",
+            "at": "rel:fetchedAt",
+            "sha256": "rel:sha256"
+          }
+        }
       }
     },
     "secretariats": {
@@ -219,6 +282,15 @@
           "@context": {
             "from": "time:hasBeginning",
             "to": "time:hasEnd"
+          }
+        },
+        "source": {
+          "@id": "rel:source",
+          "@context": {
+            "feed": "rel:feed",
+            "page": "rel:page",
+            "at": "rel:fetchedAt",
+            "sha256": "rel:sha256"
           }
         }
       }
@@ -241,6 +313,15 @@
           "@context": {
             "from": "time:hasBeginning",
             "to": "time:hasEnd"
+          }
+        },
+        "source": {
+          "@id": "rel:source",
+          "@context": {
+            "feed": "rel:feed",
+            "page": "rel:page",
+            "at": "rel:fetchedAt",
+            "sha256": "rel:sha256"
           }
         }
       }
@@ -272,6 +353,15 @@
             "from": "time:hasBeginning",
             "to": "time:hasEnd"
           }
+        },
+        "source": {
+          "@id": "rel:source",
+          "@context": {
+            "feed": "rel:feed",
+            "page": "rel:page",
+            "at": "rel:fetchedAt",
+            "sha256": "rel:sha256"
+          }
         }
       }
     },
@@ -291,6 +381,15 @@
             "from": "time:hasBeginning",
             "to": "time:hasEnd"
           }
+        },
+        "source": {
+          "@id": "rel:source",
+          "@context": {
+            "feed": "rel:feed",
+            "page": "rel:page",
+            "at": "rel:fetchedAt",
+            "sha256": "rel:sha256"
+          }
         }
       }
     },
@@ -306,6 +405,15 @@
             "from": "time:hasBeginning",
             "to": "time:hasEnd"
           }
+        },
+        "source": {
+          "@id": "rel:source",
+          "@context": {
+            "feed": "rel:feed",
+            "page": "rel:page",
+            "at": "rel:fetchedAt",
+            "sha256": "rel:sha256"
+          }
         }
       }
     },
@@ -319,6 +427,15 @@
           "@context": {
             "from": "time:hasBeginning",
             "to": "time:hasEnd"
+          }
+        },
+        "source": {
+          "@id": "rel:source",
+          "@context": {
+            "feed": "rel:feed",
+            "page": "rel:page",
+            "at": "rel:fetchedAt",
+            "sha256": "rel:sha256"
           }
         }
       }
@@ -370,7 +487,16 @@
           }
         },
         "certainty": "rel:certainty",
-        "dateCertainty": "rel:dateCertainty"
+        "dateCertainty": "rel:dateCertainty",
+        "source": {
+          "@id": "rel:source",
+          "@context": {
+            "feed": "rel:feed",
+            "page": "rel:page",
+            "at": "rel:fetchedAt",
+            "sha256": "rel:sha256"
+          }
+        }
       }
     },
     "sources": {

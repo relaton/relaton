@@ -10,6 +10,7 @@ module Relaton
         attribute :type, :string
         attribute :value, :string
         attribute :valid, Validity
+        attribute :source, Source
 
         xml do
           root "contact"
@@ -17,12 +18,14 @@ module Relaton
           map_element "type", to: :type
           map_element "value", to: :value
           map_element "valid", to: :valid
+          map_element "source", to: :source
         end
 
         key_value do
           map "type", to: :type
           map "value", to: :value
           map "valid", to: :valid
+          map "source", to: :source
         end
       end
     end

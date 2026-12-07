@@ -239,6 +239,9 @@
             "period-bound",
             "time-bound"
           ]
+        },
+        "source": {
+          "$ref": "#/$defs/Source"
         }
       },
       "required": [
@@ -246,6 +249,28 @@
         "concept",
         "shared"
       ],
+      "additionalProperties": false
+    },
+    "Source": {
+      "type": "object",
+      "properties": {
+        "feed": {
+          "type": "string"
+        },
+        "page": {
+          "type": "string",
+          "format": "uri"
+        },
+        "at": {
+          "type": "string",
+          "pattern": "^\\d{4}(-\\d{2}(-\\d{2}(T\\d{2}:\\d{2}(:\\d{2})?Z)?)?)?$"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      },
+      "required": [],
       "additionalProperties": false
     },
     "Identifier": {
@@ -268,6 +293,9 @@
         },
         "valid": {
           "$ref": "#/$defs/Validity"
+        },
+        "source": {
+          "$ref": "#/$defs/Source"
         }
       },
       "required": [
@@ -305,6 +333,9 @@
         },
         "valid": {
           "$ref": "#/$defs/Validity"
+        },
+        "source": {
+          "$ref": "#/$defs/Source"
         }
       },
       "required": [],
@@ -348,28 +379,6 @@
       ],
       "additionalProperties": false
     },
-    "Source": {
-      "type": "object",
-      "properties": {
-        "feed": {
-          "type": "string"
-        },
-        "page": {
-          "type": "string",
-          "format": "uri"
-        },
-        "at": {
-          "type": "string",
-          "pattern": "^\\d{4}(-\\d{2}(-\\d{2}(T\\d{2}:\\d{2}(:\\d{2})?Z)?)?)?$"
-        },
-        "sha256": {
-          "type": "string",
-          "pattern": "^[0-9a-f]{64}$"
-        }
-      },
-      "required": [],
-      "additionalProperties": false
-    },
     "Parentage": {
       "type": "object",
       "properties": {
@@ -381,6 +390,9 @@
         },
         "valid": {
           "$ref": "#/$defs/Validity"
+        },
+        "source": {
+          "$ref": "#/$defs/Source"
         }
       },
       "required": [],
@@ -464,6 +476,9 @@
         },
         "valid": {
           "$ref": "#/$defs/Validity"
+        },
+        "source": {
+          "$ref": "#/$defs/Source"
         }
       },
       "required": [
@@ -529,6 +544,9 @@
         },
         "period": {
           "type": "string"
+        },
+        "source": {
+          "$ref": "#/$defs/Source"
         }
       },
       "required": [
@@ -545,6 +563,9 @@
         },
         "valid": {
           "$ref": "#/$defs/Validity"
+        },
+        "source": {
+          "$ref": "#/$defs/Source"
         }
       },
       "required": [
@@ -574,6 +595,9 @@
         },
         "valid": {
           "$ref": "#/$defs/Validity"
+        },
+        "source": {
+          "$ref": "#/$defs/Source"
         }
       },
       "required": [
@@ -623,6 +647,9 @@
         },
         "valid": {
           "$ref": "#/$defs/Validity"
+        },
+        "source": {
+          "$ref": "#/$defs/Source"
         }
       },
       "required": [
@@ -638,6 +665,9 @@
         },
         "valid": {
           "$ref": "#/$defs/Validity"
+        },
+        "source": {
+          "$ref": "#/$defs/Source"
         }
       },
       "required": [
@@ -673,6 +703,9 @@
         },
         "valid": {
           "$ref": "#/$defs/Validity"
+        },
+        "source": {
+          "$ref": "#/$defs/Source"
         }
       },
       "required": [],
@@ -689,6 +722,9 @@
         },
         "valid": {
           "$ref": "#/$defs/Validity"
+        },
+        "source": {
+          "$ref": "#/$defs/Source"
         }
       },
       "required": [
@@ -761,6 +797,9 @@
             "stated",
             "inferred"
           ]
+        },
+        "source": {
+          "$ref": "#/$defs/Source"
         }
       },
       "required": [

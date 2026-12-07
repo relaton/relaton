@@ -13,6 +13,7 @@ module Relaton
         attribute :unit, UnitRef
         attribute :organization, Agent
         attribute :valid, Validity
+        attribute :source, Source
 
         xml do
           root "relation"
@@ -21,6 +22,7 @@ module Relaton
           map_element "unit", to: :unit
           map_element "organization", to: :organization
           map_element "valid", to: :valid
+          map_element "source", to: :source
         end
 
         key_value do
@@ -28,6 +30,7 @@ module Relaton
           map "unit", to: :unit
           map "organization", to: :organization
           map "valid", to: :valid
+          map "source", to: :source
         end
       end
     end

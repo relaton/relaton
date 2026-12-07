@@ -10,6 +10,7 @@ module Relaton
         attribute :holder, Agent
         attribute :term, Validity
         attribute :period, :string
+        attribute :source, Source
 
         xml do
           root "post"
@@ -18,6 +19,7 @@ module Relaton
           map_element "holder", to: :holder
           map_element "term", to: :term
           map_element "period", to: :period
+          map_element "source", to: :source
         end
 
         key_value do
@@ -25,6 +27,7 @@ module Relaton
           map "holder", to: :holder
           map "term", to: :term
           map "period", to: :period
+          map "source", to: :source
         end
       end
     end
