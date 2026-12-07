@@ -1,0 +1,47 @@
+---
+id: https://relaton.org/units/bipm/ccl-cctf-wgfs
+sdo:
+  ref: https://www.bipm.org
+  name: BIPM
+kind:
+  scheme: bipm
+  concept: CC Working Group / Task Group
+  shared: working-group
+  duration: time-bound
+identifiers:
+- scheme: bipm-abbreviation
+  notation: CCL-CCTF-WGFS
+  canonical: true
+names:
+- language: en
+  text: CCL-CCTF Working Group on Frequency Standards
+abbreviations:
+- language: en
+  text: CCL-CCTF-WGFS
+status:
+- status: active
+  valid:
+    from: '2026-12-06T07:40:03Z'
+  source:
+    feed: bipm-cctf
+    page: https://www.bipm.org/en/committees/cc/cctf
+    at: '2026-12-06T07:40:03Z'
+    sha256: 0d3c453fe61c39c1fa16ed042b238361042b7f23471806a23335628a53569e21
+  certainty: inferred
+parents:
+- unit:
+    ref: https://relaton.org/units/bipm/ccl
+- unit:
+    ref: https://relaton.org/units/bipm/cctf
+charter:
+  document:
+    ref: https://www.bipm.org/documents/20126/258863167/CIPM-D-01.pdf/b1a4abb0-8d65-78fd-7e27-76aeb3c7d525
+    identifier: CIPM-D-01
+sources:
+- feed: bipm-cctf
+  page: https://www.bipm.org/en/committees/cc/cctf
+  at: '2026-12-06T07:40:03Z'
+  sha256: 0d3c453fe61c39c1fa16ed042b238361042b7f23471806a23335628a53569e21
+- feed: org-units-research bipm.md
+  page: https://www.bipm.org/en/committees/cc/cctf
+  at: '2026-12-05'
