@@ -164,6 +164,50 @@ RSpec.describe Relaton::Render::Iso690::Template do
     end
   end
 
+  context "with a bracketed group" do
+    # The square-bracket pair balances as the parenthetical one does: an
+    # absent element takes its brackets with it, never leaving a bare
+    # "[]" or a stray "[" or "]" around the surviving text
+    let(:fields) do
+      { "a" => field_class[true, "A"],
+        "b" => field_class[false, ""],
+        "c" => field_class[true, "C"] }
+    end
+
+    context "around an absent element between two present ones" do
+      let(:source) { "{{a}} [{{b}}]. {{c}}." }
+
+      it "drops both brackets with the element" do
+        expect(output).to eq "A C."
+      end
+    end
+
+    context "around an absent element at the template's tail" do
+      let(:fields) do
+        { "a" => field_class[true, "2013–2014"],
+          "b" => field_class[false, ""] }
+      end
+      let(:source) { "{{a}} [{{b}}]." }
+
+      it "drops the terminator's close the body never opened" do
+        expect(output).to eq "2013–2014."
+      end
+    end
+
+    context "around a present element" do
+      let(:fields) do
+        { "a" => field_class[true, "A"],
+          "b" => field_class[true, "B"],
+          "c" => field_class[false, ""] }
+      end
+      let(:source) { "{{a}} [{{b}}]. {{c}}." }
+
+      it "keeps the brackets" do
+        expect(output).to eq "A [B]."
+      end
+    end
+  end
+
   context "with slot names differing in case or underscores" do
     let(:fields) do
       { "componentpart" => field_class[true, "In: _A host_"],
