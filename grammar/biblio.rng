@@ -511,6 +511,38 @@ Editorial and advisory groups are represented as consecutive subdivisions of the
       <ref name="OrganizationType">
         <a:documentation>The subdivision, modelled recursively as an organization</a:documentation>
       </ref>
+      <optional>
+        <ref name="unitRef">
+          <a:documentation>The unit record the subdivision is, where the document states it
+(relaton/relaton#680)</a:documentation>
+        </ref>
+      </optional>
+    </element>
+  </define>
+  <define name="unitRef">
+    <a:documentation>A reference to a unit record of the organizational-unit register: the identifier the body gives the unit, in its scheme, and the date the unit is meant where the reference is dated. The register resolves the reference; the subdivision keeps the reference it was given</a:documentation>
+    <element name="unitRef">
+      <optional>
+        <attribute name="ref">
+          <a:documentation>The register URI of the unit record</a:documentation>
+        </attribute>
+      </optional>
+      <optional>
+        <attribute name="scheme">
+          <a:documentation>The identifier scheme the notation is stated in</a:documentation>
+        </attribute>
+      </optional>
+      <optional>
+        <attribute name="notation">
+          <a:documentation>The unit's identifier in the scheme, as the body writes it</a:documentation>
+        </attribute>
+      </optional>
+      <optional>
+        <attribute name="at">
+          <a:documentation>The date the reference is at: the unit the register's records state is current then, where the designation is reused across periods</a:documentation>
+        </attribute>
+      </optional>
+      <empty/>
     </element>
   </define>
   <define name="logo">
