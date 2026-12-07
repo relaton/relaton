@@ -334,14 +334,19 @@ module Relaton
       # states no validity and its 2023 record states 2023-2027, so a date
       # before 2023 answers the former and a date in 2023-2027 the latter.
       def group_at_date(groups, id, date)
-        covering = groups.select { |group| designated_at?(group, date) }
-        return covering.first if covering.length == 1
-
-        undated = groups.reject { |group| designation_validities(group).any? }
-        return undated.first if covering.empty? && undated.length == 1
+        group = designated_group(groups, date)
+        return group if group
 
         raise Error, "#{id} names several units at #{date}: " \
                      "#{groups.map(&:key).join(', ')}"
+      end
+
+      def designated_group(groups, date)
+        covering = groups.select { |group| designated_at?(group, date) }
+        return covering.first if covering.length == 1
+
+        undated = groups.select { |group| designation_validities(group).empty? }
+        undated.first if covering.empty? && undated.length == 1
       end
 
       # Whether a unit states a validity covering the date for the designation
