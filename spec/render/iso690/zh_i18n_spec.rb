@@ -25,6 +25,20 @@ RSpec.describe Relaton::Render::Iso690::I18n do
   it "keeps the ISO 690 space in the Latin default" do
     expect(described_class.load("en").punct_fetch("medium-lead-space", " ")).to eq(" ")
   end
+
+  it "resolves Traditional Chinese to the fullwidth pack" do
+    i18n = described_class.load("zh-Hant")
+    expect(i18n.lang).to eq("zh-Hant")
+    expect(i18n.label("no_place")).to eq("出版地不詳")
+    expect(i18n.label("medium_website")).to eq("[連線]")
+  end
+
+  it "gives Traditional Chinese the fullwidth separators with no following space" do
+    i18n = described_class.load("zh-Hant")
+    expect(i18n.punctuation.serial_separator).to eq("，")
+    expect(i18n.punctuation.sentence_separator).to eq("。")
+    expect(i18n.punct_fetch("medium-lead-space", " ")).to eq("")
+  end
 end
 
 RSpec.describe Relaton::Render::Iso690::Elements::Medium do
