@@ -104,7 +104,7 @@ shape:Contact_source
 shape:Contact_type
     rdf:type sh:PropertyShape ;
     sh:datatype xsd:string ;
-    sh:description "free text in this record; the kinds of contact belong to the Common Profile" ;
+    sh:description "free text in this record; the kinds of contact belong to the vProfile" ;
     sh:maxCount 1 ;
     sh:minCount 1 ;
     sh:name "type" ;

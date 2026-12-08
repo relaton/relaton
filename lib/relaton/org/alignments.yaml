@@ -305,7 +305,7 @@ classes:
     label: how a unit is reached
     attributes:
       type: { as: rel:contactType, required: true, note: free text in this record;
-          the kinds of contact belong to the Common Profile }
+          the kinds of contact belong to the vProfile }
       value: { as: rel:contactValue, required: true }
       valid: { as: rel:valid }
       source: { as: rel:source }
