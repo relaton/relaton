@@ -192,7 +192,7 @@ rel:contact
     rdfs:range rel:Contact .
 rel:contactType
     rdf:type owl:DatatypeProperty ;
-    rdfs:comment "free text in this record; the kinds of contact belong to the Common Profile" ;
+    rdfs:comment "free text in this record; the kinds of contact belong to the vProfile" ;
     rdfs:domain rel:Contact ;
     rdfs:range xsd:string .
 rel:contactValue

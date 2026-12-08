@@ -4,7 +4,7 @@ module Relaton
   module Org
     class Unit < Lutaml::Model::Serializable
       # How a unit is reached, over the interval the way held. The type is free
-      # text here: the kinds of contact belong to the Common Profile, not to
+      # text here: the kinds of contact belong to the vProfile, not to
       # this record.
       class Contact < Lutaml::Model::Serializable
         attribute :type, :string

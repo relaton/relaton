@@ -66,7 +66,7 @@ module Relaton
   autoload :Doi, "relaton/doi"
   autoload :Sdo, "relaton/sdo"
   autoload :Cloud, "relaton/cloud"
-  autoload :CommonProfile, "relaton/common_profile"
+  autoload :VProfile, "relaton/vprofile"
   autoload :Org, "relaton/org"
 
   # Global PubID prefix register (relaton-db#103). Maps an SDO document-ID

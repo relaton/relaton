@@ -603,17 +603,17 @@ task "org:manifest", %i[dir] do |_t, args|
        "records"
 end
 
-# The snapshot of a directory of Common Profile documents (the data of
+# The snapshot of a directory of vProfile documents (the data of
 # relaton/data-sdo-metadata): one MANIFEST.jsonld at its root
 desc "Write the MANIFEST.jsonld of a directory of profile documents: " \
-     "cp:manifest[dir] takes the root of the directory"
-task "cp:manifest", %i[dir] do |_t, args|
-  require "relaton/common_profile"
+     "vprofile:manifest[dir] takes the root of the directory"
+task "vprofile:manifest", %i[dir] do |_t, args|
+  require "relaton/vprofile"
   unless args[:dir]
-    abort "cp:manifest needs the root directory of the documents"
+    abort "vprofile:manifest needs the root directory of the documents"
   end
 
-  manifest = Relaton::CommonProfile::Manifest.write(args[:dir])
+  manifest = Relaton::VProfile::Manifest.write(args[:dir])
   puts "Wrote #{manifest}"
 end
 
@@ -667,7 +667,7 @@ task "org:migrate-provenance", %i[dir] do |_t, args|
 end
 
 # The SDOs state their own records as vCard 4.0 (relaton/data-sdo-metadata), the
-# format the Common Profile succeeds. One vCard is one organization document,
+# format the vProfile succeeds. One vCard is one organization document,
 # written at <out>/<slug>/main.jsonld.
 #
 # The identifier of a document is MINTED from the card, because a vCard states
@@ -685,15 +685,15 @@ end
 # abbreviation is the first component of ORG; the address, the telephone number,
 # the email address and the website are the contacts of the entry, which the
 # card dates from DTSTART to DTEND.
-desc "Write one Common Profile organization document per vCard of a file: " \
-     "cp:from-vcf[input,out] takes the vCard 4.0 file and the directory to " \
+desc "Write one vProfile organization document per vCard of a file: " \
+     "vprofile:from-vcf[input,out] takes the vCard 4.0 file and the directory to " \
      "write one JSON-LD document per vCard into"
-task "cp:from-vcf", %i[input out] do |_t, args|
-  require "relaton/common_profile"
-  abort "cp:from-vcf needs a vCard file to read" unless args[:input]
-  abort "cp:from-vcf needs a directory to write into" unless args[:out]
+task "vprofile:from-vcf", %i[input out] do |_t, args|
+  require "relaton/vprofile"
+  abort "vprofile:from-vcf needs a vCard file to read" unless args[:input]
+  abort "vprofile:from-vcf needs a directory to write into" unless args[:out]
 
-  report = Relaton::CommonProfile::Converters::FromVcf
+  report = Relaton::VProfile::Converters::FromVcf
     .convert(args[:input], args[:out])
   puts report
 end
@@ -714,16 +714,16 @@ end
 # The members, posts, secretariats, liaisons, relations, charters and contacts
 # of a record are not carried: the persons wave carries them. The task reports
 # their counts as deferred, and reports what it set aside.
-desc "Write one Common Profile organization document per unit of a register: " \
-     "cp:from-register[dir,out] takes the directory of unit records and the " \
+desc "Write one vProfile organization document per unit of a register: " \
+     "vprofile:from-register[dir,out] takes the directory of unit records and the " \
      "directory to write one JSON-LD document per unit into"
-task "cp:from-register", %i[dir out] do |_t, args|
+task "vprofile:from-register", %i[dir out] do |_t, args|
   require "relaton/org"
-  require "relaton/common_profile"
-  abort "cp:from-register needs a directory of unit records" unless args[:dir]
-  abort "cp:from-register needs a directory to write into" unless args[:out]
+  require "relaton/vprofile"
+  abort "vprofile:from-register needs a directory of unit records" unless args[:dir]
+  abort "vprofile:from-register needs a directory to write into" unless args[:out]
 
-  converter = Relaton::CommonProfile::Converters::FromRegister
+  converter = Relaton::VProfile::Converters::FromRegister
   report = converter.convert(args[:dir], args[:out])
   puts report
 end
