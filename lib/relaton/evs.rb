@@ -18,6 +18,11 @@ require_relative "evs/bibliography"
 
 module Relaton
   module Evs
+    # The machine-index flavour the Pages site serves (the relaton#206
+    # contract): `Relaton::Cli::IndexSiteGenerator#index_name_for` resolves
+    # it when a data repository publishes its index site.
+    INDEXFILE = "index-v2".freeze
+
     # Returns hash of XML grammar
     # @return [String]
     def self.grammar_hash
