@@ -1,0 +1,66 @@
+# The Chinese language pack: the reference forms of GB/T 7714—2015 with
+# the bytes of GB/T 15834—2011 (the numeric range is the 浪纹线 U+FF5E).
+# A style's own locale overlays this pack, so a pack like the GB citation
+# style carries its own field separators and 文献类型标识 labels over
+# these defaults.
+lang: zh
+labels:
+  edition: "版"
+  edition_cardinal: "第{{ var1 }}版"
+  edition_ordinal: "第{{ var1 }}版"
+  version_cardinal: "第{{ var1 }}版"
+  version: "版"
+  updated: "更新"
+  ordinal_word_1: "第一"
+  ordinal_word_2: "第二"
+  ordinal_word_3: "第三"
+  ordinal_word_4: "第四"
+  ordinal_word_5: "第五"
+  ordinal_word_6: "第六"
+  ordinal_word_7: "第七"
+  ordinal_word_8: "第八"
+  ordinal_word_9: "第九"
+  ordinal_word_10: "第十"
+  size_volume: "卷"
+  size_page: "页"
+  page: "%页"
+  pages: "%页"
+  volume: "卷%"
+  issue: "%期"
+  no_place: "出版地不详"
+  no_date: "日期不详"
+  viewed: "引用日期"
+  license: "许可"
+  series_no: "系列号"
+  report_no: "报告号"
+  available_from: "获取自："
+  at_url: "地址："
+  in: "载："
+  and: ""
+  oxford_comma: ""
+  others: "等"
+  ed: "编"
+  eds: "编"
+  date_range: "～"
+  month_1: "1月"
+  month_2: "2月"
+  month_3: "3月"
+  month_4: "4月"
+  month_5: "5月"
+  month_6: "6月"
+  month_7: "7月"
+  month_8: "8月"
+  month_9: "9月"
+  month_10: "10月"
+  month_11: "11月"
+  month_12: "12月"
+  medium_website: "[联机]"
+punct:
+  # GB/T 7714—2015 separates fields with the half-width forms the
+  # standard's own examples print, and writes the 文献类型标识 directly
+  # after the title with no space: the space before it is the ISO 690
+  # convention this locale declines. Everything else keeps the Latin
+  # defaults, so the template cleanup operates on the bytes a zh pack
+  # actually renders.
+  medium-lead-space: ""
+  cjk-latin-separator: ""
