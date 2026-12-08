@@ -63,6 +63,27 @@ describe Relaton::Bib::Docidentifier do
       expect(forms("BS EN ISO 8848:2021", "BSI")).to eq ["BS EN ISO 8848:2021"] * 3
     end
 
+    it "does not add a second publisher to a series token (relaton#602)" do
+      expect(forms("NISTIR 4412", "NIST"))
+        .to eq ["NISTIR 4412", "NIST IR 4412", "IR 4412"]
+      expect(forms("NISTGCR 1-2", "NIST"))
+        .to eq ["NISTGCR 1-2", "NIST GCR 1-2", "GCR 1-2"]
+      expect(forms("NBS SP 300", "NIST"))
+        .to eq ["NBS SP 300", "NBS SP 300", "SP 300"]
+      expect(forms("FIPS 140-2", "NIST")).to eq ["FIPS 140-2"] * 3
+      expect(forms("JPCRD 1-1", "NIST")).to eq ["JPCRD 1-1"] * 3
+      expect(forms("BS 1234", "BSI")).to eq ["BS 1234"] * 3
+      expect(forms("PD 1234", "BSI"))
+        .to eq ["PD 1234", "BSI PD 1234", "PD 1234"]
+    end
+
+    it "keeps a series token whose type is not in the table (relaton#602)" do
+      expect(forms("ANSI C63.4", "IEEE")).to eq ["ANSI C63.4"] * 3
+      expect(forms("EN 1234", "CEN")).to eq ["EN 1234"] * 3
+      expect(forms("WES 1112", "JIS")).to eq ["WES 1112"] * 3
+      expect(forms("PMG 1", "EASC")).to eq ["PMG 1"] * 3
+    end
+
     it "returns the content when pubid cannot parse it" do
       expect(forms("BIPM not an identifier", "BIPM")).to eq ["BIPM not an identifier"] * 3
     end
