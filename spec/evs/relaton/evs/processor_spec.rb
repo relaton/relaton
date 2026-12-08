@@ -41,3 +41,12 @@ describe Relaton::Evs::Processor do
       .to eq Digest::MD5.hexdigest(Relaton::VERSION)
   end
 end
+
+RSpec.describe "the Pages index contract" do
+  # The CLI's index site generator resolves Relaton::Evs::INDEXFILE when a
+  # data repository publishes; the constant IS the fleet contract
+  # (relaton-data-evs serves index-v2).
+  it "names the machine index the data repository serves" do
+    expect(Relaton::Evs::INDEXFILE).to eq("index-v2")
+  end
+end
