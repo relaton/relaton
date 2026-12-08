@@ -230,7 +230,7 @@ module Relaton
             creators.first(display).each_with_index
               .map do |contributor, index|
               format(contributor, first: index.zero?)
-            end.join(", ") + etal_suffix
+            end.join(@i18n.punctuation.serial_separator) + etal_suffix
           end
 
           def format(contributor, first:)
