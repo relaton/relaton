@@ -1,8 +1,9 @@
-# The Chinese language pack: the reference forms of GB/T 7714—2015 with
-# the bytes of GB/T 15834—2011 (the numeric range is the 浪纹线 U+FF5E).
-# A style's own locale overlays this pack, so a pack like the GB citation
-# style carries its own field separators and 文献类型标识 labels over
-# these defaults.
+# The Chinese (Simplified) language pack: lang "zh" resolves here, to
+# the reference forms of GB/T 7714—2015 with the bytes of GB/T 15834—2011
+# (the numeric range is the 浪纹线 U+FF5E). A style's own locale overlays
+# this pack, so a pack like the GB citation style carries its own field
+# separators and 文献类型标识 labels over these defaults. Traditional
+# Chinese styles declare lang "zh-Hant" and resolve to zh-Hant.yml.
 lang: zh
 labels:
   edition: "版"
