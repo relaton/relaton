@@ -15,3 +15,5 @@ module Relaton
     class Unrenderable < StandardError; end
   end
 end
+
+require_relative "render/compat_aliases"
