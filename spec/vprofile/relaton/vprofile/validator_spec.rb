@@ -166,5 +166,76 @@ RSpec.describe Relaton::VProfile::Validator do
 
       expect(validator).to be_ok
     end
+
+    describe "person documents" do
+      let(:person_context) do
+        "https://vprofile.org/jsonld/profile/personalProfile"
+      end
+
+      let(:affiliation_context) do
+        "https://vprofile.org/jsonld/profile/affiliation"
+      end
+
+      let(:person_doc) do
+        <<~JSON
+          {
+            "@context": "#{person_context}",
+            "@id": "https://relaton.example.org/persons/iso/jane",
+            "affiliations": ["https://relaton.example.org/persons/iso/jane/affiliation/tc1"]
+          }
+        JSON
+      end
+
+      let(:affiliation_doc) do
+        <<~JSON
+          {
+            "@context": "#{affiliation_context}",
+            "@id": "https://relaton.example.org/persons/iso/jane/affiliation/tc1",
+            "roles": ["https://relaton.example.org/persons/iso/jane/affiliation/tc1/chair"]
+          }
+        JSON
+      end
+
+      let(:role_doc) do
+        <<~JSON
+          {
+            "@context": "https://vprofile.org/jsonld/profile/affiliationRole",
+            "@id": "https://relaton.example.org/persons/iso/jane/affiliation/tc1/chair",
+            "title": "Chair",
+            "organizations": ["https://relaton.example.org/units/iso/tc1"]
+          }
+        JSON
+      end
+
+      it "accepts a person whose chain of roles resolves to the units" do
+        write("iso/main.jsonld", valid_doc)
+        write("iso/tc1.jsonld", child_doc)
+        write("persons/iso/jane.jsonld", person_doc)
+        write("persons/iso/jane/affiliation/tc1.jsonld", affiliation_doc)
+        write("persons/iso/jane/affiliation/tc1/chair.jsonld", role_doc)
+
+        expect(validator).to be_ok
+      end
+
+      it "reports an affiliation role the directory does not hold" do
+        write("iso/main.jsonld", valid_doc)
+        write("persons/iso/jane.jsonld", person_doc)
+        write("persons/iso/jane/affiliation/tc1.jsonld", affiliation_doc)
+
+        expect(validator.errors).to include(
+          hash_including(path: "persons/iso/jane/affiliation/tc1.jsonld",
+                         check: "roles")
+        )
+      end
+
+      it "reports a person document whose context is unknown" do
+        write("persons/iso/jane.jsonld",
+              person_doc.sub(person_context, "https://elsewhere.example.org/x"))
+
+        expect(validator.errors).to include(
+          hash_including(path: "persons/iso/jane.jsonld", check: "context")
+        )
+      end
+    end
   end
 end

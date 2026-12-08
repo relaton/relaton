@@ -7,10 +7,10 @@ module Relaton
   module VProfile
     # The validator of a directory of profile documents. A directory is
     # valid when every document parses as JSON and carries the context of
-    # the class it names, the identifiers are unique across the directory,
-    # the references the documents state resolve to documents the
-    # directory holds, the graph of the parents is free of cycles, and
-    # every period of a presentation carries the validity it applies for.
+    # a class the validator knows, the identifiers are absolute URIs or
+    # IRIs and unique across the directory, the references the documents
+    # state resolve to documents the directory holds, and the graph of
+    # the parents of the organizations is free of cycles.
     #
     # The validator reads the documents of a directory and reports one
     # entry per finding, in the order of the paths. A directory that
@@ -19,7 +19,34 @@ module Relaton
       # The document classes the validator knows, by the context the
       # document states. A class the gem gains joins this table, and the
       # documents that state its context validate against it.
-      DOCUMENT_CLASSES = { Organization::CONTEXT => Organization }.freeze
+      DOCUMENT_CLASSES = {
+        Organization::CONTEXT => Organization,
+        Person::CONTEXT => Person,
+        PersonalName::CONTEXT => PersonalName,
+        Affiliation::CONTEXT => Affiliation,
+        AffiliationRole::CONTEXT => AffiliationRole,
+        Relationship::CONTEXT => Relationship,
+        AffiliationDisplay::CONTEXT => AffiliationDisplay,
+      }.freeze
+
+      # The members of each document class that state the identifier of
+      # another document, by the class. A reference a document states must
+      # resolve to a document the directory holds. The parents of an
+      # organization additionally form the graph the validator walks for
+      # cycles.
+      REFERENCE_MEMBERS = {
+        Organization => %i[parent successor predecessor renamed_to],
+        Person => %i[affiliations],
+        PersonalName => [],
+        Affiliation => %i[roles],
+        AffiliationRole => %i[organizations],
+        Relationship => [],
+        AffiliationDisplay => %i[affiliation organizations],
+      }.freeze
+
+      # The member whose references form the graph the validator walks for
+      # cycles: the parents of an organization.
+      CYCLE_MEMBER = :parent
 
       attr_reader :root, :errors
 
@@ -155,11 +182,11 @@ module Relaton
         end
 
         document = klass.from_json(JSON.generate(json))
-        { path: path,
-          parents: Array(document.parent),
-          successors: Array(document.successor),
-          predecessors: Array(document.predecessor),
-          renamed_to: Array(document.renamed_to) }
+        record = { path: path, references: {} }
+        REFERENCE_MEMBERS.fetch(klass).each do |member|
+          record[:references][member] = Array(document.public_send(member))
+        end
+        record
       rescue StandardError => e
         add(path, "model", e.message.lines.first.to_s.strip)
         nil
@@ -173,26 +200,13 @@ module Relaton
       # @return [void]
       def check_references(documents)
         documents.each_value do |record|
-          path = record[:path]
-          record[:parents].each do |uid|
-            next if documents.key?(uid)
+          record[:references].each do |member, uids|
+            uids.each do |uid|
+              next if documents.key?(uid)
 
-            add(path, "parent", "#{uid} is not held by the directory")
-          end
-          record[:successors].each do |uid|
-            next if documents.key?(uid)
-
-            add(path, "successor", "#{uid} is not held by the directory")
-          end
-          record[:predecessors].each do |uid|
-            next if documents.key?(uid)
-
-            add(path, "predecessor", "#{uid} is not held by the directory")
-          end
-          record[:renamed_to].each do |uid|
-            next if documents.key?(uid)
-
-            add(path, "renamedTo", "#{uid} is not held by the directory")
+              add(record[:path], member.to_s,
+                  "#{uid} is not held by the directory")
+            end
           end
         end
 
@@ -211,7 +225,10 @@ module Relaton
       def check_cycles(documents)
         edges = {}
         documents.each do |uid, record|
-          parents = record[:parents].select { |uid| documents.key?(uid) }
+          parents = record[:references][CYCLE_MEMBER]
+          next unless parents
+
+          parents = parents.select { |uid| documents.key?(uid) }
           edges[uid] = parents unless parents.empty?
         end
 
