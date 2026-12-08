@@ -617,6 +617,21 @@ task "vprofile:manifest", %i[dir] do |_t, args|
   puts "Wrote #{manifest}"
 end
 
+# The validation of a directory of vProfile documents, as the register
+# runs it before it serves a snapshot
+desc "Validate a directory of profile documents: " \
+     "vprofile:validate[dir] takes the root of the directory"
+task "vprofile:validate", %i[dir] do |_t, args|
+  require "relaton/vprofile"
+  unless args[:dir]
+    abort "vprofile:validate needs the root directory of the documents"
+  end
+
+  validator = Relaton::VProfile::Validator.validate(args[:dir])
+  puts validator.report
+  abort "vprofile:validate found #{validator.errors.size} errors" unless validator.ok?
+end
+
 # One convention for the validity of an inferred status: an inferred
 # assignment holds from the date of the snapshot that states it. The records
 # of a register directory gain that date from the fetch time of the source

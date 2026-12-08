@@ -55,5 +55,6 @@ module Relaton
     autoload :OrganizationalInformation,
              "relaton/vprofile/organizational_information"
     autoload :Organization, "relaton/vprofile/organization"
+    autoload :Validator, "relaton/vprofile/validator"
   end
 end
