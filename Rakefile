@@ -743,6 +743,39 @@ task "vprofile:from-register", %i[dir out] do |_t, args|
   puts report
 end
 
+# The persons wave of the register: the holders of the posts of the records
+# are the persons the register carries (every member of a record is an
+# organization). One person document and one personal name document are
+# written per distinct holder of a body, at <out>/<body>/<key>.jsonld from
+# the identifier https://relaton.org/persons/<body>/<key>, where the key is
+# the holder's name reduced to its letters and digits -- the register states
+# no identifier for any holder. One affiliation document is written per
+# person and unit the person holds a post in, one role document per post.
+#
+# The unit documents are written with the collections the profile states no
+# class for -- the members, the liaisons, the secretariats and the charter
+# of a record -- as relaton:-prefixed members. The relations and the
+# contacts of a record are not carried; the task reports their counts as
+# deferred, and reports what it set aside.
+desc "Write the person documents of a register: " \
+     "vprofile:from-register-persons[register,out] takes the directory of " \
+     "unit records and the directory to write the person, personal name, " \
+     "affiliation, role and unit documents into"
+task "vprofile:from-register-persons", %i[register out] do |_t, args|
+  require "relaton/org"
+  require "relaton/vprofile"
+  unless args[:register]
+    abort "vprofile:from-register-persons needs a directory of unit records"
+  end
+  unless args[:out]
+    abort "vprofile:from-register-persons needs a directory to write into"
+  end
+
+  converter = Relaton::VProfile::Converters::FromRegisterPersons
+  report = converter.convert(args[:register], args[:out])
+  puts report
+end
+
 desc "Run every flavor's spec suite in parallel " \
      "(JOBS=N sets workers, JOBS=1 = sequential; VERBOSE=1 dumps each suite)"
 task :spec do

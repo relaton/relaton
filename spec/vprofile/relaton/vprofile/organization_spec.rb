@@ -78,7 +78,39 @@ CANONICAL = <<~JSON
       {"@type": "Source", "feed": "https://standards.example.org/feed.xml",
        "page": "jtc1", "at": "2026-12-07T00:00:00Z",
        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"}
-    ]
+    ],
+    "relaton:members": [
+      {"@type": "Membership",
+       "member": {"@type": "Agent",
+                  "ref": "https://standards.example.org/orgs/iso",
+                  "name": "International Organization for Standardization",
+                  "abbreviation": "ISO"},
+       "role": "member"},
+      {"@type": "Membership",
+       "member": {"@type": "Agent",
+                  "name": "European Committee for Standardization",
+                  "abbreviation": "CEN"},
+       "role": "observer"}
+    ],
+    "relaton:liaisons": [
+      {"@type": "Liaison",
+       "target": {"@type": "UnitRef", "scheme": "iec-reference",
+                  "notation": "IEC/TC 1"},
+       "type": "committee"}
+    ],
+    "relaton:secretariats": [
+      {"@type": "Secretariat",
+       "organization": {"@type": "Agent",
+                        "ref": "https://standards.example.org/orgs/scc",
+                        "name": "Standards Council",
+                        "abbreviation": "SCC"}}
+    ],
+    "relaton:charter": {"@type": "Charter",
+                        "document": {"@type": "DocumentRef",
+                                     "ref": "https://standards.example.org/docs/jtc1-dir.pdf",
+                                     "identifier": "JTC 1/DIR"},
+                        "validity": {"@type": "Validity",
+                                     "validFrom": "2024-01-01"}}
   }
 JSON
 
@@ -162,10 +194,61 @@ RSpec.describe Relaton::VProfile::Organization do
                                              "joint-technical-committee")
   end
 
+  it "carries the members of the unit, each with the role the member holds" do
+    doc = JSON.parse(organization.to_json)
+    member, observer = organization.members
+    expect(member).to be_a(Relaton::VProfile::Membership)
+    expect(member.member.ref)
+      .to eq("https://standards.example.org/orgs/iso")
+    expect(member.member.name)
+      .to eq("International Organization for Standardization")
+    expect(member.member.abbreviation).to eq("ISO")
+    expect(member.role).to eq("member")
+    expect(observer.member.ref).to be_nil
+    expect(observer.role).to eq("observer")
+    expect(doc["relaton:members"].length).to eq(2)
+    expect(doc["relaton:members"].first)
+      .to include("@type" => "Membership", "role" => "member")
+    expect(doc["relaton:members"].first["member"])
+      .to include("@type" => "Agent", "abbreviation" => "ISO")
+  end
+
+  it "carries the liaisons the unit holds, with the type each is classed " \
+     "as" do
+    liaison = organization.liaisons.first
+    expect(liaison).to be_a(Relaton::VProfile::Liaison)
+    expect(liaison.target).to be_a(Relaton::VProfile::UnitRef)
+    expect(liaison.target.scheme).to eq("iec-reference")
+    expect(liaison.target.notation).to eq("IEC/TC 1")
+    expect(liaison.type).to eq("committee")
+  end
+
+  it "carries the organization that holds the secretariat of the unit" do
+    secretariat = organization.secretariats.first
+    expect(secretariat).to be_a(Relaton::VProfile::Secretariat)
+    expect(secretariat.organization.ref)
+      .to eq("https://standards.example.org/orgs/scc")
+    expect(secretariat.organization.abbreviation).to eq("SCC")
+    expect(secretariat.validity).to be_nil
+  end
+
+  it "carries the charter the unit works under, over the period it " \
+     "applied" do
+    charter = organization.charter
+    expect(charter).to be_a(Relaton::VProfile::Charter)
+    expect(charter.document).to be_a(Relaton::VProfile::DocumentRef)
+    expect(charter.document.identifier).to eq("JTC 1/DIR")
+    expect(charter.validity.valid_from).to eq("2024-01-01")
+    expect(JSON.parse(organization.to_json)["relaton:charter"])
+      .to include("@type" => "Charter")
+  end
+
   it "states neither identifiers nor a kind where a document carries none" do
     bare = described_class.new(uid: "https://relaton.org/orgs/iso")
     expect(JSON.parse(bare.to_json).keys)
-      .not_to include("relaton:identifiers", "relaton:kind")
+      .not_to include("relaton:identifiers", "relaton:kind",
+                      "relaton:members", "relaton:liaisons",
+                      "relaton:secretariats", "relaton:charter")
   end
 
   it "requires a uid" do
