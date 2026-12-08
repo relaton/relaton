@@ -1,0 +1,60 @@
+---
+id: https://relaton.org/units/iho/nshc
+sdo:
+  ref: https://iho.int
+  name: International Hydrographic Organization
+  abbreviation: IHO
+kind:
+  scheme: iho
+  concept: Regional Hydrographic Commission
+  shared: regional-commission
+  duration: standing
+identifiers:
+- scheme: iho-abbreviation
+  notation: NSHC
+  canonical: true
+names:
+- language: en
+  text: North Sea Hydrographic Commission
+abbreviations:
+- language: en
+  text: NSHC
+parents:
+- organization:
+    ref: https://relaton.org/orgs/iho
+    name: International Hydrographic Organization
+    abbreviation: IHO
+members:
+- member:
+    name: Belgium
+  role: member
+- member:
+    ref: https://relaton.org/orgs/iho
+    name: International Hydrographic Organization
+    abbreviation: IHO
+  role: observer
+posts:
+- role: chair
+  holder:
+    name: RAdm Angus Essenhigh (UK)
+  term:
+    from: '2023'
+    to: '2026'
+- role: vice-chair
+  holder:
+    name: Mr Thomas Dehling (GER)
+secretariats:
+- organization:
+    ref: https://relaton.org/orgs/iho
+    name: International Hydrographic Organization
+    abbreviation: IHO
+liaisons:
+- target:
+    scheme: organization
+    notation: FIG
+  type: joint
+sources:
+- feed: iho-web
+  page: https://iho.int/en/north-sea-hc
+  at: '2026-12-06T07:37:15Z'
+  sha256: ea05884d25360cb72472cd041cabcf1ec6d36fa2b83386b630daed71ef1c3cf0

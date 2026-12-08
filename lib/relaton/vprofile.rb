@@ -34,6 +34,7 @@ module Relaton
 
     autoload :LocalizedString, "relaton/vprofile/localized_string"
     autoload :LocalizedText, "relaton/vprofile/localized_text"
+    autoload :LocalizedTextList, "relaton/vprofile/localized_text_list"
     autoload :Validity, "relaton/vprofile/validity"
     autoload :MemorableDate, "relaton/vprofile/memorable_date"
     autoload :Availability, "relaton/vprofile/availability"
@@ -49,12 +50,30 @@ module Relaton
     autoload :Source, "relaton/vprofile/source"
     autoload :Identifier, "relaton/vprofile/identifier"
     autoload :Kind, "relaton/vprofile/kind"
+    autoload :Agent, "relaton/vprofile/agent"
+    autoload :UnitRef, "relaton/vprofile/unit_ref"
+    autoload :DocumentRef, "relaton/vprofile/document_ref"
+    autoload :Membership, "relaton/vprofile/membership"
+    autoload :Liaison, "relaton/vprofile/liaison"
+    autoload :Secretariat, "relaton/vprofile/secretariat"
+    autoload :Charter, "relaton/vprofile/charter"
     autoload :VCard, "relaton/vprofile/vcard"
     autoload :Converters, "relaton/vprofile/converters"
     autoload :Manifest, "relaton/vprofile/manifest"
     autoload :OrganizationalInformation,
              "relaton/vprofile/organizational_information"
     autoload :Organization, "relaton/vprofile/organization"
+    autoload :LocaleInfo, "relaton/vprofile/locale_info"
+    autoload :QuestionAndAnswer, "relaton/vprofile/question_and_answer"
+    autoload :PublicKey, "relaton/vprofile/public_key"
+    autoload :PersonalName, "relaton/vprofile/personal_name"
+    autoload :PersonalInformation,
+             "relaton/vprofile/personal_information"
+    autoload :Person, "relaton/vprofile/person"
+    autoload :Affiliation, "relaton/vprofile/affiliation"
+    autoload :AffiliationRole, "relaton/vprofile/affiliation_role"
+    autoload :Relationship, "relaton/vprofile/relationship"
+    autoload :AffiliationDisplay, "relaton/vprofile/affiliation_display"
     autoload :Validator, "relaton/vprofile/validator"
   end
 end

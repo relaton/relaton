@@ -20,13 +20,21 @@ module Relaton
         # @return [Hash{String => Integer}] what no member states, by kind
         attr_reader :set_aside
 
-        # @return [Hash{String => Integer}] what a later wave carries
+        # @return [Hash{String => Integer}] what a later wave carries, by
+        # kind
         attr_reader :deferred
 
-        def initialize
+        # @return [String] what the documents the report counts are
+        # called, as the first line of the report names them
+        attr_reader :subject
+
+        # @param subject [String] what the documents the report counts are
+        #   called
+        def initialize(subject = "organization documents")
           @written = []
           @set_aside = {}
           @deferred = {}
+          @subject = subject
         end
 
         # Records a document written
@@ -66,7 +74,7 @@ module Relaton
         # @return [String]
         def to_s
           [
-            "Wrote #{written.length} organization documents",
+            "Wrote #{written.length} #{subject}",
             counted("Set aside", set_aside),
             counted("Deferred", deferred),
           ].join("\n")

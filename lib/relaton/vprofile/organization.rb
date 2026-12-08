@@ -133,21 +133,59 @@ module Relaton
       # @return [Array<Source>]
       attribute :sources, Source, collection: true, initialize_empty: true
 
+      # The organizations that are members of the unit, each with the role
+      # the member holds. The member is an extension of the register,
+      # carried as +relaton:members+ in the representation, and is stated
+      # by the reader that carries the collections of a unit record.
+      #
+      # @return [Array<Membership>]
+      attribute :members, Membership, collection: true,
+                                      initialize_empty: true
+
+      # The liaisons the unit holds to other units and to organizations.
+      # The member is an extension of the register, carried as
+      # +relaton:liaisons+ in the representation, and is stated by the
+      # reader that carries the collections of a unit record.
+      #
+      # @return [Array<Liaison>]
+      attribute :liaisons, Liaison, collection: true, initialize_empty: true
+
+      # The organization that holds the secretariat of the unit. The
+      # member is an extension of the register, carried as
+      # +relaton:secretariats+ in the representation, and is stated by the
+      # reader that carries the collections of a unit record.
+      #
+      # @return [Array<Secretariat>]
+      attribute :secretariats, Secretariat, collection: true,
+                                            initialize_empty: true
+
+      # The charter the unit works under. The member is an extension of
+      # the register, carried as +relaton:charter+ in the representation,
+      # and is stated by the reader that carries the collections of a
+      # unit record.
+      #
+      # @return [Charter, nil]
+      attribute :charter, Charter
+
+      # The class of each contact, named by the @type the JSON-LD
+      # representation of the profile writes a contact with
+      CONTACT_TYPES = {
+        attribute: "@type",
+        class_map: {
+          "Email" => "Relaton::VProfile::Email",
+          "PhoneNumber" => "Relaton::VProfile::PhoneNumber",
+          "PresenceMessaging" => "Relaton::VProfile::PresenceMessaging",
+          "LocatingAddress" => "Relaton::VProfile::LocatingAddress",
+          "Website" => "Relaton::VProfile::Website",
+        },
+      }.freeze
+
       key_value do
         map "@context", to: :context, render_default: true
         map "@id", to: :uid
         map "information", to: :information
         map "parentOrganization", to: :parent
-        map "contacts", to: :contacts, polymorphic: {
-          attribute: "@type",
-          class_map: {
-            "Email" => "Relaton::VProfile::Email",
-            "PhoneNumber" => "Relaton::VProfile::PhoneNumber",
-            "PresenceMessaging" => "Relaton::VProfile::PresenceMessaging",
-            "LocatingAddress" => "Relaton::VProfile::LocatingAddress",
-            "Website" => "Relaton::VProfile::Website",
-          },
-        }
+        map "contacts", to: :contacts, polymorphic: CONTACT_TYPES
         map "memorableDates", to: :memorable_dates
         map "relaton:identifiers", to: :identifiers
         map "relaton:kind", to: :kind
@@ -157,6 +195,10 @@ module Relaton
         map "relaton:dissolvedOn", to: :dissolved_on
         map "relaton:renamedTo", to: :renamed_to
         map "relaton:sources", to: :sources
+        map "relaton:members", to: :members
+        map "relaton:liaisons", to: :liaisons
+        map "relaton:secretariats", to: :secretariats
+        map "relaton:charter", to: :charter
       end
     end
   end
