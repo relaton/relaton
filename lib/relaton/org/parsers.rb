@@ -16,6 +16,7 @@ module Relaton
       autoload :Ogc, "relaton/org/parsers/ogc"
       autoload :Itu, "relaton/org/parsers/itu"
       autoload :W3c, "relaton/org/parsers/w3c"
+      autoload :Astm, "relaton/org/parsers/astm"
       autoload :SnapshotRule, "relaton/org/parsers/snapshot_rule"
       autoload :Provenance, "relaton/org/parsers/provenance"
     end

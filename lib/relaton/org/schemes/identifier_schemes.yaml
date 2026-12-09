@@ -40,6 +40,18 @@ bodies:
       notations:
         - TSG-WG--R2
       uri: https://www.3gpp.org/ftp/Specs/html-info/TSG-WG--<code>--officials.htm
+  astm:
+    - scheme: astm-designation
+      canonical: true
+      positional: true
+      forms:
+        - <letter>nn
+        - <letter>nn.nn
+        - <letter>nn.nn.nn
+      notations:
+        - F42
+        - F42.07
+        - F42.07.01
   bipm:
     - scheme: bipm-abbreviation
       positional: true
