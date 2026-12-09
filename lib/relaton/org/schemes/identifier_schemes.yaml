@@ -201,6 +201,38 @@ bodies:
       notations:
         - Strategic Steering Committee on Transit and Passenger Rail
         - Strategic Steering Committee on Requirements for Electrical Safety
+  etsi:
+    - scheme: etsi-tbid
+      canonical: true
+      notations:
+        - '6'
+        - '78'
+        - '824'
+        - '789'
+        - '913'
+      uri: https://portal.etsi.org/tb.aspx?tbid=<tbid>
+    - scheme: etsi-tb-acronym
+      notations:
+        - BOARD
+        - GA
+        - CYBER
+        - NFV
+        - SmartBAN
+      uri: https://portal.etsi.org/tb.aspx?tbid=<tbid>
+    - scheme: etsi-tb-reference
+      positional: true
+      forms:
+        - TC <name>
+        - TC <name> WG <name>
+        - TC <name> TG<number>
+        - ISG <name>
+        - JTC <name>
+      notations:
+        - TC CYBER WG QSC
+        - TC NTECH WG AFI
+        - TC ERM TGAERO
+        - TC ATTM/TM6
+        - JTC Broadcast
   dsa:
     - scheme: dsa
       minted: true

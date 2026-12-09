@@ -1,11 +1,10 @@
 require "yaml"
 
 BODIES = %w[
-  3gpp astm bipm bsi calconnect cen cie csa dsa elf enosema evs gb iala iec
-  ieee ietf iho iso itu jcgm jis m3aawg mbxif nist oasis ogc oiml pdfa
+  3gpp astm bipm bsi calconnect cen cie csa dsa elf enosema etsi evs gb iala
+  iec ieee ietf iho iso itu jcgm jis m3aawg mbxif nist oasis ogc oiml pdfa
   plateau ribose swf un w3c wmo
 ].freeze
-
 
 describe Relaton::Org::Schemes do
   let(:schemes) { described_class }
@@ -31,7 +30,7 @@ describe Relaton::Org::Schemes do
 
   describe "kinds" do
     it "groups the shared concepts in their families" do
-      expect(schemes.concepts.size).to eq(67)
+      expect(schemes.concepts.size).to eq(71)
       expect(schemes.descendants("coordination")).to eq(
         %w[coordination-committee coordination-group joint-committee
            standards-coordinating-committee],
@@ -195,14 +194,14 @@ describe Relaton::Org::Schemes do
            *entry.fetch("abbreviations", [])]
         end
       end
-      expect(mappings.size).to eq(287)
+      expect(mappings.size).to eq(297)
       mappings.each do |body, shared, *terms|
         expect(data["concepts"]).to have_key(shared), "#{body}: #{shared}"
         terms.each do |term|
           expect(schemes.resolve(:kinds, body, term)).to eq(shared)
         end
       end
-      expect(mappings.map { |_, shared, *_| shared }.uniq.size).to eq(66)
+      expect(mappings.map { |_, shared, *_| shared }.uniq.size).to eq(70)
     end
   end
 

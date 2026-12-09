@@ -81,6 +81,15 @@ concepts:
   technical-area:
     family: technical-bodies
     duration: standing
+  technical-body:
+    family: technical-bodies
+    duration: standing
+  industry-specification-group:
+    family: technical-bodies
+    duration: time-bound
+  software-development-group:
+    family: technical-bodies
+    duration: standing
   project-committee:
     family: technical-bodies
     duration: time-bound
@@ -191,6 +200,9 @@ concepts:
   program:
     family: programmes
     duration: time-bound
+  partnership-project:
+    family: programmes
+    duration: standing
   team:
     family: programmes
     duration: standing
@@ -433,6 +445,59 @@ bodies:
       shared: technical-committee
     - term: Central office
       shared: secretariat
+  etsi:
+    - term: Technical Committee
+      abbreviations:
+        - TC
+      shared: technical-committee
+    - term: Industry Specification Group
+      abbreviations:
+        - ISG
+      shared: industry-specification-group
+    - term: Software Development Group
+      abbreviations:
+        - SDG
+      shared: software-development-group
+    - term: Working Group
+      abbreviations:
+        - WG
+      shared: working-group
+    - term: Joint Working Group
+      abbreviations:
+        - JWG
+      shared: working-group
+    - term: Technical Body
+      abbreviations:
+        - TB
+      shared: technical-body
+    - term: Partnership Project
+      abbreviations:
+        - EPP
+      shared: partnership-project
+    - term: ETSI Project
+      abbreviations:
+        - EP
+      shared: program
+    - term: Board
+      shared: board
+    - term: General Assembly
+      shared: general-assembly
+    - term: Finance Committee
+      shared: committee
+    - term: Operational Co-ordination Group
+      shared: coordination-group
+    - term: ETSI 3GPP meeting Hosting Advisory Group
+      shared: advisory-group
+    - term: Third Generation Partnership Project
+      shared: partnership-project
+    - term: oneM2M
+      shared: partnership-project
+    - term: European Consultations Task Force
+      shared: task-group
+    - term: ETSI Strategy Task Force
+      shared: task-group
+    - term: Specialist Task Forces
+      shared: task-group
   evs:
     - term: technical committee
       shared: technical-committee
