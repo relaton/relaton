@@ -620,6 +620,75 @@ task "org:parse:itu", %i[out sector previous] do |_t, args|
        "no kind for"
 end
 
+# A page of the ASTM site, which answers a plain read with 403 unless the
+# reader names a browser, and answers a page that moved with a redirect: a run
+# sends a browser's user agent, follows the redirects, names the page it asked
+# for, and waits a beat between reads
+ASTM_USER_AGENT = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) " \
+                  "AppleWebKit/537.36 (KHTML, like Gecko) " \
+                  "Chrome/131.0.0.0 Safari/537.36"
+ASTM_DELAY = 1
+
+def astm_page(url)
+  sleep ASTM_DELAY
+  uri = URI(url)
+  response = Net::HTTP.get_response(uri, "User-Agent" => ASTM_USER_AGENT)
+  while (location = response["location"])
+    uri = URI.join(uri, location)
+    response = Net::HTTP.get_response(uri, "User-Agent" => ASTM_USER_AGENT)
+  end
+  unless response.is_a?(Net::HTTPSuccess)
+    abort "org:parse:astm could not read #{url}: #{response.code}"
+  end
+
+  Relaton::Org::Parsers::Astm::Page.new(url: url, content: response.body)
+end
+
+# The pages of one reading: the listing, and for each committee it states the
+# committee's page, the pages of its scope and of its subcommittees that the
+# committee page links to, and the page of each subcommittee the subcommittee
+# listing links to. The officers pages a committee page links to are never
+# read: the register names no person
+def astm_pages(listing_url)
+  parser = Relaton::Org::Parsers::Astm
+  listing = astm_page(listing_url)
+  pages = [listing]
+  parser.committee_pages_in(listing).each do |url|
+    committee = astm_page(url)
+    pages << committee
+    links = parser.links_in(committee)
+    pages << astm_page(links[:scope]) if links[:scope]
+    next unless links[:subcommittees]
+
+    subcommittees = astm_page(links[:subcommittees])
+    pages << subcommittees
+    parser.jurisdiction_pages_in(subcommittees).each do |page|
+      pages << astm_page(page)
+    end
+  end
+  pages
+end
+
+desc "Parse the ASTM International register of technical committees into " \
+     "unit records: org:parse:astm[url,previous,out] takes the listing of " \
+     "the committees (the published one by default), the directory of the " \
+     "previous snapshot's records and the directory to write one YAML file " \
+     "per unit into. A run follows the pages the listing and the committee " \
+     "pages link to, and never the officers pages"
+task "org:parse:astm", %i[url previous out] do |_t, args|
+  require "relaton/org"
+  require "net/http"
+  abort "org:parse:astm needs a directory to write into" unless args[:out]
+
+  parser = Relaton::Org::Parsers::Astm
+  pages = astm_pages(args[:url] || parser::FEED_URL)
+  previous = args[:previous] ? records_in(args[:previous]) : []
+  units = parser.parse(pages, at: Time.now.utc.iso8601, previous: previous)
+  written = parser.write(units, args[:out]).length
+  puts "Read #{pages.length} pages, wrote #{written} unit records to " \
+       "#{args[:out]}"
+end
+
 # The artifacts generated from the unit record and its table of alignments
 # (lib/relaton/org/alignments.yaml): the SHACL shapes, the JSON Schema, the OWL
 # ontology and the JSON-LD context. They are committed under
