@@ -14,8 +14,12 @@ module Relaton
         attr_reader :period, :comma, :colon, :semicolon, :open_paren,
                     :close_paren, :separator_space
 
-        def initialize(punct = {})
+        # `nesting` is the pack's bracket-pair order (relaton#748): the
+        # pairs a group renders at successive depths, each named by its
+        # open punct role. A pack without it nests the ASCII pair only.
+        def initialize(punct = {}, nesting = ["open-paren"])
           @punct = punct || {}
+          @nesting = nesting
           @period = fetch("period", ".")
           @comma = fetch("comma", ",")
           @colon = fetch("colon", ":")
@@ -30,6 +34,25 @@ module Relaton
         # that follows a separator
         def serial_separator
           "#{comma}#{separator_space}"
+        end
+
+        # The bracket pairs in nesting order, resolved from the pack's
+        # `nesting` list of open punct keys (each pair's close is the same
+        # role's close- form; undeclared roles take the ASCII pair). A pack
+        # without the list nests its first pair only - the Latin
+        # single-pair tradition. relaton#748.
+        def nesting_pairs
+          @nesting.map do |key|
+            role = key.to_s.delete_prefix("open-")
+            [fetch(key.to_s, "("), fetch("close-#{role}", ")")]
+          end
+        end
+
+        # The pair a group renders at a nesting depth; past the declared
+        # order the innermost declared pair repeats.
+        def pair_at(depth)
+          pairs = nesting_pairs
+          pairs.fetch(depth, pairs.last)
         end
 
         # The end of a sentence: the profile's period with the same space

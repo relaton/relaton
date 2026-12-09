@@ -5,6 +5,7 @@
 # here: GB/T 7714 separates its fields with the half-width forms its
 # examples print, and i18n/zh.yml carries that convention for lang "zh".
 lang: zh-Hant
+nesting: ["open-paren", "open-square", "open-tortoise"]
 labels:
   edition: "版"
   edition_cardinal: "第{{ var1 }}版"
