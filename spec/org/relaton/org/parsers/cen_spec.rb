@@ -559,7 +559,7 @@ describe Relaton::Org::Parsers::Cen do
                 "CLC/BTTF 61-7"])
       expect(reporting.first.kind.shared).to be_nil
       expect(reporting.first.diagnostics.map(&:to_s).first).to eq(
-        "#{reporting.first.id} kind.concept: kinds v3 " \
+        "#{reporting.first.id} kind.concept: kinds v4 " \
         "(relaton/org/schemes/kinds.yaml): clc has no shared value for " \
         "\"BTTF\" at #{reporting.first.id}",
       )

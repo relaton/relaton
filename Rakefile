@@ -861,7 +861,7 @@ desc "Parse the organizational structure IEEE SA publishes into unit " \
      "standing committees it states, the listing of the Industry " \
      "Connections and the site of the 802 committee, and never the officers " \
      "the pages state"
-task "org:parse:ieee", %i[url previous out] do |_t, args|
+task "org:parse:ieee", %i[previous out] do |_t, args|
   require "relaton/org"
   require "net/http"
   abort "org:parse:ieee needs a directory to write into" unless args[:out]
