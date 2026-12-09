@@ -305,7 +305,7 @@ module Relaton
         <<~HTML
           <section>
             <h2>Units</h2>
-            <p>#{tree[:units].size} units, #{depth_of(tree)} levels deep.</p>
+            <p>#{tree[:units].size} #{tree[:units].size == 1 ? "unit" : "units"}, #{depth_of(tree)} #{depth_of(tree) == 1 ? "level" : "levels"} deep.</p>
             <ul class="tree">
               #{tree[:roots].map { |uid| unit_node(uid, tree) }.join}
             </ul>
@@ -369,7 +369,7 @@ module Relaton
           tree = tree_of(body)
           persons = persons_of(body[:key]).size
           units = tree[:units].size
-          depth = units.zero? ? "—" : "#{depth_of(tree)} levels"
+          depth = units.zero? ? "—" : "#{depth_of(tree)} #{depth_of(tree) == 1 ? "level" : "levels"}"
           "<tr><td><a href=\"#{body[:key]}/\">#{h name_of(body[:doc]).to_s}</a></td>" \
             "<td>#{h body[:key]}</td><td>#{units}</td><td>#{depth}</td>" \
             "<td>#{persons}</td></tr>"
