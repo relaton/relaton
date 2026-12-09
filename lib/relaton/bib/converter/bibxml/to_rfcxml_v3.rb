@@ -75,7 +75,7 @@ module Relaton
           }.freeze
 
           def transform
-            model = ::Rfcxml::V3::Reference.new
+            model = ::Rfcxml::V3::Reference.new(quote_title: nil)
             model.anchor = create_anchor
             model.target = create_target
             model.stream = create_stream

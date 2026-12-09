@@ -12,7 +12,7 @@ module Relaton
           end
 
           def transform
-            model = ::Rfcxml::V3::Reference.new
+            model = ::Rfcxml::V3::Reference.new(quote_title: nil)
             model.anchor = @anchor || @item.docnumber || derive_anchor
             model.target = create_target
             model.front = create_front
@@ -143,7 +143,7 @@ module Relaton
             abbrev = org.abbreviation&.content
             orgname = resolve_orgname(org, abbrev)
             Rfcxml::V3::Organization.new(
-              content: [orgname], abbrev: abbrev,
+              content: [orgname], abbrev: abbrev, show_on_front_page: nil,
             )
           end
 
@@ -310,7 +310,12 @@ module Relaton
             # fallback below and the markup is escaped into the <t>.
             paragraphs = content.scan(%r{<p\b[^>]*>(.*?)</p>}m).flatten
             paragraphs = [content] if paragraphs.empty?
-            ts = paragraphs.map { |p| Rfcxml::V3::Text.new(content: CGI.unescapeHTML(p)) }
+            ts = paragraphs.map do |p|
+              Rfcxml::V3::Text.new(
+                content: CGI.unescapeHTML(p), indent: nil,
+                keep_with_next: nil, keep_with_previous: nil
+              )
+            end
             Rfcxml::V3::Abstract.new(t: ts)
           end
 
