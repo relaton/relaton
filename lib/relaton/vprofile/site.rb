@@ -15,9 +15,7 @@ module Relaton
     #
     # The page of a body renders the units it holds as the tree their
     # parents state, each unit with its kind, its status at present and
-    # the identifier a consumer dereferences, and the persons the register
-    # holds for the body, each with the role it holds, the unit it holds
-    # it in and the term of the role.
+    # the identifier a consumer dereferences.
     class Site
       attr_reader :root, :out
 
@@ -195,44 +193,6 @@ module Relaton
         roots.map { |child| depth_of(tree, child, depth + 1) }.max
       end
 
-      # The persons of a body: the roles the directory holds for it, each
-      # with the person that holds the role, the unit the role is held
-      # in, and the term the role applies for. The body a role belongs to
-      # is the one its identifier places it under, `…/persons/<body>/…`.
-      #
-      # @param key [String]
-      # @return [Array<Hash>]
-      def persons_of(key)
-        roles = @documents.values
-                          .select { |d| d[:klass] == AffiliationRole }
-                          .select { |d| d[:uid] =~ %r{/persons/#{Regexp.escape(key)}/} }
-        roles.map do |d|
-          role = d[:model]
-          unit = Array(role.organizations).map { |uid| unit_name(uid) }.compact
-          person = person_name_of(d[:uid])
-          { title: role.title.to_s, units: unit,
-            person: person, validity: role.validity }
-        end.sort_by { |p| [p[:person].to_s.downcase, p[:title].downcase] }
-      end
-
-      # The name of the person that holds a role: the affiliation whose
-      # roles state the role, and the person the affiliation belongs to.
-      #
-      # @param role_uid [String]
-      # @return [String, nil]
-      def person_name_of(role_uid)
-        affiliation = @documents.values.find do |d|
-          d[:klass] == Affiliation && Array(d[:model].roles).include?(role_uid)
-        end
-        return nil unless affiliation
-
-        person_uid = affiliation[:uid].sub(%r{/affiliation/[^/]+\z}, "")
-        name_doc = @documents["#{person_uid}/name"]
-        return "" unless name_doc
-
-        name_doc[:model].complete_name.to_s
-      end
-
       # The kinds of a unit, as the body states it and as the kinds
       # scheme shares it.
       #
@@ -251,10 +211,9 @@ module Relaton
       # @return [void]
       def write_body(body)
         tree = tree_of(body)
-        persons = persons_of(body[:key])
         dir = File.join(@out, body[:key])
         FileUtils.mkdir_p(dir)
-        File.write(File.join(dir, "index.html"), body_page(body, tree, persons),
+        File.write(File.join(dir, "index.html"), body_page(body, tree),
                    encoding: "UTF-8")
       end
 
@@ -269,14 +228,12 @@ module Relaton
       #
       # @param body [Hash]
       # @param tree [Hash]
-      # @param persons [Array<Hash>]
       # @return [String]
-      def body_page(body, tree, persons)
+      def body_page(body, tree)
         page(title: name_of(body[:doc]).to_s) do
           <<~HTML
             #{header(body[:doc])}
             #{units_section(body, tree)}
-            #{persons_section(persons)}
           HTML
         end
       end
@@ -334,54 +291,24 @@ module Relaton
         HTML
       end
 
-      # The persons section of a body page.
-      #
-      # @param persons [Array<Hash>]
-      # @return [String]
-      def persons_section(persons)
-        return "<section><h2>Persons</h2><p>The register holds no " \
-               "persons for this body.</p></section>" if persons.empty?
-
-        rows = persons.map do |p|
-          term = p[:validity]
-          term_text = term ? "#{term.valid_from}#{" – #{term.valid_to}" if term.valid_to}" : nil
-          "<tr><td>#{h p[:person].to_s}</td><td>#{h p[:title]}</td>" \
-            "<td>#{h p[:units].join(", ")}</td>" \
-            "<td>#{h term_text.to_s}</td></tr>"
-        end
-        <<~HTML
-          <section>
-            <h2>Persons</h2>
-            <p>#{persons.size} roles held.</p>
-            <table>
-              <tr><th>Person</th><th>Role</th><th>Unit</th><th>Term</th></tr>
-              #{rows.join}
-            </table>
-          </section>
-        HTML
-      end
-
       # The index page: one row per body of the directory.
       #
       # @return [String]
       def index_page
         rows = bodies.map do |body|
           tree = tree_of(body)
-          persons = persons_of(body[:key]).size
           units = tree[:units].size
           depth = units.zero? ? "—" : "#{depth_of(tree)} #{depth_of(tree) == 1 ? "level" : "levels"}"
           "<tr><td><a href=\"#{body[:key]}/\">#{h name_of(body[:doc]).to_s}</a></td>" \
-            "<td>#{h body[:key]}</td><td>#{units}</td><td>#{depth}</td>" \
-            "<td>#{persons}</td></tr>"
+            "<td>#{h body[:key]}</td><td>#{units}</td><td>#{depth}</td></tr>"
         end
         page(title: "The structures of the standards bodies") do
           <<~HTML
             <p>The register holds #{bodies.size} bodies. Each page shows
             the structure the register holds of one body: its units as
-            their parents state them, and the persons the body's records
-            hold.</p>
+            their parents state them.</p>
             <table>
-              <tr><th>Body</th><th>Key</th><th>Units</th><th>Depth</th><th>Roles</th></tr>
+              <tr><th>Body</th><th>Key</th><th>Units</th><th>Depth</th></tr>
               #{rows.join}
             </table>
             #{"<p>#{h @errors.join('; ')}</p>" unless @errors.empty?}

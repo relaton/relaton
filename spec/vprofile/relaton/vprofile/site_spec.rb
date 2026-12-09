@@ -61,43 +61,6 @@ RSpec.describe Relaton::VProfile::Site do
     JSON
   end
 
-  let(:person_docs) do
-    person = <<~JSON
-      {
-        "@context": "https://vprofile.org/jsonld/profile/personalProfile",
-        "@id": "https://relaton.org/persons/example/jane-doe",
-        "affiliations": ["https://relaton.org/persons/example/jane-doe/affiliation/tc1"]
-      }
-    JSON
-    name = <<~JSON
-      {
-        "@context": "https://vprofile.org/jsonld/profile/personalName",
-        "@id": "https://relaton.org/persons/example/jane-doe/name",
-        "completeName": "Jane Doe"
-      }
-    JSON
-    affiliation = <<~JSON
-      {
-        "@context": "https://vprofile.org/jsonld/profile/affiliation",
-        "@id": "https://relaton.org/persons/example/jane-doe/affiliation/tc1",
-        "roles": ["https://relaton.org/persons/example/jane-doe/affiliation/tc1/chair"]
-      }
-    JSON
-    role = <<~JSON
-      {
-        "@context": "https://vprofile.org/jsonld/profile/affiliationRole",
-        "@id": "https://relaton.org/persons/example/jane-doe/affiliation/tc1/chair",
-        "title": "Chair",
-        "organizations": ["https://relaton.org/units/example/tc1"],
-        "validity": {"@type": "Validity", "validFrom": "2021-01-01"}
-      }
-    JSON
-    { "persons/example/jane-doe.jsonld" => person,
-      "persons/example/jane-doe/name.jsonld" => name,
-      "persons/example/jane-doe/affiliation/tc1.jsonld" => affiliation,
-      "persons/example/jane-doe/affiliation/tc1/chair.jsonld" => role }
-  end
-
   def write(path, content)
     full = File.join(root, path)
     FileUtils.mkdir_p(File.dirname(full))
@@ -108,7 +71,6 @@ RSpec.describe Relaton::VProfile::Site do
     write("example/main.jsonld", body_doc)
     write("example/tc1.jsonld", committee_doc)
     write("example/tc1/wg1.jsonld", group_doc)
-    person_docs.each { |path, content| write(path, content) }
     described_class.render(root, out)
   end
 
@@ -136,14 +98,6 @@ RSpec.describe Relaton::VProfile::Site do
       .and include("technical committee")
       .and include("concluded")
       .and include("inferred")
-  end
-
-  it "renders the persons of a body with their roles and units" do
-    page = File.read(File.join(out, "example", "index.html"))
-    expect(page).to include("Jane Doe")
-      .and include("Chair")
-      .and include("TC 1")
-      .and include("2021-01-01")
   end
 
   it "renders the identifier of each unit as a dereferenceable link" do
