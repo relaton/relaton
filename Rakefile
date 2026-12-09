@@ -632,6 +632,24 @@ task "vprofile:validate", %i[dir] do |_t, args|
   abort "vprofile:validate found #{validator.errors.size} errors" unless validator.ok?
 end
 
+# The site of a directory of vProfile documents: the structure of every
+# body the directory holds, rendered as static HTML
+desc "Render the site of a directory of profile documents: " \
+     "vprofile:site[dir,out] takes the root of the documents and the " \
+     "directory to write the site into"
+task "vprofile:site", %i[dir out] do |_t, args|
+  require "relaton/vprofile"
+  unless args[:dir]
+    abort "vprofile:site needs the root directory of the documents"
+  end
+  unless args[:out]
+    abort "vprofile:site needs a directory to write the site into"
+  end
+
+  index = Relaton::VProfile::Site.render(args[:dir], args[:out])
+  puts "Wrote the site: #{index}"
+end
+
 # One convention for the validity of an inferred status: an inferred
 # assignment holds from the date of the snapshot that states it. The records
 # of a register directory gain that date from the fetch time of the source

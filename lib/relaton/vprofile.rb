@@ -75,5 +75,6 @@ module Relaton
     autoload :Relationship, "relaton/vprofile/relationship"
     autoload :AffiliationDisplay, "relaton/vprofile/affiliation_display"
     autoload :Validator, "relaton/vprofile/validator"
+    autoload :Site, "relaton/vprofile/site"
   end
 end
