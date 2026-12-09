@@ -51,6 +51,8 @@ concepts:
     broader: committee
   secretariat:
     family: governance
+  court:
+    family: governance
   board:
     family: governance
   standing-committee:
@@ -1193,11 +1195,71 @@ bodies:
     - term: Governmental expert group / informal ad hoc group
       alias: expert group
       shared: expert-team
+    - term: Group of Experts
+      shared: expert-team
     - term: UN/CEFACT — United Nations Centre for Trade Facilitation and Electronic Business, with its Plenary and Bureau
       alias: subsidiary intergovernmental body with a bureau
       shared: committee
     - term: UNECE secretariat
       shared: secretariat
+    - term: General Assembly
+      shared: general-assembly
+    - term: Assembly
+      shared: general-assembly
+    - term: Plenary
+      shared: general-assembly
+    - term: Council
+      shared: council
+    - term: Governing Council
+      shared: council
+    - term: Committee
+      shared: committee
+    - term: Special Committee
+      shared: committee
+    - term: Steering Committee
+      shared: steering-committee
+    - term: Ad Hoc Committee
+      shared: ad-hoc-group
+    - term: Ad Hoc Working Group
+      shared: ad-hoc-group
+    - term: Open-ended Working Group
+      shared: working-group
+    - term: Working Group
+      shared: working-group
+    - term: Advisory Committee
+      shared: advisory-group
+    - term: Advisory Group
+      shared: advisory-group
+    - term: Advisory Board
+      shared: advisory-board
+    - term: Executive Board
+      shared: board
+    - term: Board
+      shared: board
+    - term: Bureau
+      shared: bureau
+    - term: Secretariat
+      shared: secretariat
+    - term: Commission
+      shared: committee
+    - term: Executive Committee
+      shared: committee
+    - term: Court
+      shared: court
+    - term: Tribunal
+      shared: court
+    - term: Joint Meeting
+      shared: expert-team
+    - term: Specialized Section
+      shared: expert-team
+    - term: Team of Specialists
+      shared: expert-team
+    - term: Panel
+      shared: advisory-group
+    - term: Process
+      shared: forum
+    - term: Unit
+      shared: office
   w3c:
     - term: Working group
       shared: working-group
