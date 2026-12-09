@@ -8,7 +8,7 @@
 # of its concept. A concept that is a kind of another concept states it under broader: the
 # specific committee concepts are narrower than committee and the specific board concepts are
 # narrower than board, the two catch-alls the bodies' own words map to.
-version: 2
+version: 3
 families:
   governance: standing
   technical-bodies:
@@ -41,6 +41,9 @@ concepts:
     family: governance
     broader: committee
   standards-board:
+    family: governance
+    broader: board
+  steering-board:
     family: governance
     broader: board
   oversight-committee:
@@ -79,6 +82,12 @@ concepts:
     duration: standing
     broader: committee
   technical-area:
+    family: technical-bodies
+    duration: standing
+  technical-authority:
+    family: technical-bodies
+    duration: standing
+  branch:
     family: technical-bodies
     duration: standing
   technical-body:
@@ -423,6 +432,21 @@ bodies:
   dsa:
     - term: Work activity
       shared: project
+  ecss:
+    - term: Steering Board
+      abbreviations:
+        - SB
+      shared: steering-board
+    - term: Technical Authority
+      abbreviations:
+        - TA
+      shared: technical-authority
+    - term: Branch
+      shared: branch
+    - term: Discipline
+      shared: technical-area
+    - term: Working Group
+      shared: working-group
   elf:
     - term: Board of Directors
       shared: board

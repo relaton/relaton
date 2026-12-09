@@ -1,7 +1,7 @@
 # Rows that are not units, with the class of the addendum to the
 # rulings (relaton/relaton#661) that says why. Together with kinds.yaml every section 2 row of
 # every body is accounted for: each part of a row is in exactly one of the two.
-version: 1
+version: 2
 classes:
   posts-and-officers: Posts and officers, which are org:Post with a holder and a term and not units
   memberships: Member categories and classes, national bodies, utilizers and ballot pools
@@ -59,6 +59,24 @@ bodies:
     - term: Charter Members
       class: memberships
     - term: DSA Members
+      class: memberships
+  ecss:
+    - term: ECSS
+      class: organizations
+    - term: TA Area responsibles (TAAR) and Discipline Focal Points (DiFP)
+      class: posts-and-officers
+    - term: several Working Groups
+      class: placeholders
+      note: the working groups the site names without enumerating
+    - term: ECSS Focal points for each ISO TC20/SC14 WG
+      class: posts-and-officers
+    - term: Agencies & companies actively supporting ECSS
+      class: memberships
+    - term: The European industry is represented by
+      class: memberships
+    - term: Associated member
+      class: memberships
+    - term: Observers
       class: memberships
   elf:
     - term: Member

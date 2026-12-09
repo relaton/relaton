@@ -324,7 +324,7 @@ describe Relaton::Org::Parsers::ThreeGpp do
     expect(unit.posts.first.role).to eq("Chairman")
     expect(unit.diagnostics.map(&:to_s)).to eq(
       ["#{unit.id} posts[0]: \"Chairman\" is not a shared value of " \
-       "member_roles v3"],
+       "member_roles v4"],
     )
   end
 

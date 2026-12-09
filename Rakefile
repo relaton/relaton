@@ -570,6 +570,67 @@ task "org:parse:w3c", %i[url previous out] do |_t, args|
        "#{reading.unread.length} groups the reading did not read"
 end
 
+# A page of the ECSS site, read the way the site answers it: a reader it
+# does not name is left waiting by its gateway, so a run names a browser,
+# follows the redirects the site states and waits where the site stalls
+ECSS_USER_AGENT = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) " \
+                  "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 " \
+                  "Safari/537.36"
+
+def ecss_page(url)
+  uri = URI(url)
+  5.times do
+    response = ecss_read(uri)
+    case response
+    when Net::HTTPSuccess then return response.body
+    when Net::HTTPRedirection
+      uri = URI.join(uri, response["location"])
+    end
+    sleep 5
+  end
+  abort "org:parse:ecss could not read #{url}"
+end
+
+def ecss_read(uri)
+  Net::HTTP.start(uri.host, uri.port, use_ssl: uri.scheme == "https") do |http|
+    request = Net::HTTP::Get.new(uri)
+    request["User-Agent"] = ECSS_USER_AGENT
+    http.request(request)
+  end
+end
+
+desc "Parse the ECSS organization pages into unit records: " \
+     "org:parse:ecss[url,previous,out] takes the site the pages are read " \
+     "from (https://ecss.nl by default), the directory of the previous " \
+     "snapshot's records and the directory to write one YAML file per unit " \
+     "into. The seats the boards state are stated per body, so a run reads " \
+     "none"
+task "org:parse:ecss", %i[url previous out] do |_t, args|
+  require "relaton/org"
+  require "json"
+  require "net/http"
+  abort "org:parse:ecss needs a directory to write into" unless args[:out]
+
+  parser = Relaton::Org::Parsers::Ecss
+  base = args[:url] || parser::BASE
+  contents = parser::PAGES.to_h do |key, page|
+    [key, ecss_page(URI.join("#{base}/", page[:path]).to_s)]
+  end
+  previous = if args[:previous] && !args[:previous].empty?
+               records_in(args[:previous])
+             else
+               []
+             end
+  at = Time.now.utc.iso8601
+  units = parser.parse(contents, at: at, previous: previous)
+  written = parser.write(units, args[:out]).length
+  set_aside = parser::Snapshot.new(contents, at: at).set_aside
+  File.write(File.join(args[:out], ".set_aside.json"), JSON.generate(set_aside))
+  puts "Read #{contents.length} pages of the ECSS site, wrote #{written} " \
+       "unit records to #{args[:out]} and set aside " \
+       "#{set_aside.sum { |row| row['count'] }} rows that are no units"
+end
+
 # The pages a run of the ITU parser reads, which the two sectors state on
 # pages of their own: the study groups page of each study period the lists
 # application still serves, and for each study group it constitutes the
