@@ -248,11 +248,11 @@ describe Relaton::Org::Parsers::Oasis do
                      ))
     expect([unit.kind.concept, unit.kind.shared]).to eq(%w[Moot Moot])
     expect(unit.diagnostics.map(&:to_s)).to eq(
-      ["#{unit.id} kind.concept: kinds v2 " \
+      ["#{unit.id} kind.concept: kinds v3 " \
        "(relaton/org/schemes/kinds.yaml): oasis has no shared value for " \
        "\"Moot\" at #{unit.id}",
-       "#{unit.id} kind.shared: \"Moot\" is not a shared value of kinds v2",
-       "#{unit.id} kind.duration: nil is not a shared value of kinds v2"],
+       "#{unit.id} kind.shared: \"Moot\" is not a shared value of kinds v3",
+       "#{unit.id} kind.duration: nil is not a shared value of kinds v3"],
     )
   end
 

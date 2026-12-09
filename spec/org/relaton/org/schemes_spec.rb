@@ -1,9 +1,9 @@
 require "yaml"
 
 BODIES = %w[
-  3gpp astm bipm bsi calconnect cen cie csa dsa elf enosema etsi evs gb iala
-  iec ieee ietf iho iso itu jcgm jis m3aawg mbxif nist oasis ogc oiml pdfa
-  plateau ribose swf un w3c wmo
+  3gpp astm bipm bsi calconnect cen cie csa dsa ecss elf enosema etsi evs gb
+  iala iec ieee ietf iho iso itu jcgm jis m3aawg mbxif nist oasis ogc oiml
+  pdfa plateau ribose swf un w3c wmo
 ].freeze
 
 describe Relaton::Org::Schemes do
@@ -30,7 +30,7 @@ describe Relaton::Org::Schemes do
 
   describe "kinds" do
     it "groups the shared concepts in their families" do
-      expect(schemes.concepts.size).to eq(71)
+      expect(schemes.concepts.size).to eq(74)
       expect(schemes.descendants("coordination")).to eq(
         %w[coordination-committee coordination-group joint-committee
            standards-coordinating-committee],
@@ -55,7 +55,7 @@ describe Relaton::Org::Schemes do
       )
       expect(schemes.narrower("board")).to match_array(
         %w[governing-board technical-management-board standards-board
-           architecture-board advisory-board],
+           steering-board architecture-board advisory-board],
       )
     end
 
@@ -64,7 +64,7 @@ describe Relaton::Org::Schemes do
       broadened = data["concepts"].filter_map do |concept, entry|
         [concept, entry["broader"]] if entry["broader"]
       end
-      expect(broadened.size).to eq(20)
+      expect(broadened.size).to eq(21)
       broadened.each do |concept, broader|
         expect(data["concepts"]).to have_key(broader), "#{concept}: #{broader}"
         expect(schemes.broader(concept)).to eq(broader)
@@ -194,14 +194,14 @@ describe Relaton::Org::Schemes do
            *entry.fetch("abbreviations", [])]
         end
       end
-      expect(mappings.size).to eq(305)
+      expect(mappings.size).to eq(310)
       mappings.each do |body, shared, *terms|
         expect(data["concepts"]).to have_key(shared), "#{body}: #{shared}"
         terms.each do |term|
           expect(schemes.resolve(:kinds, body, term)).to eq(shared)
         end
       end
-      expect(mappings.map { |_, shared, *_| shared }.uniq.size).to eq(70)
+      expect(mappings.map { |_, shared, *_| shared }.uniq.size).to eq(73)
     end
   end
 
@@ -224,7 +224,7 @@ describe Relaton::Org::Schemes do
       entries = data["bodies"].flat_map do |body, rows|
         rows.map { |row| [body, row["term"], row["class"]] }
       end
-      expect(entries.size).to eq(72)
+      expect(entries.size).to eq(80)
       entries.each do |body, term, klass|
         expect(data["classes"]).to have_key(klass), "#{body}: #{term}"
         expect(schemes.exclusion(body, term)).to eq(klass)
@@ -454,10 +454,10 @@ describe Relaton::Org::Schemes do
       expect(diagnostic.body).to eq("itu")
       expect(diagnostic.term).to eq("Rapporteur Team")
       expect(diagnostic.at).to eq("itu-t/sg-21")
-      expect(diagnostic.version).to eq(2)
+      expect(diagnostic.version).to eq(3)
       expect(diagnostic.source).to eq("relaton/org/schemes/kinds.yaml")
       expect(diagnostic.to_s).to eq(
-        "kinds v2 (relaton/org/schemes/kinds.yaml): itu has no shared value " \
+        "kinds v3 (relaton/org/schemes/kinds.yaml): itu has no shared value " \
         'for "Rapporteur Team" at itu-t/sg-21',
       )
       expect(schemes.known?(:kinds, "itu", "Rapporteur Team")).to be(false)
@@ -517,6 +517,45 @@ describe Relaton::Org::Schemes do
       aigid = "一般社団法人社会基盤情報流通推進協議会"
       expect(schemes.exclusion("plateau", aigid))
         .to eq("authorities-and-operators")
+    end
+
+    it "places the rows the ECSS site states" do
+      expect(schemes.resolve(:kinds, "ecss", "Steering Board"))
+        .to eq("steering-board")
+      expect(schemes.resolve(:kinds, "ecss", "SB")).to eq("steering-board")
+      expect(schemes.resolve(:kinds, "ecss", "Technical Authority"))
+        .to eq("technical-authority")
+      expect(schemes.resolve(:kinds, "ecss", "Branch")).to eq("branch")
+      expect(schemes.resolve(:kinds, "ecss", "Discipline"))
+        .to eq("technical-area")
+      expect(schemes.resolve(:kinds, "ecss", "Working Group"))
+        .to eq("working-group")
+      expect(schemes.family_of("steering-board")).to eq("governance")
+      expect(schemes.broader("steering-board")).to eq("board")
+      expect(schemes.duration_of("steering-board")).to eq("standing")
+      expect(schemes.family_of("technical-authority"))
+        .to eq("technical-bodies")
+      expect(schemes.duration_of_term("ecss", "Technical Authority"))
+        .to eq("standing")
+      expect(schemes.family_of("branch")).to eq("technical-bodies")
+      expect(schemes.duration_of_term("ecss", "Branch")).to eq("standing")
+      expect(schemes.resolve(:member_roles, "ecss", "Voting representative"))
+        .to eq("voting-member")
+      expect(schemes.resolve(:member_roles, "ecss", "Non-voting ECSS member"))
+        .to eq("member")
+      expect(schemes.resolve(:member_roles, "ecss", "SB Observer"))
+        .to eq("observer")
+      expect(schemes.exclusion("ecss", "ECSS")).to eq("organizations")
+      expect(schemes.exclusion("ecss", "several Working Groups"))
+        .to eq("placeholders")
+      expect(schemes.exclusion("ecss", "Associated member"))
+        .to eq("memberships")
+      expect(schemes.identifier_schemes("ecss").map { |entry| entry["scheme"] })
+        .to contain_exactly("ecss-slug", "ecss-discipline", "ecss-branch",
+                            "ecss-abbr")
+      expect(schemes.identifier_schemes("ecss")
+        .find { |entry| entry["scheme"] == "ecss-discipline" }["notations"])
+        .to include("E-10", "E-50-Ground/Board", "I-Branch", "General")
     end
   end
 end

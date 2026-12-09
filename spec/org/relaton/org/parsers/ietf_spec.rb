@@ -128,11 +128,11 @@ describe Relaton::Org::Parsers::Ietf do
     expect(unit.kind.concept).to eq("editorial")
     expect(unit.diagnostics.map(&:to_s)).to eq(
       [
-        "#{unit.id} kind.concept: kinds v2 (relaton/org/schemes/kinds.yaml): " \
+        "#{unit.id} kind.concept: kinds v3 (relaton/org/schemes/kinds.yaml): " \
         "ietf has no shared value for \"editorial\" at #{unit.id}",
         "#{unit.id} kind.shared: \"editorial\" is not a shared value of " \
-        "kinds v2",
-        "#{unit.id} kind.duration: nil is not a shared value of kinds v2",
+        "kinds v3",
+        "#{unit.id} kind.duration: nil is not a shared value of kinds v3",
       ],
     )
   end

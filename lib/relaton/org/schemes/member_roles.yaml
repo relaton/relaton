@@ -12,7 +12,7 @@
 # case-insensitive, so a body carries one entry per spelling of a term and not one per
 # casing; a state of a post, interim or acting, is the post, and a post that has ended is
 # the post it was.
-version: 3
+version: 4
 values:
   - p-member
   - o-member
@@ -167,6 +167,13 @@ bodies:
       shared: member
     - term: DSA Members
       shared: member
+  ecss:
+    - term: Voting representative
+      shared: voting-member
+    - term: Non-voting ECSS member
+      shared: member
+    - term: SB Observer
+      shared: observer
   elf:
     - term: Member
       shared: member

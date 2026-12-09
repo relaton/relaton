@@ -2,7 +2,7 @@
 # positional notation in the body's own writing; a notation is a real value copied from
 # the file. A scheme is canonical where the file names it the primary identifier, and
 # minted where no SDO notation exists and the register id would be ours.
-version: 1
+version: 2
 bodies:
   3gpp:
     - scheme: 3gpp-wg-code
@@ -243,6 +243,59 @@ bodies:
       notations:
         - sae-itc
       uri: https://www.sae-itc.com/programs/dsa
+  ecss:
+    - scheme: ecss-slug
+      canonical: true
+      notations:
+        - steering-board
+        - technical-authority
+      uri: https://ecss.nl/organization/<slug>/
+    - scheme: ecss-discipline
+      canonical: true
+      notations:
+        - E-10
+        - E-20
+        - E-31
+        - E-32
+        - E-33-Mech
+        - E-33-Pyro
+        - E-34
+        - E-35
+        - E-40
+        - E-50-Comms
+        - E-50-Ground/Board
+        - E-60
+        - E-70-GS
+        - E-70-Ops
+        - E-80
+        - I-Branch
+        - General
+        - M-10
+        - M-40
+        - M-60
+        - M-80
+        - Q-10
+        - Q-20
+        - Q-30
+        - Q-40
+        - Q-60
+        - Q-70
+        - Q-80
+        - U-10
+        - U-20
+        - U-30
+    - scheme: ecss-branch
+      canonical: true
+      notations:
+        - M
+        - E
+        - Q
+        - U
+        - I
+    - scheme: ecss-abbr
+      notations:
+        - SB
+        - TA
   elf:
     - scheme: elf
       minted: true
