@@ -74,7 +74,7 @@ Gem::Specification.new do |spec|
   # the fleet convention floors at the latest patch. 0.8.171 selects the
   # bundled yeptris engine for YAML/JSON by default (no folding of long
   # strings); the YAML fixtures are written in that form (relaton#523).
-  spec.add_dependency "lutaml-model", "~> 0.8.211"
+  spec.add_dependency "lutaml", "~> 0.12.0"
   # 0.3.2 fixes the FileSystem adapter defects the Db cache depends on:
   # lossless keys, thread and process exclusion, DatabaseStore serialization,
   # CacheStore#each_key (lutaml/lutaml-store#17).
