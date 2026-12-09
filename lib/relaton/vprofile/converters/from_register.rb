@@ -33,8 +33,7 @@ module Relaton
       # succeed and precede the unit, a conclusion states the date the unit was
       # dissolved on, and a renaming with one successor states the organization
       # the unit was renamed to. Every event of another type is set aside.
-      # The members, posts, secretariats, liaisons, relations, charters and
-      # contacts of a record are deferred: the persons wave carries them.
+      # The posts, relations and contacts of a record are deferred.
       class FromRegister
         # The family of the kinds scheme whose concepts are divisions of their
         # body rather than groups that do its work
@@ -54,10 +53,9 @@ module Relaton
         CONCLUSION = "conclusion"
         RENAMING = "renaming"
 
-        # The collections of a record the persons wave carries, each entry of
-        # which a conversion defers
-        DEFERRED = %i[members posts secretariats liaisons relations contacts]
-          .freeze
+        # The collections of a record the members the document does not carry
+        # carry as members of their own
+        DEFERRED = %i[posts relations contacts].freeze
 
         # The directory of a register that holds what a body was read as,
         # which holds no unit record
@@ -251,7 +249,159 @@ module Relaton
             identifiers: identifiers_of(unit, report),
             kind: kind_of(unit), status: statuses_of(unit, report),
             sources: sources_of(unit)
-          }.merge(events_of(unit, report))
+          }.merge(units_of(unit, report)).merge(events_of(unit, report))
+        end
+
+        # The collections of a record the profile states no class for,
+        # carried the way the register records them
+        #
+        # @param unit [Relaton::Org::Unit]
+        # @param report [Report]
+        # @return [Hash]
+        def units_of(unit, report)
+          { members: memberships_of(unit, report),
+            liaisons: liaisons_of(unit, report),
+            secretariats: secretariats_of(unit, report),
+            charter: charter_of(unit, report) }
+        end
+
+        # The members of a unit, with the role each holds
+        #
+        # @param unit [Relaton::Org::Unit]
+        # @param report [Report]
+        # @return [Array<Membership>]
+        def memberships_of(unit, report)
+          unit.members.filter_map do |membership|
+            member = membership_of(membership, report)
+            next unless member
+
+            Membership.new(member: member, role: membership.role,
+                           validity: interval_of(membership, report))
+          end
+        end
+
+        # The member of one membership, where the record names one
+        #
+        # @param membership [Relaton::Org::Unit::Membership]
+        # @param report [Report]
+        # @return [Agent, nil]
+        def membership_of(membership, report)
+          agent = agent_of(membership.member)
+          report.set_aside!("memberships naming no member") unless agent
+          report.set_aside!("membership periods") if agent &&
+            membership.period
+          agent
+        end
+
+        # The liaisons a unit holds, with the type each is classed as
+        #
+        # @param unit [Relaton::Org::Unit]
+        # @param report [Report]
+        # @return [Array<Liaison>]
+        def liaisons_of(unit, report)
+          unit.liaisons.filter_map do |liaison|
+            target = liaison_target_of(liaison, report)
+            next unless target
+
+            Liaison.new(target: target, type: liaison.type,
+                        validity: interval_of(liaison, report))
+          end
+        end
+
+        # The target of one liaison, where the record names one
+        #
+        # @param liaison [Relaton::Org::Unit::Liaison]
+        # @param report [Report]
+        # @return [UnitRef, nil]
+        def liaison_target_of(liaison, report)
+          target = ref_of(liaison.target)
+          report.set_aside!("liaisons naming no target") unless target
+          target
+        end
+
+        # The organizations that hold the secretariat of a unit
+        #
+        # @param unit [Relaton::Org::Unit]
+        # @param report [Report]
+        # @return [Array<Secretariat>]
+        def secretariats_of(unit, report)
+          unit.secretariats.filter_map do |secretariat|
+            organization = secretariat_holder_of(secretariat, report)
+            next unless organization
+
+            Secretariat.new(organization: organization,
+                            validity: interval_of(secretariat, report))
+          end
+        end
+
+        # The organization that holds one secretariat, where the record
+        # names one
+        #
+        # @param secretariat [Relaton::Org::Unit::Secretariat]
+        # @param report [Report]
+        # @return [Agent, nil]
+        def secretariat_holder_of(secretariat, report)
+          agent = agent_of(secretariat.organization)
+          unless agent
+            report.set_aside!("secretariats naming no organization")
+          end
+          agent
+        end
+
+        # The charter a unit works under
+        #
+        # @param unit [Relaton::Org::Unit]
+        # @param report [Report]
+        # @return [Charter, nil]
+        def charter_of(unit, report)
+          return nil unless unit.charter
+
+          Charter.new(document: document_of(unit.charter.document),
+                      validity: interval_of(unit.charter, report))
+        end
+
+        # The interval a fact of the record holds for, as the profile
+        # states it: the profile states no validity without a start
+        #
+        # @param fact [Relaton::Org::Unit::Membership,
+        #   Relaton::Org::Unit::Liaison, Relaton::Org::Unit::Secretariat,
+        #   Relaton::Org::Unit::Charter]
+        # @param report [Report]
+        # @return [Validity, nil]
+        def interval_of(fact, report)
+          validity_from(fact.valid&.from, fact.valid&.to, report)
+        end
+
+        # An agent of the register as the extension states it
+        #
+        # @param agent [Relaton::Org::Unit::Agent, nil]
+        # @return [Agent, nil]
+        def agent_of(agent)
+          return nil unless agent
+
+          Agent.new(ref: agent.ref, name: agent.name,
+                    abbreviation: agent.abbreviation)
+        end
+
+        # A unit a liaison names, as the extension states it
+        #
+        # @param target [Relaton::Org::Unit::UnitRef, nil]
+        # @return [UnitRef, nil]
+        def ref_of(target)
+          return nil unless target
+
+          UnitRef.new(ref: target.ref, scheme: target.scheme,
+                      notation: target.notation, at: target.at)
+        end
+
+        # A document a charter cites, as the extension states it
+        #
+        # @param document [Relaton::Org::Unit::DocumentRef, nil]
+        # @return [DocumentRef, nil]
+        def document_of(document)
+          return nil unless document
+
+          DocumentRef.new(ref: document.ref, identifier: document.identifier)
         end
 
         # The information entries of a unit, one per interval its names hold
@@ -646,12 +796,11 @@ module Relaton
         # @param report [Report]
         # @return [String] the path written
         def write(organization, out, body, key, report)
-          dir = File.join(out, body)
-          path = File.join(dir, "#{key}.jsonld")
+          path = File.join(out, body, "#{key}.jsonld")
           raise Error, "#{path} is written twice" if @paths.key?(path)
 
           @paths[path] = true
-          FileUtils.mkdir_p(dir)
+          FileUtils.mkdir_p(File.dirname(path))
           File.write(path, organization.to_json(pretty: true),
                      encoding: "UTF-8")
           report.written!(path)
