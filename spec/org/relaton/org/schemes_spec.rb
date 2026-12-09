@@ -30,7 +30,7 @@ describe Relaton::Org::Schemes do
 
   describe "kinds" do
     it "groups the shared concepts in their families" do
-      expect(schemes.concepts.size).to eq(75)
+      expect(schemes.concepts.size).to eq(76)
       expect(schemes.descendants("coordination")).to eq(
         %w[coordination-committee coordination-group joint-committee
            standards-coordinating-committee],
@@ -201,7 +201,7 @@ describe Relaton::Org::Schemes do
           expect(schemes.resolve(:kinds, body, term)).to eq(shared)
         end
       end
-      expect(mappings.map { |_, shared, *_| shared }.uniq.size).to eq(74)
+      expect(mappings.map { |_, shared, *_| shared }.uniq.size).to eq(75)
     end
   end
 
@@ -454,10 +454,10 @@ describe Relaton::Org::Schemes do
       expect(diagnostic.body).to eq("itu")
       expect(diagnostic.term).to eq("Rapporteur Team")
       expect(diagnostic.at).to eq("itu-t/sg-21")
-      expect(diagnostic.version).to eq(3)
+      expect(diagnostic.version).to eq(4)
       expect(diagnostic.source).to eq("relaton/org/schemes/kinds.yaml")
       expect(diagnostic.to_s).to eq(
-        "kinds v3 (relaton/org/schemes/kinds.yaml): itu has no shared value " \
+        "kinds v4 (relaton/org/schemes/kinds.yaml): itu has no shared value " \
         'for "Rapporteur Team" at itu-t/sg-21',
       )
       expect(schemes.known?(:kinds, "itu", "Rapporteur Team")).to be(false)

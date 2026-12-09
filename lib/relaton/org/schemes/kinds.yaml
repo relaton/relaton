@@ -1,5 +1,6 @@
 # Shared concepts for kinds (with the thirteen concepts the addendum to the rulings of
-# relaton/relaton#661 adds) and, per body, its own term
+# relaton/relaton#661 adds, and the Industry Connections Activity the IEEE SA
+# reader reads) and, per body, its own term
 # mapped to a concept as the body's file records it. A term is the
 # body's own word; abbreviations are the short forms the file prints beside it; an alias is the
 # shared concept the file gave in its own words, where that word is not the concept itself.
@@ -8,7 +9,7 @@
 # of its concept. A concept that is a kind of another concept states it under broader: the
 # specific committee concepts are narrower than committee and the specific board concepts are
 # narrower than board, the two catch-alls the bodies' own words map to.
-version: 3
+version: 4
 families:
   governance: standing
   technical-bodies:
@@ -230,6 +231,9 @@ concepts:
     family: programmes
     duration: standing
   office:
+    family: programmes
+    duration: standing
+  industry-connections-activity:
     family: programmes
     duration: standing
   data-centre:
@@ -678,6 +682,10 @@ bodies:
       shared: society
     - term: Standards Committee
       shared: standards-committee
+    - term: LAN/MAN Standards Committee
+      abbreviations:
+        - LMSC
+      shared: standards-committee
     - term: Standards Coordinating Committee
       abbreviations:
         - SCC
@@ -715,7 +723,7 @@ bodies:
       shared: advisory-group
     - term: Industry Connections activity
       alias: industry program
-      shared: program
+      shared: industry-connections-activity
   ietf:
     - term: Working Group
       abbreviations:

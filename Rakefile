@@ -816,6 +816,72 @@ task "org:parse:astm", %i[url previous out] do |_t, args|
        "#{args[:out]}"
 end
 
+# A page of the IEEE SA site, which answers a plain read with a challenge
+# unless the reader names a browser, and a page that moved with a redirect: a
+# run sends a browser's user agent, follows the redirects, names the page it
+# asked for, and waits a beat between reads
+IEEE_USER_AGENT = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) " \
+                  "AppleWebKit/537.36 (KHTML, like Gecko) " \
+                  "Chrome/131.0.0.0 Safari/537.36"
+IEEE_DELAY = 1
+
+def ieee_page(url)
+  sleep IEEE_DELAY
+  uri = URI(url)
+  response = Net::HTTP.get_response(uri, "User-Agent" => IEEE_USER_AGENT)
+  while (location = response["location"])
+    uri = URI.join(uri, location)
+    response = Net::HTTP.get_response(uri, "User-Agent" => IEEE_USER_AGENT)
+  end
+  unless response.is_a?(Net::HTTPSuccess)
+    abort "org:parse:ieee could not read #{url}: #{response.code}"
+  end
+
+  Relaton::Org::Parsers::Ieee::Page.new(url: url, content: response.body)
+end
+
+# The pages of one reading: the page of the Board, the page of each standing
+# committee of the Board that the Board's page states, the listing of the
+# Industry Connections and the site of the 802 committee. The activity pages
+# the listing links to are never followed: the listing states the activities,
+# and the register names no person
+def ieee_pages
+  parser = Relaton::Org::Parsers::Ieee
+  sasb = ieee_page(parser::SASB_URL)
+  pages = [sasb, *parser.committee_pages_in(sasb).map { |url| ieee_page(url) }]
+  pages << ieee_page(parser::IC_GROUPS_URL)
+  pages << ieee_page(parser::LMSC_URL)
+  pages
+end
+
+desc "Parse the organizational structure IEEE SA publishes into unit " \
+     "records: org:parse:ieee[previous,out] takes the directory of the " \
+     "previous snapshot's records and the directory to write one YAML file " \
+     "per unit into. A run reads the page of the Board and the pages of its " \
+     "standing committees it states, the listing of the Industry " \
+     "Connections and the site of the 802 committee, and never the officers " \
+     "the pages state"
+task "org:parse:ieee", %i[url previous out] do |_t, args|
+  require "relaton/org"
+  require "net/http"
+  abort "org:parse:ieee needs a directory to write into" unless args[:out]
+
+  parser = Relaton::Org::Parsers::Ieee
+  pages = ieee_pages
+  previous = args[:previous] ? records_in(args[:previous]) : []
+  at = Time.now.utc.iso8601
+  units = parser.parse(pages, at: at, previous: previous)
+  written = parser.write(units, args[:out]).length
+  reading = parser::Snapshot.new(pages, at: at)
+  counts = units.group_by { |unit| unit.kind.shared }
+                .transform_values(&:length)
+                .sort.map { |kind, count| "#{kind}: #{count}" }.join(", ")
+  puts "Read #{pages.length} pages, wrote #{written} unit records to " \
+       "#{args[:out]} (#{counts}) and set aside " \
+       "#{reading.set_aside.sum { |row| row['count'] }} rows that name the " \
+       "people the pages state and no record carries"
+end
+
 # The pages the UN and UNECE publish, read from a directory of captures: one
 # file per page, named by the name a source states it under, and a sources.json
 # that states the address each capture was taken from where the capture was

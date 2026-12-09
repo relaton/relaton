@@ -283,7 +283,7 @@ describe Relaton::Org::Parsers::Cen do
     expect([body.kind.concept, body.kind.shared, body.kind.duration])
       .to eq(["SS", nil, nil])
     expect(body.diagnostics.map(&:to_s).first).to eq(
-      "#{body.id} kind.concept: kinds v3 (relaton/org/schemes/kinds.yaml): " \
+      "#{body.id} kind.concept: kinds v4 (relaton/org/schemes/kinds.yaml): " \
       "cen has no shared value for \"SS\" at #{body.id}",
     )
   end
