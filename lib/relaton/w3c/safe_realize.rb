@@ -31,8 +31,7 @@ module Relaton
       # crawl was held only by its worker count, so its rate followed the host's
       # latency, and on 2026-11-19, -20 and -22 it went over that budget and was
       # banned (relaton-data-w3c run 45067048102). 0.12 s is ~8.3 req/s, 5000
-      # per 10 minutes: the headroom covers lutaml-hal's inner retries, which
-      # do not pass through here. RELATON_W3C_GAP overrides it; 0 disables it.
+      # per 10 minutes. RELATON_W3C_GAP overrides it; 0 disables it.
       DEFAULT_GAP = 0.12
 
       # Hrefs that failed terminally — one map shared by every includer
@@ -104,12 +103,6 @@ module Relaton
         begin
           attempt += 1
           SafeRealize.governor.wait
-          # Every realize takes a slot, an embedded one too. lutaml-hal serves
-          # it from the page only when the page's `_embedded` holds an exact
-          # href match; otherwise it falls through to a real GET, and an
-          # unpaced fall-through on every spec is the rate that got the crawl
-          # banned. The cost is one gap per specification, ~3 minutes a run.
-          SafeRealize.pacer.wait
           realized = obj.realize(parent_resource: parent_resource)
           # Only a realize that actually went to the network says anything about
           # the limiter. With a parent_resource, lutaml-hal serves the object

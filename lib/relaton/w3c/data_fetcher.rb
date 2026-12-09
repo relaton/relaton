@@ -2,6 +2,7 @@ require_relative "../core"
 require "w3c_api"
 require_relative "../w3c"
 require_relative "safe_realize"
+require_relative "paced_requests"
 require_relative "data_parser"
 
 module Relaton
@@ -124,6 +125,7 @@ module Relaton
       def fetch(_source = nil)
         SafeRealize.reset!
         configure_upstream_rate_limiting
+        pace_upstream_requests
         n_workers = self.class.concurrency
         queue = SizedQueue.new(n_workers * 4)
         workers = Array.new(n_workers) { spawn_worker(queue) }
@@ -203,7 +205,6 @@ module Relaton
       # link so the worker can hand it back to realize as the parent_resource.
       #
       def enqueue_specs(queue)
-        SafeRealize.pacer.wait
         specs = client.specifications(embed: true)
         expected_pages = specs.pages
         last_page = nil
@@ -421,7 +422,6 @@ module Relaton
         attempt = 0
         begin
           SafeRealize.governor.wait
-          SafeRealize.pacer.wait
           page = client.specifications(embed: true, page: number)
           SafeRealize.governor.succeeded!
           page
@@ -468,6 +468,14 @@ module Relaton
         hal.configure_rate_limiting(UPSTREAM_RATE_LIMITING)
       rescue StandardError => e
         Util.warn "Could not configure w3c_api rate limiting: #{e.class}: #{e.message}"
+      end
+
+      def pace_upstream_requests
+        hal = W3cApi::Hal.instance
+        return if hal.connection.builder.handlers.include?(PacedRequests)
+
+        hal.configure_retry({}) if hal.connection.builder.locked?
+        hal.connection.builder.use PacedRequests
       end
 
       def spawn_worker(queue)
