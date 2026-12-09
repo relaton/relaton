@@ -276,30 +276,10 @@ RSpec.describe Relaton::W3c::SafeRealize do
       allow(obj).to receive(:realize).and_return(double("realized"))
     end
 
-    it "takes a pacer slot for a network realize" do
+    it "takes no slot: PacedRequests paces the HTTP request instead" do
       handler.realize(obj)
-      expect(pacer).to have_received(:wait).once
-    end
-
-    # lutaml-hal falls through to a real GET when the page's `_embedded` has
-    # no exact href match, so an embedded realize is paced as well.
-    it "takes a slot for an embedded realize too" do
       handler.realize(obj, parent_resource: double("page"))
-      expect(pacer).to have_received(:wait).once
-    end
-
-    it "takes no slot once the governor has given up" do
-      allow(governor).to receive(:exhausted?).and_return(true)
-      handler.realize(obj)
       expect(pacer).not_to have_received(:wait)
-    end
-
-    it "takes a new slot for each throttled retry" do
-      allow(Relaton.logger_pool).to receive(:warn)
-      allow(obj).to receive(:realize).and_raise(Lutaml::Hal::TooManyRequestsError, "Status: 429")
-      handler.realize(obj)
-      expect(pacer).to have_received(:wait)
-        .exactly(Relaton::W3c::SafeRealize::THROTTLE_ATTEMPTS).times
     end
   end
 

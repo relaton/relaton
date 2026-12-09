@@ -51,6 +51,7 @@ All classes live under `lib/relaton/w3c/` in the `Relaton::W3c` namespace:
 - **`DataParser`** (`data_parser.rb`) — converts W3C API spec objects into `Relaton::W3c::Item` instances
 - **`Governor`** (`governor.rb`) — the W3C binding of **`Relaton::Core::Governor`**, which is where process-wide, thread-safe rate-limit back-pressure now lives (see Rate limiting & retries). It was promoted out of this flavor when the ITU-R crawler became the second consumer. What stays here is only what W3C knows: `THROTTLE_ERRORS` (429 **and** 403, the lutaml-hal classes core must not depend on) and `ENV_PREFIX = "RELATON_W3C"`. The ladder, the per-round escalation, the jitter, the latched give-up and the `Retry-After` parsing are core's, and `spec/w3c/relaton/w3c/governor_spec.rb` still exercises all of it through this subclass unchanged — which is the promotion's acceptance test.
 - **`SafeRealize`** (`safe_realize.rb`) — mixin that, on a terminal error, skips the resource (returns `nil`) so one bad link doesn't abort the crawl, and that routes rate limiting through the `Governor` instead (see Rate limiting & retries). It does not cache successes — that lives upstream.
+- **`PacedRequests`** (`paced_requests.rb`) — Faraday middleware that takes a `SafeRealize.pacer` slot before each HTTP request to api.w3.org (see Rate limiting & retries).
 - **`Docidentifier`** (`docidentifier.rb`) — `Bib::Docidentifier` subclass that parses its `content` into a `Pubid::W3c::Identifier` and exposes it as `#pubid`. See **Index (`index-v2`, pubid-keyed)**.
 - **`PubId`** (`pubid.rb`) — the **legacy `index-v1` row shape**, no longer on any lookup or crawl path here. Retained public only so `relaton-data-w3c`'s crawler can keep emitting `index-v1` for released relaton v2 consumers (the `Relaton::Bipm::Id` precedent). Do not add call sites.
 
@@ -111,14 +112,17 @@ held only by its worker count, so its rate followed the host's latency and cache
 hits. On 2026-11-19, -20 and -22 that went over the limit, and each crawl was
 banned 9–20 minutes in (relaton-data-w3c run 45067048102:
 `gave up after 5 consecutive backoffs (14 rate-limited responses)`). Now one
-`Core::Pacer` (`SafeRealize.pacer`) is shared by every worker: each `realize`
-and each specifications page fetch takes a slot, at most one per
-`RELATON_W3C_GAP` seconds. An embedded `realize` (with `parent_resource:`) takes
-a slot too: lutaml-hal serves it from the page only on an exact href match in
-`_embedded`, and otherwise makes a real GET. That costs one gap per
-specification, ~3 minutes a run. lutaml-hal's own inner retries do not pass the
-pacer, which is why the default gap leaves ~17 % headroom. The abort message and
-the final `Crawl done:` log line name the paced request count and the gap.
+`Core::Pacer` (`SafeRealize.pacer`) is shared by every worker. The
+`PacedRequests` Faraday middleware takes a slot before each HTTP request on the
+w3c_api connection, at most one per `RELATON_W3C_GAP` seconds.
+`DataFetcher#fetch` adds it to `W3cApi::Hal.instance.connection`. The slot is
+on the connection, not on `realize`: lutaml-hal serves most realizes from its
+cache or from a page's `_embedded` payload, with no request. A crawl makes about
+170k realizes. With one slot for each realize, the crawls from 2026-11-25 to
+2026-12-09 hit the 6-hour job limit (relaton-data-w3c run 48200532353). Each
+retry (w3c_api's retry middleware, lutaml-hal's `RateLimiter`) and each
+redirect also takes a slot. The abort message and the final `Crawl done:` log
+line name the paced request count and the gap.
 
 **`Governor` (`governor.rb`) is the important piece.** `api.w3.org` is behind
 Cloudflare, whose rate limiting is **bimodal**: a run either never trips it or

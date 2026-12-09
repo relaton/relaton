@@ -276,7 +276,7 @@ RSpec.describe Relaton::W3c::DataFetcher do
 
       it "shortens w3c_api's own retries so the governor sees a 429 promptly" do
         single_page_client
-        hal = double("hal")
+        hal = double("hal", connection: Faraday.new)
         allow(W3cApi::Hal).to receive(:instance).and_return(hal)
         expect(hal).to receive(:configure_rate_limiting)
           .with(described_class::UPSTREAM_RATE_LIMITING)
@@ -298,7 +298,8 @@ RSpec.describe Relaton::W3c::DataFetcher do
 
       it "survives a w3c_api that no longer exposes the rate-limit setter" do
         single_page_client
-        allow(W3cApi::Hal).to receive(:instance).and_return(double("hal"))
+        hal = double("hal", connection: Faraday.new)
+        allow(W3cApi::Hal).to receive(:instance).and_return(hal)
 
         expect { subject.fetch }.not_to raise_error
       end
@@ -333,15 +334,6 @@ RSpec.describe Relaton::W3c::DataFetcher do
 
         expect(subject.send(:fetch_specifications_page, 2)).to eq page
         expect(calls).to eq 2
-      end
-
-      it "takes a pacer slot for each page request" do
-        pacer = Relaton::W3c::SafeRealize.pacer
-        allow(pacer).to receive(:wait).and_return(0.0)
-        allow(client).to receive(:specifications).with(embed: true, page: 2).and_return(page)
-
-        subject.send(:fetch_specifications_page, 2)
-        expect(pacer).to have_received(:wait).once
       end
 
       it "returns nil after exhausting retries" do
