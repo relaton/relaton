@@ -474,6 +474,51 @@ task "org:parse:oasis", %i[url previous out] do |_t, args|
        "to #{args[:out]}"
 end
 
+# The register of groups the W3C API states in pages of references, each page
+# naming the next, and in one response per group, which the reference names:
+# the pages, then the responses of the groups the pages name, as one reading a
+# parse takes
+def w3c_reads(url)
+  pages = w3c_pages(url)
+  hrefs = pages.flat_map { |page| JSON.parse(page) }
+               .flat_map { |page| page.dig("_links", "groups") || [] }
+               .map { |entry| entry["href"] }
+  [pages, hrefs.map { |href| feed_content(href) }]
+end
+
+# The pages of the register the first page leads to
+def w3c_pages(url)
+  pages = []
+  loop do
+    pages << (page = feed_content(url))
+    url = JSON.parse(page).dig("_links", "next", "href")
+    break unless url
+  end
+  pages
+end
+
+desc "Parse the W3C API's register of groups into unit records: " \
+     "org:parse:w3c[url,previous,out] takes the register (the published one " \
+     "by default), the directory of the previous snapshot's records and the " \
+     "directory to write one YAML file per unit into"
+task "org:parse:w3c", %i[url previous out] do |_t, args|
+  require "relaton/org"
+  require "json"
+  require "net/http"
+  abort "org:parse:w3c needs a directory to write into" unless args[:out]
+
+  parser = Relaton::Org::Parsers::W3c
+  pages, groups = w3c_reads(args[:url] || parser::INDEX_URL)
+  previous = args[:previous] ? records_in(args[:previous]) : []
+  at = Time.now.utc.iso8601
+  units = parser.parse(pages, groups, at: at, previous: previous)
+  written = parser.write(units, args[:out]).length
+  reading = parser::Snapshot.new(pages, groups, at: at)
+  puts "Read #{pages.length} pages naming #{reading.hrefs.length} groups, " \
+       "wrote #{written} unit records to #{args[:out]} and set aside " \
+       "#{reading.unread.length} groups the reading did not read"
+end
+
 # The pages a run of the ITU parser reads, which the two sectors state on
 # pages of their own: the study groups page of each study period the lists
 # application still serves, and for each study group it constitutes the

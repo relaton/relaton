@@ -1104,6 +1104,35 @@ bodies:
       shared: committee
     - term: UNECE secretariat
       shared: secretariat
+  w3c:
+    - term: Working group
+      shared: working-group
+    - term: Interest group
+      shared: forum
+      duration: time-bound
+    - term: Community group
+      shared: working-group
+      duration: standing
+    - term: Business group
+      shared: forum
+    - term: Task force
+      shared: task-group
+    - term: Advisory Board
+      abbreviations:
+        - ab
+      shared: advisory-board
+    - term: Advisory Committee
+      abbreviations:
+        - ac
+      shared: general-assembly
+    - term: Board of Directors
+      abbreviations:
+        - board
+      shared: board
+    - term: Technical Architecture Group
+      abbreviations:
+        - tag
+      shared: architecture-board
   wmo:
     - term: World Meteorological Congress
       shared: general-assembly

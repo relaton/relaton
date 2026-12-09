@@ -738,6 +738,21 @@ bodies:
         - HBP
         - ENERGY
         - AGRI
+  w3c:
+    - canonical: true
+      notations:
+        - ag
+        - a11yedge
+        - chinese-web
+        - wcag-act
+        - ab
+        - publishingbg
+      scheme: w3c-shortname
+      uri: https://api.w3.org/groups/<type>/<shortname>
+    - notations:
+        - '35422'
+        - '7756'
+      scheme: w3c-id
   wmo:
     - scheme: wmo-abbreviation
       canonical: true
