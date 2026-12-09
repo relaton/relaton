@@ -604,6 +604,23 @@ bodies:
         - Applied and Computational Mathematics Division
         - Statistical Engineering Division
         - Office of Weights and Measures
+  oasis:
+    - scheme: oasis-rest-id
+      canonical: true
+      notations:
+        - '13682'
+        - '8681'
+      uri: https://www.oasis-open.org/wp-json/wp/v2/project-committee/<id>
+    - scheme: oasis-acronym
+      notations:
+        - SNS TC
+        - PRVD
+        - ACAL (XACML)
+    - scheme: oasis-url
+      notations:
+        - https://www.oasis-open.org/tc-sns/
+        - http://oasis-open.org/committees/tc_home.php?wg_abbrev=xslt
+        - https://groups.oasis-open.org/communities/tc-community-home2?CommunityKey=67f3eaf1-fbfc-450a-86ce-018dc7d3f121
   ogc:
     - scheme: ogc-slug
       canonical: true
