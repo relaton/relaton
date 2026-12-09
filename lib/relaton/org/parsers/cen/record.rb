@@ -4,7 +4,7 @@ module Relaton
   module Org
     module Parsers
       class Cen
-        # One body of the register as a unit record: the reference and the
+        # One body of a register as a unit record: the reference and the
         # FSP_ORG_ID every view states, the title, and the kind the grammar of
         # the reference carries; and, where the reading read the body's own
         # pages, the scope and the secretariat its record page states and the
@@ -16,67 +16,12 @@ module Relaton
         # register holds one, the note the decision was recorded in. The note
         # is free text, so the record reads from it what it states and holds
         # the rest as the note writes it: the date is the
-        # first date of the note's first statement, the decision the first
-        # Technical Board decision the note cites, and the successor the body a
+        # first date of the note's first statement, the decision the decision
+        # of the Technical Board the note cites, and the successor the body a
         # transfer, a conversion or a replacement names. A note that cites no
         # decision is held whole as the event's decision text, and no date, no
         # decision and no successor is inferred.
         class Record
-          # The body the register is the register of, by its site
-          SDO = { ref: "https://www.cencenelec.eu", name: "CEN" }.freeze
-
-          # The register's word for the kind of a body, read from the last part
-          # of the reference, as the kinds scheme holds the CEN term for it:
-          # CEN/TC n, CEN/TC n/SC m, CEN/TC n/WG p, CEN/CLC/JTC n,
-          # CEN/CLC/JWG n and CEN/WS NAME. The expansion of the SS of CEN/SS nnn
-          # is not established, so the word is carried, no shared kind is
-          # set for it, and #diagnostics reports it
-          TERMS = {
-            "TC" => "Technical Committee",
-            "SC" => "Subcommittee",
-            "WG" => "Working Group",
-            "JWG" => "Joint Working Group (JWG)",
-            "JTC" => "CEN-CENELEC Joint Technical Committee",
-            "WS" => "CEN Workshop",
-            "TF" => "Task Force",
-          }.freeze
-
-          # The body that decides the disbandment of a technical committee,
-          # as its decision reference names it
-          TECHNICAL_BOARD = { name: "CEN Technical Board",
-                              abbreviation: "BT" }.freeze
-
-          # A date as the register writes it in a note
-          DATE = /\d{4}-\d{2}-\d{2}/
-
-          # A decision of the Technical Board as a note cites it, with the
-          # reference the board gives it
-          DECISION = /BT\s+[A-Z]?\d+\/\d{4}/
-
-          # A reference as a note writes the body that succeeded one, with the
-          # designation that makes it a reference and not a word: a body's
-          # word and its slashes, then the kind and the number, and the working
-          # group a committee of several bodies holds
-          REFERENCE = %r{
-            (?:[A-Z][A-Z0-9-]*[/\ ])+
-            (?:TC|JTC|JWG|WS|SC|WG)(?:\ \d+)?
-            (?:[/\ ](?:TC|SC|WG)\ \d+)*
-            (?![a-z])
-          }x
-
-          # The words a note names the body that succeeded one by, whatever
-          # case the note writes them in
-          SUCCESSOR = %r{
-            (?i:(?:became|
-                   converted\ into|
-                   transfert\ of\ WIs\ to|
-                   transfer\ of\ WIs\ to|
-                   transferred\ (?:to|into)|
-                   replaced\ by|
-                   covered\ by))
-            \s+(?<reference>#{REFERENCE})
-          }x
-
           # The shared role of the staff post a record page names a person in
           MANAGER_ROLE = "manager"
 
@@ -95,10 +40,10 @@ module Relaton
           # @return [Relaton::Org::Unit]
           def unit
             Unit.new(
-              id: id, sdo: Unit::Agent.new(**SDO), kind: kind,
-              identifiers: identifiers, names: names, status: status,
-              parents: parents, posts: posts, secretariats: secretariats,
-              scope: scope, events: events, sources: snapshot.sources_of(row)
+              id: id, sdo: sdo, kind: kind, identifiers: identifiers,
+              names: names, status: status, parents: parents, posts: posts,
+              secretariats: secretariats, scope: scope, events: events,
+              sources: sources
             )
           end
 
@@ -106,38 +51,54 @@ module Relaton
 
           attr_reader :row, :snapshot
 
+          # The register the reading read the body from, which names the
+          # schemes, the words and the URIs the record states
+          def register
+            snapshot.register
+          end
+
+          # The body the register is the register of, as the register holds it
+          def sdo
+            Unit::Agent.new(**register[:sdo])
+          end
+
+          # The pages the body was read from, in the order they were read
+          def sources
+            snapshot.sources_of(row)
+          end
+
           #
           # The register URI of the unit, from the FSP_ORG_ID the register
           # addresses it by
           #
           # @return [String]
           def id
-            format(UNITS, id: row["id"])
+            format(register[:units], id: row["id"])
           end
 
           def kind
-            shared = if Schemes.known?(:kinds, SCHEME, concept)
+            shared = if Schemes.known?(:kinds, scheme, concept)
                        shared_of(:kinds, concept)
                      end
             Unit::Kind.new(
-              scheme: SCHEME,
+              scheme: scheme,
               concept: concept,
               shared: shared,
-              duration: Schemes.duration_of_term(SCHEME, concept),
+              duration: Schemes.duration_of_term(scheme, concept),
             )
           end
 
-          # The CEN term for the kind of a body, which only its reference
-          # states: the register's word where the terms hold it, and the word
-          # itself where they do not, so that a kind the scheme lacks is
-          # reported on the record and not lost
+          # The register's word for the kind of a body, which only its
+          # reference states: the register's word where its terms hold it, and
+          # the word itself where they do not, so that a kind the scheme lacks
+          # is reported on the record and not lost
           def concept
-            TERMS.fetch(term, term)
+            register[:terms].fetch(term, term)
           end
 
           # The word of the reference that is a kind of body: the first word of
-          # its last part, as the register writes CEN/TC 250/WG 5 and
-          # CEN/CLC/JTC 21
+          # its last part, as the register writes CEN/TC 250/WG 5,
+          # CEN/CLC/JTC 21 and CLC/BTTF 69-3
           def term
             word_of(reference.split("/").last)
           end
@@ -153,8 +114,8 @@ module Relaton
           # The reference whole, as the register prints it, and the
           # FSP_ORG_ID beside it
           def identifiers
-            [identifier(REFERENCE_SCHEME, reference),
-             identifier(ID_SCHEME, row["id"])]
+            [identifier(register[:reference_scheme], reference),
+             identifier(register[:id_scheme], row["id"])]
           end
 
           def identifier(scheme, notation)
@@ -166,8 +127,13 @@ module Relaton
           end
 
           def identifier_scheme(name)
-            Schemes.identifier_schemes(SCHEME)
+            Schemes.identifier_schemes(scheme)
               .find { |entry| entry["scheme"] == name }
+          end
+
+          # The register the record is a record of, by the schemes it holds
+          def scheme
+            register[:scheme]
           end
 
           # The register states one title of a body, in English
@@ -242,7 +208,9 @@ module Relaton
             return [] unless parent
 
             [Unit::Parentage.new(
-              unit: Unit::UnitRef.new(ref: format(UNITS, id: parent)),
+              unit: Unit::UnitRef.new(
+                ref: format(register[:units], id: parent),
+              ),
             )]
           end
 
@@ -252,7 +220,8 @@ module Relaton
           # states no kind, names none
           def bodies
             segments = reference.split("/")
-            kind = segments.index { |segment| TERMS.key?(word_of(segment)) }
+            terms = register[:terms]
+            kind = segments.index { |segment| terms.key?(word_of(segment)) }
             kind ? segments.first(kind).uniq : []
           end
 
@@ -263,7 +232,7 @@ module Relaton
             [Unit::Scope.new(language: "en", text: text)]
           end
 
-          # The CEN Member that holds the secretariat, by the abbreviation the
+          # The Member that holds the secretariat, by the abbreviation the
           # record page prints and the number the register gives it
           def secretariats
             member = row[SECRETARIAT]
@@ -301,7 +270,7 @@ module Relaton
           def decided_by
             return nil unless decision_reference
 
-            Unit::Agent.new(**TECHNICAL_BOARD)
+            Unit::Agent.new(**register[:board])
           end
 
           # The decision the event cites: the Technical Board's decision where
@@ -316,7 +285,8 @@ module Relaton
           def successors
             return [] unless successor
 
-            [Unit::UnitRef.new(scheme: REFERENCE_SCHEME, notation: successor)]
+            [Unit::UnitRef.new(scheme: register[:reference_scheme],
+                               notation: successor)]
           end
 
           def note
@@ -343,7 +313,7 @@ module Relaton
           end
 
           def decision_reference
-            note[DECISION]
+            note[register[:decision]]
           end
 
           def successor
@@ -353,8 +323,8 @@ module Relaton
           # The shared value a scheme gives a value of the register, and the
           # value itself where no scheme knows it, so the record carries what
           # the register stated and #diagnostics reports it
-          def shared_of(scheme, value)
-            resolved = Schemes.resolve(scheme, SCHEME, value, at: id)
+          def shared_of(vocabulary, value)
+            resolved = Schemes.resolve(vocabulary, scheme, value, at: id)
             resolved.is_a?(Schemes::Diagnostic) ? value : resolved
           end
         end

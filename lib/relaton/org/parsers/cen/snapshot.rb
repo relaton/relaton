@@ -7,7 +7,7 @@ module Relaton
   module Org
     module Parsers
       class Cen
-        # One reading of the register: the bodies its pages state, by the
+        # One reading of a register: the bodies its pages state, by the
         # FSP_ORG_ID the register addresses each by, the pages each was read
         # from, when they were fetched, and the digest of every page that was
         # read, which identifies it wherever a record cites it.
@@ -16,28 +16,34 @@ module Relaton
         # register's own headings: Committee and Title on every listing row,
         # Status and Remark on the disbanded view, Scope and Secretariat from
         # the record page, and the body a structure page states it under. A
-        # page that states no table the reading knows states no row.
+        # page that states no table the reading knows states no row. A row the
+        # register does not read is none: the CENELEC register lists the joint
+        # bodies by a reference that names CEN as its first body, and they are
+        # the CEN register's, which states them too.
         class Snapshot
           # Where a record page states the scope of a body, and the table it
           # states the rest of its fields in, each under its own heading
           SCOPE_XPATH = "//div[contains(@class, 'dash-inner-txt')]//p"
           FIELDS_XPATH = "//table[.//th[.//div[@class = 'title']]]"
 
-          attr_reader :at, :sha256, :rows
+          attr_reader :at, :register, :sha256, :rows
 
           # A reading takes four pages where the ISO reader takes one
           # rubocop:disable Metrics/ParameterLists
 
           #
           # @param content [String] the register's active view
+          # @param register [Hash] the register the pages were read from, as
+          #   the parser holds it
           # @param at [String] when the pages were fetched
           # @param disbanded [String, nil] the register's disbanded view
           # @param records [Hash{String => String}] the record page of each
           #   body read, by the FSP_ORG_ID the caller read it for
           # @param structures [Hash{String => String}] the structure page of
           #   each body read, by the FSP_ORG_ID the caller read it for
-          def initialize(content, at:, disbanded: nil, records: {},
+          def initialize(content, register:, at:, disbanded: nil, records: {},
                          structures: {})
+            @register = register
             @at = at
             @sha256 = Digest::SHA256.hexdigest(content)
             @pages = Hash.new { |held, id| held[id] = [] }
@@ -50,7 +56,7 @@ module Relaton
           #
           # @return [Relaton::Org::Unit::Source]
           def source
-            source_of(FEED, FEED_URL, sha256)
+            source_of(register[:feed], register[:feed_url], sha256)
           end
 
           #
@@ -80,22 +86,27 @@ module Relaton
             rows
           end
 
-          # The bodies of a listing view, each with the page it states it on
+          # The bodies of a listing view the register reads, each with the page
+          # it states it on
           def hold_listed(rows, content, page)
-            listed_in(content).each { |row| hold(rows, row, page) }
+            listed_in(content).each do |row|
+              hold(rows, row, page) if owned?(row)
+            end
           end
 
           def disbanded_source_of(content)
-            source_of(DISBANDED, DISBANDED_URL, digest_of(content))
+            source_of(register[:disbanded], register[:disbanded_url],
+                      digest_of(content))
           end
 
           # The bodies each structure page states under the body whose page it
           # is, each with the page it states it on
           def hold_children(rows, structures)
             structures.each do |id, structure|
-              page = page_source_of(STRUCTURE, STRUCTURE_URL, id, structure)
+              page = page_source_of(register[:structure],
+                                    register[:structure_url], id, structure)
               children_in(structure).each do |row|
-                hold(rows, row.merge(PARENT => id), page)
+                hold(rows, row.merge(PARENT => id), page) if owned?(row)
               end
             end
           end
@@ -106,7 +117,8 @@ module Relaton
             records.each do |id, record|
               next unless rows[id]
 
-              page = page_source_of(RECORD, RECORD_URL, id, record)
+              page = page_source_of(register[:record], register[:record_url],
+                                    id, record)
               hold(rows, fields_in(record).merge("id" => id), page)
             end
           end
@@ -164,11 +176,10 @@ module Relaton
             end
           end
 
-          # The fields a record page states of one body: its scope, the CEN
-          # Member that holds its secretariat with the number the register
-          # gives that Member, and its CCMC programme manager. The country of
-          # the chair is stated and read by nothing: the record holds no
-          # attribute for it
+          # The fields a record page states of one body: its scope, the Member
+          # that holds its secretariat with the number the register gives that
+          # Member, and its CCMC programme manager. The country of the chair is
+          # stated and read by nothing: the record holds no attribute for it
           def fields_in(content)
             document = Moxml.new.parse_html(content)
             fields = scope_in(document)
@@ -204,15 +215,24 @@ module Relaton
             fields
           end
 
+          # Whether the register reads a row: a row the CENELEC register states
+          # by a reference that names CEN as its first body is a body of the
+          # CEN register, which states it too
+          def owned?(row)
+            own = register[:own_reference]
+            own.nil? || row[COMMITTEE].to_s.match?(own)
+          end
+
           # The first table of a page whose header row prints a heading
           def table_of(content, heading)
             xpath = "//table[.//th[normalize-space(.) = '#{heading}']]"
             Moxml.new.parse_html(content).xpath(xpath).first
           end
 
-          # The FSP_ORG_ID a link addresses a body by
+          # The FSP_ORG_ID a link addresses a body by, which the register
+          # states with the language the page was minted for beside it
           def id_in(href)
-            href[%r{FSP_ORG_ID:(\d+)}, 1]
+            href[%r{FSP_ORG_ID(?:,FSP_LANG_ID)?:(\d+)}, 1]
           end
 
           def source_of(feed, page, digest)

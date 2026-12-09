@@ -324,14 +324,31 @@ def apex_links(page, url, items)
   end.uniq
 end
 
-desc "Parse the CEN and CENELEC APEX register of technical bodies into unit " \
-     "records: org:parse:cen[url,previous,out] takes the register (the " \
-     "published one by default, or a file that holds its active view), the " \
-     "directory of the previous snapshot's records and the directory to " \
-     "write one YAML file per unit into. The disbanded view is read by the " \
-     "link the register states, in the session the register minted it in, " \
-     "so a file states none of it. The scope and the secretariat of a body " \
-     "and the bodies under it are stated per body, so a run reads none"
+# The pages of one register: its active view, as the published listing or the
+# file that holds it, and the disbanded view, read by the link the listing
+# states in the session it minted it in
+def apex_register_pages(register, url)
+  source = url || register[:feed_url]
+  listing, cookie = if URI(source).scheme
+                      apex_page(source)
+                    else
+                      [feed_content(source), nil]
+                    end
+  link = cookie &&
+    apex_links(listing, source, %w[FSP_DISB,FSP_LANG_ID:YES]).first
+  disbanded = link && apex_page(link, cookie).first
+  [listing, disbanded]
+end
+
+desc "Parse the CEN and CENELEC APEX registers of technical bodies into unit " \
+     "records: org:parse:cen[url,previous,out] takes the CEN register (the " \
+     "published one by default, or a file that holds its active view; the " \
+     "CENELEC register is read as published beside it), the directory of the " \
+     "previous snapshot's records and the directory to write one YAML file " \
+     "per unit into. Each register's disbanded view is read by the link the " \
+     "register states, in the session the register minted it in, so a file " \
+     "states none of it. The scope and the secretariat of a body and the " \
+     "bodies under it are stated per body, so a run reads none"
 task "org:parse:cen", %i[url previous out] do |_t, args|
   require "relaton/org"
   require "moxml"
@@ -339,24 +356,22 @@ task "org:parse:cen", %i[url previous out] do |_t, args|
   abort "org:parse:cen needs a directory to write into" unless args[:out]
 
   parser = Relaton::Org::Parsers::Cen
-  source = args[:url] || parser::FEED_URL
-  register, cookie = if URI(source).scheme
-                       apex_page(source)
-                     else
-                       [feed_content(source), nil]
-                     end
-  link = cookie &&
-    apex_links(register, source, %w[FSP_DISB,FSP_LANG_ID:YES]).first
-  disbanded = link && apex_page(link, cookie).first
   previous = args[:previous] ? records_in(args[:previous]) : []
-  units = parser.parse(register,
-                       at: Time.now.utc.iso8601,
-                       disbanded: disbanded,
-                       previous: previous)
-  views = disbanded ? " and its disbanded view" : ""
-  puts "Read #{units.length} bodies of the register#{views}, wrote " \
-       "#{parser.write(units, args[:out]).length} unit records to " \
-       "#{args[:out]}"
+  at = Time.now.utc.iso8601
+  read = parser::REGISTERS.keys.map do |body|
+    listing, disbanded =
+      apex_register_pages(parser::REGISTERS.fetch(body),
+                          body == "cen" ? args[:url] : nil)
+    parsed = parser.parse(listing, at: at, body: body,
+                                   disbanded: disbanded, previous: previous)
+    [body, parsed]
+  end
+  units = read.flat_map(&:last)
+  written = parser.write(units, args[:out]).length
+  bodies = read.map do |body, parsed|
+    "#{parsed.length} of the #{body} register"
+  end.join(" and ")
+  puts "Read #{bodies}, wrote #{written} unit records to #{args[:out]}"
 end
 
 # The pages of the public listing's AJAX result, each naming the next by the

@@ -394,6 +394,31 @@ bodies:
       shared: forum
     - term: "246"
       shared: working-group
+  clc:
+    - term: Technical Committee
+      abbreviations:
+        - TC
+      shared: technical-committee
+    - term: Subcommittee
+      abbreviations:
+        - SC
+      shared: subcommittee
+    - term: Working Group
+      abbreviations:
+        - WG
+      shared: working-group
+    - term: Reporting Secretariat
+      abbreviations:
+        - SR
+      shared: reportership
+    - term: CEN-CENELEC Joint Technical Committee
+      shared: joint-technical-committee
+    - term: Joint Working Group (JWG)
+      abbreviations:
+        - JWG
+      shared: working-group
+    - term: Workshop
+      shared: workshop
   cie:
     - term: General Assembly
       shared: general-assembly
