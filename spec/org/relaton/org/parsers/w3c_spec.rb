@@ -66,10 +66,11 @@ describe Relaton::Org::Parsers::W3c do
     end).to eq(%w[a11yedge wcag-act ag ab chinese-web publishingbg])
   end
 
-  it "gives each unit the register URI of the path the API gives it" do
+  it "gives each unit the register URI of the path the API gives it, the " \
+     "type and the shortname joined by a hyphen" do
     expect(units.map(&:id)).to eq(
-      %w[cg/a11yedge tf/wcag-act wg/ag other/ab ig/chinese-web
-         bg/publishingbg].map do |path|
+      %w[cg-a11yedge tf-wcag-act wg-ag other-ab ig-chinese-web
+         bg-publishingbg].map do |path|
         "https://relaton.org/units/w3c/#{path}"
       end,
     )
@@ -140,7 +141,7 @@ describe Relaton::Org::Parsers::W3c do
       at: W3C_FETCHED_AT,
     ).first
     expect(with_parent.parents.map { |parent| parent.unit&.ref }).to eq(
-      ["https://relaton.org/units/w3c/wg/ag"],
+      ["https://relaton.org/units/w3c/wg-ag"],
     )
   end
 
@@ -217,7 +218,7 @@ describe Relaton::Org::Parsers::W3c do
   it "concludes a group the register no longer names" do
     rest = W3C_GROUPS - ["w3c-group-other-ab.json"]
     dropped = parse(rest, previous: parse).find do |unit|
-      unit.id == "https://relaton.org/units/w3c/other/ab"
+      unit.id == "https://relaton.org/units/w3c/other-ab"
     end
     expect(dropped.status.last.status).to eq("concluded")
     expect(dropped.status.last.certainty).to eq("inferred")
@@ -240,7 +241,7 @@ describe Relaton::Org::Parsers::W3c do
       )
       expect(Relaton::Org::Unit.from_yaml(File.read(written[2],
                                                     encoding: "UTF-8")).id)
-        .to eq("https://relaton.org/units/w3c/wg/ag")
+        .to eq("https://relaton.org/units/w3c/wg-ag")
     end
   end
 end

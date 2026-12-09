@@ -39,9 +39,11 @@ module Relaton
         FEED = "w3c-api-groups"
 
         # The register URIs the parser mints: one per unit, from the path the
-        # API gives it, stable across snapshots; and one for the body itself,
-        # which every group without a stated parent is a unit of
-        UNITS = "https://relaton.org/units/w3c/%<type>s/%<shortname>s"
+        # API gives it — the type and the shortname joined by a hyphen, so the
+        # key holds one path segment and the shortnames the types share stay
+        # distinct; stable across snapshots. One for the body itself, which
+        # every group without a stated parent is a unit of
+        UNITS = "https://relaton.org/units/w3c/%<type>s-%<shortname>s"
         ORGANIZATION = "https://relaton.org/orgs/w3c"
 
         # The two schemes the identifier_schemes scheme gives a group
