@@ -20,6 +20,7 @@ module Relaton
       autoload :Astm, "relaton/org/parsers/astm"
       autoload :Ecss, "relaton/org/parsers/ecss"
       autoload :Un, "relaton/org/parsers/un"
+      autoload :Ieee, "relaton/org/parsers/ieee"
       autoload :SnapshotRule, "relaton/org/parsers/snapshot_rule"
       autoload :Provenance, "relaton/org/parsers/provenance"
     end

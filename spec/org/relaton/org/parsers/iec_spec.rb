@@ -345,11 +345,11 @@ describe Relaton::Org::Parsers::Iec do
     expect(unit.kind.concept).to eq("XYZ")
     expect(unit.diagnostics.map(&:to_s)).to eq(
       [
-        "#{unit.id} kind.concept: kinds v3 " \
+        "#{unit.id} kind.concept: kinds v4 " \
         "(relaton/org/schemes/kinds.yaml): iec has no shared value for " \
         "\"XYZ\" at #{unit.id}",
-        "#{unit.id} kind.shared: \"XYZ\" is not a shared value of kinds v3",
-        "#{unit.id} kind.duration: nil is not a shared value of kinds v3",
+        "#{unit.id} kind.shared: \"XYZ\" is not a shared value of kinds v4",
+        "#{unit.id} kind.duration: nil is not a shared value of kinds v4",
       ],
     )
   end
@@ -393,11 +393,11 @@ describe Relaton::Org::Parsers::Iec do
       .to eq([nil, nil, nil])
     expect(unit.diagnostics.map(&:to_s)).to eq(
       [
-        "#{unit.id} kind.concept: kinds v3 " \
+        "#{unit.id} kind.concept: kinds v4 " \
         "(relaton/org/schemes/kinds.yaml): iec has no shared value for \"\" " \
         "at #{unit.id}",
-        "#{unit.id} kind.shared: nil is not a shared value of kinds v3",
-        "#{unit.id} kind.duration: nil is not a shared value of kinds v3",
+        "#{unit.id} kind.shared: nil is not a shared value of kinds v4",
+        "#{unit.id} kind.duration: nil is not a shared value of kinds v4",
       ],
     )
   end

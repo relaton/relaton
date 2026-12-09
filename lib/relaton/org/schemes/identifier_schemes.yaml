@@ -2,7 +2,7 @@
 # positional notation in the body's own writing; a notation is a real value copied from
 # the file. A scheme is canonical where the file names it the primary identifier, and
 # minted where no SDO notation exists and the register id would be ours.
-version: 2
+version: 3
 bodies:
   3gpp:
     - scheme: 3gpp-wg-code
@@ -464,6 +464,7 @@ bodies:
       positional: true
       forms:
         - <society>/<committee>
+        - <acronym>
       notations:
         - C/LM
         - C/S2ESC
@@ -476,16 +477,34 @@ bodies:
         - IAS/IPCSD
         - IM/ST
         - AES/GA
+        - SASB
+        - NesCom
+        - RevCom
+        - AudCom
+        - PatCom
+        - ProCom
+        - LMSC
+        - 3DBP
+        - CTTMN
+        - MaaS
+        - ISC
+        - Nendica
+        - IoT
+        - mCDR
+        - SCATE
+        - AgeTech
       uri: https://sagroups.ieee.org/<group>/
     - scheme: ieee-project
       forms:
         - <number>
         - P<number><amendment index>
       notations:
+        - '802.1'
         - '802.11'
         - '802.3'
         - '802.15'
         - '802.18'
+        - '802.19'
         - '802.24'
         - P802.11bn
       uri: https://www.ieee802.org/<n>/

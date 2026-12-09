@@ -417,7 +417,7 @@ describe Relaton::Org::Parsers::Itu do
     expect(committee.kind.concept)
       .to eq("Scrutiny Committee on Regulatory/Procedural Matters")
     expect(committee.diagnostics.map(&:to_s).first)
-      .to start_with("#{committee.id} kind.concept: kinds v3 ")
+      .to start_with("#{committee.id} kind.concept: kinds v4 ")
   end
 
   it "reports nothing on any record of either register" do
