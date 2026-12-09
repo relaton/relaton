@@ -152,3 +152,5 @@ end
 # Validated 2026-11-15: bipm 289/0, sae 57/0, bib 514/0 on 0.6.66.1.
 gem "yeptris", "~> 0.6.66"
 gem "leptris", "~> 1.9.401"
+
+gem "lutaml", github: "lutaml/lutaml", branch: "main"
