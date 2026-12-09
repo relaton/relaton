@@ -359,6 +359,57 @@ task "org:parse:cen", %i[url previous out] do |_t, args|
        "#{args[:out]}"
 end
 
+# The pages of the public listing's AJAX result, each naming the next by the
+# page it asks for: the contents a parse reads, in the order the listing
+# states them. A file that holds one page's response as it is is read as it is
+def etsi_group_pages
+  parser = Relaton::Org::Parsers::Etsi
+  pages = []
+  page = 1
+  loop do
+    content = feed_content(format(parser::GROUPS_DATA_URL, page: page))
+    pages << content
+    following = page + 1
+    break unless JSON.parse(content)["results"].to_s
+                    .include?("sf_paged=#{following}")
+
+    page = following
+  end
+  pages
+end
+
+desc "Parse ETSI's registers of technical bodies into unit records: " \
+     "org:parse:etsi[url,previous,out] takes the selector's page (the " \
+     "published one by default, or a file that holds it), the directory of " \
+     "the previous snapshot's records and the directory to write one YAML " \
+     "file per unit into. The closed register and the pages of the public " \
+     "listing are read beside the selector, so a run reads them as published"
+task "org:parse:etsi", %i[url previous out] do |_t, args|
+  require "relaton/org"
+  require "json"
+  require "net/http"
+  abort "org:parse:etsi needs a directory to write into" unless args[:out]
+
+  parser = Relaton::Org::Parsers::Etsi
+  listing = feed_content(args[:url] || parser::FEED_URL)
+  closed = feed_content(parser::CLOSED_URL)
+  previous = args[:previous] ? records_in(args[:previous]) : []
+  groups = etsi_group_pages
+  at = Time.now.utc.iso8601
+  reading = parser::Snapshot.new(listing, closed: closed, groups: groups,
+                                          at: at)
+  units = parser.parse(listing,
+                       closed: closed,
+                       groups: groups,
+                       at: at,
+                       previous: previous)
+  written = parser.write(units, args[:out]).length
+  puts "Read #{reading.rows.length} rows of the registers, wrote #{written} " \
+       "unit records to #{args[:out]} and set aside " \
+       "#{reading.set_aside.length} rows and cards the registers hold as " \
+       "not units"
+end
+
 # A reading of the 3GPP site is a directory of JSON files, one per page read: a
 # page of groups holds the page, the word it states for the status of the
 # groups it lists and one row per group, and a history of officials holds the
