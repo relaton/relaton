@@ -19,6 +19,7 @@ module Relaton
       autoload :W3c, "relaton/org/parsers/w3c"
       autoload :Astm, "relaton/org/parsers/astm"
       autoload :Ecss, "relaton/org/parsers/ecss"
+      autoload :Un, "relaton/org/parsers/un"
       autoload :SnapshotRule, "relaton/org/parsers/snapshot_rule"
       autoload :Provenance, "relaton/org/parsers/provenance"
     end

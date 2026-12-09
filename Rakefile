@@ -801,6 +801,86 @@ task "org:parse:astm", %i[url previous out] do |_t, args|
        "#{args[:out]}"
 end
 
+# The pages the UN and UNECE publish, read from a directory of captures: one
+# file per page, named by the name a source states it under, and a sources.json
+# that states the address each capture was taken from where the capture was
+# taken from an archive or a mirror rather than the page itself
+def un_captured_pages(source)
+  keys = un_page_keys
+  Relaton::Org::Parsers::Un::PAGES.to_h do |name, published|
+    path = File.join(source, "#{name}.html")
+    abort "org:parse:un needs #{path} in the directory it reads" unless
+      File.exist?(path)
+
+    stated = JSON.parse(File.read(File.join(source, "sources.json")))[name] if
+      File.exist?(File.join(source, "sources.json"))
+    [keys.fetch(name), [un_page(stated || published, path)]]
+  end
+end
+
+# The pages the UN and UNECE publish, fetched as a run fetches them: a plain
+# fetch of unece.org answers with a verification page, so a fetch that read
+# one is aborted and the runner captures the pages instead
+def un_fetched_pages
+  Relaton::Org::Parsers::Un::PAGES.to_h do |_name, url|
+    content = un_fetch(url)
+    next unless content.include?("Attention Required!")
+
+    abort "org:parse:un read a verification page, not #{url}. Capture the " \
+          "pages into a directory and pass the directory as the url argument"
+  end
+
+  keys = un_page_keys
+  Relaton::Org::Parsers::Un::PAGES.to_h do |name, url|
+    [keys.fetch(name), [un_page(url)]]
+  end
+end
+
+# The class of page a reading reads each page as, by the name a source
+# states it under
+def un_page_keys
+  Relaton::Org::Parsers::Un::Snapshot::FEEDS.to_h { |key, feed| [feed, key] }
+end
+
+def un_page(url, path = nil, content = nil)
+  Relaton::Org::Parsers::Un::Page.new(
+    url: url, content: content || File.read(path, encoding: "UTF-8"),
+  )
+end
+
+def un_fetch(url)
+  uri = URI(url)
+  request = Net::HTTP::Get.new(uri)
+  request["User-Agent"] = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) " \
+                          "AppleWebKit/537.36 (KHTML, like Gecko) " \
+                          "Chrome/120.0.0.0 Safari/537.36"
+  response = Net::HTTP.start(uri.host, uri.port, use_ssl: true) do |http|
+    http.request(request)
+  end
+  response.body
+end
+
+desc "Parse the organizational structure the UN and UNECE publish into unit " \
+     "records: org:parse:un[url,previous,out] takes a directory of captured " \
+     "pages (one file per page, named by the name a source states it under, " \
+     "with a sources.json stating the address each capture was taken from " \
+     "where the capture came from an archive), the directory of the previous " \
+     "reading's records and the directory to write one YAML file per unit " \
+     "into. Without a directory the run fetches the pages live"
+task "org:parse:un", %i[url previous out] do |_t, args|
+  require "relaton/org"
+  require "json"
+  require "net/http"
+  abort "org:parse:un needs a directory to write into" unless args[:out]
+
+  parser = Relaton::Org::Parsers::Un
+  pages = args[:url] ? un_captured_pages(args[:url]) : un_fetched_pages
+  previous = args[:previous] ? records_in(args[:previous]) : []
+  units = parser.parse(pages, at: Time.now.utc.iso8601, previous: previous)
+  written = parser.write(units, args[:out]).length
+  puts "Wrote #{written} unit records to #{args[:out]}"
+end
+
 # The artifacts generated from the unit record and its table of alignments
 # (lib/relaton/org/alignments.yaml): the SHACL shapes, the JSON Schema, the OWL
 # ontology and the JSON-LD context. They are committed under
