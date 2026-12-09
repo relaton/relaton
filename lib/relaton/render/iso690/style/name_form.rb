@@ -58,6 +58,14 @@ module Relaton
           attribute :in_text_etal_display, :integer, default: 1
           # Editor lists carry the role marker ("(Eds.)")
           attribute :editors_marked, :boolean, default: -> { true }
+          # What joins a CJK-script name's surname and given name: the
+          # Japanese convention is the fullwidth space (山田　太郎), the
+          # Chinese and Korean conventions join with nothing (袁训来,
+          # 김철수). A CJK-script name never takes initials; Latin names
+          # keep this pack's Latin form. The form follows the style, not
+          # the name's origin: a Chinese name in a Japanese citation takes
+          # the Japanese join.
+          attribute :cjk_name_join, :string, default: ""
 
           key_value do
             map "initials", to: :initials
@@ -79,6 +87,7 @@ module Relaton
             map "inTextEtalCount", to: :in_text_etal_count
             map "inTextEtalDisplay", to: :in_text_etal_display
             map "editorsMarked", to: :editors_marked
+            map "cjkNameJoin", to: :cjk_name_join
           end
         end
       end
