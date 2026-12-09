@@ -1,8 +1,8 @@
 require "yaml"
 
 BODIES = %w[
-  3gpp astm bipm bsi calconnect cen cie csa dsa ecss elf enosema etsi evs gb
-  iala iec ieee ietf iho iso itu jcgm jis m3aawg mbxif nist oasis ogc oiml
+  3gpp astm bipm bsi calconnect cen clc cie csa dsa ecss elf enosema etsi evs
+  gb iala iec ieee ietf iho iso itu jcgm jis m3aawg mbxif nist oasis ogc oiml
   pdfa plateau ribose swf un w3c wmo
 ].freeze
 
@@ -194,7 +194,7 @@ describe Relaton::Org::Schemes do
            *entry.fetch("abbreviations", [])]
         end
       end
-      expect(mappings.size).to eq(340)
+      expect(mappings.size).to eq(347)
       mappings.each do |body, shared, *terms|
         expect(data["concepts"]).to have_key(shared), "#{body}: #{shared}"
         terms.each do |term|

@@ -31,6 +31,33 @@ SCOPE_TEXT = "Standardization of structural and geotechnical design rules " \
              "the relationship between design rules and the assumptions to " \
              "be made for materials, execution and control.".freeze
 
+# The CENELEC register of the same APEX system on 2026-12-09, cut the same
+# way. The active view states seven bodies the register reads — a board task
+# force, two reporting secretariats, the technical committee whose record and
+# structure pages the reading takes, a subcommittee, a workshop and the joint
+# working group of CLC and ETSI — and the joint body the CEN register states,
+# whose row the reading takes none of. The disbanded view states four: the
+# task force whose note names the successor the active view does not hold and
+# cites the decision of the Board, the board working group the register holds
+# no note on, the task force whose note names the successor by the kind word
+# alone, and the technical committee whose dated note transfers its work to a
+# reporting secretariat the reading holds. The record page states the scope,
+# the secretariat and the CCMC programme manager of the technical committee,
+# and its structure page the two working groups under it.
+CLC_REGISTER = "fixtures/clc-register.html".freeze
+CLC_DISBANDED = "fixtures/clc-register-disbanded.html".freeze
+CLC_RECORD = "fixtures/clc-record-1257145.html".freeze
+CLC_STRUCTURE = "fixtures/clc-structure-1257145.html".freeze
+CLC_AT = "2026-12-09".freeze
+
+CLC_SCOPE_TEXT = "To prepare harmonized standards giving specifications and " \
+                 "application rules for rotating machines based on IEC " \
+                 "publication 34 \"Rotating electrical machines\" and its " \
+                 "parts and also standards relating to the mechanical " \
+                 "vibration of these machines. New work is concentrated only " \
+                 "on subjects which have not already been proposed to IEC " \
+                 "TC 2 or to one of its Working Groups.".freeze
+
 describe Relaton::Org::Parsers::Cen do
   def parse(register: CEN_REGISTER, at: CEN_AT, disbanded: CEN_DISBANDED,
             previous: [])
@@ -99,7 +126,7 @@ describe Relaton::Org::Parsers::Cen do
   end
 
   it "resolves every word of the reference grammar through the kinds scheme" do
-    Relaton::Org::Parsers::Cen::Record::TERMS.each_value do |term|
+    Relaton::Org::Parsers::Cen::REGISTERS["cen"][:terms].each_value do |term|
       expect(Relaton::Org::Schemes.known?(:kinds, "cen", term)).to be(true)
     end
   end
@@ -349,6 +376,216 @@ describe Relaton::Org::Parsers::Cen do
         read = Relaton::Org::Unit.from_yaml(File.read(paths.first))
         expect(read.to_yaml)
           .to eq(unit_of(units, "CEN/CLC/ETSI/JWG eAcc").to_yaml)
+      end
+    end
+  end
+
+  describe "the CENELEC register" do
+    def parse_clc(register: CLC_REGISTER, disbanded: CLC_DISBANDED,
+                  previous: [])
+      Relaton::Org::Parsers::Cen.parse(
+        feed(register),
+        at: CLC_AT,
+        body: "clc",
+        disbanded: disbanded && feed(disbanded),
+        records: { "1257145" => feed(CLC_RECORD) },
+        structures: { "1257145" => feed(CLC_STRUCTURE) },
+        previous: previous,
+      )
+    end
+
+    let(:units) { parse_clc }
+    let(:tc) { unit_of(units, "CLC/TC 2") }
+
+    it "states one record per body the register reads, and none for the " \
+       "joint body the CEN register states" do
+      expect(units.length).to eq(13)
+      expect(units.map(&:id).uniq.length).to eq(13)
+      expect(units.map(&:id)).to eq(
+        %w[1257357 1258143 1257901 1257145 1258773 1927073 2016381 1257329
+           1257369 1257303 1258761 1259669 1259681]
+          .map { |id| "https://relaton.org/units/clc/#{id}" },
+      )
+    end
+
+    it "reads the kind of each body from the grammar of its reference, as " \
+       "the register's pages state the words" do
+      expect(units.map do |unit|
+        [unit.identifiers.first.notation, unit.kind.concept, unit.kind.shared,
+         unit.kind.duration]
+      end).to eq(
+        [
+          ["CLC/BTTF 69-3", "BTTF", nil, nil],
+          ["CLC/SR 1", "Reporting Secretariat", "reportership", "time-bound"],
+          ["CLC/SR 10", "Reporting Secretariat", "reportership", "time-bound"],
+          ["CLC/TC 2", "Technical Committee", "technical-committee",
+           "standing"],
+          ["CLC/SC 9XA", "Subcommittee", "subcommittee", "standing"],
+          ["CLC/WS SGRM", "Workshop", "workshop", "time-bound"],
+          ["CLC/ETSI/JWG DD", "Joint Working Group (JWG)", "working-group",
+           "time-bound"],
+          ["CLC/BTTF 64-1", "BTTF", nil, nil],
+          ["CLC/BTWG 49-1", "BTWG", nil, nil],
+          ["CLC/BTTF 61-7", "BTTF", nil, nil],
+          ["CLC/TC 10", "Technical Committee", "technical-committee",
+           "standing"],
+          ["CLC/TC 2/WG 01", "Working Group", "working-group", "time-bound"],
+          ["CLC/TC 2/WG 02", "Working Group", "working-group", "time-bound"],
+        ],
+      )
+    end
+
+    it "resolves every word of the reference grammar through the kinds " \
+       "scheme" do
+      Relaton::Org::Parsers::Cen::REGISTERS["clc"][:terms].each_value do |term|
+        expect(Relaton::Org::Schemes.known?(:kinds, "clc", term)).to be(true)
+      end
+    end
+
+    it "keeps the reference whole as the canonical identifier, with the " \
+       "FSP_ORG_ID beside it" do
+      expect(tc.identifiers.map do |identifier|
+        [identifier.scheme, identifier.notation, identifier.canonical]
+      end).to eq(
+        [["clc-reference", "CLC/TC 2", true], ["clc-org-id", "1257145", nil]],
+      )
+    end
+
+    it "names a body in English as the register does, and reads the scope, " \
+       "the secretariat and the CCMC programme manager from the record page" do
+      expect(tc.names.map { |name| [name.language, name.text] })
+        .to eq([["en", "Rotating machinery"]])
+      expect(tc.scope.map { |scope| [scope.language, scope.text] })
+        .to eq([["en", CLC_SCOPE_TEXT]])
+      secretariat = tc.secretariats.first
+      expect(secretariat.organization.abbreviation).to eq("CEI")
+      expect(secretariat.organization.ref)
+        .to eq("https://relaton.org/orgs/cen/4617")
+      expect(tc.posts.map { |post| [post.role, post.holder.name] })
+        .to eq([["manager", "Pestarino Costanza"]])
+    end
+
+    it "states a body the active view lists active, with where it was read" do
+      assignment = tc.status.first
+      expect(assignment.status).to eq("active")
+      expect([assignment.certainty, assignment.valid]).to eq(["stated", nil])
+      expect([assignment.source.feed, assignment.source.at]).to eq(
+        ["clc-apex-register", CLC_AT],
+      )
+    end
+
+    it "states the bodies a joint reference names as the organizations the " \
+       "unit is a committee of, and the working groups the structure page " \
+       "states under the committee" do
+      joint = unit_of(units, "CLC/ETSI/JWG DD")
+      expect(joint.parents.map do |parent|
+        [parent.organization.abbreviation, parent.organization.ref]
+      end).to eq([["CLC", "https://relaton.org/orgs/clc"],
+                  ["ETSI", "https://relaton.org/orgs/etsi"]])
+      child = unit_of(units, "CLC/TC 2/WG 01")
+      expect(child.parents.map { |parent| parent.unit.ref })
+        .to eq(["https://relaton.org/units/clc/1257145"])
+      expect(tc.parents).to be_empty
+    end
+
+    it "names every page a body was read from, with its digest" do
+      expect(tc.sources.map { |source| [source.feed, source.sha256] }).to eq(
+        [["clc-apex-register", Digest::SHA256.hexdigest(feed(CLC_REGISTER))],
+         ["clc-apex-record", Digest::SHA256.hexdigest(feed(CLC_RECORD))]],
+      )
+      expect(unit_of(units, "CLC/TC 2/WG 01").sources.map(&:feed))
+        .to eq(["clc-apex-structure"])
+      expect(unit_of(units, "CLC/TC 10").sources.map(&:feed))
+        .to eq(["clc-apex-register-disbanded"])
+    end
+
+    it "states a disbanded body replaced where its note names a successor, " \
+       "dated and decided as the note states, whether the reading holds the " \
+       "successor or not" do
+      linked = unit_of(units, "CLC/TC 10")
+      expect(statuses_of(linked)).to eq(["replaced"])
+      expect([linked.status.first.valid.from, linked.status.first.certainty])
+        .to eq(["2015-06-16", "stated"])
+      event = linked.events.first
+      expect([event.type, event.date, event.certainty])
+        .to eq(["replacement", "2015-06-16", "stated"])
+      expect([event.decided_by.abbreviation, event.decided_by.name])
+        .to eq(["BT", "CENELEC Technical Board"])
+      expect(event.decision.identifier).to eq("D150/052")
+      expect(references_of(event.successors)).to eq(
+        [["CLC/SR 10", "https://relaton.org/units/clc/1257901"]],
+      )
+
+      unheld = unit_of(units, "CLC/BTTF 64-1")
+      expect(statuses_of(unheld)).to eq(["replaced"])
+      expect(unheld.events.first.decision.identifier).to eq("D102/120")
+      expect(references_of(unheld.events.first.successors)).to eq(
+        [["CLC/TC 96", nil]],
+      )
+    end
+
+    it "gives the successor the predecessor its record states, dated and " \
+       "decided as the predecessor's note states" do
+      event = unit_of(units, "CLC/SR 10").events.first
+      expect([event.type, event.date, event.certainty])
+        .to eq(["replacement", "2015-06-16", "stated"])
+      expect(event.decision.identifier).to eq("D150/052")
+      expect(references_of(event.predecessors)).to eq(
+        [["CLC/TC 10", "https://relaton.org/units/clc/1258761"]],
+      )
+    end
+
+    it "states a disbanded body concluded where its note names no successor " \
+       "the reference grammar states, and holds the note whole as the " \
+       "decision text" do
+      body = unit_of(units, "CLC/BTTF 61-7")
+      expect(statuses_of(body)).to eq(["concluded"])
+      event = body.events.first
+      expect([event.type, event.date, event.decided_by])
+        .to eq(["conclusion", nil, nil])
+      expect(event.decision.identifier).to eq("Replaced by SC 46XA")
+      expect(event.successors).to be_empty
+
+      unnoted = unit_of(units, "CLC/BTWG 49-1")
+      expect(statuses_of(unnoted)).to eq(["concluded"])
+      expect(unnoted.events.first.decision).to be_nil
+    end
+
+    it "reports the kind of the bodies the register states no word for, and " \
+       "nothing on any other record" do
+      reporting = units.select { |unit| unit.diagnostics.any? }
+      expect(reporting.map { |unit| unit.identifiers.first.notation })
+        .to eq(["CLC/BTTF 69-3", "CLC/BTTF 64-1", "CLC/BTWG 49-1",
+                "CLC/BTTF 61-7"])
+      expect(reporting.first.kind.shared).to be_nil
+      expect(reporting.first.diagnostics.map(&:to_s).first).to eq(
+        "#{reporting.first.id} kind.concept: kinds v3 " \
+        "(relaton/org/schemes/kinds.yaml): clc has no shared value for " \
+        "\"BTTF\" at #{reporting.first.id}",
+      )
+    end
+
+    it "takes none of the previous records of the other register, and " \
+       "concludes none of them" do
+      cen = unit_of(parse, "CEN/TC 250")
+      clc = parse_clc(previous: parse)
+      expect(clc.map(&:id)).not_to include(cen.id)
+      expect(cen.events).to be_empty
+      expect(statuses_of(cen)).to eq(["active"])
+    end
+
+    it "writes one YAML file per unit, named by the FSP_ORG_ID the register " \
+       "addresses it by, that reads back as the record" do
+      Dir.mktmpdir do |dir|
+        paths = Relaton::Org::Parsers::Cen.write(units, dir)
+        expect(paths.map { |path| File.basename(path) }).to eq(
+          %w[1257357.yaml 1258143.yaml 1257901.yaml 1257145.yaml 1258773.yaml
+             1927073.yaml 2016381.yaml 1257329.yaml 1257369.yaml 1257303.yaml
+             1258761.yaml 1259669.yaml 1259681.yaml],
+        )
+        read = Relaton::Org::Unit.from_yaml(File.read(paths.first))
+        expect(read.to_yaml)
+          .to eq(unit_of(units, "CLC/BTTF 69-3").to_yaml)
       end
     end
   end

@@ -150,6 +150,35 @@ bodies:
       notations:
         - '6231'
       uri: https://standards.cencenelec.eu/ords/f?p=205:7:::::FSP_ORG_ID:<id>
+  # The CENELEC register of the same APEX system, which addresses every body
+  # and every organization of both registers by the one FSP_ORG_ID: the
+  # organization 3578 is BSI whichever register states its secretariat, so a
+  # clc-org-id notation is a value of the one id space cen-org-id holds
+  clc:
+    - scheme: clc-reference
+      canonical: true
+      positional: true
+      forms:
+        - CLC/TC n
+        - CLC/TC n/WG p
+        - CLC/SC n
+        - CLC/SR n
+        - CLC/BTTF n-m
+        - CLC/WS NAME
+        - CLC/ETSI/JWG n
+      notations:
+        - CLC/TC 2
+        - CLC/TC 2/WG 01
+        - CLC/SC 9XA
+        - CLC/SR 1
+        - CLC/SR 10
+        - CLC/BTTF 69-3
+        - CLC/WS SGRM
+        - CLC/ETSI/JWG DD
+    - scheme: clc-org-id
+      notations:
+        - '1257145'
+      uri: https://standards.cencenelec.eu/ords/f?p=305:7:::::FSP_ORG_ID:<id>
   cie:
     - scheme: cie-tc
       positional: true
