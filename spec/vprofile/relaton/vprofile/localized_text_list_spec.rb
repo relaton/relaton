@@ -19,9 +19,10 @@ RSpec.describe Relaton::VProfile::LocalizedTextList do
      "where several are" do
     entry = described_class.new([{ "@value" => "il/elle",
                                    "@language" => "fr" }])
-    expect(entry.to_json).to eq("{\"@value\":\"il/elle\",\"@language\":\"fr\"}")
+    expect(json_value.call(entry.to_json))
+      .to eq({ "@value" => "il/elle", "@language" => "fr" })
     plain = described_class.new("they/them")
-    expect(plain.to_json).to eq("\"they/them\"")
+    expect(json_value.call(plain.to_json)).to eq("they/them")
     locales = described_class.new([
                                     Relaton::VProfile::LocalizedString.new(
                                       value: "elle", language: "fr",
@@ -30,15 +31,32 @@ RSpec.describe Relaton::VProfile::LocalizedTextList do
                                       value: "she", language: "en",
                                     ),
                                   ])
-    expect(locales.to_json)
-      .to eq("[{\"@value\":\"elle\",\"@language\":\"fr\"}," \
-             "{\"@value\":\"she\",\"@language\":\"en\"}]")
+    expect(json_value.call(locales.to_json)).to eq([
+      { "@value" => "elle", "@language" => "fr" },
+      { "@value" => "she", "@language" => "en" },
+    ])
+  end
+
+  # The value a value type returns for JSON is the JSON of the value
+  # itself where the framework splices it, and the value the framework
+  # encodes where the framework encodes it; either way the member the
+  # document states is the same JSON value.
+  let(:json_value) do
+    lambda do |json|
+      return json unless json.is_a?(String)
+
+      begin
+        JSON.parse(json)
+      rescue JSON::ParserError
+        json
+      end
+    end
   end
 
   it "reads the entry back from the JSON value the member carries it with" do
     entry = described_class.new([{ "@value" => "il/elle",
                                    "@language" => "fr" }, "they/them"])
-    read = described_class.from_json(JSON.parse(entry.to_json))
+    read = described_class.from_json(json_value.call(entry.to_json))
     expect(read.texts.map(&:to_s)).to eq(%w[il/elle they/them])
   end
 

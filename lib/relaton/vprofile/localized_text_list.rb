@@ -22,6 +22,12 @@ module Relaton
     # lutaml-model shaping of a value type on the two sides of its use,
     # and the class carries the form of the repeated member.
     class LocalizedTextList < Lutaml::Model::Type::Value
+      # Whether the framework splices the string a value type returns for
+      # JSON into the document as it stands: true before lutaml-model
+      # 0.8.218, which encodes the value the method returns instead.
+      SPLICES_THE_JSON =
+        Gem::Version.new(Lutaml::Model::VERSION) < Gem::Version.new("0.8.218")
+
       # The localized texts of the entry, one for each locale in which the
       # text is given.
       #
@@ -67,13 +73,22 @@ module Relaton
       # one locale is stated, and an array of embedded localized-string
       # objects where the text is given in several locales.
       #
-      # @return [String, nil] the JSON of the entry, or +nil+ where the
-      #   entry states no text
+      # The framework treats the value a value type returns for JSON in
+      # one of two ways: lutaml-model before 0.8.218 splices the string
+      # it returns into the document as it stands, so the string is the
+      # JSON of the value; from 0.8.218 the framework encodes the value
+      # the method returns, so the method returns the value itself.
+      #
+      # @return [String, Array, nil] the JSON of the entry, or the value
+      #   the framework encodes, or +nil+ where the entry states no text
       def to_json(*_args)
         values = texts.filter_map(&:to_json)
         return nil if values.empty?
 
-        ::JSON.generate(values.length == 1 ? values.first : values)
+        value = values.length == 1 ? values.first : values
+        return value unless SPLICES_THE_JSON
+
+        ::JSON.generate(value)
       end
 
       private
