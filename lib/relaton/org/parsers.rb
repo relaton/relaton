@@ -12,6 +12,7 @@ module Relaton
       autoload :Ietf, "relaton/org/parsers/ietf"
       autoload :Iec, "relaton/org/parsers/iec"
       autoload :ThreeGpp, "relaton/org/parsers/three_gpp"
+      autoload :Oasis, "relaton/org/parsers/oasis"
       autoload :Ogc, "relaton/org/parsers/ogc"
       autoload :Itu, "relaton/org/parsers/itu"
       autoload :SnapshotRule, "relaton/org/parsers/snapshot_rule"

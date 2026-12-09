@@ -437,6 +437,43 @@ task "org:parse:ogc", %i[out] do |_t, args|
        "to #{args[:out]}"
 end
 
+# The two taxonomies a parse of the OASIS register reads beside it: the terms
+# of each, as one content. The API states ten terms in a page unless a limit
+# is asked for, and the vocabularies outgrow that as the body adds kinds, so
+# a run asks for a page of a hundred of each
+def oasis_vocabularies(parser)
+  [parser::STATUSES_URL, parser::TYPES_URL].map do |url|
+    feed_content("#{url}?per_page=100")
+  end
+end
+
+desc "Parse the OASIS project committee register into unit records: " \
+     "org:parse:oasis[url,previous,out] takes the register (the published " \
+     "one by default), the directory of the previous snapshot's records and " \
+     "the directory to write one YAML file per unit into. The register " \
+     "states a unit's status and kind as terms of two taxonomies, so a run " \
+     "reads them beside it"
+task "org:parse:oasis", %i[url previous out] do |_t, args|
+  require "relaton/org"
+  require "json"
+  require "net/http"
+  abort "org:parse:oasis needs a directory to write into" unless args[:out]
+
+  parser = Relaton::Org::Parsers::Oasis
+  statuses, types = oasis_vocabularies(parser)
+  previous = args[:previous] ? records_in(args[:previous]) : []
+  units = parser.parse(
+    wordpress_content(args[:url] || parser::FEED_URL),
+    at: Time.now.utc.iso8601,
+    statuses: statuses,
+    types: types,
+    previous: previous,
+  )
+  written = parser.write(units, args[:out]).length
+  puts "Read #{units.length} committees, wrote #{written} unit records " \
+       "to #{args[:out]}"
+end
+
 # The pages a run of the ITU parser reads, which the two sectors state on
 # pages of their own: the study groups page of each study period the lists
 # application still serves, and for each study group it constitutes the
