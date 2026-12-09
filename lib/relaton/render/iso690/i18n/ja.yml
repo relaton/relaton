@@ -7,6 +7,7 @@
 # H.2.5 separates a CJK run from a Latin one and is typesetting, never
 # part of a separator string.
 lang: ja
+nesting: ["open-paren", "open-square", "open-tortoise"]
 labels:
   edition: "版"
   size_volume: "巻"

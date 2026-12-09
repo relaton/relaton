@@ -15,11 +15,16 @@ module Relaton
         attribute :lang, :string, default: "en"
         attribute :labels, :hash, default: {}
         attribute :punct, :hash, default: {}
+        # The bracket-pair order (relaton#748): a list of open punct roles,
+        # e.g. ["open-paren", "open-square", "open-tortoise"] for the JIS
+        # nesting
+        attribute :nesting, :string, collection: true, default: ["open-paren"]
 
         key_value do
           map "lang", to: :lang
           map "labels", to: :labels
           map "punct", to: :punct
+          map "nesting", to: :nesting
         end
 
         def label(key)
@@ -33,8 +38,10 @@ module Relaton
         # The pack's punctuation profile, resolved on read: a caller's
         # overlay and the style's own locale both land in `punct` after
         # the pack loads, and the profile must see them
+        # The pack's `nesting:` list (its bracket-pair order) rides with
+        # the punctuation: the profile resolves a group's pair from both.
         def punctuation
-          Punctuation.new(punct)
+          Punctuation.new(punct, nesting)
         end
 
         # Style-instance localized strings win over the language pack.

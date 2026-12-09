@@ -288,3 +288,35 @@ RSpec.describe Relaton::Render::Iso690::Template do
     end
   end
 end
+
+# The nesting-depth selection (relaton#748): the outermost group renders
+# the pair its template wrote; a group inside another group renders the
+# pack's nesting order at its depth - the JIS order (（） → ［］ → 〔〕)
+# for the jis-ja punctuation.
+RSpec.describe "nesting-depth pair selection" do
+  let(:template_class) { Relaton::Render::Iso690::Template }
+  let(:field_class) { template_class::Field }
+  # The jis-ja punctuation declares the JIS nesting order
+  # （） → ［］ → 〔〕; the Latin default nests its single ASCII pair.
+  let(:ja_i18n) { Relaton::Render::Iso690::I18n.load("ja") }
+
+  it "renders an inner group in the next pair of the order" do
+    template = template_class.new("（{{series}}（{{seriesrun}}））", i18n: ja_i18n)
+    fields = { "series" => field_class[true, "JIS製図シリーズ"],
+               "seriesrun" => field_class[true, "JIS TR Z 0011:2020"] }
+    expect(template.evaluate(fields)).to eq "（JIS製図シリーズ［JIS TR Z 0011:2020］）"
+  end
+
+  it "repeats the innermost declared pair past the declared depth" do
+    template = template_class.new("（{{a}}（{{b}}〔{{c}}〕））", i18n: ja_i18n)
+    fields = { "a" => field_class[true, "外"], "b" => field_class[true, "中"],
+               "c" => field_class[true, "内"] }
+    expect(template.evaluate(fields)).to eq "（外［中〔内〕］）"
+  end
+
+  it "keeps a single-level group in the pair the template wrote" do
+    template = template_class.new("（{{series}}）", i18n: ja_i18n)
+    fields = { "series" => field_class[true, "JIS製図シリーズ"] }
+    expect(template.evaluate(fields)).to eq "（JIS製図シリーズ）"
+  end
+end

@@ -5,6 +5,7 @@
 # separators and 文献类型标识 labels over these defaults. Traditional
 # Chinese styles declare lang "zh-Hant" and resolve to zh-Hant.yml.
 lang: zh
+nesting: ["open-paren", "open-square", "open-tortoise"]
 labels:
   edition: "版"
   edition_cardinal: "第{{ var1 }}版"

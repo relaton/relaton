@@ -19,15 +19,16 @@ module Relaton
         # template alone — data text (a series run "(N.S.)", a date
         # "[2018-11]") carries delimiters of its own that are no part of
         # the template's group structure
-        GROUP_CLOSE_RUN = /\A[）)\]］]+/.freeze
-        GROUP_CLOSE_HEAD = /\A[）)\]］]/.freeze
-        GROUP_PART = /\A[）)\]］]|[（(\[［]\z/.freeze
-        GROUP_OPEN = /[（(\[［]\z/.freeze
-        GROUP_OPEN_SPLIT = /\A(.*)([（(\[［])\z/.freeze
+        GROUP_CLOSE_RUN = /\A[）)\]］〕]+/.freeze
+        GROUP_CLOSE_HEAD = /\A[）)\]］〕]/.freeze
+        GROUP_PART = /\A[）)\]］〕]|[（(\[［〔]\z/.freeze
+        GROUP_OPEN = /[（(\[［〔]\z/.freeze
+        GROUP_OPEN_SPLIT = /\A(.*)([（(\[［〔])\z/.freeze
         # Each closing delimiter and the opening it pairs with
         GROUP_PAIRS = {
           ")" => "(", "）" => "（",
           "]" => "[", "］" => "［",
+          "〕" => "〔",
         }.freeze
 
         Field = Struct.new(:present?, :text)
@@ -96,8 +97,10 @@ module Relaton
           # Parenthetical and bracketed groups balance on the template's
           # literal delimiters alone (GROUP_PAIRS): data text carries
           # delimiters of its own that are no part of the template's
-          # group structure
-          paren_balance = 0
+          # group structure. The pair a group renders is the pack's
+          # nesting order at the group's depth (relaton#748): JIS nests
+          # （） → ［］ → 〔〕, the Latin packs nest their single pair.
+          group_stack = []
           @chunks.each_with_index do |(kind, value), i|
             if kind == :slot
               field = fields[normalise(value)]
@@ -106,11 +109,12 @@ module Relaton
               # Symmetric close: with no pending open the close delimiter
               # drops, and any trailing punctuation bridges normally
               closes = value.to_s[GROUP_CLOSE_RUN]
-              emitted = [paren_balance, closes.size].min
+              emitted = [group_stack.size, closes.size].min
               if emitted.positive?
-                out << closes[0, emitted] +
+                # The closes close the innermost groups first, each in the
+                # pair its depth opened with
+                out << group_stack.pop(emitted).reverse.join +
                   value.to_s[closes.size..].to_s
-                paren_balance -= emitted
               else
                 rest = value.to_s.sub(GROUP_CLOSE_RUN, "")
                 # the trailing separator of a dropped group bridges as
@@ -129,8 +133,22 @@ module Relaton
               lead, paren = value.to_s.match(GROUP_OPEN_SPLIT).captures
               out << lead if bridged_text?(i, lead, present)
               if present.include?(i + 1)
-                out << paren
-                paren_balance += 1
+                warn "DBG open literal #{paren.inspect} stack #{group_stack.inspect} present #{present.inspect} i #{i}"
+                # The outermost group renders the pair its template wrote;
+                # a group inside another group renders the pack's nesting
+                # order at its depth (relaton#748) - JIS nests
+                # （） → ［］ → 〔〕, the Latin packs repeat their single pair
+                if group_stack.empty?
+                  out << paren
+                  # GROUP_PAIRS is keyed by the close: the value IS the
+                  # open, so the close of the written open is the key
+                  group_stack << GROUP_PAIRS.key(paren)
+                else
+                  open, close = @punctuation.pair_at(group_stack.size)
+                  out << open
+                  group_stack << close
+                end
+                warn "DBG after open: out #{out.inspect} stack #{group_stack.inspect}"
               end
             elsif bridged?(i, present) ||
                   (value.include?("<") && present.any? { |j| j < i })
@@ -139,6 +157,19 @@ module Relaton
             elsif close_pending_paren?(out, value)
               out << value
             end
+          end
+          # The terminator's leading closes close the open groups innermost
+          # first, each in the pair its depth opened with (relaton#748);
+          # anything after the run rides with append_terminator. A close
+          # run longer than the open groups keeps only the stack's closes —
+          # the excess had no open to balance.
+          run = @terminator[GROUP_CLOSE_RUN].to_s
+          if group_stack.any? && run.size.positive?
+            emitted = [run.size, group_stack.size].min
+            popped = group_stack.pop(emitted)
+            warn "DBG termpop: stack-before " + group_stack.inspect + " popped " + popped.inspect
+            out << popped.reverse.join
+            @terminator = @terminator[run.size..].to_s
           end
           terminate(out).rstrip
         end
@@ -219,10 +250,10 @@ module Relaton
         # when nothing follows the present element it wraps. Fullwidth
         # parens (CJK) pair the same way
         def close_pending_paren?(out, value)
-          return false unless value.start_with?(")", "\uFF09")
+          return false unless value.start_with?(*GROUP_PAIRS.keys)
 
-          opens = out.count("(") + out.count("\uFF08")
-          closes = out.count(")") + out.count("\uFF09")
+          opens = out.count(GROUP_PAIRS.values.uniq.join)
+          closes = out.count(GROUP_PAIRS.keys.join)
           opens > closes
         end
 
@@ -230,6 +261,7 @@ module Relaton
         # terminator: a fullwidth stack collapses without a space, the CJK
         # packs declaring none after their separators
         def terminate(body)
+          warn "DBG terminate in:  #{body.inspect}"
           body = colon_before_period(body)
           body = period_before_comma(body)
           body = comma_before_period(body)
@@ -238,6 +270,7 @@ module Relaton
           body = colon_before_period(body)
           body = empty_pair_dropped(body)
           body = stray_spaces(body)
+          warn "DBG terminate out: #{body.inspect}"
           append_terminator(body)
         end
 
