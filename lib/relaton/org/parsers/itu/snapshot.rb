@@ -534,13 +534,15 @@ module Relaton
 
           # The row of the unit a structure table states in one of its rows,
           # keyed from its designation as the working parties and the questions
-          # are
+          # are. A question sits under the working party the rows before it
+          # state, and under the study group the page's own address states
+          # where no row before it states one
           def structure_row_unit_of(acronym, kind, party, group, page)
             row = row_of(slug_of(acronym), kind, page)
             designate(row, acronym, page, key: kind)
-            structure_parents_of(row, acronym, kind,
-                                 kind == QUESTION_LETTERS ? slug_of(party) : group,
-                                 page)
+            under = kind == QUESTION_LETTERS ? slug_of(party) : group
+            under = slug_of(group_parameter_of(page)) if under.to_s.empty?
+            structure_parents_of(row, acronym, kind, under, page)
             row
           end
 
@@ -909,17 +911,29 @@ module Relaton
             if kind == JOINT_TASK_GROUP && numbers.length > 1
               numbers.each { |number| parent_of_number(row, number, page) }
             else
-              parent(row, parent_heading_of(kind, heading), page)
+              parent(row, parent_heading_of(kind, heading, page), page)
             end
           end
 
           # The parent a disbanded group's kind and its module's heading
           # state: the sector for a study group and for a group its heading
           # names no study group for, and the study group the heading names
-          # for every other group
-          def parent_heading_of(kind, heading)
-            group = study_group_of(heading)
+          # for every other group. A group the heading names no study group
+          # for takes the study group the page's own address states — the
+          # structure page of a study group states its questions under the
+          # group the address carries, where the rows name them by their
+          # question number alone
+          def parent_heading_of(kind, heading, page)
+            group = study_group_of(heading) ||
+                    study_group_of(group_parameter_of(page))
             kind == STUDY_GROUP_KIND || group.nil? ? SECTOR : group
+          end
+
+          # The study group the address of a structure page states, "SG21" of
+          # sgstructure.aspx?Group=21
+          def group_parameter_of(page)
+            stated = page.url.to_s[/[?&]Group=(\d+)/]
+            stated && "SG#{stated[1]}"
           end
 
           # A study group a joint notation names, by the number it states
