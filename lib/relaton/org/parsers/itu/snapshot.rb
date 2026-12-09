@@ -909,17 +909,29 @@ module Relaton
             if kind == JOINT_TASK_GROUP && numbers.length > 1
               numbers.each { |number| parent_of_number(row, number, page) }
             else
-              parent(row, parent_heading_of(kind, heading), page)
+              parent(row, parent_heading_of(kind, heading, page), page)
             end
           end
 
           # The parent a disbanded group's kind and its module's heading
           # state: the sector for a study group and for a group its heading
           # names no study group for, and the study group the heading names
-          # for every other group
-          def parent_heading_of(kind, heading)
-            group = study_group_of(heading)
+          # for every other group. A group the heading names no study group
+          # for takes the study group the page's own address states — the
+          # structure page of a study group states its questions under the
+          # group the address carries, where the rows name them by their
+          # question number alone
+          def parent_heading_of(kind, heading, page)
+            group = study_group_of(heading) ||
+                    study_group_of(group_parameter_of(page))
             kind == STUDY_GROUP_KIND || group.nil? ? SECTOR : group
+          end
+
+          # The study group the address of a structure page states, "SG21" of
+          # sgstructure.aspx?Group=21
+          def group_parameter_of(page)
+            stated = page.url.to_s[/[?&]Group=(\d+)/]
+            stated && "SG#{stated[1]}"
           end
 
           # A study group a joint notation names, by the number it states
