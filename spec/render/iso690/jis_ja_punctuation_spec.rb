@@ -282,4 +282,47 @@ RSpec.describe "the JIS ja citation punctuation" do
       expect(out).to eq "Smith J.，山田太郎。論文。2020"
     end
   end
+describe "the CJK name form" do
+    it "joins a Japanese surname and given name with the fullwidth space" do
+      out = render(<<~XML)
+        <bibitem type="book">
+          <title type="main" language="ja">日本語の本</title>
+          <contributor><role type="author"/><person><name><surname>山田</surname><forename>太郎</forename></name></person></contributor>
+          <date type="published"><on>2020</on></date>
+        </bibitem>
+      XML
+      expect(out).to eq "山田　太郎_日本語の本_。出版地不明：2020"
+    end
+
+    # The form follows the style, not the name's origin: a Chinese name
+    # cited in a Japanese citation takes the Japanese join
+    it "gives a Chinese name the Japanese form in a Japanese citation" do
+      out = render(<<~XML)
+        <bibitem type="book">
+          <title type="main" language="ja">中文の本</title>
+          <contributor><role type="author"/><person><name><surname>袁</surname><forename>训来</forename></name></person></contributor>
+          <date type="published"><on>2020</on></date>
+        </bibitem>
+      XML
+      expect(out).to eq "袁　训来_中文の本_。出版地不明：2020"
+    end
+
+    it "never reduces a CJK given name to an initial" do
+      out = render(<<~XML)
+        <bibitem type="inbook">
+          <title type="main" language="ja">章</title>
+          <contributor><role type="author"/><person><name><surname>山田</surname><forename>太郎</forename></name></person></contributor>
+          <extent>
+            <locality type="volume"><referenceFrom>3</referenceFrom></locality>
+            <locality type="page"><referenceFrom>19</referenceFrom></locality>
+          </extent>
+          <date type="published"><on>2020</on></date>
+        </bibitem>
+      XML
+      expect(out).to include "山田　太郎。"
+      expect(out).not_to include "太."
+      expect(out).not_to include "山田太郎"
+    end
+  end
+
 end

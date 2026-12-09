@@ -252,7 +252,22 @@ module Relaton
           def personal_name(person, first:)
             surname = surname(person).to_s
             given = given_names(person)
-            if (first || name_form.inverted_all) && !name_form.given_name_first
+            if cjk_name?(surname, given)
+              # A CJK-script name never takes initials: the style's join
+              # (the Japanese fullwidth space, the Chinese and Korean
+              # nothing) follows the style, not the name's origin
+              join = name_form.cjk_name_join
+              inverted = (first || name_form.inverted_all) &&
+                         !name_form.given_name_first
+              shown = if inverted || first
+                        name_form.surname_upcase ? surname.upcase : surname
+                      else
+                        name_form.subsequent_surname_upcase ? surname.upcase :
+                          surname
+                      end
+              "#{shown}#{join}#{cjk_given(person)}"
+            elsif inverted = (first || name_form.inverted_all) &&
+                             !name_form.given_name_first
               @style.render_name(surname: surname, given: given)
             else
               # the direct form initializes per the style's initials
@@ -261,6 +276,25 @@ module Relaton
                         surname
               [person_given(person), shown].reject(&:empty?).join(" ")
             end
+          end
+
+          # A CJK-script name: any of its parts carries a Han, Kana or
+          # Hangul character
+          def cjk_name?(*parts)
+            parts.any? do |p|
+              p.to_s =~ /[\p{Han}\p{Hiragana}\p{Katakana}\p{Hangul}]/
+            end
+          end
+
+          # The full given name, joined with nothing: a CJK given name is
+          # one word, and no initial stands for it
+          def cjk_given(person)
+            Array(person.name&.forename).map do |f|
+              content = localized(f)
+              next content unless content.empty?
+
+              f.initial.to_s
+            end.reject(&:empty?).join
           end
 
           def name_form
