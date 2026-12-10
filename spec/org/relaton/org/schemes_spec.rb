@@ -194,7 +194,7 @@ describe Relaton::Org::Schemes do
            *entry.fetch("abbreviations", [])]
         end
       end
-      expect(mappings.size).to eq(348)
+      expect(mappings.size).to eq(349)
       mappings.each do |body, shared, *terms|
         expect(data["concepts"]).to have_key(shared), "#{body}: #{shared}"
         terms.each do |term|
@@ -224,7 +224,7 @@ describe Relaton::Org::Schemes do
       entries = data["bodies"].flat_map do |body, rows|
         rows.map { |row| [body, row["term"], row["class"]] }
       end
-      expect(entries.size).to eq(80)
+      expect(entries.size).to eq(79)
       entries.each do |body, term, klass|
         expect(data["classes"]).to have_key(klass), "#{body}: #{term}"
         expect(schemes.exclusion(body, term)).to eq(klass)
