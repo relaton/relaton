@@ -311,7 +311,7 @@ rejects a parent-class value in a subclass-typed collection
 published Adobe index keys 12 rows on the dotted publication version
 (`Adobe Publication pdf-reference-1.7`, pubid#770), which pubid parses from
 2.0.50. On an older runtime those rows answer "not found". The
-`relaton.gemspec` and `Gemfile` pin (`~> 2.0.55` since relaton#619) keeps
+`relaton.gemspec` floor (`~> 2.0.64`) keeps
 this floor; a local
 lock keeps an older pubid until `bundle update pubid`.
 `spec/adobe/relaton/adobe/corpus_spec.rb` (the PDF Association acceptance
@@ -396,11 +396,13 @@ floor must name the line the suite actually verifies.
 
 **Stale-pubid-lock trap.** `Gemfile.lock` is gitignored, so the installed pubid
 is whatever a past `bundle install` froze. A lock left behind by an earlier
-session (for example one still locked to the old `git: …/pubid.git` source)
+session (for example one locked to an older git ref or release)
 keeps reproducing *old* pubid rendering, producing spec failures that don't
 reproduce on CI (which resolves fresh). Before diagnosing any pubid-shaped
 rendering failure, check the locked pubid (`grep -n "^    pubid (" Gemfile.lock`)
-against the `Gemfile` pin (a lock with a `pubid.git` source is stale too) and
+against the `Gemfile` pin (when the `Gemfile` pins pubid by git `ref:`, the
+lock's `revision:` must equal that ref; otherwise a `pubid.git` source is
+stale too) and
 run **`bundle update pubid`** (not `bundle install`). Only after that is a failure worth treating as a code bug.
 
 **WES lives in the JIS flavor (relaton-jis#18).** Webdesk sells the Japan
