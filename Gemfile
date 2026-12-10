@@ -97,7 +97,7 @@ gemspec
 # forms, which the EVS processor's fetch routes on (relaton#655).
 # pubid#838 (merge 54ff8773) prints the IEEE draft of a joint id with an
 # ISO stage (`ISO/IEC/IEEE FDIS P15288/D3, 2007`); no release carries it yet.
-gem "pubid", git: "https://github.com/pubid/pubid.git", ref: "54ff8773524b546da61dcdf5253ea7fd69589598" # was "~> 2.0.66", before it "~> 2.0.64", before it "~> 2.0.55", before it "~> 2.0.46", then a git ref at the dotted-versions fix: 2.0.49 types the Wmo flavor (pubid#763), 2.0.50 the dotted publication versions (pubid#770); earlier: the WES (E)/TR/TS parse (pubid#716), after the 2.0.24 no-sector ITU OB face (pubid#696); a cached 2.0.24 must not satisfy
+gem "pubid", git: "https://github.com/pubid/pubid.git", ref: "09b32af7e280cbb961c77bf6154e21a093d339f8" # 2.0.69: the CIE undated prints the corpus fuzz renders (pubid#840: /E, x-series + /slug, joint IEC without part or year); was 54ff8773 (2.0.67-era, the IEEE joint-draft render), before it "~> 2.0.66", before it "~> 2.0.64", before it "~> 2.0.55", before it "~> 2.0.46", then a git ref at the dotted-versions fix: 2.0.49 types the Wmo flavor (pubid#763), 2.0.50 the dotted publication versions (pubid#770); earlier: the WES (E)/TR/TS parse (pubid#716), after the 2.0.24 no-sector ITU OB face (pubid#696); a cached 2.0.24 must not satisfy
 # parsanol 1.3.114 (ruby#361) carries the numeric capture editions —
 # the canonical edition 2 header and the integer envelope field — and
 # the edition-2 whitespace-class glue fix; pubid rides it
