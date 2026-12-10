@@ -207,3 +207,12 @@ RSpec.describe Relaton::Bsi do
     end.to raise_error Relaton::RequestError
   end
 end
+
+RSpec.describe "the Pages index contract" do
+  # The CLI's index site generator resolves Relaton::Bsi::INDEXFILE when a
+  # data repository publishes; the constant IS the fleet contract
+  # (relaton-data-bsi serves index-v2).
+  it "names the machine index the data repository serves" do
+    expect(Relaton::Bsi::INDEXFILE).to eq("index-v2")
+  end
+end
