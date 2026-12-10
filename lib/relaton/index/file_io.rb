@@ -136,7 +136,14 @@ module Relaton
       # still detecting dropped/added keys or genuinely changed values.
       def normalize(value)
         case value
-        when Hash then value.to_h { |k, v| [k.to_s, normalize(v)] }
+        when Hash
+          # A nil-valued key is an absent attribute: pubid's canonical
+          # `to_hash` omits nil attributes, so an index row carrying an
+          # explicit `attr: nil` (written by an older producer) must
+          # normalize to the same shape as a row without the key, or the
+          # round-trip compare rejects every such row (the relaton-data-nist
+          # "supplement: nil" rows).
+          value.to_h { |k, v| [k.to_s, normalize(v)] }.compact
         when Array then value.map { |v| normalize(v) }
         when nil then nil
         else value.to_s
