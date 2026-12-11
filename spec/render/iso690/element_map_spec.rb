@@ -197,6 +197,29 @@ RSpec.describe "batch disambiguation and name-form knobs" do
     expect(refs["a2"][:formattedref]).to include("2022b")
   end
 
+  # 800-53r4 cites hundreds of one publisher's reports in one year; past
+  # "z" the suffix was punctuation, then a binary byte that broke the
+  # citation's punctuation clean-up.
+  it "carries the disambiguating suffixes past z" do
+    books = Array.new(150) do |i|
+      <<~X
+        <bibitem type="book" id="b#{i}">
+          <title>Book #{i}</title>
+          <date type="published"><on>2022</on></date>
+          <contributor><role type="author"/>
+            <person><name><surname>Aluffi</surname></name></person>
+          </contributor>
+        </bibitem>
+      X
+    end
+    refs = Relaton::Render::General.new
+      .render_all("<references>#{books.join}</references>")
+
+    expect(refs.values_at("b25", "b26", "b149").map { |r| r[:date] })
+      .to eq(%w[2022z 2022aa 2022et])
+    expect(refs["b149"][:citation][:author_date]).to include("2022et")
+  end
+
   it "truncates the in-text cite at the et-al threshold" do
     style = File.join(Dir.mktmpdir, "etal.yml")
     File.write(style, <<~Y)
