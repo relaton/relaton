@@ -125,8 +125,10 @@ module Relaton
         groups.each_value do |group|
           next if group.size < 2
 
-          group.each_with_index do |(id, _author, _cite), i|
-            suffixes[id] = ("a".ord + i).chr
+          # "a" to "z", then "aa", "ab": one publisher's reports of one
+          # year can run past the alphabet
+          group.zip(("a"..).first(group.size)) do |(id, _author, _cite), suffix|
+            suffixes[id] = suffix
           end
         end
         suffixes
