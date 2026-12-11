@@ -224,11 +224,21 @@ selected.each do |flavor|
 
     # Law 1b: the printed and structured forms are the same identifier —
     # parsing the rendered form restores the very structure it came from.
+    # "The same identifier" is the model's own declared identity (`==`),
+    # not the raw serialized hash. pubid declares derived-only keys
+    # `equality_ignored`: the #806 `relations` edge is derived at
+    # construction on the runtime surfaces (URN edges, the chain payload)
+    # and deliberately NOT re-derived on deserialization, so stored rows
+    # stay byte-stable and `==` skips the key. A strict-hash compare
+    # therefore flags every row whose re-parse re-derives such a key —
+    # 1,896 IEC consolidated rows, every one `==`. An attribute difference
+    # beyond the declared-ignored keys still fails here: `==` compares
+    # every attribute through its reader, same class required.
     it "re-parses its own render to the same structure (Law 1b)" do
       failures = roundtrips.filter_map do |id, printed, parsed|
         next nil unless parsed # an unparseable form is Law 1a's finding
 
-        printed if parsed.to_hash != id.to_hash
+        printed unless parsed == id
       end
       enforce(flavor, "structure", failures, "parse(render(x))==x")
     end
