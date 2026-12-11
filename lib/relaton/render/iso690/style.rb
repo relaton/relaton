@@ -30,6 +30,14 @@ module Relaton
         # as every pack's, and the pack does not declare, is inherited
         # from it at load (#inherit_base_kinds)
         BASE = "author-date"
+        # The slot pattern every template names its elements by
+        SLOT = /\{\{\s*([\w-]+)\s*\}\}/.freeze
+        # The composite slots a pack's reference groups elements under,
+        # by the elements they stand for: an inherited kind names its
+        # elements one by one (the clause 8 tables), and a group survives
+        # the composition when the kind names any element it stands for
+        # (the creator-date {{dategroup}} of a kind that names {{date}})
+        HOUSE_GROUPS = { "dategroup" => %w[date] }.freeze
         # Engine capabilities the pack addresses; a resolver that lacks
         # one fails loudly instead of mis-rendering
         attribute :requires, :string, collection: true, default: []
@@ -140,9 +148,10 @@ module Relaton
           additions = base.per_type.select(&:inherit).reject do |t|
             declared.include?([t.type, t.home || false])
           end
-          self.per_type = per_type + additions
+          self.per_type = per_type + additions.map { |t| compose_inherited(t) }
           self
         end
+
 
         # The documented delta merge: perType entries merge per type
         # key (a delta re-declaring `article` never drops the base's
@@ -168,6 +177,138 @@ module Relaton
         end
 
         private
+
+        # An inherited kind rendered in the pack's own house composition
+        # (relaton#742). The base kind's template supplies the element
+        # list IN THE CLAUSE 8 ORDER; the pack's reference supplies every
+        # element's expression. The composition walks the base order
+        # over the reference: each element takes the separators that lead
+        # from the previously placed one to it along the reference (the
+        # pack's style, with the dropped elements' punctuation collapsed),
+        # a house group stands in for the elements it names (the
+        # creator-date {{dategroup}} for a kind's {{date}}), and a
+        # parenthesized element the base order would move far from the
+        # neighbour the reference attaches it to rides with that
+        # neighbour (apa's "{{creator}} ({{date}})" keeps its date with
+        # the creator). The reference's opening literal and its tail ride
+        # along. The base's entry stands verbatim where the composition
+        # finds nothing, and every non-template knob carries over.
+        def compose_inherited(entry)
+          keep = slots_of(entry.template)
+          return entry if keep.empty?
+
+          lead, tokens, originals, seps = reference_expressions
+          return entry if tokens.empty?
+
+          glued = glued_slots(tokens, seps, keep)
+          used_groups = []
+          emitted = +""
+          cursor = -1
+          keep.each do |slot|
+            next if glued[slot] && keep.include?(glued[slot])
+
+            group = HOUSE_GROUPS.find do |name, family|
+              family.include?(slot) && tokens.include?(name) && !used_groups.include?(name)
+            end&.first
+            token = group || slot
+            next unless tokens.include?(token)
+
+            used_groups << group if group
+            emitted << span(tokens, seps, cursor, token) << originals[tokens.index(token)]
+            cursor = tokens.index(token)
+            glued.each do |follower, predecessor|
+              next unless predecessor == token && keep.include?(follower)
+
+              emitted << span(tokens, seps, cursor, follower) << originals[tokens.index(follower)]
+              cursor = tokens.index(follower)
+            end
+          end
+          return entry if emitted.empty?
+
+          composed = collapse(lead.to_s + emitted + tail(seps, cursor))
+          TypeTemplate.new(
+            type: entry.type, home: entry.home, template: composed,
+            inherit: entry.inherit, creator_fallback: entry.creator_fallback,
+            fallbacks: entry.fallbacks, production: entry.production,
+            authorizer: entry.authorizer, no_place: entry.no_place,
+          )
+        end
+
+        # The reference read as its tokens and the separators between
+        # them: the literal opening it, each slot, the literal between
+        # each consecutive pair, and the literal closing it
+        def reference_expressions
+          reference = templates.reference.to_s
+          lead = reference[SLOT] ? reference[0...SLOT.match(reference).begin(0)] : ""
+          tokens = []
+          originals = []
+          seps = []
+          rest = reference
+          while (m = SLOT.match(rest))
+            tokens << m[1].delete("_").downcase
+            originals << m[0]
+            rest = rest[m.end(0)..]
+            following = SLOT.match(rest)
+            seps << (following ? rest[0...following.begin(0)] : rest)
+          end
+          [lead, tokens, originals, seps]
+        end
+
+        # A slot the reference parenthesizes that the base order would
+        # move away from the neighbour it hangs on: the separator before
+        # it opens a bracket the separator after it closes, and the base
+        # kind does not keep the two adjacent (apa's date against its
+        # creator; jis's "({{series}})." stays a standalone wrap - the
+        # base keeps series next to where the reference put it)
+        def glued_slots(tokens, seps, keep)
+          tokens.each_with_object({}) do |token, glues|
+            index = tokens.index(token)
+            next if index.zero?
+
+            opens = seps[index - 1].count("(") > seps[index - 1].count(")")
+            closes = seps[index].count(")") > seps[index].count("(")
+            next unless opens && closes
+            next unless keep.include?(token) && keep.include?(tokens[index - 1])
+            next if (keep.index(token) - keep.index(tokens[index - 1])).abs <= 1
+
+            glues[token] = tokens[index - 1]
+          end
+        end
+
+        # The reference's separators from the token at the cursor to the
+        # token about to be placed (the dropped tokens' punctuation with
+        # them, collapsed later)
+        def span(tokens, seps, cursor, token)
+          start = cursor == -1 ? 0 : cursor + 1
+          finish = tokens.index(token)
+          return "" if finish.nil? || finish < start
+
+          seps[(cursor == -1 ? 0 : cursor)...finish].join
+        end
+
+        # The reference's tail from the last placed token
+        def tail(seps, cursor)
+          cursor >= 0 ? seps[cursor..].join : ""
+        end
+
+        # The removal's debris cleans up as the renderer's own terminator
+        # would: a bracket pair its content was dropped from empties out
+        # (the renderer's empty-pair drop), and removal-joined separator
+        # runs collapse to one (its stacked-separator pass)
+        def collapse(text)
+          text = text.gsub(/[\(\[]\s*[\)\]]/, "")
+          collapsed = nil
+          while collapsed != text
+            collapsed = text
+            text = text.gsub(/([.,;:])\s*\1/, '\1')
+          end
+          text.rstrip
+        end
+
+        # The normalized slot names a template names
+        def slots_of(template)
+          template.to_s.scan(SLOT).flatten.map { |s| s.delete("_").downcase }
+        end
 
         def merge_scheme(base)
           fresh = NameForm.new
