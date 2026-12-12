@@ -58,7 +58,7 @@ Gem::Specification.new do |spec|
   spec.add_dependency "gb-agencies", "~> 0.0.1"
   spec.add_dependency "graphql", "~> 2.3"
   spec.add_dependency "graphql-client", "~> 0.23"
-  spec.add_dependency "ieee-idams", "~> 0.3.0"
+  spec.add_dependency "ieee-idams", "~> 1.20.2"
   spec.add_dependency "iso639", "~> 1.4"
   spec.add_dependency "isoics", "~> 0.1.6"
   spec.add_dependency "loc_mods", "~> 0.3.0"
