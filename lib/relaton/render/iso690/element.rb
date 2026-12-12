@@ -79,7 +79,7 @@ module Relaton
           parts = Array(person.name&.forename).map do |f|
             content = localized(f)
             next content unless content.empty?
-            next initial(f.initial) if f.initial.to_s.length == 1
+            next reinitials(f.initial.to_s) unless f.initial.to_s.empty?
 
             ""
           end.reject(&:empty?)
@@ -102,13 +102,18 @@ module Relaton
           rest.empty? ? parts.first : "#{parts.first}#{sep}#{rest}"
         end
 
-        # Declared initials are a list in string form; rejoin them with
-        # the style's separator
+        # Declared initials are a list in string form; tokenize and rejoin
+        # per the style's initialsPeriod and initialsSeparator.
         def reinitials(raw)
           sep = @style.scheme.name_form.initials_separator.to_s
           dots = @style.scheme.name_form.initials_period
-          raw.split(/\s+/).reject(&:empty?).map { |i| dots ? i : i.delete(".") }
-            .join(sep)
+          raw.strip.split(/(?<=\.)(?!-)\s*|\s+/).reject(&:empty?).map do |tok|
+            if dots
+              tok.end_with?(".") ? tok : "#{tok}."
+            else
+              tok.delete(".")
+            end
+          end.join(sep)
         end
 
         def initial(name)

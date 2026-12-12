@@ -117,8 +117,13 @@ module Relaton
           # per the style's list style — the serial comma before it is the
           # MLA form ("Fielding, Roy, et al.")
           def etal_suffix
-            sep = name_form.list_style == "serial" ? "," : ""
-            "#{sep} #{@i18n.label('others')}"
+            label = @i18n.label("others")
+            if name_form.list_style == "serial"
+              "#{@i18n.punctuation.serial_separator}#{label}"
+            else
+              gap = @i18n.punctuation.separator_space.empty? && cjk_name?(label) ? "" : " "
+              "#{gap}#{label}"
+            end
           end
 
           # The in-text cite names by surname alone (the 1.x
@@ -252,10 +257,7 @@ module Relaton
           def personal_name(person, first:)
             surname = surname(person).to_s
             given = given_names(person)
-            if cjk_name?(surname, given)
-              # A CJK-script name never takes initials: the style's join
-              # (the Japanese fullwidth space, the Chinese and Korean
-              # nothing) follows the style, not the name's origin
+            if cjk_name?(surname, given) && !name_form.cjk_initials
               join = name_form.cjk_name_join
               inverted = (first || name_form.inverted_all) &&
                          !name_form.given_name_first

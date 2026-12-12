@@ -38,6 +38,12 @@ module Relaton
         # the composition when the kind names any element it stands for
         # (the creator-date {{dategroup}} of a kind that names {{date}})
         HOUSE_GROUPS = { "dategroup" => %w[date] }.freeze
+        WRAP_PAIRS = {
+          "(" => ")", "（" => "）",
+          "[" => "]", "［" => "］",
+          "〔" => "〕",
+        }.freeze
+        SENTENCE_SEP = /[。.]\s*\z/.freeze
         # Engine capabilities the pack addresses; a resolver that lacks
         # one fails loudly instead of mis-rendering
         attribute :requires, :string, collection: true, default: []
@@ -178,54 +184,50 @@ module Relaton
 
         private
 
-        # An inherited kind rendered in the pack's own house composition
-        # (relaton#742). The base kind's template supplies the element
-        # list IN THE CLAUSE 8 ORDER; the pack's reference supplies every
-        # element's expression. The composition walks the base order
-        # over the reference: each element takes the separators that lead
-        # from the previously placed one to it along the reference (the
-        # pack's style, with the dropped elements' punctuation collapsed),
-        # a house group stands in for the elements it names (the
-        # creator-date {{dategroup}} for a kind's {{date}}), and a
-        # parenthesized element the base order would move far from the
-        # neighbour the reference attaches it to rides with that
-        # neighbour (apa's "{{creator}} ({{date}})" keeps its date with
-        # the creator). The reference's opening literal and its tail ride
-        # along. The base's entry stands verbatim where the composition
-        # finds nothing, and every non-template knob carries over.
+        # Composes an inherited clause-8 kind in this pack's house grammar
+        # (relaton#742, relaton#813). The base kind supplies the full clause-8
+        # element list and order (so packs whose generic reference omits
+        # {{access}}, {{location}}, {{edition}}, {{medium}} or {{size}} never
+        # lose them); the pack's reference supplies its default separator,
+        # slot wrappers (({{series}}), （{{series}}）, ({{production}})),
+        # house groups ({{dategroup}}), glued creator-date forms (apa's
+        # "{{creator}} ({{date}})"), and adjacent-pair separators.
         def compose_inherited(entry)
-          keep = slots_of(entry.template)
-          return entry if keep.empty?
+          _base_lead, base_tokens, base_originals, base_seps =
+            parse_template(entry.template)
+          return entry if base_tokens.empty?
 
-          lead, tokens, originals, seps = reference_expressions
-          return entry if tokens.empty?
+          ref_lead, ref_tokens, ref_originals, ref_seps =
+            parse_template(templates.reference)
+          return entry if ref_tokens.empty?
 
-          glued = glued_slots(tokens, seps, keep)
-          used_groups = []
-          emitted = +""
-          cursor = -1
-          keep.each do |slot|
-            next if glued[slot] && keep.include?(glued[slot])
+          clean_lead, wrappers, clean_seps, clean_tail =
+            extract_wrappers(ref_lead, ref_tokens, ref_seps)
+          default_sep = default_separator(clean_seps)
+          order = composed_order(base_tokens, ref_tokens, clean_seps, wrappers)
 
-            group = HOUSE_GROUPS.find do |name, family|
-              family.include?(slot) && tokens.include?(name) && !used_groups.include?(name)
-            end&.first
-            token = group || slot
-            next unless tokens.include?(token)
+          orig = {}
+          base_tokens.each_with_index { |t, i| orig[t] = base_originals[i] }
+          ref_tokens.each_with_index { |t, i| orig[t] = ref_originals[i] }
 
-            used_groups << group if group
-            emitted << span(tokens, seps, cursor, token) << originals[tokens.index(token)]
-            cursor = tokens.index(token)
-            glued.each do |follower, predecessor|
-              next unless predecessor == token && keep.include?(follower)
-
-              emitted << span(tokens, seps, cursor, follower) << originals[tokens.index(follower)]
-              cursor = tokens.index(follower)
+          composed = +clean_lead
+          order.each_with_index do |token, i|
+            if i.positive?
+              composed << pair_separator(
+                order[i - 1], token, ref_tokens, clean_seps,
+                base_tokens, base_seps, default_sep
+              )
             end
+            open, close = wrappers[token]
+            composed << "#{open}#{orig[token]}#{close}"
           end
-          return entry if emitted.empty?
+          tail = if base_seps.last.empty?
+                   clean_tail
+                 else
+                   clean_tail.empty? ? default_sep.rstrip : clean_tail
+                 end
+          composed << tail
 
-          composed = collapse(lead.to_s + emitted + tail(seps, cursor))
           TypeTemplate.new(
             type: entry.type, home: entry.home, template: composed,
             inherit: entry.inherit, creator_fallback: entry.creator_fallback,
@@ -234,16 +236,13 @@ module Relaton
           )
         end
 
-        # The reference read as its tokens and the separators between
-        # them: the literal opening it, each slot, the literal between
-        # each consecutive pair, and the literal closing it
-        def reference_expressions
-          reference = templates.reference.to_s
-          lead = reference[SLOT] ? reference[0...SLOT.match(reference).begin(0)] : ""
+        def parse_template(source)
+          text = source.to_s
+          lead = text[SLOT] ? text[0...SLOT.match(text).begin(0)] : ""
           tokens = []
           originals = []
           seps = []
-          rest = reference
+          rest = text
           while (m = SLOT.match(rest))
             tokens << m[1].delete("_").downcase
             originals << m[0]
@@ -254,60 +253,96 @@ module Relaton
           [lead, tokens, originals, seps]
         end
 
-        # A slot the reference parenthesizes that the base order would
-        # move away from the neighbour it hangs on: the separator before
-        # it opens a bracket the separator after it closes, and the base
-        # kind does not keep the two adjacent (apa's date against its
-        # creator; jis's "({{series}})." stays a standalone wrap - the
-        # base keeps series next to where the reference put it)
-        def glued_slots(tokens, seps, keep)
-          tokens.each_with_object({}) do |token, glues|
-            index = tokens.index(token)
-            next if index.zero?
+        def extract_wrappers(lead, tokens, seps)
+          wrappers = {}
+          clean_lead = lead.dup
+          clean_seps = seps.map(&:dup)
+          tokens.each_with_index do |token, i|
+            before = i.zero? ? clean_lead : clean_seps[i - 1]
+            after = clean_seps[i]
+            open = WRAP_PAIRS.keys.find do |ch|
+              before.end_with?(ch) && after.start_with?(WRAP_PAIRS[ch])
+            end
+            next unless open
 
-            opens = seps[index - 1].count("(") > seps[index - 1].count(")")
-            closes = seps[index].count(")") > seps[index].count("(")
-            next unless opens && closes
-            next unless keep.include?(token) && keep.include?(tokens[index - 1])
-            next if (keep.index(token) - keep.index(tokens[index - 1])).abs <= 1
-
-            glues[token] = tokens[index - 1]
+            close = WRAP_PAIRS[open]
+            wrappers[token] = [open, close]
+            if i.zero?
+              clean_lead = before[0...-open.length]
+            else
+              clean_seps[i - 1] = before[0...-open.length]
+            end
+            clean_seps[i] = after[close.length..]
           end
+          clean_tail = clean_seps.pop.to_s
+          [clean_lead, wrappers, clean_seps, clean_tail]
         end
 
-        # The reference's separators from the token at the cursor to the
-        # token about to be placed (the dropped tokens' punctuation with
-        # them, collapsed later)
-        def span(tokens, seps, cursor, token)
-          start = cursor == -1 ? 0 : cursor + 1
-          finish = tokens.index(token)
-          return "" if finish.nil? || finish < start
-
-          seps[(cursor == -1 ? 0 : cursor)...finish].join
+        def default_separator(clean_seps)
+          sentence = clean_seps.select { |s| s.match?(SENTENCE_SEP) }
+          sentence.empty? ? ". " : sentence.tally.max_by { |s, n| [n, s.length] }.first
         end
 
-        # The reference's tail from the last placed token
-        def tail(seps, cursor)
-          cursor >= 0 ? seps[cursor..].join : ""
-        end
+        def composed_order(base_tokens, ref_tokens, clean_seps, wrappers)
+          order = base_tokens.dup
+          HOUSE_GROUPS.each do |group, family|
+            g_idx = ref_tokens.index(group)
+            next unless g_idx && (order & family).any?
 
-        # The removal's debris cleans up as the renderer's own terminator
-        # would: a bracket pair its content was dropped from empties out
-        # (the renderer's empty-pair drop), and removal-joined separator
-        # runs collapse to one (its stacked-separator pass)
-        def collapse(text)
-          text = text.gsub(/[\(\[]\s*[\)\]]/, "")
-          collapsed = nil
-          while collapsed != text
-            collapsed = text
-            text = text.gsub(/([.,;:])\s*\1/, '\1')
+            first_idx = order.index { |t| family.include?(t) }
+            order.reject! { |t| family.include?(t) }
+            pred = g_idx.positive? ? ref_tokens[g_idx - 1] : nil
+            pred_idx = pred ? order.index(pred) : nil
+            if pred_idx && !clean_seps[g_idx - 1].match?(SENTENCE_SEP) &&
+               (first_idx - pred_idx).abs > 1
+              order.insert(pred_idx + 1, group)
+            else
+              order.insert(first_idx, group)
+            end
           end
-          text.rstrip
+
+          wrappers.each_key do |slot|
+            s_idx = ref_tokens.index(slot)
+            next unless s_idx&.positive? && order.include?(slot)
+
+            pred = ref_tokens[s_idx - 1]
+            next unless order.include?(pred)
+            next if clean_seps[s_idx - 1].match?(SENTENCE_SEP)
+
+            cur_idx = order.index(slot)
+            pred_idx = order.index(pred)
+            next if (cur_idx - pred_idx).abs <= 1
+
+            order.delete_at(cur_idx)
+            order.insert(order.index(pred) + 1, slot)
+          end
+          order
         end
 
-        # The normalized slot names a template names
-        def slots_of(template)
-          template.to_s.scan(SLOT).flatten.map { |s| s.delete("_").downcase }
+        def pair_separator(prev_slot, next_slot, ref_tokens, clean_seps,
+                           base_tokens, base_seps, default_sep)
+          if (ri = ref_tokens.index(prev_slot)) && ref_tokens[ri + 1] == next_slot
+            ref_sep = clean_seps[ri]
+            if ref_sep == default_sep &&
+               base_tight_join?(prev_slot, next_slot, base_tokens, base_seps)
+              return ""
+            end
+            return ref_sep
+          end
+
+          if prev_slot == "creator" && (ci = ref_tokens.index("creator")) &&
+             !clean_seps[ci].to_s.empty? && !clean_seps[ci].match?(SENTENCE_SEP)
+            return clean_seps[ci]
+          end
+
+          return "" if base_tight_join?(prev_slot, next_slot, base_tokens, base_seps)
+
+          default_sep
+        end
+
+        def base_tight_join?(prev_slot, next_slot, base_tokens, base_seps)
+          bi = base_tokens.index(prev_slot)
+          !bi.nil? && base_tokens[bi + 1] == next_slot && base_seps[bi].empty?
         end
 
         def merge_scheme(base)
