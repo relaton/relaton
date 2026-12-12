@@ -133,7 +133,6 @@ module Relaton
               lead, paren = value.to_s.match(GROUP_OPEN_SPLIT).captures
               out << lead if bridged_text?(i, lead, present)
               if present.include?(i + 1)
-                warn "DBG open literal #{paren.inspect} stack #{group_stack.inspect} present #{present.inspect} i #{i}"
                 # The outermost group renders the pair its template wrote;
                 # a group inside another group renders the pack's nesting
                 # order at its depth (relaton#748) - JIS nests
@@ -148,7 +147,6 @@ module Relaton
                   out << open
                   group_stack << close
                 end
-                warn "DBG after open: out #{out.inspect} stack #{group_stack.inspect}"
               end
             elsif bridged?(i, present) ||
                   (value.include?("<") && present.any? { |j| j < i })
@@ -167,7 +165,6 @@ module Relaton
           if group_stack.any? && run.size.positive?
             emitted = [run.size, group_stack.size].min
             popped = group_stack.pop(emitted)
-            warn "DBG termpop: stack-before " + group_stack.inspect + " popped " + popped.inspect
             out << popped.reverse.join
             @terminator = @terminator[run.size..].to_s
           end
@@ -261,7 +258,6 @@ module Relaton
         # terminator: a fullwidth stack collapses without a space, the CJK
         # packs declaring none after their separators
         def terminate(body)
-          warn "DBG terminate in:  #{body.inspect}"
           body = colon_before_period(body)
           body = period_before_comma(body)
           body = comma_before_period(body)
@@ -270,7 +266,6 @@ module Relaton
           body = colon_before_period(body)
           body = empty_pair_dropped(body)
           body = stray_spaces(body)
-          warn "DBG terminate out: #{body.inspect}"
           append_terminator(body)
         end
 

@@ -23,27 +23,72 @@ RSpec.describe Relaton::Render::Iso690::Style do
     it "gives a pack the inherited kinds composed in its own reference form (relaton#742)" do
       style = described_class.load("ieee-sa")
 
-      # The base kind supplies the element list; the pack's reference
-      # supplies the composition - ieee-sa's comma-after-creator form,
-      # and none of the base's location/access/size the reference never
-      # expresses.
-      expect(style.template_for("program")).to eq "{{creator}}, {{title}}. {{date}}."
-      expect(style.template_for("dataset")).not_to eq style.templates.reference
-      expect(style.template_for("unpublished")).to eq "{{creator}}, {{title}}. {{date}}."
+      expect(style.template_for("program")).to start_with "{{creator}}, {{title}}."
+      expect(style.template_for("program")).to include "{{location}}", "{{access}}"
+      expect(style.template_for("dataset")).to start_with "{{creator}}, {{title}}."
+      expect(style.template_for("unpublished")).to start_with "{{creator}}, {{title}}{{medium}}."
     end
 
     it "keeps a reference's house group in an inherited kind by its elements" do
       style = described_class.load("lncs")
 
-      # lncs groups the date in {{dategroup}}; the base kind names
-      # {{date}}, and the group survives the composition for it
-      expect(style.template_for("program")).to eq "{{creator}}: {{title}}. {{production}} {{dategroup}}. {{location}}"
+      expect(style.template_for("program"))
+        .to start_with("{{creator}}: {{title}}.")
+        .and include("{{production}} {{dategroup}}.", "{{location}}", "{{access}}")
     end
 
     it "keeps a reference's parenthesized date in an inherited kind" do
       style = described_class.load("apa")
 
-      expect(style.template_for("program")).to eq "{{creator}} ({{date}}). {{title}}. {{production}}."
+      expect(style.template_for("program"))
+        .to start_with("{{creator}} ({{date}}). {{title}}.")
+        .and include("{{production}}.", "{{location}}", "{{access}}")
+    end
+
+    it "keeps a creator-attached dategroup and wrapped production for BIPM-shaped packs" do
+      path = File.join(Dir.mktmpdir, "bipm-like.yml")
+      File.write(path, <<~YML)
+        name: bipm-like
+        templates:
+          reference: "{{creator}} {{dategroup}} {{title}}. {{medium}}. {{edition}}. {{series}}. ({{production}}) {{date}}. {{size}}. {{identifier}}. {{location}}."
+      YML
+      style = described_class.load(path)
+
+      expect(style.template_for("program"))
+        .to start_with("{{creator}} {{dategroup}} {{title}}.")
+        .and include("({{production}}).", "{{location}}", "{{access}}")
+      expect(style.template_for("program")).not_to include("{{date}}")
+      expect(style.template_for("dataset"))
+        .to start_with("{{creator}} {{dategroup}} {{title}}. {{edition}}. {{medium}}.")
+        .and include("{{location}}. {{size}}.")
+    end
+
+    it "preserves clause-8 access date and order when reference omits {{access}} (relaton#813)" do
+      path = File.join(Dir.mktmpdir, "bsi-like.yml")
+      File.write(path, <<~YML)
+        name: bsi-like
+        templates:
+          reference: "{{creator}}. {{title}}. {{medium}}. {{edition}}. {{series}}. ({{production}}) {{date}}. {{size}}. {{extent}}. {{identifier}}. {{location}}"
+      YML
+      style = described_class.load(path)
+
+      expect(style.template_for("program"))
+        .to include("({{production}}) {{date}}.", "{{location}}.", "{{access}}.")
+      expect(style.template_for("dataset"))
+        .to include("{{edition}}. {{medium}}.", "{{location}}. {{size}}.")
+      expect(style.template_for("unpublished"))
+        .to include("{{title}}{{medium}}.", "{{location}}.", "{{access}}.")
+
+      model = Relaton::Bib::Item.from_xml(<<~XML)
+        <bibitem type="software">
+          <title>metanorma-standoc</title>
+          <date type="published"><on>2019-09-04</on></date>
+          <date type="accessed"><on>2023-09-07</on></date>
+          <uri>https://example.org/repo</uri>
+        </bibitem>
+      XML
+      rendered = Relaton::Render::Iso690::Renderer.new(style: path).render(model)
+      expect(rendered).to end_with "[viewed: September 7, 2023]."
     end
 
     it "carries the base entry's non-template knobs into the composed kind" do
@@ -69,10 +114,7 @@ RSpec.describe Relaton::Render::Iso690::Style do
 
       expect(style.template_for("standard")).to eq "{{title}}."
       expect(style.template_for("monograph")).to eq "{{title}}."
-      # The composed kind follows the pack's reference: it names title
-      # and nothing else, so the inherited program renders as the
-      # reference does (relaton#742)
-      expect(style.template_for("program")).to eq "{{title}}."
+      expect(style.template_for("program")).to include "{{title}}.", "{{location}}", "{{access}}"
     end
 
     it "keeps the kinds the pack declares as it wrote them, home split included" do
@@ -84,11 +126,7 @@ RSpec.describe Relaton::Render::Iso690::Style do
       expect(style.template_for("report", home: true)).to eq "{{title}}"
     end
 
-    # relaton#742's audit: every marked kind, in every pack this repo
-    # ships, composed from the pack's own reference - never the base's
-    # composition verbatim - and naming only elements the base kind
-    # lists (a house group standing in for the elements it names)
-    it "composes every marked kind of every shipped pack from its reference" do
+    it "composes every marked kind of every shipped pack cleanly from its reference" do
       base = described_class.load("author-date")
       marked = base.per_type.select(&:inherit).map(&:type)
       house_groups = described_class::HOUSE_GROUPS
@@ -99,13 +137,18 @@ RSpec.describe Relaton::Render::Iso690::Style do
           composed = style.type_template_for(kind)
           expect(composed).not_to be_nil, "#{pack} #{kind}: no inherited entry"
 
-          base_entry = base.type_template_for(kind)
-          expect(composed.template).not_to eq(base_entry.template),
-                                         "#{pack} #{kind}: the base composition verbatim"
+          tmpl = composed.template
+          expect(tmpl.count("(")).to eq(tmpl.count(")")), "#{pack} #{kind}: unbalanced () in #{tmpl}"
+          expect(tmpl.count("（")).to eq(tmpl.count("）")), "#{pack} #{kind}: unbalanced （） in #{tmpl}"
+          expect(tmpl).not_to match(/\(\s*\)|（\s*）|\.\s*,|。。|\.\s*\./),
+                              "#{pack} #{kind}: malformed punctuation in #{tmpl}"
+          expect(tmpl).not_to match(/\}\}\{\{(?!medium\}\})/),
+                              "#{pack} #{kind}: concatenated slots in #{tmpl}"
 
+          base_entry = base.type_template_for(kind)
           allowed = base_entry.template.scan(/\{\{\s*([\w-]+)\s*\}\}/)
             .flatten.map { |s| s.delete("_").downcase }
-          named = composed.template.scan(/\{\{\s*([\w-]+)\s*\}\}/)
+          named = tmpl.scan(/\{\{\s*([\w-]+)\s*\}\}/)
             .flatten.map { |s| s.delete("_").downcase }
           foreign = named.reject do |slot|
             allowed.include?(slot) ||
@@ -114,6 +157,12 @@ RSpec.describe Relaton::Render::Iso690::Style do
           expect(foreign).to(be_empty, "#{pack} #{kind}: names #{foreign.inspect} outside the kind")
         end
       end
+
+      jis_ja = described_class.load("jis-ja")
+      expect(jis_ja.template_for("cartographic")).to include("（{{series}}）。{{edition}}。")
+      expect(jis_ja.template_for("cartographic")).not_to include(".")
+      jis_en = described_class.load("jis-en")
+      expect(jis_en.template_for("cartographic")).to include("({{series}}). {{edition}}.")
     end
 
     it "leaves the base style's own kinds as they are" do

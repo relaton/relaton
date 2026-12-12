@@ -66,6 +66,7 @@ module Relaton
           # the name's origin: a Chinese name in a Japanese citation takes
           # the Japanese join.
           attribute :cjk_name_join, :string, default: ""
+          attribute :cjk_initials, :boolean, default: -> { false }
 
           key_value do
             map "initials", to: :initials
@@ -88,6 +89,7 @@ module Relaton
             map "inTextEtalDisplay", to: :in_text_etal_display
             map "editorsMarked", to: :editors_marked
             map "cjkNameJoin", to: :cjk_name_join
+            map "cjkInitials", to: :cjk_initials
           end
         end
       end

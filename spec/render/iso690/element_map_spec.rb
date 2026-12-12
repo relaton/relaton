@@ -419,3 +419,54 @@ RSpec.describe "subsequent initials name form" do
     expect(out).to eq "HERING, Milena S."
   end
 end
+
+RSpec.describe "style-configurable initials rendering" do
+  def render_author(name_xml, name_form_yaml, lang: "en")
+    style = File.join(Dir.mktmpdir, "initials.yml")
+    File.write(style, <<~Y)
+      name: initials test
+      scheme:
+        system: name-date
+        nameForm:
+      #{name_form_yaml}
+      templates:
+        name: "{{surname}}, {{givenNames}}"
+        reference: "{{creator}}. {{title}}."
+    Y
+    model = Relaton::Bib::Bibitem.from_xml(<<~X)
+      <bibitem type="book">
+        <title>T</title>
+        <contributor><role type="author"/><person><name>#{name_xml}</name></person></contributor>
+      </bibitem>
+    X
+    Relaton::Render::Iso690::Renderer.new(style: style, lang: lang).render_creators(model)
+  end
+
+  it "formats compact, spaced, and periodless formatted-initials per style nameForm" do
+    name = "<surname>Rumbaut</surname><formatted-initials>R.G.</formatted-initials>"
+    expect(render_author(name, "    initials: true\n    initialsPeriod: true\n    initialsSeparator: \" \""))
+      .to eq "RUMBAUT, R. G."
+    expect(render_author(name, "    initials: true\n    initialsPeriod: true\n    initialsSeparator: \"\""))
+      .to eq "RUMBAUT, R.G."
+    expect(render_author(name, "    initials: true\n    initialsPeriod: false\n    initialsSeparator: \" \""))
+      .to eq "RUMBAUT, R G"
+    expect(render_author(name, "    initials: true\n    initialsPeriod: false\n    initialsSeparator: \"\""))
+      .to eq "RUMBAUT, RG"
+
+    bare = "<surname>Rumbaut</surname><formatted-initials>R G</formatted-initials>"
+    expect(render_author(bare, "    initials: true\n    initialsPeriod: true\n    initialsSeparator: \" \""))
+      .to eq "RUMBAUT, R. G."
+
+    hyphen = "<surname>Sartre</surname><formatted-initials>J.-P.</formatted-initials>"
+    expect(render_author(hyphen, "    initials: true\n    initialsPeriod: true\n    initialsSeparator: \" \""))
+      .to eq "SARTRE, J.-P."
+  end
+
+  it "configures CJK initials via nameForm.cjkInitials instead of hardcoding" do
+    name = "<surname>山田</surname><forename>太郎</forename>"
+    expect(render_author(name, "    initials: true\n    cjkNameJoin: \"　\""))
+      .to eq "山田　太郎"
+    expect(render_author(name, "    initials: true\n    cjkInitials: true\n    initialsPeriod: true"))
+      .to eq "山田, 太."
+  end
+end
