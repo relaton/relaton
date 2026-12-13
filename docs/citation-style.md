@@ -20,6 +20,7 @@ An instance is a YAML document loaded into the `CitationStyle` model
 
 ```yaml
 name: "ISO 690 (JIS, ja)"     # human-readable instance name
+language_version: "1.0"       # the citation-style language version (see Versioning)
 family: iso690                # presentation family: iso690 | lncs | chicago | ieee-sa | apa
 extends: author-date          # optional: named instances this one deltas over
 requires: [some-engine-capability]   # engine capabilities addressed; a resolver
@@ -282,10 +283,22 @@ declaration export's pilot domain.)
 
 ## Versioning
 
-Open leg: instances do not yet declare a language version. Until the
-`language_version` attribute exists, the git history of this document
-is the version record, and `requires` is the only machine-readable
-compatibility statement an instance can make. Adding the attribute —
-and an engine rejection path for instances written against an unknown
-version — is tracked work; do not introduce breaking template or
-scheme changes before it lands.
+The language is versioned by the `language_version` attribute on the
+instance, alongside `name`:
+
+```yaml
+name: "ISO 690 (name and date)"
+language_version: "1.0"   # the language version the instance is written against
+```
+
+The current language version is **1.0** — the state of this document
+when the attribute landed. An engine rejects, at load, an instance
+naming a version it does not speak (Ruby:
+`Style.load` → `ArgumentError`); an instance naming no version is the
+pre-versioning generation and loads unchanged. A breaking template or
+scheme change advances the version, and instances rewritten for it
+declare the new one; an engine that gains the new version may keep
+speak-side loading of the older line only as long as it can render it
+byte-identically. The git history of this document remains the record
+of what each version means. `requires` continues to state engine
+capabilities, which are orthogonal to the language version.
