@@ -70,7 +70,7 @@ RSpec.describe Relaton::W3c::DataFetcher do
         allow(specs).to receive_messages(page: 1, pages: 1)
         allow(specs).to receive(:next?).and_return(false)
         client = double("client")
-        allow(client).to receive(:specifications).with(embed: true).and_return(specs)
+        allow(client).to receive(:specifications).with(embed: true, page: 1).and_return(specs)
         allow(subject).to receive_messages(client: client, fetch_spec: nil)
         client
       end
@@ -94,7 +94,7 @@ RSpec.describe Relaton::W3c::DataFetcher do
         client = double("client")
         # Page 1 fetched with embed, page 2 fetched via page-number param —
         # both through the client so embedded_data is populated each time.
-        allow(client).to receive(:specifications).with(embed: true).and_return(specs)
+        allow(client).to receive(:specifications).with(embed: true, page: 1).and_return(specs)
         allow(client).to receive(:specifications).with(embed: true, page: 2).and_return(specs2)
         allow(subject).to receive(:client).and_return(client)
         allow(subject).to receive(:fetch_spec)
@@ -108,7 +108,7 @@ RSpec.describe Relaton::W3c::DataFetcher do
         allow(specs).to receive(:page).and_return(1)
         expect(specs).to receive(:next?).and_return(false)
         client = double("client")
-        expect(client).to receive(:specifications).with(embed: true).and_return(specs)
+        expect(client).to receive(:specifications).with(embed: true, page: 1).and_return(specs)
         allow(subject).to receive(:client).and_return(client)
         expect(subject).to receive(:fetch_spec).with(spec_link, specs)
         subject.fetch
@@ -117,7 +117,7 @@ RSpec.describe Relaton::W3c::DataFetcher do
       it "stops crawling when interrupted but still saves the index" do
         subject.instance_variable_set(:@interrupted, true)
         client = double("client")
-        allow(client).to receive(:specifications).with(embed: true).and_return(specs)
+        allow(client).to receive(:specifications).with(embed: true, page: 1).and_return(specs)
         allow(subject).to receive(:client).and_return(client)
 
         # No spec is processed, but progress collected so far is still saved.
@@ -151,7 +151,7 @@ RSpec.describe Relaton::W3c::DataFetcher do
         allow(specs).to receive(:next?).and_return(true)
 
         client = double("client")
-        allow(client).to receive(:specifications).with(embed: true).and_return(specs)
+        allow(client).to receive(:specifications).with(embed: true, page: 1).and_return(specs)
         allow(client).to receive(:specifications).with(embed: true, page: 2)
           .and_raise(Lutaml::Hal::Error.new("rate limited"))
         allow(subject).to receive(:client).and_return(client)
@@ -170,13 +170,66 @@ RSpec.describe Relaton::W3c::DataFetcher do
         allow(specs).to receive(:next?).and_return(false)
 
         client = double("client")
-        allow(client).to receive(:specifications).with(embed: true).and_return(specs)
+        allow(client).to receive(:specifications).with(embed: true, page: 1).and_return(specs)
         allow(subject).to receive(:client).and_return(client)
         allow(subject).to receive(:fetch_spec)
 
         expect(index).not_to receive(:save)
         expect { subject.fetch }
           .to raise_error(described_class::CrawlIncompleteError, /page 1 of 3/)
+      end
+
+      context "when the first page is rate-limited" do
+        let(:governor) { Relaton::W3c::SafeRealize.governor }
+        let(:client) { double("client") }
+
+        before do
+          allow(specs).to receive_messages(page: 1, pages: 1)
+          allow(specs).to receive(:next?).and_return(false)
+          allow(subject).to receive_messages(client: client, fetch_spec: nil)
+          allow(governor).to receive(:wait).and_return(0.0)
+        end
+
+        it "waits on the governor and continues the crawl" do
+          calls = 0
+          allow(client).to receive(:specifications).with(embed: true, page: 1) do
+            calls += 1
+            raise Lutaml::Hal::TooManyRequestsError, "Status: 429" if calls == 1
+
+            specs
+          end
+          allow(governor).to receive(:throttled!).and_return(false)
+
+          expect(index).to receive(:save)
+          subject.fetch
+          expect(governor).to have_received(:throttled!).once
+          expect(subject).to have_received(:fetch_spec).with(spec_link, specs)
+        end
+
+        it "ends with the governor's give-up when every answer is a 429" do
+          allow(client).to receive(:specifications).with(embed: true, page: 1)
+            .and_raise(Lutaml::Hal::TooManyRequestsError.new("Status: 429"))
+          rounds = 0
+          allow(governor).to receive(:throttled!) { (rounds += 1) >= 3 }
+          allow(governor).to receive(:exhausted?) { rounds >= 3 }
+
+          expect(index).not_to receive(:save)
+          expect { subject.fetch }
+            .to raise_error(described_class::CrawlIncompleteError, /rate-limited/)
+        end
+      end
+
+      it "aborts when the first page fails on every attempt" do
+        client = double("client")
+        allow(client).to receive(:specifications).with(embed: true, page: 1)
+          .and_raise(Lutaml::Hal::Error.new("Status: 500"))
+        allow(subject).to receive_messages(client: client, fetch_spec: nil)
+        allow(subject).to receive(:sleep)
+
+        expect(index).not_to receive(:save)
+        expect { subject.fetch }.to raise_error(
+          described_class::CrawlIncompleteError, /failed to fetch specifications page 1/
+        )
       end
 
       # The Aug-2026 crawl permanently dropped 1,412 rate-limited resources and
