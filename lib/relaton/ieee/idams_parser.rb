@@ -189,10 +189,12 @@ module Relaton
 
       # Split "<Committee> of the IEEE <Society>" into the committee and the
       # full society name ("IEEE Computer Society"); [whole, nil] when the
-      # string names no society.
+      # string names no society. Linear String#split: no regex backtracking
+      # over attacker-shaped committee names (CodeQL rb/polynomial-redos).
       def split_ieee_committee(raw)
-        if (m = /\A(.+?)\s+of the (IEEE\s+.+?)\z/.match(raw))
-          [m[1], m[2]]
+        committee, society = raw.split(" of the IEEE ", 2)
+        if society && !society.empty?
+          [committee.strip, "IEEE #{society.strip}"]
         else
           [raw, nil]
         end
