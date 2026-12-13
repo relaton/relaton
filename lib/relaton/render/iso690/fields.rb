@@ -16,13 +16,14 @@ module Relaton
         ].freeze
 
         def initialize(model, style:, i18n:, disambiguator: nil,
-                       short: false, elements: {})
+                       short: false, elements: {}, unit_resolver: nil)
           @model = model
           @style = style
           @i18n = i18n
           @disambiguator = disambiguator.to_s
           @short = short
           @elements = elements
+          @unit_resolver = unit_resolver
         end
 
         def to_h
@@ -45,7 +46,8 @@ module Relaton
         # role
         def role_field
           creator = Elements.build(:creator, @model, style: @style,
-                                   i18n: @i18n, elements: @elements)
+                                   i18n: @i18n, elements: @elements,
+                                   unit_resolver: @unit_resolver)
           return Template::Field[false, ""] unless
             creator&.present? && creator.respond_to?(:role_marker)
 
@@ -115,7 +117,8 @@ module Relaton
         def build_field(slot)
           element = Elements.build(slot, @model, style: @style,
                                    i18n: @i18n, short: @short,
-                                   elements: @elements) or
+                                   elements: @elements,
+                                   unit_resolver: @unit_resolver) or
             return Template::Field[false, ""]
           text = element.render.to_s
           if element.present? && !text.empty?
@@ -131,7 +134,8 @@ module Relaton
 
         def name_fields
           creator = Elements.build(:creator, @model, style: @style,
-                                   i18n: @i18n, elements: @elements)
+                                   i18n: @i18n, elements: @elements,
+                                   unit_resolver: @unit_resolver)
           {
             "surname" => Template::Field[creator.present?, creator.in_text],
             "givennames" => Template::Field[!creator.principal_given.empty?,

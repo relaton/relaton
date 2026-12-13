@@ -9,13 +9,14 @@ module Relaton
       # between elements belongs to the kind/style, not the element.
       class Element
         def initialize(model, style:, i18n:, kind: nil, short: false,
-                       elements: {})
+                       elements: {}, unit_resolver: nil)
           @model = model
           @style = style
           @i18n = i18n
           @kind = kind
           @short = short
           @elements = elements
+          @unit_resolver = unit_resolver
         end
 
         def present?
@@ -58,9 +59,55 @@ module Relaton
           name = Array(contributor.organization&.name)
             .map(&shown).join(list_separator)
           abbrev = localized(contributor.organization&.abbreviation)
-          return name if name.empty? || abbrev.empty?
+          base = name.empty? || abbrev.empty? ? name : "#{name} (#{abbrev})"
+          units = resolved_unit_names(contributor)
+          return base if units.empty?
 
-          "#{name} (#{abbrev})"
+          formatted = units.map do |u|
+            @style.scheme.name_form.org_upcase ? u.upcase : u
+          end.join(list_separator)
+          base.empty? ? formatted : "#{base}#{list_separator}#{formatted}"
+        end
+
+        # Resolve subdivision unit references through the org-units register at
+        # the document's publication date (relaton/relaton#680), falling back to
+        # the subdivision's cached name when unresolved. Inactive when no
+        # unit_resolver is supplied, so existing rendering is unchanged.
+        def resolved_unit_names(contributor)
+          return [] unless @unit_resolver
+
+          subs = Array(contributor.organization&.subdivision)
+          return [] unless subs.any?(&:unit_ref)
+
+          at = document_date
+          subs.filter_map do |sub|
+            resolve_unit_name(sub, at: at)
+          end.reject(&:empty?)
+        end
+
+        def resolve_unit_name(subdivision, at: document_date)
+          if @unit_resolver && subdivision.unit_ref
+            resolved = begin
+              @unit_resolver.name_at(subdivision.unit_ref, at: at,
+                                                           language: @i18n.lang)
+            rescue StandardError
+              nil
+            end
+            return resolved unless resolved.to_s.empty?
+          end
+          Array(subdivision.name).map { |n| localized(n) }
+            .reject(&:empty?).first
+        end
+
+        def document_date
+          dates = Array(@model.date)
+          return nil if dates.empty?
+
+          chosen = %w[published updated created].filter_map do |type|
+            dates.find { |d| d.type == type }
+          end.first || dates.first
+          raw = chosen.at || chosen.from
+          raw&.to_s
         end
 
         def item_kind
