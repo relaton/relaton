@@ -75,6 +75,53 @@ module Relaton
         reference.at ? dated(reference) : undated(reference)
       end
 
+      # The unit state a unit reference names at a date (defaulting to
+      # reference.at; undated when neither states one), with facts filtered
+      # to those whose validity covers the date (relaton/relaton#680).
+      #
+      # @param reference [Relaton::Org::Unit::UnitRef]
+      # @param at [String, nil] document date overriding/supplying reference.at
+      # @return [Relaton::Org::Query::State]
+      # @raise [Relaton::Org::Resolver::Unresolved]
+      def state(reference, at: nil)
+        if reference&.notation.to_s.empty?
+          raise Unresolved.new(reference, reason: "no notation is stated")
+        end
+
+        date = at || reference.at
+        return dated_state(reference, date, allow_record_id: !at.nil?) if date
+
+        unit = undated(reference)
+        Query::State.new(
+          record: unit,
+          date: nil,
+          status: unit.status.last,
+          identifiers: unit.identifiers,
+          names: unit.names,
+          abbreviations: unit.abbreviations,
+          membership: unit.members,
+          posts: unit.posts,
+        )
+      end
+
+      # The name the unit carried at a date, in the requested language when
+      # stated (falling back to the first valid name at that date).
+      #
+      # @param reference [Relaton::Org::Unit::UnitRef]
+      # @param at [String, nil] document date; defaults to reference.at
+      # @param language [String, nil] language code (e.g. "en", "fr")
+      # @return [String, nil]
+      # @raise [Relaton::Org::Resolver::Unresolved]
+      def name_at(reference, at: nil, language: nil)
+        names = state(reference, at: at).names
+        return nil if names.empty?
+
+        picked = if language
+                   names.find { |n| n.language.to_s.casecmp?(language.to_s) }
+                 end
+        (picked || names.first)&.text
+      end
+
       private
 
       def undated(reference)
@@ -87,20 +134,30 @@ module Relaton
       end
 
       def dated(reference)
+        dated_state(reference, reference.at).record
+      end
+
+      def dated_state(reference, date, allow_record_id: false)
         state, failure = attempt do
-          @query.at(reference.notation, reference.at)
+          @query.at(reference.notation, date)
         end
-        return state.record if state&.record && states?(state, reference)
+        if state&.record &&
+            states?(state, reference, allow_record_id: allow_record_id)
+          return state
+        end
 
         raise unresolved(reference, failure)
       end
 
       # The unit current at the date must be the one the reference names: its
-      # identifiers of the date state the notation in the reference's scheme
-      def states?(state, reference)
+      # identifiers of the date state the notation in the reference's scheme.
+      # When a caller resolves a canonical reference at an earlier document
+      # date (pre-renaming), the record's own identifiers authorize the scheme.
+      def states?(state, reference, allow_record_id: false)
         return true unless reference.scheme
 
-        state.identifiers.any? do |identifier|
+        pool = allow_record_id ? state.record.identifiers : state.identifiers
+        pool.any? do |identifier|
           identifier.scheme.to_s.casecmp?(reference.scheme) &&
             identifier.notation.to_s.casecmp?(reference.notation)
         end

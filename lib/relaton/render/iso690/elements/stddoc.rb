@@ -30,8 +30,13 @@ module Relaton
 
           # Issuing bodies render in mixed case, unlike creator organs
           def org_plain(contributor)
-            Array(contributor.organization&.name)
+            base = Array(contributor.organization&.name)
               .map { |n| localized(n) }.join(", ")
+            units = resolved_unit_names(contributor)
+            return base if units.empty?
+
+            joined = units.join(", ")
+            base.empty? ? joined : "#{base}, #{joined}"
           end
         end
       end

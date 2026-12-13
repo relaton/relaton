@@ -12,20 +12,21 @@ module Relaton
 
         class << self
           def render(model, style: DEFAULT_STYLE, lang: "en", script: "Latn",
-                     elements: {})
+                     elements: {}, unit_resolver: nil)
             new(style: style, lang: lang, script: script,
-                elements: elements).render(model)
+                elements: elements, unit_resolver: unit_resolver).render(model)
           end
 
           def citation(model, disambiguator: nil, style: DEFAULT_STYLE,
-                       lang: "en", script: "Latn")
-            new(style: style, lang: lang, script: script)
+                       lang: "en", script: "Latn", unit_resolver: nil)
+            new(style: style, lang: lang, script: script,
+                unit_resolver: unit_resolver)
               .citation(model, disambiguator: disambiguator)
           end
         end
 
         def initialize(style: DEFAULT_STYLE, lang: "en", script: "Latn",
-                       labels: {}, elements: {})
+                       labels: {}, elements: {}, unit_resolver: nil)
           @style = Style.load(style)
           @elements = Rules.resolve(@style.rules, elements)
           @i18n = I18n.load(lang)
@@ -34,6 +35,7 @@ module Relaton
           # declared strings win over the caller's generic i18n hash
           @i18n.overlay!(@style.scheme.locale)
           @script = script
+          @unit_resolver = unit_resolver
         end
 
         # The engine's localized labels and punctuation, as resolved from
@@ -48,7 +50,8 @@ module Relaton
           out = Template.new(template, i18n: @i18n).evaluate(
             Fields.new(model, style: @style, i18n: @i18n,
                        disambiguator: disambiguator,
-                       elements: @elements).to_h,
+                       elements: @elements,
+                       unit_resolver: @unit_resolver).to_h,
           )
           raise ::Relaton::Render::Unrenderable,
                 "no renderable elements" if out.strip.empty?
@@ -66,7 +69,8 @@ module Relaton
         # A creator list alone (flavors' document-history name forms)
         def render_creators(model)
           Elements.build(:creator, model, style: @style, i18n: @i18n,
-                         short: true, elements: @elements).render
+                         short: true, elements: @elements,
+                         unit_resolver: @unit_resolver).render
         end
 
         # The short cite: the reference with the first-biblio marker
@@ -77,7 +81,8 @@ module Relaton
             @style.template_for(kind, home: home_docid?(model))
           Template.new(template, i18n: @i18n).evaluate_short(
             Fields.new(model, style: @style, i18n: @i18n, short: true,
-                       elements: @elements).to_h,
+                       elements: @elements,
+                       unit_resolver: @unit_resolver).to_h,
             delim,
           )
         rescue ::Relaton::Render::Unrenderable
@@ -88,7 +93,8 @@ module Relaton
         # author-date tag's author part
         def in_text_author(model)
           Elements.build(:creator, model, style: @style, i18n: @i18n,
-                         elements: @elements).in_text
+                         elements: @elements,
+                         unit_resolver: @unit_resolver).in_text
         end
 
         # The author-date in-text capsule ("Aluffi <em>et al.</em>
@@ -96,7 +102,8 @@ module Relaton
         def author_date_citation(model, disambiguator: nil)
           f = Fields.new(model, style: @style, i18n: @i18n,
                          disambiguator: disambiguator,
-                         elements: @elements).to_h
+                         elements: @elements,
+                         unit_resolver: @unit_resolver).to_h
           [in_text_author(model), f["disambiguateddate"].text]
             .reject(&:empty?).join(" ")
         end
@@ -106,7 +113,8 @@ module Relaton
         # citetemplate's {{ date }}) in the locale's parentheses
         def bracketed_date_citation(model, **)
           f = Fields.new(model, style: @style, i18n: @i18n,
-                         elements: @elements).to_h
+                         elements: @elements,
+                         unit_resolver: @unit_resolver).to_h
           date = f["date"].text
           return "" if date.empty?
 
@@ -139,7 +147,8 @@ module Relaton
         # it
         def author_key(model)
           Fields.new(model, style: @style, i18n: @i18n,
-                     elements: @elements).to_h["surname"].text
+                     elements: @elements,
+                     unit_resolver: @unit_resolver).to_h["surname"].text
         end
 
         # In-text form: SURNAME, year + disambiguator (name-and-date)
@@ -147,7 +156,8 @@ module Relaton
           Template.new(@style.templates.citation, i18n: @i18n).evaluate(
             Fields.new(model, style: @style, i18n: @i18n,
                        disambiguator: disambiguator,
-                       elements: @elements).to_h,
+                       elements: @elements,
+                       unit_resolver: @unit_resolver).to_h,
           )
         end
       end

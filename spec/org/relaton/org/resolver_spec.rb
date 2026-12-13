@@ -103,4 +103,70 @@ RSpec.describe Relaton::Org::Resolver do
       expect(unit.id).to eq("https://relaton.org/units/itu-r/wp-6b-2023")
     end
   end
+
+  describe "#name_at (dated name resolution, relaton#680)" do
+    let(:renamed_unit_yaml) do
+      <<~YAML
+        id: https://relaton.org/units/bipm/cctf
+        sdo:
+          ref: https://www.bipm.org
+          name: BIPM
+        kind:
+          scheme: bipm
+          concept: Consultative Committee
+          shared: consultative-committee
+          duration: standing
+        identifiers:
+          - scheme: bipm-cc
+            notation: CCTF
+            canonical: true
+            valid:
+              from: "1997-01-01"
+          - scheme: bipm-cc
+            notation: CCDS
+            valid:
+              to: "1996-12-31"
+        names:
+          - language: en
+            text: Consultative Committee for the Definition of the Second
+            valid:
+              to: "1996-12-31"
+          - language: fr
+            text: "Comité consultatif pour la définition de la seconde"
+            valid:
+              to: "1996-12-31"
+          - language: en
+            text: Consultative Committee for Time and Frequency
+            valid:
+              from: "1997-01-01"
+          - language: fr
+            text: "Comité consultatif du temps et des fréquences"
+            valid:
+              from: "1997-01-01"
+        status:
+          - status: active
+            certainty: stated
+      YAML
+    end
+
+    before do
+      File.write(File.join(@dir, "bipm-cctf.yaml"), renamed_unit_yaml)
+    end
+
+    it "returns the historical name before a renaming date" do
+      ref = reference(scheme: "bipm-cc", notation: "CCTF")
+      expect(resolver.name_at(ref, at: "1995-06-01", language: "en"))
+        .to eq("Consultative Committee for the Definition of the Second")
+      expect(resolver.name_at(ref, at: "1995-06-01", language: "fr"))
+        .to eq("Comité consultatif pour la définition de la seconde")
+    end
+
+    it "returns the new name after the renaming date" do
+      ref = reference(scheme: "bipm-cc", notation: "CCTF")
+      expect(resolver.name_at(ref, at: "2020-01-01", language: "en"))
+        .to eq("Consultative Committee for Time and Frequency")
+      expect(resolver.name_at(ref, at: "2020-01-01", language: "fr"))
+        .to eq("Comité consultatif du temps et des fréquences")
+    end
+  end
 end

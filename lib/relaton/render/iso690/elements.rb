@@ -66,10 +66,10 @@ module Relaton
         end
 
         def self.build(name, model, style:, i18n:, short: false,
-                       elements: {})
+                       elements: {}, unit_resolver: nil)
           klass = resolve(name, elements) or return nil
           klass.new(model, style: style, i18n: i18n, short: short,
-                    elements: elements)
+                    elements: elements, unit_resolver: unit_resolver)
         end
       end
     end

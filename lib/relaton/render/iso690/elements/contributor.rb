@@ -42,7 +42,8 @@ module Relaton
 
           def creator(model)
             Elements.build(:creator, model, style: @style, i18n: @i18n,
-                                        short: false, elements: @elements)
+                                        short: false, elements: @elements,
+                                        unit_resolver: @unit_resolver)
           end
         end
       end
