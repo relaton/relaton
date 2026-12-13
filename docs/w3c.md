@@ -193,6 +193,14 @@ resource doesn't count against the budget for a document that is in fact present
 `fetch_specifications_page` is the exception to `THROTTLE_ATTEMPTS`: an index page
 retries until the *governor* gives up, since a 3-attempt cap would pre-empt the
 escalation ladder and report a pagination fault instead of the real reason.
+This includes **page 1**: `enqueue_specs` fetches it with
+`fetch_specifications_page(1)` (`first_specifications_page`), as it does every
+other page. A bare `client.specifications(embed: true)` gave page 1 only
+lutaml-hal's short retry chain, so a runner IP that was already blocked killed
+the crawl in 12 s with a raw `TooManyRequestsError` (relaton-data-w3c run
+49038883379). A page 1 that fails after a give-up reaches `guard_rate_limited`;
+any other failure raises `CrawlIncompleteError`. `?page=1` answers the same page
+as no `page` parameter, `pages` and `_embedded` included.
 Everything else is unchanged:
 `NotFoundError` and other terminal `Lutaml::Hal::Error`s (403, 5xx) still go into
 `skipped` (a `Concurrent::Map`) so a broken link isn't re-fetched for every

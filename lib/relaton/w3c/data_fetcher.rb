@@ -205,7 +205,9 @@ module Relaton
       # link so the worker can hand it back to realize as the parent_resource.
       #
       def enqueue_specs(queue)
-        specs = client.specifications(embed: true)
+        specs = first_specifications_page
+        return unless specs
+
         expected_pages = specs.pages
         last_page = nil
         loop do
@@ -247,6 +249,13 @@ module Relaton
         return if stopping?
 
         guard_complete_pagination(last_page, expected_pages)
+      end
+
+      def first_specifications_page
+        page = fetch_specifications_page(1)
+        return page if page || SafeRealize.governor.exhausted?
+
+        raise CrawlIncompleteError, "failed to fetch specifications page 1"
       end
 
       # Reasons to stop feeding the queue: a Ctrl-C (save what we have) or the
