@@ -38,7 +38,7 @@ module Relaton
     end
 
     def self.from_xml(source)
-      bi = Relaton::Cli.parse_xml(source)
+      bi = Relaton.parse_bibdata(source)
       new(bi) if bi
     end
 

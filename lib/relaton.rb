@@ -68,6 +68,24 @@ module Relaton
   autoload :Cloud, "relaton/cloud"
   autoload :VProfile, "relaton/vprofile"
   autoload :Org, "relaton/org"
+  autoload :Bibdata, "relaton/bibdata"
+  autoload :BibdataParser, "relaton/bibdata_parser"
+
+  # Parse a bibdata/bibitem XML string and dispatch it to the flavor
+  # processor its first docidentifier names (relaton#593) — the library
+  # level entry the CLI's `parse_xml` delegates to.
+  #
+  #   item = Relaton.parse_bibdata(File.read("bibdata.xml"))
+  #
+  # @param xml [String, nil] a bibdata or bibitem, in any namespace
+  # @return [Relaton::Core::BibliographicItem, nil] nil when unreadable
+  def self.parse_bibdata(xml)
+    BibdataParser.parse(xml)
+  end
+
+  def self.parse_bibdata_from_yaml(hash)
+    BibdataParser.parse_yaml(hash)
+  end
 
   # Global PubID prefix register (relaton-db#103). Maps an SDO document-ID
   # prefix to the flavor module(s) that own it. Conflicting prefixes (e.g.
