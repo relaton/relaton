@@ -47,6 +47,17 @@ module Relaton
         # Engine capabilities the pack addresses; a resolver that lacks
         # one fails loudly instead of mis-rendering
         attribute :requires, :string, collection: true, default: []
+        # The version of the citation-style language the instance is
+        # written against (docs/citation-style.md, the Versioning
+        # section). An instance naming a version this engine does not
+        # speak is rejected at load; an instance naming none is the
+        # pre-versioning generation and loads unchanged.
+        attribute :language_version, :string
+        # The language version this engine speaks. A breaking template
+        # or scheme change of the language advances it, and an instance
+        # written for a version other than this one fails loudly here
+        # instead of mis-rendering.
+        LANGUAGE_VERSION = "1.0"
         # Pack-declared taxonomy: wire type -> kind (aliasing or
         # fallthrough), consulted before the engine's Kinds table
         attribute :types, :hash, default: -> { {} }
@@ -62,6 +73,7 @@ module Relaton
           map "family", to: :family
           map "extends", to: :extends
           map "requires", to: :requires
+          map "language_version", to: :language_version
           map "types", to: :types
           map "rules", to: :rules
           map "scheme", to: :scheme
@@ -398,6 +410,7 @@ module Relaton
             path = style_path(name_or_path) or
               raise ArgumentError, "unknown style #{name_or_path}"
             style = from_yaml(File.read(path))
+            check_language_version(style)
             unless style.extends.to_s.empty?
               style.extends.split(/\s+/).each do |base_name|
                 raise ArgumentError,
@@ -413,6 +426,16 @@ module Relaton
 
           def base_pack?(path)
             File.basename(path.to_s, ".yml") == BASE
+          end
+
+          def check_language_version(style)
+            v = style.language_version
+            return if v.nil? || v == LANGUAGE_VERSION
+
+            raise ArgumentError,
+                  "style #{style.name.inspect} is written for " \
+                  "citation-style language #{v}; this engine speaks " \
+                  "#{LANGUAGE_VERSION}"
           end
 
           private

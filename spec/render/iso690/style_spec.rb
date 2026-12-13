@@ -2,6 +2,7 @@
 
 require_relative "../spec_helper"
 require "tmpdir"
+require "relaton/bib"
 
 RSpec.describe Relaton::Render::Iso690::Style do
   describe ".load" do
@@ -18,6 +19,31 @@ RSpec.describe Relaton::Render::Iso690::Style do
     it "raises for an unknown style" do
       expect { described_class.load("turbabian") }
         .to raise_error ArgumentError, /unknown style turbabian/
+    end
+
+    it "loads a shipped pack, which declares the language it speaks" do
+      style = described_class.load("author-date")
+
+      expect(style.language_version).to eq described_class::LANGUAGE_VERSION
+    end
+
+    it "rejects an instance written for a language version it does not speak" do
+      path = File.join(Dir.mktmpdir, "future.yml")
+      File.write(path, <<~YML)
+        name: from-the-future
+        language_version: "9.0"
+        templates:
+          citation: "{{title}}"
+      YML
+
+      expect { described_class.load(path) }
+        .to raise_error ArgumentError,
+                        /written for citation-style language 9.0; this engine speaks/
+    end
+
+    it "loads an instance that names no language version" do
+      path = File.join(__dir__, "../fixtures/style-variant.yml")
+      expect(described_class.load(path).language_version).to be_nil
     end
 
     it "gives a pack the inherited kinds composed in its own reference form (relaton#742)" do
