@@ -205,49 +205,13 @@ module Relaton
           abbreviation: Relaton::Bib::LocalizedString.new(
             content: "ITU-#{bureau}",
           ),
-          subdivision: group_subdivision(wg_name),
+          subdivision: EditorialGroup.subdivision(wg_name, bureau),
         )
         role = Relaton::Bib::Contributor::Role.new(
           type: "author",
           description: [Relaton::Bib::LocalizedMarkedUpString.new(content: "committee")],
         )
         Relaton::Bib::Contributor.new(organization: org, role: [role])
-      end
-
-      # @param wg_name [String, nil]
-      # @return [Array<Relaton::Bib::Subdivision>]
-      def group_subdivision(wg_name)
-        return [] unless wg_name
-
-        subtype = case wg_name
-                  when /Advisory Group/ then "tsag"
-                  when /Study Group/ then "study-group"
-                  else "work-group"
-                  end
-        subdivision = Relaton::Bib::Subdivision.new(
-          type: "technical-committee",
-          subtype: subtype,
-          name: [Relaton::Bib::TypedLocalizedString.new(content: wg_name)],
-        )
-        if (notation = itu_unit_notation(wg_name))
-          subdivision.unit_ref = Relaton::Org::Unit::UnitRef.new(
-            scheme: bureau.to_s.casecmp?("R") ? "itu-r-sg" : "itu-t-sg",
-            notation: notation,
-          )
-        end
-        [subdivision]
-      end
-
-      # The register notation an ITU study group name carries
-      # ("ITU-T Study Group 21" -> "SG21", TSAG -> "TSAG"), per the
-      # org-units register (relaton/relaton#681); nil when the name names
-      # no register unit.
-      def itu_unit_notation(wg_name)
-        if (m = /Study Group\s*(\d+)/.match(wg_name))
-          "SG#{m[1]}"
-        elsif wg_name =~ /\bTSAG\b/i
-          "TSAG"
-        end
       end
 
       # @return [Array<Relaton::Bib::Copyright>]
