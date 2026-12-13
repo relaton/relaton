@@ -27,6 +27,7 @@ module Relaton
   autoload :Bib, "relaton/bib"
   autoload :ThreeGpp, "relaton/3gpp"
   autoload :Adobe, "relaton/adobe"
+  autoload :Ansi, "relaton/ansi"
   autoload :Arxiv, "relaton/arxiv"
   autoload :Bipm, "relaton/bipm"
   autoload :Calconnect, "relaton/calconnect"

@@ -341,6 +341,14 @@ RSpec.describe Relaton::Db::Registry do
       "arxiv:2301.00001v1" => :relaton_arxiv,
       # EVS (relaton#655): Pubid::Evs reads the national-adoption form.
       "EVS-EN 18216:2026" => :relaton_evs,
+      # ANSI (relaton#45): Pubid::Ansi's exact parse leads, with or
+      # without a co-publisher; the flavour holds no catalogue.
+      "ANSI X9.62-2005" => :relaton_ansi,
+      "ANSI/IEEE 528" => :relaton_ansi,
+      "ANSI/UL 94-2023" => :relaton_ansi,
+      # No exact parse (the `Std` keyword): IEEE keeps the reference, as
+      # before the ANSI flavour, for its substring scan.
+      "ANSI/IEEE Std C63.4-2014" => :relaton_ieee,
       "draft-abarth-cake-01" => :relaton_ietf,
     }.each do |ref, short|
       it "routes #{ref.inspect} to #{short}" do
