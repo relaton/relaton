@@ -189,11 +189,30 @@ module Relaton
                   when /Study Group/ then "study-group"
                   else "work-group"
                   end
-        [Relaton::Bib::Subdivision.new(
+        subdivision = Relaton::Bib::Subdivision.new(
           type: "technical-committee",
           subtype: subtype,
           name: [Relaton::Bib::TypedLocalizedString.new(content: wg_name)],
-        )]
+        )
+        if (notation = itu_unit_notation(wg_name))
+          subdivision.unit_ref = Relaton::Org::Unit::UnitRef.new(
+            scheme: "itu-t-sg",
+            notation: notation,
+          )
+        end
+        [subdivision]
+      end
+
+      # The register notation an ITU study group name carries
+      # ("ITU-T Study Group 21" -> "SG21", TSAG -> "TSAG"), per the
+      # org-units register (relaton/relaton#681); nil when the name names
+      # no register unit.
+      def itu_unit_notation(wg_name)
+        if (m = /Study Group\s*(\d+)/.match(wg_name))
+          "SG#{m[1]}"
+        elsif wg_name =~ /\bTSAG\b/i
+          "TSAG"
+        end
       end
 
       # Fetch the study group name from the recommendation HTML page.

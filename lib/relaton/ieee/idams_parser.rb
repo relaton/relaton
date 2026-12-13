@@ -160,12 +160,75 @@ module Relaton
         )
         abbr = Bib::LocalizedString.new(content: "IEEE")
 
-        # Create subdivision for the committee
-        subdiv_name = Bib::TypedLocalizedString.new(content: CGI.unescapeHTML(committee), language: "en", script: "Latn")
-        subdivision = Bib::Subdivision.new(type: "committee", name: [subdiv_name])
+        # Create subdivisions for the committee (and its society,
+        # "<committee> of the IEEE <Society> Society"), with the unit_ref
+        # notation the org-units register keys (relaton/relaton#681)
+        committee_name, society = split_ieee_committee(CGI.unescapeHTML(committee))
+        subdivisions = []
 
-        org = Bib::Organization.new(name: [orgname], abbreviation: abbr, subdivision: [subdivision])
+        committee_sub = Bib::Subdivision.new(
+          type: "committee",
+          name: [Bib::TypedLocalizedString.new(content: committee_name, language: "en", script: "Latn")],
+        )
+        if (unit_ref = ieee_unit_ref(committee_name))
+          committee_sub.unit_ref = unit_ref
+        end
+        subdivisions << committee_sub
+
+        if society
+          society_sub = Bib::Subdivision.new(
+            type: "society",
+            name: [Bib::TypedLocalizedString.new(content: society, language: "en", script: "Latn")],
+          )
+          subdivisions << society_sub
+        end
+
+        org = Bib::Organization.new(name: [orgname], abbreviation: abbr, subdivision: subdivisions)
         Relaton::Bib::Contributor.new(organization: org, role: [role])
+      end
+
+      # Split "<Committee> of the IEEE <Society>" into the committee and the
+      # full society name ("IEEE Computer Society"); [whole, nil] when the
+      # string names no society.
+      def split_ieee_committee(raw)
+        if (m = /\A(.+?)\s+of the (IEEE\s+.+?)\z/.match(raw))
+          [m[1], m[2]]
+        else
+          [raw, nil]
+        end
+      end
+
+      # The org-units register units published in relaton/data-sdo-metadata
+      # organizations/ieee/ (relaton/relaton#681): name -> [scheme, notation,
+      # register slug]. A committee whose name is in this table carries its
+      # unitRef; the rest resolve at Stage 2 from the stored name.
+      IEEE_UNIT_NOTATIONS = {
+        "LAN/MAN Standards Committee" => ["ieee-acronym", "LMSC", "lmsc"],
+        "IEEE 802 LAN/MAN Standards Committee" => ["ieee-acronym", "LMSC", "lmsc"],
+        "IEEE SA Standards Board" => ["ieee-acronym", "SASB", "sasb"],
+        "New Standards Committee" => ["ieee-acronym", "NesCom", "nescom"],
+        "Standards Review Committee" => ["ieee-acronym", "RevCom", "revcom"],
+        "Audit Committee" => ["ieee-acronym", "AudCom", "audcom"],
+        "Patent Committee" => ["ieee-acronym", "PatCom", "patcom"],
+        "Procedures Committee" => ["ieee-acronym", "ProCom", "procom"],
+        "Ethernet Working Group" => ["ieee-project", "802.3", "802.3"],
+        "Higher Layer LAN Protocols Working Group" => ["ieee-project", "802.1", "802.1"],
+        "Wireless LAN Working Group" => ["ieee-project", "802.11", "802.11"],
+        "Wireless Coexistence Working Group" => ["ieee-project", "802.19", "802.19"],
+        "Radio Regulatory TAG" => ["ieee-project", "802.18", "802.18"],
+        "Vertical Applications TAG" => ["ieee-project", "802.24", "802.24"],
+      }.freeze
+
+      def ieee_unit_ref(name)
+        entry = IEEE_UNIT_NOTATIONS[name]
+        return unless entry
+
+        scheme, notation, slug = entry
+        Relaton::Org::Unit::UnitRef.new(
+          ref: "https://relaton.org/units/ieee/#{slug}",
+          scheme: scheme,
+          notation: notation,
+        )
       end
 
       #
