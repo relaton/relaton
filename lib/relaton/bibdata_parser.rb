@@ -14,7 +14,11 @@ module Relaton
 
     # @param xml [String, nil] a bibdata/bibitem document in any namespace
     # @return [Relaton::Core::BibliographicItem, nil] the flavor's item, or a
-    #   plain item for a type no processor claims; nil for an unreadable source
+    #   plain item for a type no processor claims; nil for a nil or an
+    #   unparseable source
+    # @raise [StandardError] anything that is not an unreadable source: an
+    #   error a processor raises is a flavor bug or a caller bug, and it
+    #   surfaces (the rescue the original Cli method kept)
     def parse(xml)
       return unless xml
 
@@ -25,7 +29,7 @@ module Relaton
       else
         Relaton::Bib::Item.from_xml(plain)
       end
-    rescue Moxml::ParseError, StandardError
+    rescue Moxml::ParseError
       nil
     end
 

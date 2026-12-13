@@ -40,6 +40,17 @@ RSpec.describe "Relaton.parse_bibdata" do
     expect(Relaton.parse_bibdata("<bibdata><title>")).to be_nil
   end
 
+  it "lets an error that is not an unreadable source surface" do
+    # Only the parse failure is "unreadable": a non-string argument is a
+    # caller bug, and an error the model or a processor raises is a bug —
+    # neither may degrade to a nil bibdata.
+    expect { Relaton.parse_bibdata(Object.new) }.to raise_error(StandardError)
+    expect(Relaton::Bib::Item).to receive(:from_xml).and_raise("model bug")
+    expect do
+      Relaton.parse_bibdata(bibdata('<docidentifier type="NOSUCH">N 1</docidentifier>'))
+    end.to raise_error(RuntimeError, "model bug")
+  end
+
   it "parses a YAML hash through the flavor's ext" do
     item = Relaton.parse_bibdata_from_yaml(
       "ext" => { "flavor" => "iso" },
