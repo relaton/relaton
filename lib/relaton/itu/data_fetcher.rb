@@ -20,6 +20,18 @@ module Relaton
                    "AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.4 Safari/605.1.15".freeze
       DEFAULT_CONCURRENCY = 8
 
+      SEARCH_RECS_ATTEMPTS = 3
+      SEARCH_RECS_BACKOFF = 5
+      SEARCH_RECS_OPEN_TIMEOUT = 30
+      SEARCH_RECS_READ_TIMEOUT = 300
+      SEARCH_RECS_NETWORK_ERRORS = [
+        Errno::ECONNRESET, Errno::ECONNREFUSED, Errno::ETIMEDOUT,
+        Errno::ECONNABORTED, Errno::EPIPE, Errno::EHOSTUNREACH,
+        Errno::ENETUNREACH,
+        Net::OpenTimeout, Net::ReadTimeout, OpenSSL::SSL::SSLError,
+        SocketError, EOFError, Relaton::RequestError
+      ].freeze
+
       # ITU-R crawl worker threads. Duplicated from DataCrawlerR::DEFAULT_CONCURRENCY
       # rather than read from it, so this knob does not drag the whole ITU-R
       # harvester into an ITU-T-only crawl — #fetch_publications requires that
@@ -527,23 +539,63 @@ module Relaton
       # Fetch the full ITU-T recommendation index in one request.
       # @return [Array<Hash>] rows from the searchRecs "Data" array
       def search_recs
+        body = with_search_recs_retry { search_recs_request }
+        json = Relaton::Json.parse_external(body)
+        json["Data"] || []
+      end
+
+      def with_search_recs_retry
+        attempt = 0
+        begin
+          attempt += 1
+          yield
+        rescue *SEARCH_RECS_NETWORK_ERRORS => e
+          raise if attempt >= SEARCH_RECS_ATTEMPTS
+
+          wait_before_search_recs_retry(e, attempt)
+          retry
+        end
+      end
+
+      def wait_before_search_recs_retry(error, attempt)
+        Util.warn "ITU-T searchRecs failed (#{error.class}: #{error.message})" \
+                  ", retry #{attempt}/#{SEARCH_RECS_ATTEMPTS - 1}"
+        sleep SEARCH_RECS_BACKOFF * attempt
+      end
+
+      def search_recs_request
+        uri = search_recs_uri
+        response = search_recs_http(uri).request(search_recs_get(uri))
+        return response.body if response.is_a?(Net::HTTPSuccess)
+
+        raise Relaton::RequestError,
+              "ITU-T searchRecs answered HTTP #{response.code}"
+      end
+
+      def search_recs_http(uri)
+        http = Net::HTTP.new(uri.host, uri.port)
+        http.use_ssl = true
+        http.open_timeout = SEARCH_RECS_OPEN_TIMEOUT
+        http.read_timeout = SEARCH_RECS_READ_TIMEOUT
+        http.max_retries = 0
+        http
+      end
+
+      def search_recs_uri
         uri = URI(SEARCH_RECS_URL)
         uri.query = URI.encode_www_form(
           series: -1, type_of_text: -1, sg: -1, main_edition_flag: 0,
           rows: 100_000, page: 1, status: "Z", sort_order: "asc"
         )
+        uri
+      end
 
-        http = Net::HTTP.new(uri.host, uri.port)
-        http.use_ssl = true
-
+      def search_recs_get(uri)
         request = Net::HTTP::Get.new(uri)
         request["Accept"] = "application/json"
         request["Referer"] = "https://www.itu.int/myworkspace/"
         request["User-Agent"] = USER_AGENT
-
-        response = http.request(request)
-        json = Relaton::Json.parse_external(response.body)
-        json["Data"] || []
+        request
       end
     end
   end

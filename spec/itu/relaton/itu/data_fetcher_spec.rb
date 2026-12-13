@@ -212,31 +212,88 @@ end
           end
 
           context "#search_recs" do
+            let(:http) do
+              double "http", "use_ssl=": nil, "open_timeout=": nil,
+                             "read_timeout=": nil, "max_retries=": nil
+            end
+            let(:rows) { [{ "rec_name" => "A.1 (10/2000)" }] }
+            let(:ok) { http_response Net::HTTPOK, "200", { "Data" => rows }.to_json }
+            let(:unavailable) do
+              http_response Net::HTTPServiceUnavailable, "503", "busy"
+            end
+
+            def http_response(klass, code, body)
+              response = klass.new("1.1", code, "")
+              allow(response).to receive(:body).and_return body
+              response
+            end
+
+            before do
+              allow(Net::HTTP).to receive(:new).with("www.itu.int", 443)
+                .and_return http
+              allow(subject).to receive(:sleep)
+            end
+
             it "sends a GET to the searchRecs endpoint and returns Data" do
-              response = double "response", body: '{"Total":1,"Data":[{"rec_name":"A.1 (10/2000)"}]}'
-              http = double "http"
-              expect(Net::HTTP).to receive(:new).with("www.itu.int", 443).and_return http
               expect(http).to receive(:use_ssl=).with(true)
+              expect(http).to receive(:open_timeout=).with(30)
+              expect(http).to receive(:read_timeout=).with(300)
+              expect(http).to receive(:max_retries=).with(0)
               expect(http).to receive(:request) do |req|
                 expect(req).to be_instance_of Net::HTTP::Get
                 expect(req.path).to include "/mws/api/recommendations/searchRecs"
                 expect(req.path).to include "main_edition_flag=0"
                 expect(req["Accept"]).to eq "application/json"
                 expect(req["User-Agent"]).to start_with "Mozilla/5.0"
-                response
+                ok
               end
 
-              expect(subject.send(:search_recs)).to eq [{ "rec_name" => "A.1 (10/2000)" }]
+              expect(subject.send(:search_recs)).to eq rows
+              expect(subject).not_to have_received(:sleep)
             end
 
             it "returns empty array when no Data key" do
-              response = double "response", body: "{}"
-              http = double "http"
-              expect(Net::HTTP).to receive(:new).and_return http
-              expect(http).to receive(:use_ssl=)
-              expect(http).to receive(:request).and_return response
+              empty = http_response Net::HTTPOK, "200", "{}"
+              expect(http).to receive(:request).and_return empty
 
               expect(subject.send(:search_recs)).to eq []
+            end
+
+            it "retries the request after a connection reset" do
+              calls = 0
+              allow(http).to receive(:request) do
+                calls += 1
+                raise Errno::ECONNRESET if calls == 1
+
+                ok
+              end
+
+              expect(subject.send(:search_recs)).to eq rows
+              expect(calls).to eq 2
+              expect(subject).to have_received(:sleep).once
+            end
+
+            it "retries the request after a server error" do
+              expect(http).to receive(:request).and_return unavailable, ok
+
+              expect(subject.send(:search_recs)).to eq rows
+            end
+
+            it "raises after the last attempt" do
+              expect(http).to receive(:request).exactly(3).times
+                .and_raise Errno::ECONNRESET
+
+              expect { subject.send(:search_recs) }
+                .to raise_error Errno::ECONNRESET
+              expect(subject).to have_received(:sleep).twice
+            end
+
+            it "raises Relaton::RequestError when the server keeps failing" do
+              expect(http).to receive(:request).exactly(3).times
+                .and_return unavailable
+
+              expect { subject.send(:search_recs) }
+                .to raise_error Relaton::RequestError, /503/
             end
           end
 
