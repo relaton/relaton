@@ -1137,6 +1137,58 @@ RSpec.describe Relaton::Db do
     end
   end
 
+  # relaton#45: ANSI owns its prefix by the parse and holds no catalogue, so
+  # every fetch falls through to the co-publishers' flavors. A bare
+  # designation names no co-publisher, and IEEE is asked: its catalogue holds
+  # the series it administers for ANSI.
+  context "#fetch ANSI fall-through (relaton#45)" do
+    let(:ieee_item) do
+      Relaton::Ieee::ItemData.new(
+        docidentifier: [Relaton::Bib::Docidentifier.new(content: "ANSI C63.4", type: "IEEE")],
+      )
+    end
+
+    matcher :be_ieee_item do
+      match do |actual|
+        actual.is_a?(Relaton::Ieee::ItemData) &&
+          actual.docidentifier.first.content == "ANSI C63.4"
+      end
+    end
+
+    it "routes a bare designation to ANSI, and asks IEEE for it" do
+      expect(Relaton::Ansi::Bibliography).to receive(:get)
+        .with(pubid_of("ANSI C63.4"), nil, {}).and_return(nil)
+      expect(Relaton::Ieee::Bibliography).to receive(:get)
+        .with(pubid_of("ANSI C63.4"), nil, {}).and_return(ieee_item)
+      expect do
+        expect(subject.fetch("ANSI C63.4")).to be_ieee_item
+      end.to output(/\(ANSI C63.4\) Not found; trying co-publisher `IEEE`/)
+        .to_stderr_from_any_process
+    end
+
+    it "asks the co-publisher the designation names" do
+      expect(Relaton::Ansi::Bibliography).to receive(:get).and_return(nil)
+      expect(Relaton::Ieee::Bibliography).to receive(:get)
+        .with(pubid_of("ANSI/IEEE 528"), nil, {}).and_return(ieee_item)
+      expect(subject.fetch("ANSI/IEEE 528")).to be_ieee_item
+    end
+
+    it "asks nobody for a co-publisher that has no flavor" do
+      expect(Relaton::Ansi::Bibliography).to receive(:get).and_return(nil)
+      expect(Relaton::Ieee::Bibliography).not_to receive(:get)
+      expect(subject.fetch("ANSI/NISO Z39.88-2004")).to be_nil
+    end
+
+    it "skips a co-publisher whose flavor cannot parse the ANSI-led form" do
+      expect(Relaton::Ansi::Bibliography).to receive(:get).and_return(nil)
+      expect(Relaton::Iso::Bibliography).not_to receive(:get)
+      expect(Relaton::Ieee::Bibliography).not_to receive(:get)
+      expect do
+        expect(subject.fetch("ANSI/ISO 9899:1990")).to be_nil
+      end.to output(/co-publisher `ISO` cannot read it/).to_stderr_from_any_process
+    end
+  end
+
   context "#check_date_range cutoff determinism (metanorma#659)" do
     def dated_item(docid, date)
       Relaton::Bib::Bibitem.from_xml(
