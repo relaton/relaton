@@ -310,9 +310,11 @@ module Relaton
           end
         end
 
+        # A ".." beside a slash is a parent-directory segment of a path or
+        # URI, not a doubled sentence period
         def doubled_period(body)
           period = Regexp.escape(@punctuation.period)
-          body.gsub(/#{period}\s*#{period}/) do
+          body.gsub(%r{(?<!/)#{period}\s*#{period}(?!/)}) do
             @punctuation.sentence_separator
           end
         end

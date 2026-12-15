@@ -34,6 +34,19 @@ RSpec.describe Relaton::Render::Iso690::Template do
     end
   end
 
+  context "with a relative path in a link" do
+    let(:source) { "{{title}}. <fmt-link target='{{uri}}'>{{uri}}</fmt-link>" }
+    let(:fields) do
+      { "title" => field_class[true, "Schema"],
+        "uri" => field_class[true, "../../plain/schema.exp"] }
+    end
+
+    it "keeps the parent-directory segments of the path" do
+      expect(output).to include "<fmt-link target='../../plain/schema.exp'>" \
+                                "../../plain/schema.exp</fmt-link>"
+    end
+  end
+
   context "with the final field absent" do
     let(:source) { "{{creator}}. {{title}}. {{date}}." }
     let(:present_date) { false }
