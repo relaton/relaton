@@ -59,6 +59,7 @@ module Relaton
   autoload :Xsf, "relaton/xsf"
   autoload :Wmo, "relaton/wmo"
   autoload :Bsi, "relaton/bsi"
+  autoload :Bsh, "relaton/bsh"
   autoload :Gb, "relaton/gb"
   autoload :Iec, "relaton/iec"
   autoload :Jis, "relaton/jis"

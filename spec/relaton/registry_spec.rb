@@ -131,6 +131,10 @@ RSpec.describe Relaton::Db::Registry do
       expect(Relaton::Db::Registry.instance.by_type("XEP")).to be_instance_of Relaton::Xsf::Processor
     end
 
+    it "BSH" do
+      expect(Relaton::Db::Registry.instance.by_type("BSH")).to be_instance_of Relaton::Bsh::Processor
+    end
+
     it "CCSDS" do
       expect(Relaton::Db::Registry.instance.by_type("CCSDS")).to be_instance_of Relaton::Ccsds::Processor
     end
@@ -318,6 +322,7 @@ RSpec.describe Relaton::Db::Registry do
       # pubid does not parse this form yet: the JIS prefix regex routes it.
       "WES TR 2032:2024" => :relaton_jis,
       "XEP 0001" => :relaton_xsf,
+      "BSH 20061" => :relaton_bsh,
       "CCSDS 230.2-G-1" => :relaton_ccsds,
       "ETSI EN 300 175-1" => :relaton_etsi,
       "ISBN 978-0-306-40615-7" => :relaton_isbn,

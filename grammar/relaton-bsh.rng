@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<grammar xmlns:a="http://relaxng.org/ns/compatibility/annotations/1.0" xmlns="http://relaxng.org/ns/structure/1.0" datatypeLibrary="http://www.w3.org/2001/XMLSchema-datatypes">
+  <include href="biblio-standoc.rng">
+    <define name="DocumentType">
+      <text/>
+    </define>
+    <define name="BibDataExtensionType">
+      <optional>
+        <attribute name="schema-version">
+          <a:documentation>The version of the flavour-specific schema that this extension point conforms to</a:documentation>
+        </attribute>
+      </optional>
+      <optional>
+        <ref name="doctype">
+          <a:documentation>Classification of the standardisation document</a:documentation>
+        </ref>
+      </optional>
+      <optional>
+        <ref name="flavor">
+          <a:documentation>Flavour of Metanorma used to process this document</a:documentation>
+        </ref>
+      </optional>
+      <optional>
+        <ref name="bsh_format">
+          <a:documentation>Physical format of the BSH publication</a:documentation>
+        </ref>
+      </optional>
+      <optional>
+        <ref name="bsh_price">
+          <a:documentation>Catalogue price of the BSH publication</a:documentation>
+        </ref>
+      </optional>
+      <optional>
+        <ref name="completed_with">
+          <a:documentation>Issue of Nachrichten für Seefahrer the edition is completed with</a:documentation>
+        </ref>
+      </optional>
+      <optional>
+        <ref name="publisher_ref">
+          <a:documentation>BSH organisational unit responsible for the publication</a:documentation>
+        </ref>
+      </optional>
+      <optional>
+        <ref name="bsh_note">
+          <a:documentation>Catalogue note on the edition</a:documentation>
+        </ref>
+      </optional>
+    </define>
+  </include>
+  <define name="bsh_format">
+    <element name="format">
+      <text/>
+    </element>
+  </define>
+  <define name="bsh_price">
+    <element name="price">
+      <text/>
+    </element>
+  </define>
+  <define name="completed_with">
+    <element name="completed_with">
+      <text/>
+    </element>
+  </define>
+  <define name="publisher_ref">
+    <element name="publisher_ref">
+      <text/>
+    </element>
+  </define>
+  <define name="bsh_note">
+    <element name="note">
+      <text/>
+    </element>
+  </define>
+</grammar>
