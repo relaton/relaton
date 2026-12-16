@@ -65,6 +65,7 @@ RSpec.describe Relaton::Bib::Docidentifier do
       "IANA" => [:Iana, "IANA auto-response-parameters"],
       "NIST" => [:Nist, "NIST SP 800-53r5"],
       "BSI" => [:Bsi, "BSI PAS 2031:2019"],
+      "BSH" => [:Bsh, "BSH 20061"],
       "IETF" => [:Ietf, "RFC 8446"],
       "Internet-Draft" => [:Ietf, "draft-ietf-quic-http-34"],
       "GOST" => [:Gost, "GOST R 7.0.100-2018"],

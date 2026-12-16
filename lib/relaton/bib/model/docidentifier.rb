@@ -101,6 +101,7 @@ module Relaton
         "IANA" => :Iana,
         "NIST" => :Nist,
         "BSI" => :Bsi,
+        "BSH" => :Bsh,
         "IETF" => :Ietf,
         "Internet-Draft" => :Ietf,
         "GOST" => :Gost,
