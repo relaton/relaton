@@ -19,6 +19,26 @@ RSpec.describe Relaton::Ansi::Processor do
     it "answers nil: the catalogue is empty" do
       expect(processor.get("ANSI C63.4", nil, {})).to be_nil
     end
+
+    it "answers nil for X9.62 until an X9 data source exists" do
+      expect(processor.get("ANSI X9.62-2005", nil, {})).to be_nil
+    end
+  end
+
+  describe "ANSI X9.62-2005" do
+    it "parses as the X9.62 designation dated 2005" do
+      pubid = Pubid::Ansi::Identifier.parse "ANSI X9.62-2005"
+
+      expect(pubid.number).to eq "X9.62"
+      expect(pubid.year).to eq "2005"
+      expect(pubid.to_s).to eq "ANSI X9.62-2005"
+    end
+
+    it "falls through to IEEE, which does not hold the X9 catalogue" do
+      pubid = Pubid::Ansi::Identifier.parse "ANSI X9.62-2005"
+
+      expect(processor.copublishers(pubid)).to eq ["IEEE"]
+    end
   end
 
   describe "#copublishers" do

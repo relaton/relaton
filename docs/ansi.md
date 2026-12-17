@@ -46,3 +46,14 @@ Per the plan the owner agreed to: build the data per accredited developer
 instead of from the webstore — NISO through Crossref, X9, and so on — once
 each source is settled. ANSI's own collection access (API or allowlist)
 would re-point the flavor at the webstore.
+
+## Known gap: ANSI X9 (X9.62-2005)
+
+`ANSI X9.62-2005` is an X9 (ASC X9) accredited-developer standard, not an
+IEEE-administered ANSI series, so the default IEEE fall-through returns nil.
+There is no X9 catalogue in any `relaton-data-*` repo (no
+`relaton-data-ansi` data repo exists), and `webstore.ansi.org` answers a
+script with HTTP 403. Consequently `ANSI X9.62-2005` parses
+(`Pubid::Ansi`: number `X9.62`, year `2005`) and routes to this flavor, but
+resolves to nil until an X9 machine-readable source lands (relaton#45,
+step 3). The spec-pdf-core reference stays unresolved until then.
