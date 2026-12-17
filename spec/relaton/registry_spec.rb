@@ -171,6 +171,10 @@ RSpec.describe Relaton::Db::Registry do
       expect(Relaton::Db::Registry.instance.by_type("SAE")).to be_instance_of Relaton::Sae::Processor
     end
 
+    it "NISO" do
+      expect(Relaton::Db::Registry.instance.by_type("NISO")).to be_instance_of Relaton::Niso::Processor
+    end
+
     it "EVS" do
       expect(Relaton::Db::Registry.instance.by_type("EVS")).to be_instance_of Relaton::Evs::Processor
       expect(Relaton::Db::Registry.instance.processor_by_ref("EVS-EN 18216:2026"))
@@ -351,6 +355,13 @@ RSpec.describe Relaton::Db::Registry do
       "ANSI X9.62-2005" => :relaton_ansi,
       "ANSI/IEEE 528" => :relaton_ansi,
       "ANSI/UL 94-2023" => :relaton_ansi,
+      # NISO: its own flavor, independent of ANSI. The joint ANSI/NISO
+      # designation keeps its ANSI parse and routes to ANSI, whose
+      # co-publisher fall-through asks NISO.
+      "NISO RP-30-2020" => :relaton_niso,
+      "NISO RP-2005-02" => :relaton_niso,
+      "NISO TR-06-2017" => :relaton_niso,
+      "ANSI/NISO Z39.88-2004 (R2010)" => :relaton_ansi,
       # No exact parse (the `Std` keyword): IEEE keeps the reference, as
       # before the ANSI flavour, for its substring scan.
       "ANSI/IEEE Std C63.4-2014" => :relaton_ieee,

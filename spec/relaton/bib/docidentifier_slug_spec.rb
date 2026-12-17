@@ -66,6 +66,8 @@ RSpec.describe Relaton::Bib::Docidentifier do
       "NIST" => [:Nist, "NIST SP 800-53r5"],
       "BSI" => [:Bsi, "BSI PAS 2031:2019"],
       "BSH" => [:Bsh, "BSH 20061"],
+      "NISO" => [:Niso, "NISO RP-30-2020"],
+      "ANSI/NISO" => [:Ansi, "ANSI/NISO Z39.88-2004 (R2010)"],
       "IETF" => [:Ietf, "RFC 8446"],
       "Internet-Draft" => [:Ietf, "draft-ietf-quic-http-34"],
       "GOST" => [:Gost, "GOST R 7.0.100-2018"],

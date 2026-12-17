@@ -19,6 +19,10 @@ RSpec.describe "Relaton.prefix_flavor" do
     expect(Relaton.prefix_flavor("BSH")).to eq [Relaton::Bsh]
   end
 
+  it "resolves the NISO prefix" do
+    expect(Relaton.prefix_flavor("NISO")).to eq [Relaton::Niso]
+  end
+
   it "resolves a secondary prefix owned by the same flavor" do
     expect(Relaton.prefix_flavor("NBS")).to eq [Relaton::Nist]
   end

@@ -1,0 +1,50 @@
+---
+id: ANSINISOLBCZ39782000R2018
+schema_version: v1.5.6
+type: standard
+title:
+- script: Latn
+  content: ANSI/NISO/LBC Z39.78-2000 (R2018), Library Binding
+  type: main
+source:
+- type: DOI
+  content: https://doi.org/10.3789/ansi.niso.z39.78-2000r2018
+- type: src
+  content: https://www.niso.org/publications/z3978-2000-r2018
+docidentifier:
+- content: ANSI/NISO/LBC Z39.78-2000 (R2018)
+  type: ANSI/NISO
+  primary: true
+- content: 10.3789/ansi.niso.z39.78-2000r2018
+  type: DOI
+date:
+- type: published
+  at: '2000'
+- type: approved
+  at: '2018-03-16'
+contributor:
+- role:
+  - type: author
+  organization:
+    name:
+    - content: National Information Standards Organization
+- role:
+  - type: publisher
+  organization:
+    name:
+    - content: NISO
+- role:
+  - type: authorizer
+  organization:
+    name:
+    - content: National Information Standards Organization
+    abbreviation:
+      content: NISO
+place:
+- city: Baltimore
+  region:
+  - content: MD
+ext:
+  doctype:
+    content: standard
+  flavor: niso

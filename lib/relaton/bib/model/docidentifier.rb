@@ -102,6 +102,8 @@ module Relaton
         "NIST" => :Nist,
         "BSI" => :Bsi,
         "BSH" => :Bsh,
+        "NISO" => :Niso,
+        "ANSI/NISO" => :Ansi,
         "IETF" => :Ietf,
         "Internet-Draft" => :Ietf,
         "GOST" => :Gost,

@@ -1,0 +1,95 @@
+---
+- :id:
+    _type: pubid:niso:rp
+    number: '02'
+    year: '2005'
+    year_first: true
+  :file: data/niso-rp-2005-02.yaml
+- :id:
+    _type: pubid:niso:rp
+    number: '30'
+    year: '2020'
+  :file: data/niso-rp-30-2020.yaml
+- :id:
+    _type: pubid:niso:rp
+    number: '30'
+    year: '2023'
+  :file: data/niso-rp-30-2023.yaml
+- :id:
+    _type: pubid:niso:rp
+    number: '40'
+    year: '2021'
+  :file: data/niso-rp-40-2021.yaml
+- :id:
+    _type: pubid:niso:rp
+    number: '7'
+    year: '2012'
+  :file: data/niso-rp-7-2012.yaml
+- :id:
+    _type: pubid:niso:rp
+    number: '8'
+    year: '2026'
+  :file: data/niso-rp-8-2026.yaml
+- :id:
+    _type: pubid:niso:rp
+    number: '8'
+    year: '2008'
+  :file: data/niso-rp-8-2008.yaml
+- :id:
+    _type: pubid:ansi:standard
+    number: Z39.23
+    year: '1997'
+    publisher:
+      body: ANSI
+    copublishers:
+    - body: NISO
+    date_separator: "-"
+    affirmation_kind: S
+    affirmation_year: '2015'
+  :file: data/ansi-niso-z39-23-1997-s2015.yaml
+- :id:
+    _type: pubid:ansi:standard
+    number: Z39.78
+    year: '2000'
+    publisher:
+      body: ANSI
+    copublishers:
+    - body: NISO
+    - body: LBC
+    date_separator: "-"
+    affirmation_kind: R
+    affirmation_year: '2018'
+  :file: data/ansi-niso-lbc-z39-78-2000-r2018.yaml
+- :id:
+    _type: pubid:ansi:standard
+    number: Z39.83
+    part: '2'
+    year: '2012'
+    publisher:
+      body: ANSI
+    copublishers:
+    - body: NISO
+    date_separator: "-"
+  :file: data/ansi-niso-z39-83-2-2012.yaml
+- :id:
+    _type: pubid:ansi:standard
+    number: Z39.88
+    year: '2004'
+    publisher:
+      body: ANSI
+    copublishers:
+    - body: NISO
+    date_separator: "-"
+    affirmation_kind: R
+    affirmation_year: '2010'
+  :file: data/ansi-niso-z39-88-2004-r2010.yaml
+- :id:
+    _type: pubid:ansi:standard
+    number: Z39.96
+    year: '2021'
+    publisher:
+      body: ANSI
+    copublishers:
+    - body: NISO
+    date_separator: "-"
+  :file: data/ansi-niso-z39-96-2021.yaml

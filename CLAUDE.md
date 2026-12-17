@@ -930,6 +930,15 @@ regex back.
   (the plan is per accredited developer — NISO via Crossref, X9 — or a
   webstore API/allowlist; see `docs/ansi.md`). An ANSI record is a plain
   `Bib::ItemData`.
+- **NISO is its own flavor (relaton#45).** `Relaton::Niso` owns the `NISO`
+  prefix and the Crossref prefix `10.3789` dataset (NISO RP/TR and joint
+  ANSI/NISO Z39 designations), in `relaton-data-niso`. `ANSI/NISO …` still
+  parses as `Pubid::Ansi` and routes to ANSI; it answers through ANSI's
+  co-publisher fall-through into `Relaton::Niso::Processor#cache_pubid`,
+  which reads the ANSI-led form as `Pubid::Ansi`. The NISO data index uses
+  `pubid_class: ::Pubid::Identifier` (not `Pubid::Niso`) because its rows
+  mix `Pubid::Niso` RP/TR ids and `Pubid::Ansi` joint ids; do not narrow it
+  back to one flavor class.
 - Don't reintroduce per-flavor gems/gemspecs or the combined-build step — it's
   one gem now.
 - Don't add `relaton-cli` as a runtime dep of `relaton`.
