@@ -42,7 +42,7 @@ module Relaton
       def get(url)
         @browser.go_to(url)
         wait_for_challenge
-        Moxml.new.parse_html(@browser.body)
+        Moxml.new.parse_html(@browser.html)
       end
 
       # HTTP status code of the most recent navigation's main resource,
@@ -61,7 +61,7 @@ module Relaton
 
       def wait_for_challenge
         MAX_CHALLENGE_WAIT.times do
-          return unless CHALLENGE_MARKERS.any? { |m| @browser.body.include?(m) }
+          return unless CHALLENGE_MARKERS.any? { |m| @browser.html.include?(m) }
 
           sleep 1
         end
