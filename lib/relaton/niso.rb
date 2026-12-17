@@ -19,7 +19,7 @@ module Relaton
     # The machine index on the data repo's Pages site (relaton#206).
     PAGES_URL = "https://relaton.github.io/relaton-data-niso/".freeze
     # Where the documents the index names are read from.
-    ENDPOINT = "https://raw.githubusercontent.com/relaton/relaton-data-niso/main/".freeze
+    ENDPOINT = "https://raw.githubusercontent.com/relaton/relaton-data-niso/v2/".freeze
 
     autoload :Util,         "relaton/niso/util"
     autoload :Designation,  "relaton/niso/designation"
