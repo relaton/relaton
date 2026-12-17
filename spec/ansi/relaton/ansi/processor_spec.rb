@@ -16,8 +16,45 @@ RSpec.describe Relaton::Ansi::Processor do
   end
 
   describe "#get" do
-    it "answers nil: the catalogue is empty" do
+    it "answers nil for a designation with no curated record" do
       expect(processor.get("ANSI C63.4", nil, {})).to be_nil
+    end
+
+    it "answers the curated ANSI X9.62-2005 record" do
+      item = processor.get("ANSI X9.62-2005", nil, {})
+
+      expect(item).to be_instance_of Relaton::Bib::ItemData
+      expect(item.docidentifier.first).to have_attributes(
+        content: "ANSI X9.62-2005", type: "ANSI", primary: true
+      )
+      expect(item.title.map(&:content)).to eq [
+        "Public Key Cryptography for the Financial Services Industry, " \
+        "The Elliptic Curve Digital Signature Algorithm (ECDSA)"
+      ]
+      expect(item.date.detect { |d| d.type == "published" }.at.to_s)
+        .to eq "2005"
+      expect(item.contributor.first.role.map(&:type)).to eq ["publisher"]
+      expect(item.contributor.first.organization.name.map(&:content)).to eq [
+        "Accredited Standards Committee X9, Inc."
+      ]
+      expect(item.source.first.content).to eq(
+        "https://web.archive.org/web/20190208000221/" \
+        "https://webstore.ansi.org/Standards/ASCX9/ANSIX9622005"
+      )
+    end
+
+    it "answers the record for a parsed pubid and an undated reference" do
+      pubid = Pubid::Ansi::Identifier.parse "ANSI X9.62-2005"
+
+      expect(processor.get(pubid, nil, {}).docidentifier.first.content)
+        .to eq "ANSI X9.62-2005"
+      expect(processor.get("ANSI X9.62", nil, {}).docidentifier.first.content)
+        .to eq "ANSI X9.62-2005"
+    end
+
+    it "answers nil for a different edition year" do
+      expect(processor.get("ANSI X9.62-1998", nil, {})).to be_nil
+      expect(processor.get("ANSI X9.62-2005", "2004", {})).to be_nil
     end
   end
 

@@ -4,8 +4,9 @@ module Relaton
   module Ansi
     # ANSI designations (relaton#45). The flavor owns the `ANSI` prefix, so
     # an ANSI-led reference routes here by its parse instead of to IEEE by
-    # a prefix regex. It holds no catalogue: a fetch falls through to the
-    # co-publishers' flavors, each with its own parse, key and cache.
+    # a prefix regex. A curated record answers when one exists; otherwise a
+    # fetch falls through to the co-publishers' flavors, each with its own
+    # parse, key and cache.
     class Processor < Relaton::Core::Processor
       def initialize # rubocop:disable Lint/MissingSuper
         @short = :relaton_ansi
@@ -19,7 +20,7 @@ module Relaton
       # @param code [String, Pubid::Ansi::Identifier]
       # @param date [String, nil] year
       # @param opts [Hash]
-      # @return [nil] always: the catalogue is empty
+      # @return [Relaton::Bib::ItemData, nil]
       def get(code, date, opts)
         require_relative "../ansi"
         ::Relaton::Ansi::Bibliography.get code, date, opts

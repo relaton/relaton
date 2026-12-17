@@ -912,13 +912,15 @@ regex back.
   not read (`ITU-T H.222.0 v10 (04/2025)` became `ITU-T H.222.0`) — until it
   moved to `Pubid::Itu` for the query too; a hit code ITU's live API spells
   unparseably is data, and `Bibliography.search_filter` drops that hit.
-- **ANSI is a routing-only flavor (relaton#45).** ANSI publishes no
-  machine-readable catalogue, so `Relaton::Ansi` owns the `ANSI` prefix and
-  holds no records: `get` answers nil and every fetch falls through to the
+- **ANSI is a prefix-owning flavor over curated records (relaton#45).** ANSI
+  publishes no machine-readable catalogue, so `Relaton::Ansi` owns the `ANSI`
+  prefix and holds no index; a small curated set of records lives in
+  `data/ansi/` (currently `ANSI X9.62-2005`, from the archived official ANSI
+  Webstore page). Any other designation answers nil and falls through to the
   co-publishers' flavors (`Processor#copublishers` names the parse's
   co-publishers — and IEEE for a *bare* designation, whose series
   (`C37`, `C63`, `N135`, …) live in IEEE's catalogue as `ANSI`/`ANSI/IEEE`
-  rows). Two rules keep it that way. **Register it after IEEE in
+  rows). Two rules keep the fallthrough intact. **Register it after IEEE in
   `SUPPORTED_GEMS`**: parse-first routing sends every parseable `ANSI …`
   reference to ANSI regardless of order, but a reference no grammar parses
   goes to the first flavor whose prefix/defaultprefix matches — IEEE claims
@@ -926,8 +928,8 @@ regex back.
   (`parse_pubid` → raw String), and ANSI-first would turn those answers into
   misses. **Don't give ANSI records or a data repo** until a source exists
   (the plan is per accredited developer — NISO via Crossref, X9 — or a
-  webstore API/allowlist; see `docs/ansi.md`). An ANSI record, when data
-  lands, is a plain `Bib::ItemData`.
+  webstore API/allowlist; see `docs/ansi.md`). An ANSI record is a plain
+  `Bib::ItemData`.
 - Don't reintroduce per-flavor gems/gemspecs or the combined-build step — it's
   one gem now.
 - Don't add `relaton-cli` as a runtime dep of `relaton`.
