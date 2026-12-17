@@ -249,6 +249,7 @@ RSpec.describe Relaton::Cie::DataFetcher do
         expect(docid.first.primary).to be true
         expect(docid.last.content).to eq "ISO 10527:2007"
         expect(docid.last.type).to eq "ISO"
+        expect(docid.last.primary).to be true
       end
     end
 
@@ -491,7 +492,17 @@ RSpec.describe Relaton::Cie::DataFetcher do
         expect(code).to be_instance_of Array
         expect(code.size).to eq 2
         expect(code.first).to eq "CIE S 006.1/E-1998"
-        expect(code.last).to eq "ISO 16508:1999"
+        expect(code.last).to eq "ISO 16508:1999(E)"
+      end
+
+      it "keeps the ISO language suffix when the catalogue prints it" do
+        hit = Nokogiri::HTML(<<~HTML).at_xpath("//li")
+          <li data-product="CIE S 008/E:2001 (ISO 8995-1:2002(E))">
+            <h3><a href="/cie/standards/S-008-E-2001">CIE S 008/E:2001 (ISO 8995-1:2002(E))</a></h3>
+          </li>
+        HTML
+        expect(subject).to receive(:primary_code).with("CIE S 008/E:2001", nil).and_return "CIE S 008/E:2001"
+        expect(subject.parse_code(hit)).to eq ["CIE S 008/E:2001", "ISO 8995-1:2002(E)"]
       end
     end
 

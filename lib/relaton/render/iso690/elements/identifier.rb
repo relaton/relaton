@@ -38,7 +38,25 @@ module Relaton
             return [] unless @model.type.to_s == "standard"
 
             primary = candidate_identifiers.select(&:primary)
-            primary.empty? ? candidate_identifiers.first(1) : primary
+            return candidate_identifiers.first(1) if primary.empty?
+
+            return primary if primary.size == 1
+
+            primary.map { |id| designation_identifier(id) }
+          end
+
+          # For a joint publication, an ISO designation takes the
+          # language-qualified iso-reference when the record carries one
+          # (ISO 11664-4:2008(E) rather than ISO 11664-4:2008).
+          def designation_identifier(id)
+            return id unless id.type.to_s == "ISO"
+
+            ref = candidate_identifiers.find do |candidate|
+              candidate.type.to_s == "iso-reference" &&
+                candidate.content.to_s.start_with?(id.content.to_s) &&
+                candidate.content.to_s.length > id.content.to_s.length
+            end
+            ref || id
           end
 
           # The designation rendered through the pack's identifier kinds
