@@ -1184,10 +1184,23 @@ RSpec.describe Relaton::Db do
       expect(subject.fetch("ANSI/IEEE 528")).to be_ieee_item
     end
 
-    it "asks nobody for a co-publisher that has no flavor" do
+    it "asks the NISO co-publisher for an ANSI/NISO designation" do
+      niso_item = Relaton::Niso::ItemData.new(
+        docidentifier: [
+          Relaton::Bib::Docidentifier.new(
+            content: "ANSI/NISO Z39.88-2004 (R2010)", type: "ANSI/NISO",
+          ),
+        ],
+      )
       expect(Relaton::Ansi::Bibliography).to receive(:get).and_return(nil)
       expect(Relaton::Ieee::Bibliography).not_to receive(:get)
-      expect(subject.fetch("ANSI/NISO Z39.88-2004")).to be_nil
+      expect(Relaton::Niso::Bibliography).to receive(:get)
+        .with(pubid_of("ANSI/NISO Z39.88-2004"), nil, {})
+        .and_return(niso_item)
+      expect(subject.fetch("ANSI/NISO Z39.88-2004"))
+        .to have_attributes(docidentifier: [have_attributes(
+          content: "ANSI/NISO Z39.88-2004 (R2010)", type: "ANSI/NISO",
+        )])
     end
 
     it "skips a co-publisher whose flavor cannot parse the ANSI-led form" do

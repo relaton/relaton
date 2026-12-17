@@ -21,10 +21,13 @@ parse, key and cache:
   `Processor#copublishers` names IEEE for it: the series IEEE administers
   for ANSI (C37, C42, C63, N135, …) are IEEE rows. This keeps every answer
   the IEEE lead gave before the flavor.
-- `ANSI/NISO Z39.88-2004`, `ANSI/UL 94-2023`, `ANSI/ASHRAE 90.1-2019` name
-  co-publishers whose flavors do not exist yet: skipped, not found. When a
-  developer's data lands, its flavor answers through the same fall-through
-  with no re-plumbing.
+- `ANSI/NISO Z39.88-2004` → NISO, whose flavor holds the joint designations
+  from NISO's Crossref deposits (`10.3789`) and reads the ANSI-led form
+  through `Relaton::Niso::Processor#cache_pubid`.
+- `ANSI/UL 94-2023`, `ANSI/ASHRAE 90.1-2019` name co-publishers whose
+  flavors do not exist yet: skipped, not found. When a developer's data
+  lands, its flavor answers through the same fall-through with no
+  re-plumbing.
 - `ANSI/ISO 9899:1990` → ISO, whose grammar cannot read an ANSI-led form:
   skipped with a log line, until ISO's data carries them.
 

@@ -1,0 +1,50 @@
+---
+id: NISORP200502
+schema_version: v1.5.6
+type: standard
+title:
+- script: Latn
+  content: NISO RP-2005-02, Search and Retrieval Results Set Metadata
+  type: main
+source:
+- type: DOI
+  content: https://doi.org/10.3789/niso-rp-2005-02
+- type: src
+  content: https://www.niso.org/publications/niso-rp-2005-02-search-and-retrieval-results-set-metadata
+docidentifier:
+- content: NISO RP-2005-02
+  type: NISO
+  primary: true
+- content: 10.3789/niso-rp-2005-02
+  type: DOI
+date:
+- type: published
+  at: '2005'
+- type: approved
+  at: '2005-09-13'
+contributor:
+- role:
+  - type: author
+  organization:
+    name:
+    - content: National Information Standards Organization
+- role:
+  - type: publisher
+  organization:
+    name:
+    - content: NISO
+- role:
+  - type: authorizer
+  organization:
+    name:
+    - content: National Information Standards Organization
+    abbreviation:
+      content: NISO
+place:
+- city: Baltimore
+  region:
+  - content: MD
+ext:
+  doctype:
+    content: standard
+  flavor: niso

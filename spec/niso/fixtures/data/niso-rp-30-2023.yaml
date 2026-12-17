@@ -1,0 +1,50 @@
+---
+id: NISORP302023
+schema_version: v1.5.6
+type: standard
+title:
+- script: Latn
+  content: NISO RP-30-2023, Manuscript Exchange Common Approach (MECA), Version 2.0.1
+  type: main
+source:
+- type: DOI
+  content: https://doi.org/10.3789/niso-rp-30-2023
+- type: src
+  content: https://www.niso.org/publications/rp-30-2023-meca
+docidentifier:
+- content: NISO RP-30-2023
+  type: NISO
+  primary: true
+- content: 10.3789/niso-rp-30-2023
+  type: DOI
+date:
+- type: published
+  at: '2023'
+- type: approved
+  at: '2023-06-29'
+contributor:
+- role:
+  - type: author
+  organization:
+    name:
+    - content: NISO MECA Working Group and Standing Committee
+- role:
+  - type: publisher
+  organization:
+    name:
+    - content: NISO
+- role:
+  - type: authorizer
+  organization:
+    name:
+    - content: National Information Standards Organization
+    abbreviation:
+      content: NISO
+place:
+- city: Baltimore
+  region:
+  - content: MD
+ext:
+  doctype:
+    content: standard
+  flavor: niso

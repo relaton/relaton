@@ -1,0 +1,51 @@
+---
+id: NISORP82008
+schema_version: v1.5.6
+type: standard
+title:
+- script: Latn
+  content: 'NISO RP-8-2008, Journal Article Versions (JAV): Recommendations of the
+    NISO/ALPSP JAV Technical Working Group'
+  type: main
+source:
+- type: DOI
+  content: https://doi.org/10.3789/niso-rp-8-2008
+- type: src
+  content: https://www.niso.org/publications/niso-rp-8-2008-jav
+docidentifier:
+- content: NISO RP-8-2008
+  type: NISO
+  primary: true
+- content: 10.3789/niso-rp-8-2008
+  type: DOI
+date:
+- type: published
+  at: '2008'
+- type: approved
+  at: '2008-04-01'
+contributor:
+- role:
+  - type: author
+  organization:
+    name:
+    - content: Journal Article Versions Technical Working Group
+- role:
+  - type: publisher
+  organization:
+    name:
+    - content: NISO
+- role:
+  - type: authorizer
+  organization:
+    name:
+    - content: National Information Standards Organization
+    abbreviation:
+      content: NISO
+place:
+- city: Baltimore
+  region:
+  - content: MD
+ext:
+  doctype:
+    content: standard
+  flavor: niso

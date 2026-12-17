@@ -1,0 +1,50 @@
+---
+id: NISORP402021
+schema_version: v1.5.6
+type: standard
+title:
+- script: Latn
+  content: NISO JATS4R Software Citations v1.0
+  type: main
+source:
+- type: DOI
+  content: https://doi.org/10.3789/niso-rp-40-2021
+- type: src
+  content: https://www.niso.org/publications/rp-40-2021-jats4r-software-citations-v1.0
+docidentifier:
+- content: NISO RP-40-2021
+  type: NISO
+  primary: true
+- content: 10.3789/niso-rp-40-2021
+  type: DOI
+date:
+- type: published
+  at: '2021'
+- type: approved
+  at: '2021-11-17'
+contributor:
+- role:
+  - type: author
+  organization:
+    name:
+    - content: NISO JATS4R Working Group, Software Citations Subgroup
+- role:
+  - type: publisher
+  organization:
+    name:
+    - content: NISO
+- role:
+  - type: authorizer
+  organization:
+    name:
+    - content: National Information Standards Organization
+    abbreviation:
+      content: NISO
+place:
+- city: Baltimore
+  region:
+  - content: MD
+ext:
+  doctype:
+    content: standard
+  flavor: niso

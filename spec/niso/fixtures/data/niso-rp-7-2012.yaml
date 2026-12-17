@@ -1,0 +1,50 @@
+---
+id: NISORP72012
+schema_version: v1.5.6
+type: standard
+title:
+- script: Latn
+  content: 'NISO RP-7-2012, SERU: A Shared Electronic Resource Understanding'
+  type: main
+source:
+- type: DOI
+  content: https://doi.org/10.3789/niso-rp-7-2012
+- type: src
+  content: https://www.niso.org/publications/rp-7-2012-seru
+docidentifier:
+- content: NISO RP-7-2012
+  type: NISO
+  primary: true
+- content: 10.3789/niso-rp-7-2012
+  type: DOI
+date:
+- type: published
+  at: '2012'
+- type: approved
+  at: '2015-05-31'
+contributor:
+- role:
+  - type: author
+  organization:
+    name:
+    - content: Shared Electronic Resource Understanding Working Group
+- role:
+  - type: publisher
+  organization:
+    name:
+    - content: NISO
+- role:
+  - type: authorizer
+  organization:
+    name:
+    - content: National Information Standards Organization
+    abbreviation:
+      content: NISO
+place:
+- city: Baltimore
+  region:
+  - content: MD
+ext:
+  doctype:
+    content: standard
+  flavor: niso
