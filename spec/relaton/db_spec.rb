@@ -1137,10 +1137,10 @@ RSpec.describe Relaton::Db do
     end
   end
 
-  # relaton#45: ANSI owns its prefix by the parse and holds no catalogue, so
-  # every fetch falls through to the co-publishers' flavors. A bare
-  # designation names no co-publisher, and IEEE is asked: its catalogue holds
-  # the series it administers for ANSI.
+  # relaton#45: ANSI owns its prefix by the parse. A curated record answers
+  # when one exists; every other fetch falls through to the co-publishers'
+  # flavors. A bare designation names no co-publisher, and IEEE is asked: its
+  # catalogue holds the series it administers for ANSI.
   context "#fetch ANSI fall-through (relaton#45)" do
     let(:ieee_item) do
       Relaton::Ieee::ItemData.new(
@@ -1153,6 +1153,17 @@ RSpec.describe Relaton::Db do
         actual.is_a?(Relaton::Ieee::ItemData) &&
           actual.docidentifier.first.content == "ANSI C63.4"
       end
+    end
+
+    it "answers ANSI X9.62-2005 from the curated record" do
+      item = subject.fetch("ANSI X9.62-2005")
+
+      expect(item).to be_instance_of Relaton::Bib::ItemData
+      expect(item.docidentifier.first.content).to eq "ANSI X9.62-2005"
+      expect(item.title.first.content).to eq(
+        "Public Key Cryptography for the Financial Services Industry, " \
+        "The Elliptic Curve Digital Signature Algorithm (ECDSA)"
+      )
     end
 
     it "routes a bare designation to ANSI, and asks IEEE for it" do

@@ -1,10 +1,11 @@
 # ANSI
 
-`Relaton::Ansi` is a **routing-only** flavor: it owns the `ANSI` prefix but
-holds no catalogue, no index and no data repo. ANSI publishes no
-machine-readable catalogue — `webstore.ansi.org` answers a script with a
-Cloudflare challenge (403), and the owner's request to ANSI for collection
-access is pending (relaton#45).
+`Relaton::Ansi` owns the `ANSI` prefix; it holds no index and no data repo.
+ANSI publishes no machine-readable catalogue — `webstore.ansi.org` answers a
+script with a Cloudflare challenge (403), and the owner's request to ANSI for
+collection access is pending (relaton#45). A small curated set of records
+lives in `data/ansi/`: `ANSI X9.62-2005` is served from the official ANSI
+Webstore record archived by the Internet Archive.
 
 ## Routing
 
@@ -40,9 +41,22 @@ An ANSI record is a plain `Relaton::Bib::ItemData` (as EU's are): the
 `grammar_hash` stamps `Relaton::VERSION`; ANSI writes only cache rows of its
 own misses today, and they expire with the gem version like every flavor's.
 
+`Bibliography.get` loads the YAML records in `data/ansi/` and returns the one
+whose `Pubid::Ansi` identifier matches the query (subset match; an explicit
+year must equal the record's year). A query whose designation has no record
+still answers nil and falls through to the co-publishers. The record for
+`ANSI X9.62-2005` (`data/ansi/ansix9622005.yaml`) names the publisher as the
+Accredited Standards Committee X9, Inc. and carries the source URL of the
+official ANSI Webstore page captured at
+<https://web.archive.org/web/20190208000221/https://webstore.ansi.org/Standards/ASCX9/ANSIX9622005>;
+it copies only the factual bibliographic fields, not the page's abstract.
+
 ## Data sources (relaton#45 plan)
 
 Per the plan the owner agreed to: build the data per accredited developer
 instead of from the webstore — NISO through Crossref, X9, and so on — once
 each source is settled. ANSI's own collection access (API or allowlist)
-would re-point the flavor at the webstore.
+would re-point the flavor at the webstore. A curated record is the fallback
+for a document whose only public record is an archived official page; bulk
+X9 and NISO data wait for a machine-readable source and the `relaton-data-ansi`
+dataset.
