@@ -58,7 +58,7 @@ module Relaton
       def get(url)
         @browser.go_to(url)
         wait_for_challenge
-        Moxml.new.parse_html(@browser.body)
+        Moxml.new.parse_html(@browser.html)
       end
 
       def quit
@@ -71,7 +71,7 @@ module Relaton
 
       def wait_for_challenge
         MAX_CHALLENGE_WAIT.times do
-          return unless CHALLENGE_MARKERS.any? { |m| @browser.body.include?(m) }
+          return unless CHALLENGE_MARKERS.any? { |m| @browser.html.include?(m) }
 
           sleep 1
         end
@@ -208,7 +208,11 @@ module Relaton
         end
         if code2 && !code2.strip.empty?
           type2 = code2.match(/\w+/).to_s
-          docid << Relaton::Bib::Docidentifier.new(type: type2, content: code2.strip)
+          docid << Relaton::Bib::Docidentifier.new(
+            type: type2,
+            content: code2.strip,
+            primary: type2 == "ISO",
+          )
           @errors[:docid_2] &&= false
         else
           @errors[:docid_2] &&= true
@@ -225,8 +229,9 @@ module Relaton
 
       def parse_code(hit, doc = nil)
         code = hit.at_xpath(".//h3/a").text.strip.squeeze(" ").sub(/\u25b9/, "").gsub(" / ", "/")
-        c2idx = %r{(?:\(|/)(?<c2>(?:ISO|IEC)\s[^()]+)} =~ code
+        c2idx = %r{(?:\(|/)(?<c2>(?:ISO|IEC)\s[^()]+(?:\([A-Za-z/]+\))?)} =~ code
         code = code[0...c2idx].strip if c2idx
+        c2 = "#{c2}(E)" if c2&.start_with?("ISO ") && !c2.include?("(")
         [primary_code(code, doc), c2]
       end
 

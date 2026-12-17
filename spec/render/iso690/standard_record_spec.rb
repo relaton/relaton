@@ -85,6 +85,27 @@ RSpec.describe "standard record identifier and numeration" do
     expect(render(model)).to eq "_X 1:2020 | Z 1:2020 A title_. 2020."
   end
 
+  it "renders a joint ISO/CIE standard in the ISO-first order" do
+    model = item("standard", <<~XML)
+      <docidentifier type="ISO" primary="true">ISO 11664-4:2008</docidentifier>
+      <docidentifier type="iso-reference">ISO 11664-4:2008(E)</docidentifier>
+      <docidentifier type="CIE" primary="true">CIE S 014-4/E:2007</docidentifier>
+    XML
+    expect(render(model)).to eq(
+      "_ISO 11664-4:2008(E) | CIE S 014-4/E:2007 A title_. 2020.",
+    )
+  end
+
+  it "renders a joint ISO/CIE standard in the CIE-first order" do
+    model = item("standard", <<~XML)
+      <docidentifier type="CIE" primary="true">CIE S 014-4/E:2007</docidentifier>
+      <docidentifier type="ISO" primary="true">ISO 11664-4:2008(E)</docidentifier>
+    XML
+    expect(render(model)).to eq(
+      "_CIE S 014-4/E:2007 | ISO 11664-4:2008(E) A title_. 2020.",
+    )
+  end
+
   it "leads with the first identifier of a standard when none is primary" do
     model = item("standard", <<~XML)
       <docidentifier type="X">X 1</docidentifier>
