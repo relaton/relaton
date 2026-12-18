@@ -4,6 +4,9 @@
 # itself parses and renders these (pubid#555 closed that wave, alpha.51);
 # this is the from_hash shape residual. Drop entries as the shapes converge.
 # Unparseable printed forms are tracked in nist-fidelity.txt.
+# 2026-12-18 corpus: the "NIST HB <n>-<m>e<year>" class - the published
+# row's number is the sub-numbered HB number (<n>-<m>); re-parsing the
+# rendered form reads the number as <m> and drops the sub-number.
 NBS BH 3nA
 NBS BH 5nA
 NBS CIRC 54indx
@@ -38,6 +41,37 @@ NBS SP 304nA
 NBS TN 120nA
 NBS TN 129nA
 NBS TN 154nA
+NIST HB 105-1e2019
+NIST HB 105-2e1996
+NIST HB 105-2e2021
+NIST HB 105-3e1997
+NIST HB 105-3e2010
+NIST HB 105-4e2016
+NIST HB 105-8e2019
+NIST HB 146v1e1991
+NIST HB 146v2e1991
+NIST HB 150-10e2020
+NIST HB 150-15e2020
+NIST HB 150-17e2008
+NIST HB 150-17e2013
+NIST HB 150-17e2020
+NIST HB 150-17e2021
+NIST HB 150-17e2022
+NIST HB 150-18e2006
+NIST HB 150-18e2024
+NIST HB 150-1e2019
+NIST HB 150-20e2005
+NIST HB 150-22e2005
+NIST HB 150-22e2008
+NIST HB 150-22e2017
+NIST HB 150-22e2021
+NIST HB 150-23e2010
+NIST HB 150-23e2022
+NIST HB 150-24e2010
+NIST HB 150-24e2021
+NIST HB 150-2e2016
+NIST HB 150-2e2019
+NIST HB 150-2e2024
 NIST HB 150-2nA
 NIST HB 150-2nB
 NIST HB 150-2nC
@@ -45,6 +79,13 @@ NIST HB 150-2nE
 NIST HB 150-2nF
 NIST HB 150-2nG
 NIST HB 150-2nH
+NIST HB 150-31e2017
+NIST HB 150-31e2021
+NIST HB 150-3e2025
+NIST HB 150-4e2019
+NIST HB 150-5e2020
+NIST HB 150-6e2020
+NIST HB 150-8e2018
 NIST IR 8278nAr1
 NIST IR 8286nAr1
 NIST IR 8286nCr1
