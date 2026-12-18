@@ -27,8 +27,10 @@ module Relaton
       # @!attribute use_api
       #   @return [Boolean] true: a cache miss asks api.relaton.org first,
       #     and the flavor answers what the API does not (relaton#535).
-      #     Defaults to RELATON_USE_API, else false. The CLI's `--api` /
-      #     `--no-api` sets it for one run.
+      #     Defaults to RELATON_USE_API, else true: the API is the default
+      #     lookup path (relaton#843). A false value in RELATON_USE_API
+      #     (0/false/no/off) turns it off; the CLI's `--api` / `--no-api`
+      #     sets it for one run.
       # @!attribute api_host
       #   @return [String] the API's base URL. Defaults to RELATON_API_HOST,
       #     else https://api.relaton.org.
@@ -37,7 +39,7 @@ module Relaton
       attr_accessor :use_api, :api_host, :api_timeout, :offline
 
       def initialize
-        @use_api = switch? "RELATON_USE_API"
+        @use_api = api_default
         @api_host = env_api_host || DEFAULT_API_HOST
         @api_timeout = 10
         @offline = switch? "RELATON_OFFLINE"
@@ -47,6 +49,13 @@ module Relaton
 
       def switch?(name)
         SWITCH_ON.include? ENV[name].to_s.downcase
+      end
+
+      # The API tier is the default lookup path (relaton#843): on unless
+      # RELATON_USE_API names an off value.
+      def api_default
+        value = ENV["RELATON_USE_API"].to_s.strip.downcase
+        value.empty? || SWITCH_ON.include?(value)
       end
 
       # RELATON_API_HOST, when it is an http(s) URL with a host. A shell

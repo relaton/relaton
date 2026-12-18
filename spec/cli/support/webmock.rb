@@ -1,8 +1,10 @@
 require "webmock/rspec"
 
-# A developer's RELATON_USE_API / RELATON_API_HOST would turn the API tier
-# on (relaton#535) in every Db the suite builds.
-%w[RELATON_USE_API RELATON_API_HOST].each { ENV.delete _1 }
+# The API tier is on by default (relaton#843) and would send every Db the
+# suite builds to api.relaton.org; the suite keeps it off and the API tests
+# stub the endpoint with WebMock.
+ENV.delete "RELATON_API_HOST"
+ENV["RELATON_USE_API"] = "0"
 
 RSpec.configure do |config|
   config.before(:each) do

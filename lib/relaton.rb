@@ -24,6 +24,7 @@ module Relaton
   autoload :Core, "relaton/core"
   autoload :Json, "relaton/json"
   autoload :Index, "relaton/index"
+  autoload :ApiClient, "relaton/api_client"
   autoload :Bib, "relaton/bib"
   autoload :ThreeGpp, "relaton/3gpp"
   autoload :Adobe, "relaton/adobe"

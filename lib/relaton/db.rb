@@ -7,6 +7,7 @@ require "date"
 
 module Relaton
   autoload :Cloud, "relaton/cloud"
+  autoload :ApiClient, "relaton/api_client"
 
   class Db
     # @param global_cache [String] directory of global DB

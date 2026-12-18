@@ -185,10 +185,12 @@ store's only copy before the fetch that might fail. Offline mode
 cache-only and raises `Relaton::NotInLocalStoreError` on a miss; explicit
 `fetch_db` still answers nil. See `docs/db.md`.
 
-**The api.relaton.org tier is opt-in and never authoritative (relaton#535).**
-With `Db.configuration.use_api` (or `RELATON_USE_API`, or the CLI's `--api`;
-the specs delete `RELATON_USE_API`/`RELATON_API_HOST` at load, since a reset
-configuration reads them again), `Db#fetch_doc` asks `Db::ApiResolver`
+**The api.relaton.org tier is the default lookup path and never authoritative
+(relaton#535, relaton#843).** With `Db.configuration.use_api` (default **on**;
+`RELATON_USE_API` naming an off value — 0/false/no/off — turns it off; the
+CLI's `--api` / `--no-api` sets it for one run; the specs set
+`RELATON_USE_API=0` at load, since a reset configuration reads the environment
+again), `Db#fetch_doc` asks `Db::ApiResolver`
 (`GET /v3/documents/<cache key>`, Relaton YAML through the flavor's
 `from_yaml`) before the flavor's `get`. Every API outcome other than a
 readable 200 falls back to the flavor — a 404 is not a not-found — and a 200
@@ -199,6 +201,20 @@ stay the ones a flavor fetch gets. An API answer's `ETag` is kept on its
 cache rows, and a stale row revalidates with `If-None-Match`; on a `304`
 the document is stored again with today's `fetched` (the row's `fetched`
 comes from the document, so never touch the row alone). See `docs/db.md`.
+
+**The global API client and CLI surface (relaton#844).**
+`Relaton::ApiClient` (`lib/relaton/api_client.rb`, autoloaded from
+`relaton.rb` and `relaton/db.rb`) covers every api.relaton.org endpoint:
+`document` negotiates JSON/YAML/Relaton XML with the `Accept` header (plus
+`?format=`), `validate` negotiates JSON or markdown, and `each_page` follows
+the `next_cursor` of every cursor-paged endpoint (`v3/documents`,
+`v3/search`, `v3/documents/keys`). The CLI exposes them as `search`,
+`resolve`, `documents`, `document`, `facets`, `keys`, `realizations`,
+`timeline`, `graph`, `chain`, `cite`, `validate`, `flavors`, `status`,
+`collections` and `api` (raw path); list commands take `--limit`/`--cursor`
+and `--all` (client-side page merge), and `--format json|yaml|table`. A
+top-level `collection` command would shadow the `collection SUBCOMMAND` route,
+so manifest/entry live on `collections NAME [KEY]`. See `docs/db.md`.
 
 **Routing is parse-first (relaton#205).** `Registry#route` is the one routing
 rule for `Db`: a pubid parse routes by class ancestry only when it is the

@@ -1,6 +1,7 @@
 # `--api` / `--no-api` (relaton#535): the CLI's switch for the
 # api.relaton.org tier, which a program sets with
-# `Relaton::Db.configuration.use_api` and a shell with RELATON_USE_API.
+# `Relaton::Db.configuration.use_api`, a shell with RELATON_USE_API, and
+# which is on by default (relaton#843).
 require "relaton/db"
 require "relaton/cli"
 
@@ -60,15 +61,21 @@ RSpec.describe "relaton fetch --api" do
         expect(run(command: command)).to be true
       end
 
-      it "keeps the tier off by default" do
+      it "turns the tier on by default (relaton#843)" do
         ENV.delete "RELATON_USE_API"
+        expect(run(command: command)).to be true
+      end
+
+      it "keeps the tier off with an off value of RELATON_USE_API" do
+        ENV["RELATON_USE_API"] = "0"
+        Relaton::Db.instance_variable_set :@configuration, nil
         expect(run(command: command)).to be false
       end
 
       it "sets the tier for this run only" do
         ENV.delete "RELATON_USE_API"
-        run("--api", command: command)
-        expect(use_api).to be false
+        expect(run("--no-api", command: command)).to be false
+        expect(use_api).to be true
       end
 
       it "passes no api option to the fetch" do

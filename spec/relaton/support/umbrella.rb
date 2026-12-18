@@ -35,7 +35,9 @@ end
 
 # A spec that resets the configuration reads the environment again, so a
 # developer's RELATON_USE_API / RELATON_API_HOST would send it to the API.
-%w[RELATON_USE_API RELATON_API_HOST].each { ENV.delete _1 }
+# The API tier is on by default (relaton#843); the suite keeps it off.
+ENV.delete "RELATON_API_HOST"
+ENV["RELATON_USE_API"] = "0"
 Relaton::Db.configure do |config|
   config.use_api = false
 end

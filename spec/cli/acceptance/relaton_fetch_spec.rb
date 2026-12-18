@@ -126,6 +126,10 @@ RSpec.describe "Relaton Fetch" do
 
       before do
         allow(Relaton::Iso::Bibliography).to receive(:get).and_return(doc)
+        # The API tier is the default lookup path (relaton#843): it answers
+        # 404, so the fetch falls through to the stubbed flavor.
+        stub_request(:get, %r{\Ahttps://api\.relaton\.org/v3/documents/})
+          .to_return(status: 404, body: '{"status":404}')
         # IO.new is stubbed because Command#fetch calls $stdout.fcntl, which is
         # unimplemented on a StringIO; the double captures the serialized output.
         expect(IO).to receive(:new)
