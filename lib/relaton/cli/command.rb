@@ -468,14 +468,13 @@ module Relaton
                       desc: "Output format: json, yaml"
       def collections(name = nil, key = nil)
         api_call do
-          data = if name && key
-                   api_client.collection_entry(name, key)
-                 elsif name
-                   api_client.collection_manifest(name)
-                 else
-                   api_client.collections
-                 end
-          api_print data, options[:format]
+          if key
+            puts api_client.collection_entry(name, key)
+          elsif name
+            api_print api_client.collection_manifest(name), options[:format]
+          else
+            api_print api_client.collections, options[:format]
+          end
         end
       end
 
