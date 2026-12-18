@@ -207,8 +207,14 @@ module Relaton
       json("collections/#{escape(collection)}/manifest")
     end
 
+    # The record bytes of a collection entry. The API serves the stored
+    # record file itself (Relaton XML or YAML), not a JSON wrapper.
+    #
+    # @param collection [String] the collection (flavor) name
+    # @param key [String] the entry key from the collection manifest
+    # @return [String] the record bytes
     def collection_entry(collection, key)
-      json("collections/#{escape(collection)}/entries/#{escape(key)}")
+      response("collections/#{escape(collection)}/entries/#{escape(key)}").body
     end
 
     # --- service ---------------------------------------------------------
@@ -315,10 +321,15 @@ module Relaton
       raise klass.new(message, status: res.code.to_i)
     end
 
-    # RFC 9457 problem+json: the human detail (or title) of the answer.
+    # RFC 9457 problem+json (`detail`/`title`), else the API's zod
+    # validation answer (`{"success":false,"error":{"message":…}}`): the
+    # human text of the answer.
     def problem_detail(body)
       parsed = JSON.parse(body.to_s)
-      parsed["detail"] || parsed["title"] if parsed.is_a?(Hash)
+      return unless parsed.is_a?(Hash)
+
+      parsed["detail"] || parsed["title"] ||
+        parsed.dig("error", "message") || parsed["message"]
     rescue JSON::ParserError
       nil
     end

@@ -108,6 +108,18 @@ RSpec.describe Relaton::ApiClient do
         .to raise_error(Relaton::ApiClient::Error, /500.*boom/)
     end
 
+    it "reads the message of a zod validation answer" do
+      stub_request(:get, url).with(query: query).to_return(
+        status: 400,
+        body: JSON.generate(success: false,
+                            error: { name: "ZodError",
+                                     message: "Too small: expected number" }),
+      )
+      expect { client.document("ISO 9001") }
+        .to raise_error(Relaton::ApiClient::Error,
+                        /400.*Too small: expected number/)
+    end
+
     it "wraps a transport failure in Relaton::RequestError" do
       stub_request(:get, url).with(query: query).to_timeout
       expect { client.document("ISO 9001") }
@@ -265,10 +277,12 @@ RSpec.describe Relaton::ApiClient do
       assert_requested stub
     end
 
-    it "gets a collection entry" do
+    it "gets a collection entry's raw record bytes" do
       stub = stub_request(:get, "#{base}/collections/iso/entries/iso-9001")
-        .to_return(answer(key: "iso-9001"))
-      expect(client.collection_entry("iso", "iso-9001")["key"]).to eq "iso-9001"
+        .to_return(raw_answer("<bibdata type=\"standard\"/>",
+                              content_type: "application/yaml"))
+      expect(client.collection_entry("iso", "iso-9001"))
+        .to eq "<bibdata type=\"standard\"/>"
       assert_requested stub
     end
 

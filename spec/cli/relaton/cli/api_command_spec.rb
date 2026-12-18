@@ -120,10 +120,12 @@ RSpec.describe "relaton API commands" do
     expect { Relaton::Cli.start(["collections", "iso"]) }
       .to output(/"version": 1/).to_stdout
 
-    stub_request(:get, "#{base}/collections/iso/entries/iso-9001")
-      .to_return(answer(key: "iso-9001"))
+    stub = stub_request(:get, "#{base}/collections/iso/entries/iso-9001")
+      .to_return(status: 200, body: "<bibdata type=\"standard\"/>",
+                 headers: { "Content-Type" => "application/yaml" })
     expect { Relaton::Cli.start(["collections", "iso", "iso-9001"]) }
-      .to output(/"key": "iso-9001"/).to_stdout
+      .to output("<bibdata type=\"standard\"/>\n").to_stdout
+    assert_requested stub
   end
 
   it "cites a document" do
