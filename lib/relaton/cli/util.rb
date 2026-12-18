@@ -4,7 +4,7 @@ module Relaton
     # Here, not in command.rb: a command's class body reads it.
     API_OPTION_DESC = "Ask api.relaton.org before the flavor's own " \
                       "source; --no-api does not (default: RELATON_USE_API, " \
-                      "else off)".freeze
+                      "else on)".freeze
 
     module Util
       extend Relaton::Bib::Util

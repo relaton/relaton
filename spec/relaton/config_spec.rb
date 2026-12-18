@@ -8,8 +8,9 @@ describe Relaton::Db do
     expect(described_class.configuration.use_api).to be true
   end
 
-  # The API tier (relaton#535) is opt-in; a program that cannot run Ruby
-  # configuration, such as the CLI, turns it on from the environment.
+  # The API tier (relaton#535) is the default lookup path (relaton#843):
+  # on unless RELATON_USE_API names an off value, and the CLI's
+  # --api/--no-api sets it for one run.
   context "environment" do
     around do |ex|
       old = ENV.to_h.slice("RELATON_USE_API", "RELATON_API_HOST")
@@ -30,14 +31,17 @@ describe Relaton::Db do
       end
     end
 
-    it "leaves the API tier off without RELATON_USE_API" do
+    it "turns the API tier on by default (relaton#843)" do
       ENV.delete "RELATON_USE_API"
-      expect(config.use_api).to be false
+      expect(config.use_api).to be true
     end
 
-    it "leaves the API tier off with RELATON_USE_API=0" do
-      ENV["RELATON_USE_API"] = "0"
-      expect(config.use_api).to be false
+    it "leaves the API tier off with an off value of RELATON_USE_API" do
+      %w[0 false no off].each do |value|
+        ENV["RELATON_USE_API"] = value
+        described_class.instance_variable_set :@configuration, nil
+        expect(config.use_api).to be(false), value
+      end
     end
 
     it "reads the API host from RELATON_API_HOST" do

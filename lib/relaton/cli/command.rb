@@ -45,7 +45,7 @@ module Relaton
       option :type, aliases: :t,
                     desc: "Type of standard to get bibliographic entry for"
       option :format, aliases: :f,
-                      desc: "Output format (xml, yaml, bibtex). Default xml."
+                      desc: "Output format (xml, yaml, json, bibtex). Default xml."
       option :year, aliases: :y, type: :numeric, desc: "Year the standard was published"
       option :"all-parts", type: :boolean, desc: "Fetch all parts"
       option :"keep-year", type: :boolean,
@@ -288,6 +288,286 @@ module Relaton
       desc "db SUBCOMMAND", "Cache DB manipulation"
       subcommand "db", SubcommandDb
 
+      # --- the Relaton Index API (api.relaton.org) --------------------------
+
+      desc "search QUERY", "Search the Relaton Index (api.relaton.org)"
+      option :flavor, desc: "Restrict to one flavor"
+      option :doctype, desc: "Restrict to one document type"
+      option :status, desc: "Restrict to one status"
+      option :year, type: :numeric, desc: "Restrict to one year"
+      option :semantic, type: :boolean, desc: "Use the semantic search lane"
+      option :limit, type: :numeric, desc: "Page size (1-100)"
+      option :cursor, desc: "Continue from a cursor"
+      option :all, type: :boolean, desc: "Follow every page"
+      option :format, aliases: :f, default: "json",
+                      desc: "Output format: json, yaml, table"
+      def search(query)
+        api_call do
+          params = api_params(options, :flavor, :doctype, :status, :year,
+                              :semantic, :limit, :cursor).merge(q: query)
+          api_print api_page("v3/search", params), options[:format]
+        end
+      end
+
+      desc "resolve QUERY",
+           "Resolve an identifier string to ranked candidate keys (api.relaton.org)"
+      option :flavor, desc: "Parse with this flavor's grammar only"
+      option :limit, type: :numeric, desc: "Maximum candidates (1-50, default 10)"
+      option :format, aliases: :f, default: "json",
+                      desc: "Output format: json, yaml, table"
+      def resolve(query)
+        api_call do
+          params = api_params(options, :flavor, :limit)
+          api_print api_client.resolve(query, **params), options[:format]
+        end
+      end
+
+      desc "documents", "List the Relaton Index documents (api.relaton.org)"
+      option :q, desc: "Query filter"
+      option :flavor, desc: "Restrict to one flavor"
+      option :doctype, desc: "Restrict to one document type"
+      option :status, desc: "Restrict to one status"
+      option :year, type: :numeric, desc: "Restrict to one year"
+      option :limit, type: :numeric, desc: "Page size (1-100)"
+      option :cursor, desc: "Continue from a cursor"
+      option :all, type: :boolean, desc: "Follow every page"
+      option :format, aliases: :f, default: "json",
+                      desc: "Output format: json, yaml, table"
+      def documents
+        api_call do
+          params = api_params(options, :q, :flavor, :doctype, :status, :year,
+                              :limit, :cursor)
+          api_print api_page("v3/documents", params), options[:format]
+        end
+      end
+
+      desc "document KEY",
+           "Show one document from the Relaton Index (json, yaml or xml)"
+      option :flavor, desc: "Select a publisher realization"
+      option :format, aliases: :f, default: "json",
+                      desc: "Representation: json, yaml, xml (content negotiation)"
+      def document(key)
+        api_call do
+          puts api_client.document(key, format: options[:format],
+                                        flavor: options[:flavor])
+        end
+      end
+
+      desc "facets", "Facet counts of the Relaton Index document set"
+      option :q, desc: "Query filter"
+      option :flavor, desc: "Restrict to one flavor"
+      option :year, type: :numeric, desc: "Restrict to one year"
+      option :doctype, desc: "Restrict to one document type"
+      option :format, aliases: :f, default: "json",
+                      desc: "Output format: json, yaml"
+      def facets
+        api_call do
+          params = api_params(options, :q, :flavor, :year, :doctype)
+          api_print api_client.facets(**params), options[:format]
+        end
+      end
+
+      desc "keys FLAVOR", "List the document keys of a flavor"
+      option :limit, type: :numeric, desc: "Page size (1-100)"
+      option :cursor, desc: "Continue from a cursor"
+      option :all, type: :boolean, desc: "Follow every page"
+      option :format, aliases: :f, default: "json",
+                      desc: "Output format: json, yaml, table"
+      def keys(flavor)
+        api_call do
+          params = api_params(options, :limit, :cursor).merge(flavor: flavor)
+          api_print api_page("v3/documents/keys", params), options[:format]
+        end
+      end
+
+      desc "realizations KEY", "Show the realizations of a jointly published work"
+      option :format, aliases: :f, default: "json",
+                      desc: "Output format: json, yaml"
+      def realizations(key)
+        api_call { api_print api_client.realizations(key), options[:format] }
+      end
+
+      desc "timeline KEY", "Show the edition/status timeline of a document"
+      option :format, aliases: :f, default: "json",
+                      desc: "Output format: json, yaml"
+      def timeline(key)
+        api_call { api_print api_client.timeline(key), options[:format] }
+      end
+
+      desc "graph KEY", "Show the document-relation graph around KEY"
+      option :depth, type: :numeric, desc: "Graph depth"
+      option :types, desc: "Comma-separated relation types"
+      option :format, aliases: :f, default: "json",
+                      desc: "Output format: json, yaml"
+      def graph(key)
+        api_call do
+          params = api_params(options, :depth, :types)
+          api_print api_client.graph(key, **params), options[:format]
+        end
+      end
+
+      desc "chain KEY", "Show the citation chain of a document"
+      option :format, aliases: :f, default: "json",
+                      desc: "Output format: json, yaml"
+      def chain(key)
+        api_call { api_print api_client.chain(key), options[:format] }
+      end
+
+      desc "cite KEY", "Format a document's record in a citation style"
+      option :style, desc: "Citation style"
+      option :lang, desc: "Citation language"
+      option :format, aliases: :f, default: "json",
+                      desc: "Output format: json, yaml"
+      def cite(key)
+        api_call do
+          params = api_params(options, :style, :lang)
+          api_print api_client.cite(key: key, **params), options[:format]
+        end
+      end
+
+      desc "validate [REFERENCES...]", "Validate citations (api.relaton.org)"
+      option :text, desc: "Validate a block of citations (one per line)"
+      option :style, desc: "Citation style"
+      option :lang, desc: "Citation language"
+      option :format, aliases: :f, default: "json",
+                      desc: "Output format: json, markdown"
+      def validate(*references)
+        api_call do
+          params = api_params(options, :style, :lang)
+          body = api_client.validate(
+            references: references.empty? ? nil : references,
+            text: options[:text], **params,
+            format: options[:format] == "markdown" ? "markdown" : nil,
+          )
+          if options[:format] == "markdown"
+            puts body
+          else
+            api_print JSON.parse(body), options[:format]
+          end
+        end
+      end
+
+      desc "flavors", "List the flavors covered by the Relaton Index"
+      option :format, aliases: :f, default: "json",
+                      desc: "Output format: json, yaml"
+      def flavors
+        api_call { api_print api_client.flavors, options[:format] }
+      end
+
+      desc "status", "Show the Relaton Index service status"
+      option :format, aliases: :f, default: "json",
+                      desc: "Output format: json, yaml"
+      def status
+        api_call { api_print api_client.status, options[:format] }
+      end
+
+      desc "collections [NAME [KEY]]",
+           "List the Relaton Index collections; NAME shows a collection's " \
+           "manifest, NAME KEY one of its entries"
+      option :format, aliases: :f, default: "json",
+                      desc: "Output format: json, yaml"
+      def collections(name = nil, key = nil)
+        api_call do
+          data = if name && key
+                   api_client.collection_entry(name, key)
+                 elsif name
+                   api_client.collection_manifest(name)
+                 else
+                   api_client.collections
+                 end
+          api_print data, options[:format]
+        end
+      end
+
+      desc "api PATH", "Call the Relaton Index API directly (e.g. v3/version)"
+      option :method, default: "GET", desc: "HTTP method: GET or POST"
+      option :data, desc: "JSON body for POST"
+      option :format, aliases: :f, default: "json",
+                      desc: "Output format: json, yaml"
+      def api(path)
+        api_call do
+          path = path.sub(%r{\A/}, "")
+          params = {}
+          if path.include?("?")
+            path, query = path.split("?", 2)
+            params = URI.decode_www_form(query).to_h
+          end
+          out = if options[:method].to_s.casecmp("post").zero?
+                  body = options[:data] ? JSON.parse(options[:data]) : {}
+                  api_client.json(path, params, method: :post, body: body)
+                else
+                  api_client.json(path, params)
+                end
+          api_print out, options[:format]
+        end
+      end
+
+      no_commands do
+        def api_client
+          @api_client ||= Relaton::ApiClient.new
+        end
+
+        def api_call
+          yield
+        rescue Relaton::ApiClient::Error, Relaton::RequestError => e
+          raise Thor::Error, e.message
+        end
+
+        def api_params(options, *keys)
+          keys.each_with_object({}) do |key, out|
+            value = options[key]
+            out[key] = value unless value.nil?
+          end
+        end
+
+        # One page of a cursor-paginated list, or every page joined when
+        # --all is given.
+        def api_page(path, params)
+          return api_client.json(path, params) unless options[:all]
+
+          pages = api_client.each_page(path, **params).to_a
+          merged = pages.first.dup
+          field = merged.key?("items") ? "items" : "keys"
+          merged[field] = pages.flat_map { |page| page[field] || [] }
+          merged.delete("next_cursor")
+          merged
+        end
+
+        def api_print(data, format)
+          case format.to_s
+          when "yaml", "yml" then puts YAML.dump(data)
+          when "table" then puts api_table(data)
+          else puts JSON.pretty_generate(data)
+          end
+        end
+
+        def api_table(data)
+          rows = data["items"] || data["keys"] || data["candidates"] || []
+          rows = rows.map { |r| r.is_a?(Hash) ? r : { "key" => r.to_s } }
+          return "" if rows.empty?
+
+          cols = %w[key flavor docid title year match].select do |c|
+            rows.any? { |r| r.key?(c) }
+          end
+          cells = rows.map { |r| cols.to_h { |c| [c, table_cell(r[c])] } }
+          widths = cols.to_h do |c|
+            [c, [c.length, *cells.map { |row| row[c].length }].max]
+          end
+          lines = [cols.map { |c| c.ljust(widths[c]) }.join("  ")]
+          cells.each do |row|
+            lines << cols.map { |c| row[c].ljust(widths[c]) }.join("  ")
+          end
+          lines.join("\n")
+        end
+
+        # A table cell: the value, with a long text clipped so one long
+        # title does not stretch the table off the screen.
+        def table_cell(value)
+          text = value.to_s
+          text.length > 60 ? "#{text[0, 59]}…" : text
+        end
+      end
+
       no_commands do
         def relaton_config
           Relaton::Logger.configure do |conf|
@@ -425,6 +705,7 @@ module Relaton
       case format
       when "yaml", "yml" then doc.to_yaml
       when "bibtex" then doc.to_bibtex
+      when "json" then doc.to_json
       else doc.to_xml bibdata: true
       end
     end

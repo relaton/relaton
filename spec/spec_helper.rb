@@ -11,6 +11,11 @@
 require "bundler/setup"
 require_relative "simplecov_env" # start coverage before any app code loads
 
+# The API tier (relaton#535) is on by default (relaton#843): the suites are
+# hermetic (WebMock blocks the network), so switch it off here. The API-tier
+# specs enable it themselves and stub api.relaton.org.
+ENV["RELATON_USE_API"] = "0"
+
 # Adapter selection is an end-user concern — the library never sets it.
 # The suite pins it so every run exercises one known serialization stack.
 # TODO(lutaml-model#856): flip to :leptris once its serializer calls the

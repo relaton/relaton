@@ -1,0 +1,342 @@
+# frozen_string_literal: true
+
+# The api.relaton.org client (relaton#844): each endpoint, the content
+# negotiation (Accept + ?format), the errors, and the cursor pagination.
+RSpec.describe Relaton::ApiClient do
+  include WebMock::API
+
+  let(:client) { described_class.new }
+  let(:base) { "https://api.relaton.org" }
+
+  after { WebMock.reset! }
+
+  def answer(**body)
+    { status: 200, body: JSON.generate(body),
+      headers: { "Content-Type" => "application/json" } }
+  end
+
+  def raw_answer(body, content_type: "application/json")
+    { status: 200, body: body,
+      headers: { "Content-Type" => content_type } }
+  end
+
+  describe "#document" do
+    let(:url) { "#{base}/v3/documents/ISO%2FIEC%2015444-2%3A2004" }
+
+    it "asks for JSON by default" do
+      stub = stub_request(:get, url)
+        .with(query: { "format" => "json" },
+              headers: { "Accept" => "application/json" })
+        .to_return(answer(key: "ISO/IEC 15444-2:2004"))
+      expect(client.document("ISO/IEC 15444-2:2004"))
+        .to eq '{"key":"ISO/IEC 15444-2:2004"}'
+      assert_requested stub
+    end
+
+    it "negotiates the YAML representation" do
+      stub = stub_request(:get, url)
+        .with(query: { "format" => "yaml" },
+              headers: { "Accept" => "application/yaml" })
+        .to_return(raw_answer("", content_type: "application/yaml"))
+      client.document("ISO/IEC 15444-2:2004", format: "yaml")
+      assert_requested stub
+    end
+
+    it "negotiates the Relaton XML representation" do
+      stub = stub_request(:get, url)
+        .with(query: { "format" => "xml" },
+              headers: { "Accept" => "application/relaton+xml" })
+        .to_return(raw_answer("", content_type: "application/relaton+xml"))
+      client.document("ISO/IEC 15444-2:2004", format: "xml")
+      assert_requested stub
+    end
+
+    it "asks for a publisher realization with the flavor parameter" do
+      stub = stub_request(:get, url)
+        .with(query: { "format" => "json", "flavor" => "iec" })
+        .to_return(answer(key: "ISO/IEC 15444-2:2004"))
+      client.document("ISO/IEC 15444-2:2004", flavor: "iec")
+      assert_requested stub
+    end
+
+    it "escapes a key with a space, slash and colon" do
+      stub = stub_request(:get, "#{base}/v3/documents/ISO%2019115-1")
+        .with(query: { "format" => "json" })
+        .to_return(answer(key: "ISO 19115-1"))
+      client.document("ISO 19115-1")
+      assert_requested stub
+    end
+  end
+
+  describe "errors" do
+    let(:url) { "#{base}/v3/documents/ISO%209001" }
+    let(:query) { { "format" => "json" } }
+
+    it "raises NotFound on a 404 with the problem detail" do
+      stub_request(:get, url).with(query: query).to_return(
+        status: 404,
+        body: JSON.generate(title: "Not found", status: 404,
+                            detail: "no such document ISO 9001"),
+        headers: { "Content-Type" => "application/problem+json" },
+      )
+      expect { client.document("ISO 9001") }
+        .to raise_error(Relaton::ApiClient::NotFound) do |e|
+          expect(e.status).to eq 404
+          expect(e.message).to include("no such document ISO 9001")
+        end
+    end
+
+    it "raises Error on another status" do
+      stub_request(:get, url).with(query: query).to_return(
+        status: 503,
+        body: JSON.generate(title: "Dataset busy", status: 503,
+                            detail: "The dataset is briefly over its query budget."),
+        headers: { "Content-Type" => "application/problem+json" },
+      )
+      expect { client.document("ISO 9001") }
+        .to raise_error(Relaton::ApiClient::Error) do |e|
+          expect(e).not_to be_a Relaton::ApiClient::NotFound
+          expect(e.status).to eq 503
+          expect(e.message).to include("briefly over its query budget")
+        end
+    end
+
+    it "raises Error with the body of a non-problem response" do
+      stub_request(:get, url).with(query: query)
+        .to_return(status: 500, body: "boom")
+      expect { client.document("ISO 9001") }
+        .to raise_error(Relaton::ApiClient::Error, /500.*boom/)
+    end
+
+    it "wraps a transport failure in Relaton::RequestError" do
+      stub_request(:get, url).with(query: query).to_timeout
+      expect { client.document("ISO 9001") }
+        .to raise_error(Relaton::RequestError, /Could not access/)
+    end
+  end
+
+  describe "#documents" do
+    it "sends the filters and parses the page" do
+      stub = stub_request(:get, "#{base}/v3/documents")
+        .with(query: { "flavor" => "iso", "year" => "2015", "limit" => "2" })
+        .to_return(answer(items: [{ key: "ISO 9001:2015" }],
+                          next_cursor: "YzI"))
+      page = client.documents(flavor: "iso", year: 2015, limit: 2)
+      expect(page["items"]).to eq [{ "key" => "ISO 9001:2015" }]
+      expect(page["next_cursor"]).to eq "YzI"
+      assert_requested stub
+    end
+
+    it "omits nil and empty parameters" do
+      stub = stub_request(:get, "#{base}/v3/documents")
+        .with(query: { "q" => "jpeg" })
+        .to_return(answer(items: []))
+      client.documents(q: "jpeg", flavor: nil, doctype: "", status: nil)
+      assert_requested stub
+    end
+  end
+
+  describe "#search" do
+    it "sends the query and filters" do
+      stub = stub_request(:get, "#{base}/v3/search")
+        .with(query: { "q" => "jpeg 2000", "flavor" => "iso",
+                       "semantic" => "true", "cursor" => "YzI" })
+        .to_return(answer(items: [{ key: "ISO/IEC 15444-2:2004" }],
+                          facets: {}))
+      page = client.search("jpeg 2000", flavor: "iso", semantic: true,
+                                        cursor: "YzI")
+      expect(page["items"].first["key"]).to eq "ISO/IEC 15444-2:2004"
+      assert_requested stub
+    end
+  end
+
+  describe "#resolve" do
+    it "sends the identifier and limit" do
+      stub = stub_request(:get, "#{base}/v3/resolve")
+        .with(query: { "q" => "ISO 9001", "flavor" => "iso", "limit" => "3" })
+        .to_return(answer(parse_ok: true, candidates: [{ key: "ISO 9001:2015" }]))
+      page = client.resolve("ISO 9001", flavor: "iso", limit: 3)
+      expect(page["candidates"].first["key"]).to eq "ISO 9001:2015"
+      assert_requested stub
+    end
+  end
+
+  describe "#facets" do
+    it "sends the filters" do
+      stub = stub_request(:get, "#{base}/v3/documents/facets")
+        .with(query: { "flavor" => "iso", "doctype" => "standard" })
+        .to_return(answer(facets: {}))
+      expect(client.facets(flavor: "iso", doctype: "standard"))
+        .to eq("facets" => {})
+      assert_requested stub
+    end
+  end
+
+  describe "#keys" do
+    it "lists a flavor's keys" do
+      stub = stub_request(:get, "#{base}/v3/documents/keys")
+        .with(query: { "flavor" => "iso", "limit" => "2" })
+        .to_return(answer(keys: %w[a b], total: 2))
+      expect(client.keys(flavor: "iso", limit: 2)["keys"]).to eq %w[a b]
+      assert_requested stub
+    end
+  end
+
+  describe "document relations" do
+    it "gets the realizations" do
+      stub = stub_request(:get, "#{base}/v3/documents/ISO%209001/realizations")
+        .to_return(answer(realizations: []))
+      expect(client.realizations("ISO 9001")).to eq("realizations" => [])
+      assert_requested stub
+    end
+
+    it "gets the timeline" do
+      stub = stub_request(:get, "#{base}/v3/documents/ISO%209001/timeline")
+        .to_return(answer(events: []))
+      expect(client.timeline("ISO 9001")).to eq("events" => [])
+      assert_requested stub
+    end
+
+    it "gets the graph with the depth and joined types" do
+      stub = stub_request(:get, "#{base}/v3/documents/ISO%209001/graph")
+        .with(query: { "depth" => "2", "types" => "cites,obsoletes" })
+        .to_return(answer(nodes: []))
+      client.graph("ISO 9001", depth: 2, types: %w[cites obsoletes])
+      assert_requested stub
+    end
+
+    it "gets the citation chain" do
+      stub = stub_request(:get, "#{base}/v3/citations/ISO%209001/chain")
+        .to_return(answer(chain: []))
+      expect(client.chain("ISO 9001")).to eq("chain" => [])
+      assert_requested stub
+    end
+  end
+
+  describe "#cite" do
+    it "posts the record and options" do
+      stub = stub_request(:post, "#{base}/v3/cite")
+        .with(headers: { "Content-Type" => "application/json" }) do |req|
+          JSON.parse(req.body) == { "key" => "ISO 9001:2015",
+                                    "style" => "iso690" }
+        end
+        .to_return(answer(citation: "ISO. ISO 9001:2015."))
+      expect(client.cite(key: "ISO 9001:2015", style: "iso690")["citation"])
+        .to eq "ISO. ISO 9001:2015."
+      assert_requested stub
+    end
+  end
+
+  describe "#validate" do
+    it "posts the references and reads the JSON report" do
+      stub = stub_request(:post, "#{base}/v3/validate")
+        .with(headers: { "Accept" => "application/json" }) do |req|
+          JSON.parse(req.body) == { "references" => ["ISO 9001:2015"] }
+        end
+        .to_return(answer(summary: { total: 1 }))
+      expect(JSON.parse(client.validate(references: ["ISO 9001:2015"])))
+        .to eq("summary" => { "total" => 1 })
+      assert_requested stub
+    end
+
+    it "negotiates the markdown report" do
+      stub = stub_request(:post, "#{base}/v3/validate")
+        .with(query: { "format" => "markdown" },
+              headers: { "Accept" => "text/markdown" })
+        .to_return(raw_answer("# Citation validation", content_type: "text/markdown"))
+      expect(client.validate(text: "ISO 9001:2015", format: "markdown"))
+        .to eq "# Citation validation"
+      assert_requested stub
+    end
+  end
+
+  describe "collections and service" do
+    it "lists the collections" do
+      stub = stub_request(:get, "#{base}/collections")
+        .to_return(answer(collections: [{ name: "iso", count: 1 }]))
+      expect(client.collections["collections"].first["name"]).to eq "iso"
+      assert_requested stub
+    end
+
+    it "gets a collection manifest" do
+      stub = stub_request(:get, "#{base}/collections/iso/manifest")
+        .to_return(answer(version: 1, entries: []))
+      expect(client.collection_manifest("iso")["version"]).to eq 1
+      assert_requested stub
+    end
+
+    it "gets a collection entry" do
+      stub = stub_request(:get, "#{base}/collections/iso/entries/iso-9001")
+        .to_return(answer(key: "iso-9001"))
+      expect(client.collection_entry("iso", "iso-9001")["key"]).to eq "iso-9001"
+      assert_requested stub
+    end
+
+    it "gets the flavors, version and status" do
+      stub_request(:get, "#{base}/v3/flavors").to_return(answer(flavors: []))
+      stub_request(:get, "#{base}/v3/version").to_return(answer(release: "3.0.0"))
+      stub_request(:get, "#{base}/v3/status").to_return(answer(ok: true))
+      expect(client.flavors).to eq("flavors" => [])
+      expect(client.version).to eq("release" => "3.0.0")
+      expect(client.status).to eq("ok" => true)
+    end
+  end
+
+  describe "#each_page" do
+    it "follows next_cursor until the pages are exhausted" do
+      first = stub_request(:get, "#{base}/v3/search")
+        .with(query: { "q" => "jpeg", "limit" => "2" })
+        .to_return(answer(items: [{ key: "a" }], next_cursor: "YzI"))
+      second = stub_request(:get, "#{base}/v3/search")
+        .with(query: { "q" => "jpeg", "limit" => "2", "cursor" => "YzI" })
+        .to_return(answer(items: [{ key: "b" }]))
+      pages = client.each_page("v3/search", q: "jpeg", limit: 2).to_a
+      expect(pages.map { |p| p["items"] }).to eq [[{ "key" => "a" }],
+                                                 [{ "key" => "b" }]]
+      assert_requested first
+      assert_requested second
+    end
+
+    it "starts at a cursor the caller supplies" do
+      stub = stub_request(:get, "#{base}/v3/documents/keys")
+        .with(query: { "flavor" => "iso", "cursor" => "YzI" })
+        .to_return(answer(keys: ["b"]))
+      expect(client.each_page("v3/documents/keys", flavor: "iso",
+                                                 cursor: "YzI").to_a)
+        .to eq ["keys" => ["b"]]
+      assert_requested stub
+    end
+
+    it "collects every item across the pages with all_items" do
+      stub_request(:get, "#{base}/v3/documents")
+        .with(query: { "flavor" => "iso" })
+        .to_return(answer(items: [{ key: "a" }], next_cursor: "YzI"))
+      stub_request(:get, "#{base}/v3/documents")
+        .with(query: { "flavor" => "iso", "cursor" => "YzI" })
+        .to_return(answer(items: [{ key: "b" }]))
+      expect(client.all_items("v3/documents", flavor: "iso"))
+        .to eq [{ "key" => "a" }, { "key" => "b" }]
+    end
+  end
+
+  describe "configuration" do
+    it "uses the configured api_host" do
+      Relaton::Db.configuration.api_host = "https://api.example.org/"
+      stub = stub_request(:get, "https://api.example.org/v3/version")
+        .to_return(answer(release: "3.0.0"))
+      expect(described_class.new.host).to eq "https://api.example.org"
+      expect(described_class.new.version).to eq("release" => "3.0.0")
+      assert_requested stub
+    ensure
+      Relaton::Db.configuration.api_host = "https://api.relaton.org"
+    end
+
+    it "accepts an explicit host" do
+      stub = stub_request(:get, "https://other.example.org/v3/status")
+        .to_return(answer(ok: true))
+      expect(described_class.new(host: "https://other.example.org").status)
+        .to eq("ok" => true)
+      assert_requested stub
+    end
+  end
+end

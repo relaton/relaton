@@ -416,20 +416,41 @@ has a `root` is imported (unless the store holds its name) and moved to
 
 ### API resolver tier (relaton#535)
 
-With `Relaton::Db.configuration.use_api` (default **false**: opt-in until the
-API's coverage is verified per flavor; `RELATON_USE_API` sets the default,
-as `RELATON_OFFLINE` does for `offline`, and `RELATON_API_HOST` the host; the
-CLI's `--api` / `--no-api` on `fetch` and `collection fetch` sets it for one
-run, and `relaton db fetch` is cache-only), a fetch is **local cache →
-api.relaton.org → flavor**. The hook is `Db#fetch_doc`, which every network
-path passes (`fetch_entry`, date ranges, co-publishers, equivalents), so the
-cache write (`save_bib`), the stale-row fallback and `net_retry` are the
-ones a flavor fetch gets. Offline mode never reaches it, so offline mode is
-its opt-out too. The local store is therefore the API tier's cache
-(relaton#536): an API answer writes the rows and document a flavor answer
-writes, offline mode reads them back with no request, and a stale row is
-replaced by an API answer or served when the API and the flavor both fail
-(`spec/relaton/api_resolver_spec.rb`).
+With `Relaton::Db.configuration.use_api` (default **on** — the API is the
+default lookup path, relaton#843; `RELATON_USE_API` with an off value
+`0`/`false`/`no`/`off` turns it off, as `RELATON_OFFLINE` does for `offline`,
+and `RELATON_API_HOST` sets the host; the CLI's `--api` / `--no-api` on
+`fetch` and `collection fetch` sets it for one run, and `relaton db fetch` is
+cache-only), a fetch is **local cache → api.relaton.org → flavor**. The hook
+is `Db#fetch_doc`, which every network path passes (`fetch_entry`, date
+ranges, co-publishers, equivalents), so the cache write (`save_bib`), the
+stale-row fallback and `net_retry` are the ones a flavor fetch gets. Offline
+mode never reaches it, so offline mode is its opt-out too. The local store is
+therefore the API tier's cache (relaton#536): an API answer writes the rows
+and document a flavor answer writes, offline mode reads them back with no
+request, and a stale row is replaced by an API answer or served when the API
+and the flavor both fail (`spec/relaton/api_resolver_spec.rb`).
+
+### Global API client and CLI (relaton#844)
+
+`Relaton::ApiClient` (`lib/relaton/api_client.rb`) is the client for the
+whole api.relaton.org OpenAPI surface: `resolve`, `documents` (`documents`,
+`facets`, `keys`), `document` (content negotiation — `Accept:
+application/json|application/yaml|application/relaton+xml` plus `?format=`),
+`search`, `realizations`, `timeline`, `graph`, `chain`, `cite`, `validate`
+(JSON or `text/markdown`), `flavors`, `version`, `status`, `collections`
+(`collection_manifest`, `collection_entry`). A non-2xx raises
+`Relaton::ApiClient::Error` (carrying `status`; 404 is `NotFound`, 200 lines'
+problem+json `detail` is the message) and a transport failure
+`Relaton::RequestError`. `each_page`/`all_items` follow the `next_cursor` the
+cursor-paged endpoints (`v3/documents`, `v3/search`, `v3/documents/keys`)
+return. The CLI commands `search`, `resolve`, `documents`, `document`,
+`facets`, `keys`, `realizations`, `timeline`, `graph`, `chain`, `cite`,
+`validate`, `flavors`, `status`, `collections [NAME [KEY]]` and `api PATH`
+wrap them: list commands take `--limit`/`--cursor` and `--all` (merges the
+pages client-side), output is `--format json|yaml|table`. The CLI suite's
+WebMock stubs must spell the request's query: a string-URL stub matches the
+query exactly (no "any query" shorthand).
 
 `Db#api_answer` asks only for a query with a pubid cache key that is not
 all-parts and has no publication date range (the range is not in the key). `Db::ApiResolver` sends `GET <api_host>/v3/documents/<key>`, the
