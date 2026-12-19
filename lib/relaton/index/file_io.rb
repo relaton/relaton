@@ -120,6 +120,12 @@ module Relaton
       # without a subclass hierarchy. A wrong-format/garbled id satisfies
       # neither: it falls back to the bare base class and fails to round-trip.
       def id_supported?(obj, raw)
+        # Unknown attributes come back as complement residue (lutaml 0.12.19
+        # keeps unmodeled key-value fields) and now round-trip through
+        # `to_hash` — but the pubid class does not model them, so the id is
+        # not one this class can represent.
+        return false if unknown_id_attributes?(obj)
+
         # A concrete subtype means pubid recognized the `_type`; accept without
         # round-tripping. This both skips the false positive for valid-but-lossy
         # types (e.g. ISO directives) and avoids the costly hash compare for the
@@ -127,6 +133,13 @@ module Relaton
         return true unless obj.instance_of?(@pubid_class)
 
         normalize(obj.to_hash) == normalize(raw)
+      rescue StandardError
+        false
+      end
+
+      def unknown_id_attributes?(obj)
+        obj.is_a?(Lutaml::Model::Complementable) &&
+          !obj.complement.nil? && !obj.complement.unknown_fields.empty?
       rescue StandardError
         false
       end
