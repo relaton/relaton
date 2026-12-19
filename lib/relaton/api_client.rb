@@ -21,8 +21,8 @@ module Relaton
   # non-JSON `--format` is a client-side transformation, not conneg.
   #
   # Pagination: `#each_page` follows the `next_cursor` every cursor-paged
-  # endpoint (`v3/documents`, `v3/search`, `v3/documents/keys`) returns in
-  # its JSON body.
+  # endpoint (`v3/documents`, `v3/search`, `v3/documents/keys`, `v3/resolve`)
+  # returns in its JSON body.
   class ApiClient
     # A non-2xx answer (or an unreadable one) from the API.
     class Error < StandardError
@@ -125,11 +125,11 @@ module Relaton
 
     # The identifier resolve: the parse of `q` and its ranked candidate
     # keys (exact, lookup/slug/docid, dated, undated, subset, supplement,
-    # substring, fuzzy).
+    # substring, fuzzy); `next_cursor` continues the ranked list.
     #
     # @return [Hash] the resolve answer
-    def resolve(q, flavor: nil, limit: nil)
-      json("v3/resolve", compact(q: q, flavor: flavor, limit: limit))
+    def resolve(q, flavor: nil, limit: nil, cursor: nil)
+      json("v3/resolve", compact(q: q, flavor: flavor, limit: limit, cursor: cursor))
     end
 
     # The facet counts of the document set.
@@ -247,8 +247,9 @@ module Relaton
     # --- pagination ------------------------------------------------------
 
     # Iterate every page of a cursor-paginated endpoint (`v3/documents`,
-    # `v3/search`, `v3/documents/keys`): the next page is read at the
-    # `next_cursor` the previous answer carries, until it is exhausted.
+    # `v3/search`, `v3/documents/keys`, `v3/resolve`): the next page is
+    # read at the `next_cursor` the previous answer carries, until it is
+    # exhausted.
     #
     # @param path [String] the endpoint path ("v3/search")
     # @param params [Hash] the query parameters

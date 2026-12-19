@@ -208,7 +208,7 @@ comes from the document, so never touch the row alone). See `docs/db.md`.
 `document` negotiates JSON/YAML/Relaton XML with the `Accept` header (plus
 `?format=`), `validate` negotiates JSON or markdown, and `each_page` follows
 the `next_cursor` of every cursor-paged endpoint (`v3/documents`,
-`v3/search`, `v3/documents/keys`). The CLI exposes them as `search`,
+`v3/search`, `v3/documents/keys`, `v3/resolve`). The CLI exposes them as `search`,
 `resolve`, `documents`, `document`, `facets`, `keys`, `realizations`,
 `timeline`, `graph`, `chain`, `cite`, `validate`, `flavors`, `status`,
 `collections` and `api` (raw path); list commands take `--limit`/`--cursor`

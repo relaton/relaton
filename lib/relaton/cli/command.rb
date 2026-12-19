@@ -313,12 +313,14 @@ module Relaton
            "Resolve an identifier string to ranked candidate keys (api.relaton.org)"
       option :flavor, desc: "Parse with this flavor's grammar only"
       option :limit, type: :numeric, desc: "Maximum candidates (1-50, default 10)"
+      option :cursor, desc: "Continue from a cursor"
+      option :all, type: :boolean, desc: "Follow every page"
       option :format, aliases: :f, default: "json",
                       desc: "Output format: json, yaml, table"
       def resolve(query)
         api_call do
-          params = api_params(options, :flavor, :limit)
-          api_print api_client.resolve(query, **params), options[:format]
+          params = api_params(options, :flavor, :limit, :cursor).merge(q: query)
+          api_print api_page("v3/resolve", params), options[:format]
         end
       end
 
@@ -526,7 +528,7 @@ module Relaton
 
           pages = api_client.each_page(path, **params).to_a
           merged = pages.first.dup
-          field = merged.key?("items") ? "items" : "keys"
+          field = %w[items keys candidates].find { |f| merged.key?(f) } || "items"
           merged[field] = pages.flat_map { |page| page[field] || [] }
           merged.delete("next_cursor")
           merged

@@ -67,6 +67,28 @@ RSpec.describe "relaton API commands" do
     assert_requested stub
   end
 
+  it "follows every candidate page of resolve with --all" do
+    stub_request(:get, "#{base}/v3/resolve")
+      .with(query: { "q" => "ISO 9001", "limit" => "1" })
+      .to_return(answer(parse_ok: true, candidates: [{ "key" => "ISO 9001:2015" }],
+                        next_cursor: "MQ"))
+    stub_request(:get, "#{base}/v3/resolve")
+      .with(query: { "q" => "ISO 9001", "limit" => "1", "cursor" => "MQ" })
+      .to_return(answer(parse_ok: true, candidates: [{ "key" => "ISO 9001:2008" }],
+                        next_cursor: nil))
+    out = StringIO.new
+    original = $stdout
+    begin
+      $stdout = out
+      Relaton::Cli.start(["resolve", "ISO 9001", "--limit", "1", "--all"])
+    ensure
+      $stdout = original
+    end
+    data = JSON.parse(out.string)
+    expect(data["candidates"].map { |c| c["key"] }).to eq ["ISO 9001:2015", "ISO 9001:2008"]
+    expect(data).not_to have_key("next_cursor")
+  end
+
   it "lists the index documents" do
     stub = stub_request(:get, "#{base}/v3/documents")
       .with(query: { "flavor" => "iso", "limit" => "2" })
