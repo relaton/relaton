@@ -177,7 +177,7 @@ describe Relaton::Index::ShardSource do
 
       it "raises Relaton::Index::Error on a row pubid cannot read" do
         stub_request(:get, shard_url(1)).to_return(
-          status: 200, body: [{ "file" => "f", "id" => { "junk" => 1 } }].to_json,
+          status: 200, body: [{ "file" => "f", "id" => "junk" }].to_json,
         )
         expect { source.rows(id1) }.to raise_error Relaton::Index::Error
       end
