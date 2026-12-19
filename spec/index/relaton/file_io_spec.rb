@@ -226,14 +226,25 @@ describe Relaton::Index::FileIO do
         ).to_stderr_from_any_process
       end
 
-      it "id pubid cannot represent (unsupported serialization)" do
-        yaml = [{ file: "data/1.yaml", id: { bogus: "x", number: "1" } }].to_yaml
+      it "id pubid cannot read (not an id hash)" do
+        yaml = [{ file: "data/1.yaml", id: "not-an-id" }].to_yaml
         expect(Relaton::Index::FileStorage).to receive(:read).with("index.yaml").and_return yaml
         expect do
           expect(subject.read_file).to eq []
         end.to output(
           include("[relaton-iso] INFO: Wrong structure of file `index.yaml`"),
         ).to_stderr_from_any_process
+      end
+
+      # lutaml's Complement keeps the attributes the pubid class does not
+      # model and merges them back on `to_hash`, so such an id round-trips
+      # and the row is kept (its unknown fields are on `id.complement`).
+      it "keeps a row whose id carries attributes the pubid class does not model" do
+        yaml = [{ file: "data/1.yaml", id: { bogus: "x", number: "1" } }].to_yaml
+        expect(Relaton::Index::FileStorage).to receive(:read).with("index.yaml").and_return yaml
+        index = subject.read_file
+        expect(index.size).to eq 1
+        expect(index.first[:id].complement.unknown_fields).to eq(bogus: "x")
       end
     end
 
@@ -280,9 +291,15 @@ describe Relaton::Index::FileIO do
           .to eq(TestIdentifier.create(publisher: "ISO", number: 1))
       end
 
-      it "raises when an id carries attributes pubid cannot represent" do
-        expect { subject.deserialize_id({ bogus: "x", number: "1" }) }
+      it "raises when an id is not a hash pubid can read" do
+        expect { subject.deserialize_id("not an id") }
           .to raise_error(Relaton::Index::FileIO::InvalidIndexError)
+      end
+
+      it "keeps unknown attributes on the deserialized id's complement" do
+        id = subject.deserialize_id({ bogus: "x", number: "1" })
+        expect(id.number).to eq "1"
+        expect(id.complement.unknown_fields).to eq(bogus: "x")
       end
     end
 
