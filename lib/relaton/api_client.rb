@@ -54,6 +54,16 @@ module Relaton
       Net::HTTPHeaderSyntaxError, Net::ProtocolError
     ].freeze
 
+    # The statuses that mean "briefly busy, try again": the API's 503
+    # dataset-busy overload (relaton#851) and 429. A GET is retried a bounded
+    # number of times; a POST is not (it is not idempotent in general).
+    RETRY_STATUSES = [429, 503].freeze
+    MAX_RETRIES = 2
+    RETRY_BACKOFF = 0.5
+    # Retry-After can be a minute (the API's import/overload window); a CLI
+    # waits at most this long per attempt before asking again.
+    MAX_RETRY_WAIT = 5
+
     Response = Struct.new(:body, :content_type, :status) do
       # @return [Hash] the parsed JSON answer
       def json
@@ -278,12 +288,38 @@ module Relaton
     # One endpoint's raw answer (the Response struct).
     def response(path, params = {}, method: :get, body: nil, accept: nil)
       uri = uri_for(path, params)
-      res = request(method, uri, body, accept)
+      res = request_with_retry(uri, method, body, accept)
       check!(res)
       Response.new(res.body.to_s, res["Content-Type"], res.code.to_i)
     end
 
     private
+
+    # A transient 429/503 on a GET is retried a bounded number of times,
+    # waiting for Retry-After (capped at MAX_RETRY_WAIT) when the API names
+    # it, else a short backoff.
+    def request_with_retry(uri, method, body, accept)
+      attempt = 0
+      loop do
+        res = request(method, uri, body, accept)
+        return res unless method == :get && retryable_status?(res) &&
+                          attempt < MAX_RETRIES
+
+        attempt += 1
+        sleep retry_delay(res, attempt)
+      end
+    end
+
+    def retryable_status?(res)
+      RETRY_STATUSES.include?(res.code.to_i)
+    end
+
+    def retry_delay(res, attempt)
+      after = Float(res["Retry-After"].to_s, exception: false)
+      return [after, MAX_RETRY_WAIT].min if after && after.positive?
+
+      RETRY_BACKOFF * attempt
+    end
 
     def request(method, uri, body, accept)
       http = Net::HTTP.new(uri.host, uri.port)
