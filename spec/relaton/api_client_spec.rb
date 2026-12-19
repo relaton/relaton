@@ -224,6 +224,22 @@ RSpec.describe Relaton::ApiClient do
       expect(page["candidates"].first["key"]).to eq "ISO 9001:2015"
       assert_requested stub
     end
+
+    it "pages the ranked candidates with each_page (relaton-api-js#269)" do
+      first = stub_request(:get, "#{base}/v3/resolve")
+        .with(query: { "q" => "ISO 9001", "limit" => "1" })
+        .to_return(answer(parse_ok: true, candidates: [{ key: "ISO 9001:2015" }],
+                          next_cursor: "MQ"))
+      second = stub_request(:get, "#{base}/v3/resolve")
+        .with(query: { "q" => "ISO 9001", "limit" => "1", "cursor" => "MQ" })
+        .to_return(answer(parse_ok: true, candidates: [{ key: "ISO 9001:2008" }],
+                          next_cursor: nil))
+      keys = client.each_page("v3/resolve", q: "ISO 9001", limit: 1)
+        .flat_map { |page| page["candidates"].map { |c| c["key"] } }
+      expect(keys).to eq ["ISO 9001:2015", "ISO 9001:2008"]
+      assert_requested first
+      assert_requested second
+    end
   end
 
   describe "#facets" do

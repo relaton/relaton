@@ -443,8 +443,8 @@ application/json|application/yaml|application/relaton+xml` plus `?format=`),
 `Relaton::ApiClient::Error` (carrying `status`; 404 is `NotFound`, 200 lines'
 problem+json `detail` is the message) and a transport failure
 `Relaton::RequestError`. `each_page`/`all_items` follow the `next_cursor` the
-cursor-paged endpoints (`v3/documents`, `v3/search`, `v3/documents/keys`)
-return. The CLI commands `search`, `resolve`, `documents`, `document`,
+cursor-paged endpoints (`v3/documents`, `v3/search`, `v3/documents/keys`,
+`v3/resolve`) return. The CLI commands `search`, `resolve`, `documents`, `document`,
 `facets`, `keys`, `realizations`, `timeline`, `graph`, `chain`, `cite`,
 `validate`, `flavors`, `status`, `collections [NAME [KEY]]` and `api PATH`
 wrap them: list commands take `--limit`/`--cursor` and `--all` (merges the
