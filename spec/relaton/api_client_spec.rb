@@ -87,6 +87,7 @@ RSpec.describe Relaton::ApiClient do
     end
 
     it "raises Error on another status" do
+      allow(client).to receive(:sleep)
       stub_request(:get, url).with(query: query).to_return(
         status: 503,
         body: JSON.generate(title: "Dataset busy", status: 503,
@@ -124,6 +125,58 @@ RSpec.describe Relaton::ApiClient do
       stub_request(:get, url).with(query: query).to_timeout
       expect { client.document("ISO 9001") }
         .to raise_error(Relaton::RequestError, /Could not access/)
+    end
+  end
+
+  describe "transient 429/503 retry (relaton#851)" do
+    let(:url) { "#{base}/v3/search" }
+    let(:query) { { "q" => "jpeg" } }
+    let(:busy) do
+      { status: 503,
+        body: JSON.generate(title: "Dataset busy",
+                            detail: "The dataset is briefly over its query budget."),
+        headers: { "Content-Type" => "application/problem+json" } }
+    end
+
+    before { allow(client).to receive(:sleep) }
+
+    it "retries a busy GET and returns the answer" do
+      stub = stub_request(:get, url).with(query: query)
+        .to_return(busy, answer(items: []))
+      expect(client.search("jpeg")["items"]).to eq []
+      assert_requested stub, times: 2
+    end
+
+    it "waits for Retry-After when the API names it" do
+      stub_request(:get, url).with(query: query)
+        .to_return(busy.merge(headers: busy[:headers].merge("Retry-After" => "2")),
+                   answer(items: []))
+      expect(client).to receive(:sleep).with(2.0)
+      client.search("jpeg")
+    end
+
+    it "caps the Retry-After wait" do
+      stub_request(:get, url).with(query: query)
+        .to_return(busy.merge(headers: busy[:headers].merge("Retry-After" => "60")),
+                   answer(items: []))
+      expect(client).to receive(:sleep).with(5)
+      client.search("jpeg")
+    end
+
+    it "backs off without Retry-After, then gives up after MAX_RETRIES" do
+      stub = stub_request(:get, url).with(query: query).to_return(busy)
+      expect(client).to receive(:sleep).with(0.5).ordered
+      expect(client).to receive(:sleep).with(1.0).ordered
+      expect { client.search("jpeg") }
+        .to raise_error(Relaton::ApiClient::Error, /503.*query budget/)
+      assert_requested stub, times: 3
+    end
+
+    it "does not retry a POST" do
+      stub = stub_request(:post, "#{base}/v3/cite").to_return(busy)
+      expect { client.cite(key: "ISO 9001:2015") }
+        .to raise_error(Relaton::ApiClient::Error)
+      assert_requested stub, times: 1
     end
   end
 
