@@ -143,4 +143,30 @@ RSpec.describe Relaton::Cloud do
     )
     expect(repo.read("RFC 7231")).to include("RFC7231")
   end
+
+  describe ".store and .store_fetch (the store protocol adapter)" do
+    include WebMock::API
+
+    after { WebMock.reset! }
+
+    it "reads a record through the store adapter by its canonical key" do
+      record = Class.new(Lutaml::Model::Serializable) do
+        attribute :id, :string
+      end
+      stub_request(:get, "https://api.relaton.org/v3/store/objects/RFC%208446")
+        .to_return(status: 200, body: '{"id":"RFC7231"}')
+      adapter = described_class.store(base_url: "https://api.relaton.org")
+      got = described_class.store_fetch("RFC 8446", record, adapter: adapter)
+      expect(got.id).to eq("RFC7231")
+    end
+
+    it "raises NotFoundError for an unknown store key" do
+      stub_request(:get, "https://api.relaton.org/v3/store/objects/NOPE")
+        .to_return(status: 404, body: "")
+      adapter = described_class.store(base_url: "https://api.relaton.org")
+      record = Class.new(Lutaml::Model::Serializable)
+      expect { described_class.store_fetch("NOPE", record, adapter: adapter) }
+        .to raise_error(Lutaml::Store::NotFoundError, /unknown key/)
+    end
+  end
 end

@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+require "json"
 require "lutaml/store"
 
 module Relaton
@@ -12,6 +13,34 @@ module Relaton
   # relaton#204/#205 for that rework).
   module Cloud
     module_function
+
+    # The store-protocol adapter over the API (relaton#555): the cloud read
+    # path's canonical home. The store's keys are the documents' canonical
+    # keys — the same key the local Db cache and Db::ApiResolver use — so the
+    # cloud path, the local store and the API share one key space
+    # (relaton#548).
+    #
+    # @param base_url [String, nil] the API base; defaults to
+    #   Relaton::Db.configuration.api_host
+    # @param token [String, nil] admin bearer token for the write half
+    # @param timeout [Numeric, nil] open and read timeout, seconds
+    def store(base_url: nil, token: nil, timeout: nil)
+      Store::RemoteAdapter.new(base: base_url, token: token, timeout: timeout)
+    end
+
+    # One store object by its canonical key, deserialized into the caller's
+    # model class (the store protocol's value is the document JSON).
+    #
+    # @param key [String] the document's canonical key
+    # @param model_class [Class] e.g. Relaton::Bib::Item
+    # @param adapter [Relaton::Store::RemoteAdapter]
+    def store_fetch(key, model_class, adapter:)
+      value = adapter.get(key)
+      raise Lutaml::Store::NotFoundError, "unknown key: #{key.inspect}" unless value
+
+      Lutaml::Store::Format.resolve(:json).deserialize(JSON.generate(value),
+                                                      model_class)
+    end
 
     # An explicitly configured source over a LutaML data repository.
     #
