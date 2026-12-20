@@ -19,7 +19,7 @@ module Relaton
     # The machine index on the data repo's Pages site.
     PAGES_URL = "https://relaton.github.io/relaton-data-nema/".freeze
     # Where the documents the index names are read from.
-    ENDPOINT = "https://raw.githubusercontent.com/relaton/relaton-data-nema/v2/".freeze
+    ENDPOINT = "https://raw.githubusercontent.com/relaton/relaton-data-nema/main/".freeze
 
     autoload :Util,         "relaton/nema/util"
     autoload :Designation,  "relaton/nema/designation"

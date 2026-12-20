@@ -55,6 +55,11 @@ describe Relaton::Nema::Bibliography do
     expect(code("NTCIP 2304:2002")).to be_nil
   end
 
+  it "reads the data repo on its main branch" do
+    expect(Relaton::Nema::ENDPOINT)
+      .to eq "https://raw.githubusercontent.com/relaton/relaton-data-nema/main/"
+  end
+
   it "raises Relaton::RequestError when the data repo cannot be reached" do
     stub_request(:get,
                  %r{\A#{Regexp.escape Relaton::Nema::ENDPOINT}}o).to_raise SocketError
