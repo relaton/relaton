@@ -1,5 +1,6 @@
 require "ferrum"
 require "moxml"
+require "rbconfig"
 
 module Relaton
   module Oasis
@@ -15,7 +16,8 @@ module Relaton
 
       def initialize
         @browser = Ferrum::Browser.new(
-          headless: true,
+          headless: false,
+          xvfb: RbConfig::CONFIG["host_os"].include?("linux"),
           timeout: 90,
           process_timeout: 90,
           window_size: [1366, 768],

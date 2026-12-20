@@ -2,6 +2,7 @@
 
 require "English"
 require "fileutils"
+require "rbconfig"
 require "ferrum"
 require "moxml"
 require "pubid"
@@ -13,9 +14,9 @@ require_relative "../cie"
 module Relaton
   module Cie
     # Thin Ferrum-backed HTTP agent that mimics the Mechanize#get interface
-    # used elsewhere in DataFetcher. Drives headless Chrome with stealth
-    # tweaks so the CIE catalogue host (Cloudflare-protected accuristech)
-    # serves real HTML instead of a "Just a moment..." challenge.
+    # used elsewhere in DataFetcher. Drives headful Chrome (under Xvfb on
+    # Linux) with stealth tweaks so the CIE catalogue host (Cloudflare-protected
+    # accuristech) serves real HTML instead of a "Just a moment..." challenge.
     class BrowserAgent
       UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 " \
            "(KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"
@@ -30,7 +31,8 @@ module Relaton
 
       def initialize
         @browser = Ferrum::Browser.new(
-          headless: true,
+          headless: false,
+          xvfb: RbConfig::CONFIG["host_os"].include?("linux"),
           timeout: 90,
           process_timeout: 90,
           window_size: [1366, 768],
