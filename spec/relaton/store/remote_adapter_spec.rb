@@ -184,11 +184,11 @@ RSpec.describe Relaton::Store::RemoteAdapter do
     let(:keys_url) { "#{base}/v3/store/keys" }
 
     it "walks the listing across next_cursor pages" do
-      stub_request(:get, keys_url).with(query: {})
+      stub_request(:get, keys_url).with(query: { "limit" => "10000" })
         .to_return(status: 200, body: JSON.generate(
           "items" => [{ "key" => "a", "digest" => "sha256:aa" }], "next_cursor" => "c1",
         ))
-      stub_request(:get, keys_url).with(query: { "cursor" => "c1" })
+      stub_request(:get, keys_url).with(query: { "cursor" => "c1", "limit" => "10000" })
         .to_return(status: 200, body: JSON.generate(
           "items" => [{ "key" => "b", "digest" => "sha256:bb" }], "next_cursor" => nil,
         ))

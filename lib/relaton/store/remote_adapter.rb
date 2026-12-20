@@ -44,6 +44,8 @@ module Relaton
       MAX_RETRIES = 2
       RETRY_BACKOFF = 0.5
       MAX_RETRY_WAIT = 5
+      # The API's page-size cap for /v3/store/keys.
+      KEY_PAGE_MAX = 10_000
 
       Response = Struct.new(:status, :body, :headers) do
         def header(name)
@@ -184,14 +186,15 @@ module Relaton
       end
 
       # The key listing with digests, across pages:
-      # `[{"key" => ..., "digest" => ...}, ...]`.
+      # `[{"key" => ..., "digest" => ...}, ...]`. The default page is the
+      # API's maximum (10,000 keys) — the first-adopt walk of the corpus is
+      # ~100 requests instead of ~1,000.
       def key_digests(flavor: nil, limit: nil)
         out = []
         cursor = nil
         loop do
-          params = {}
+          params = { limit: limit || KEY_PAGE_MAX }
           params[:cursor] = cursor if cursor && !cursor.empty?
-          params[:limit] = limit if limit
           params[:flavor] = flavor if flavor
           res = request(:get, "/v3/store/keys", params: params)
           check!(res)
