@@ -1203,6 +1203,24 @@ RSpec.describe Relaton::Db do
         )])
     end
 
+    it "asks the NEMA co-publisher for an ANSI/NEMA designation" do
+      nema_item = Relaton::Nema::ItemData.new(
+        docidentifier: [
+          Relaton::Bib::Docidentifier.new(
+            content: "ANSI/NEMA C78.377-2017 (R2024)", type: "NEMA",
+          ),
+        ],
+      )
+      expect(Relaton::Ansi::Bibliography).to receive(:get).and_return(nil)
+      expect(Relaton::Nema::Bibliography).to receive(:get)
+        .with(pubid_of("ANSI/NEMA C78.377-2017 (R2024)"), nil, {})
+        .and_return(nema_item)
+      expect(subject.fetch("ANSI/NEMA C78.377-2017 (R2024)"))
+        .to have_attributes(docidentifier: [have_attributes(
+          content: "ANSI/NEMA C78.377-2017 (R2024)", type: "NEMA",
+        )])
+    end
+
     it "skips a co-publisher whose flavor cannot parse the ANSI-led form" do
       expect(Relaton::Ansi::Bibliography).to receive(:get).and_return(nil)
       expect(Relaton::Iso::Bibliography).not_to receive(:get)

@@ -68,6 +68,7 @@ RSpec.describe Relaton::Bib::Docidentifier do
       "BSH" => [:Bsh, "BSH 20061"],
       "NISO" => [:Niso, "NISO RP-30-2020"],
       "ANSI/NISO" => [:Ansi, "ANSI/NISO Z39.88-2004 (R2010)"],
+      "NEMA" => [:Nema, "NEMA MG 10070-2026"],
       "IETF" => [:Ietf, "RFC 8446"],
       "Internet-Draft" => [:Ietf, "draft-ietf-quic-http-34"],
       "GOST" => [:Gost, "GOST R 7.0.100-2018"],
