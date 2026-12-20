@@ -7,7 +7,8 @@ module Relaton
       SUPPORTED_GEMS = %w[
         relaton/gb relaton/iec relaton/ietf relaton/iso
         relaton/itu relaton/nist relaton/ogc relaton/calconnect
-        relaton/omg relaton/un relaton/w3c relaton/ieee relaton/ansi
+        relaton/omg relaton/un relaton/w3c relaton/nema relaton/ieee
+        relaton/ansi
         relaton/niso relaton/iho relaton/bipm relaton/ecma relaton/cie
         relaton/bsi relaton/cen relaton/iana relaton/3gpp
         relaton/oasis relaton/doi relaton/jis relaton/xsf

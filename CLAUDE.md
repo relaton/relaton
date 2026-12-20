@@ -955,6 +955,21 @@ regex back.
   `pubid_class: ::Pubid::Identifier` (not `Pubid::Niso`) because its rows
   mix `Pubid::Niso` RP/TR ids and `Pubid::Ansi` joint ids; do not narrow it
   back to one flavor class.
+- **NEMA is its own flavor (relaton#838).** `Relaton::Nema` owns the `NEMA`
+  prefix and the NEMA Standards Store dataset (`nema-store`, crawled into
+  `relaton-data-nema`). Bare `NEMA …` designations route to NEMA by their
+  exact `Pubid::Nema` parse; the store's space form `ANSI NEMA …` is not an
+  exact parse (pubid renders it `ANSI/NEMA …`) and is claimed by NEMA's
+  `defaultprefix`, so `relaton/nema` is registered before `relaton/ieee`
+  (IEEE's `defaultprefix` claims `ANSI <text>`) and its regex also claims
+  the co-published `ANSI/ASHRAE/NEMA …` form. `ANSI/NEMA …` still parses as
+  `Pubid::Nema` and routes to ANSI as its printed lead; ANSI's co-publisher
+  fall-through asks NEMA. NEMA claims no bare `ANSI …` reference. The store
+  prints designations the grammar cannot read (`NTCIP …`, multi-mark
+  affirmations, free text): those records are written to `data/` but left
+  out of the index and reported as crawl errors. The flavor needs pubid's
+  `Pubid::Nema` (pubid#863/#867), pinned by the Gemfile ref; the gemspec
+  floor is unchanged pending the owner's call.
 - Don't reintroduce per-flavor gems/gemspecs or the combined-build step — it's
   one gem now.
 - Don't add `relaton-cli` as a runtime dep of `relaton`.

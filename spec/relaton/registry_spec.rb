@@ -175,6 +175,10 @@ RSpec.describe Relaton::Db::Registry do
       expect(Relaton::Db::Registry.instance.by_type("NISO")).to be_instance_of Relaton::Niso::Processor
     end
 
+    it "NEMA" do
+      expect(Relaton::Db::Registry.instance.by_type("NEMA")).to be_instance_of Relaton::Nema::Processor
+    end
+
     it "EVS" do
       expect(Relaton::Db::Registry.instance.by_type("EVS")).to be_instance_of Relaton::Evs::Processor
       expect(Relaton::Db::Registry.instance.processor_by_ref("EVS-EN 18216:2026"))
@@ -362,6 +366,15 @@ RSpec.describe Relaton::Db::Registry do
       "NISO RP-2005-02" => :relaton_niso,
       "NISO TR-06-2017" => :relaton_niso,
       "ANSI/NISO Z39.88-2004 (R2010)" => :relaton_ansi,
+      # NEMA: its own flavor. Bare designations and the store's space form
+      # route to NEMA; the joint ANSI/NEMA designation keeps its
+      # Pubid::Nema parse and routes to ANSI as its printed lead, whose
+      # co-publisher fall-through asks NEMA; the co-published
+      # ANSI/ASHRAE/NEMA form is claimed by NEMA's default prefix.
+      "NEMA MG 10070-2026" => :relaton_nema,
+      "ANSI NEMA MW 01000-2025" => :relaton_nema,
+      "ANSI/ASHRAE/NEMA Standard 201-2016 (RA2020)" => :relaton_nema,
+      "ANSI/NEMA C78.377-2017 (R2024)" => :relaton_ansi,
       # No exact parse (the `Std` keyword): IEEE keeps the reference, as
       # before the ANSI flavour, for its substring scan.
       "ANSI/IEEE Std C63.4-2014" => :relaton_ieee,
