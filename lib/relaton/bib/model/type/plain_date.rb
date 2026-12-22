@@ -36,6 +36,18 @@ module Relaton
         end
       end
     end
+
+    # Shareable serializer callable for lutaml's format-type registry. A
+    # lambda's self is not shareable, so lutaml 0.12.31's Ractor-shareable
+    # serializer table rejects it on registration; a module is shareable
+    # and answers `call`.
+    module PlainDateXmlSerializer
+      module_function
+
+      def call(instance)
+        PlainDate.serialize(instance.value)
+      end
+    end
   end
 end
 
@@ -48,6 +60,6 @@ end
 if defined?(Lutaml::Xml::Type::Serializers)
   Lutaml::Model::Type::Value.register_format_type_serializer(
     :xml, Relaton::Bib::PlainDate,
-    to: ->(inst) { Relaton::Bib::PlainDate.serialize(inst.value) }
+    to: Relaton::Bib::PlainDateXmlSerializer
   )
 end
