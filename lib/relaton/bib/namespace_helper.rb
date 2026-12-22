@@ -6,8 +6,10 @@ module Relaton
       end
 
       module ClassMethods
+        # Computed, not memoized: a non-main Ractor may not set a class
+        # instance variable (Ractor::IsolationError).
         def namespace
-          @namespace = Object.const_get name.split("::")[0..1].join("::")
+          Object.const_get name.split("::")[0..1].join("::")
         end
       end
 

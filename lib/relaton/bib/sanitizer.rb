@@ -36,22 +36,22 @@ module Relaton
       ALLOWED = %w[
         em strong sub sup tt underline strike smallcap br stem
         p eref xref fn link
-      ].freeze
+      ].each(&:freeze).freeze
 
       BLOCK = %w[
         ul ol li dl dt dd note admonition
         table thead tbody tfoot tr td th figure name image
-      ].freeze
+      ].each(&:freeze).freeze
 
       ALLOWED_WITH_BLOCKS = (ALLOWED + BLOCK).freeze
 
       # Elements whose children are non-basicdoc inline notation
       # (MathML, AsciiMath, LaTeX, …) and must be preserved verbatim
       # rather than sanitised against ALLOWED.
-      OPAQUE = %w[stem].freeze
+      OPAQUE = %w[stem].each(&:freeze).freeze
 
       RENAME = {
-        "italic" => "em",
+        "italic".freeze => "em".freeze,
       }.freeze
 
       TAG_RX = %r{<[a-zA-Z/!?]}
@@ -76,7 +76,7 @@ module Relaton
       NS_WRAPPER_RX = /#{NS_WRAPPER}(?:#{NS_WRAPPER_SUFFIX})*/
 
       # Reserved prefixes. XML declares both, so the content must not.
-      NS_RESERVED = %w[xml xmlns].freeze
+      NS_RESERVED = %w[xml xmlns].each(&:freeze).freeze
 
       def self.sanitize(content, allowed: ALLOWED)
         return content unless sanitizable?(content)

@@ -95,6 +95,24 @@ RSpec.describe "Ractor safety",
     expect(ractor_result(ractor)).to eq "Array"
   end
 
+  it "parses and serializes a bibliographic item in a non-main Ractor" do
+    ractor = Ractor.new do
+      item = Relaton::Bib::Item.from_yaml(<<~YAML)
+        ---
+        id: ISO 19115-1:2014
+        schema_version: v1.5.6
+        type: standard
+        title:
+        - language: eng
+          content: Geographic information
+          type: main
+      YAML
+      item.to_yaml.include?("ISO 19115-1:2014")
+    end
+
+    expect(ractor_result(ractor)).to be true
+  end
+
   it "runs several Ractors concurrently with the same answers" do
     reference = Ractor.new do
       registry = Relaton::Db::Registry.instance
