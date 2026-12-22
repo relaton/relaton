@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require_relative "../ractor_support"
+
 module Relaton
   module Sdo
     # Configuration for the SDO org/logo store: where the index manifest lives,
@@ -21,7 +23,13 @@ module Relaton
     end
 
     class << self
+      # A non-main Ractor cannot access the module's instance variable, so
+      # it starts from its own default configuration; the main Ractor
+      # keeps the process-wide memo.
       def configuration
+        return Relaton::RactorSupport.fetch(:sdo_configuration) { Config.new } unless
+          Relaton::RactorSupport.main_ractor?
+
         @configuration ||= Config.new
       end
 

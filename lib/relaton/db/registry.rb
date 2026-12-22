@@ -1,5 +1,5 @@
-require "singleton"
 require_relative "../core/request_error"
+require_relative "../ractor_support"
 
 module Relaton
   class Db
@@ -16,9 +16,17 @@ module Relaton
         relaton/oiml relaton/jcgm relaton/easc relaton/gost relaton/adobe
         relaton/iala relaton/evs relaton/sae relaton/eu relaton/arxiv
         relaton/wmo relaton/bsh
-      ].freeze
+      ].each(&:freeze).freeze
 
-      include Singleton
+      # Per-Ractor: the registry holds the registered flavor processors
+      # and cannot be shared across Ractors (a process-global Singleton
+      # raises Ractor::IsolationError on its state). Every Ractor builds
+      # its own registry from the installed flavor processors; each
+      # class (e.g. a clone) keeps its own.
+      def self.instance
+        instances = Relaton::RactorSupport.fetch(:db_registries) { {}.compare_by_identity }
+        instances[self] ||= new
+      end
 
       attr_reader :processors
 

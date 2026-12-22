@@ -1,4 +1,5 @@
 require "yeptris/psych"
+require_relative "ractor_support"
 
 module Relaton
   # Cross-SDO equivalence as data: chain patterns and explicit equivalences
@@ -9,6 +10,9 @@ module Relaton
     class << self
       # @return [Array<Hash>] loaded tables, innermost last
       def tables
+        return Relaton::RactorSupport.fetch(:equivalence_tables) { [] } unless
+          Relaton::RactorSupport.main_ractor?
+
         @tables ||= []
       end
 
@@ -39,7 +43,9 @@ module Relaton
 
       # Reset (spec seam).
       def reset!
-        @tables = nil
+        return @tables = nil if Relaton::RactorSupport.main_ractor?
+
+        Relaton::RactorSupport.store.delete(:equivalence_tables)
       end
 
       # The canonical reference for `code`, or nil when no table maps it.

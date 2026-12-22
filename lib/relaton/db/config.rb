@@ -1,4 +1,5 @@
 require "uri"
+require_relative "../ractor_support"
 
 module Relaton
   class Db
@@ -7,14 +8,20 @@ module Relaton
         yield configuration if block_given?
       end
 
+      # A non-main Ractor cannot access the class's instance variable, so
+      # it starts from its own default configuration; the main Ractor
+      # keeps the process-wide memo.
       def configuration
+        return Relaton::RactorSupport.fetch(:db_configuration) { Configuration.new } unless
+          Relaton::RactorSupport.main_ractor?
+
         @configuration ||= Configuration.new
       end
     end
 
     class Configuration
       # Values of a `RELATON_*` switch (any case) that turn it on.
-      SWITCH_ON = %w[1 true yes on].freeze
+      SWITCH_ON = %w[1 true yes on].each(&:freeze).freeze
       # Values of RELATON_OFFLINE that turn offline mode on.
       OFFLINE_ON = SWITCH_ON
       DEFAULT_API_HOST = "https://api.relaton.org".freeze

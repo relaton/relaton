@@ -2,6 +2,25 @@ module Relaton::Logger
   class Log < ::Logger
     attr_reader :levels
 
+    # Severity names → numeric levels. Replaces Logger::Severity.coerce,
+    # whose private LEVELS constant is not shareable and therefore
+    # raises Ractor::IsolationError in a non-main Ractor.
+    SEVERITY_LEVELS = {
+      debug: DEBUG,
+      info: INFO,
+      warn: WARN,
+      error: ERROR,
+      fatal: FATAL,
+      unknown: UNKNOWN,
+    }.freeze
+
+    def self.coerce_level(severity)
+      return severity if severity.is_a?(Integer)
+
+      SEVERITY_LEVELS[severity.to_s.downcase.to_sym] ||
+        raise(ArgumentError, "invalid log level: #{severity}")
+    end
+
     def initialize(logdev, shift_age = 0, shift_size = 1_048_576, **args) # rubocop:disable Lint/MissingSuper
       self.levels = args.delete(:levels) || [UNKNOWN, FATAL, ERROR, WARN, INFO]
       self.level = @levels.min
@@ -18,17 +37,17 @@ module Relaton::Logger
     end
 
     def levels=(levels)
-      @levels = Set.new levels.map { |l| Severity.coerce l }
+      @levels = Set.new levels.map { |l| self.class.coerce_level l }
       self.level = @levels.min
     end
 
     def add_level(level)
-      @levels << Severity.coerce(level)
+      @levels << self.class.coerce_level(level)
       self.level = @levels.min
     end
 
     def remove_level(level)
-      @levels.delete Severity.coerce(level)
+      @levels.delete self.class.coerce_level(level)
       self.level = @levels.min
     end
 

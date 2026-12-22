@@ -2,12 +2,12 @@ describe Relaton::Nist::PubsExport do
   subject { Relaton::Nist::PubsExport.instance }
 
   before do
-    Singleton.__init__(Relaton::Nist::PubsExport)
+    Relaton::RactorSupport.store.delete(:nist_pubs_export)
     $ignore_pubs_export = false # rubocop:disable Style/GlobalVars
   end
 
   after do
-    Singleton.__init__(Relaton::Nist::PubsExport)
+    Relaton::RactorSupport.store.delete(:nist_pubs_export)
     $ignore_pubs_export = true # rubocop:disable Style/GlobalVars
   end
 

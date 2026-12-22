@@ -1,11 +1,15 @@
 require "csv"
-require "singleton"
 require "mechanize"
+require_relative "../../ractor_support"
 
 module Relaton
   module Ccsds
     class IsoReferences
-      include Singleton
+      # Per-Ractor: a process-global Singleton raises Ractor::IsolationError
+      # in a non-main Ractor; each Ractor builds its own copy.
+      def self.instance
+        Relaton::RactorSupport.fetch(:ccsds_iso_references) { new }
+      end
 
       ISO_CSV_URL = "https://isopublicstorageprod.blob.core.windows.net/opendata/_latest"\
                     "/iso_deliverables_metadata/csv/iso_deliverables_metadata.csv".freeze
