@@ -2,6 +2,16 @@
 
 require "forwardable"
 require "logger"
+
+# Ruby's stdlib Logger keeps its severity table (Logger::Severity::LEVELS,
+# a private constant) in a plain mutable Hash, which a non-main Ractor
+# cannot read — Logger::Severity.coerce then raises Ractor::IsolationError.
+# Deep-freeze the table shareable once at load so the stdlib coercion — and
+# Relaton::Logger::Log, which rides it — works in any Ractor.
+if defined?(::Ractor) && !::Ractor.shareable?(::Logger::Severity.const_get(:LEVELS))
+  ::Ractor.make_shareable ::Logger::Severity.const_get(:LEVELS)
+end
+
 require_relative "version"
 require_relative "logger/log"
 require_relative "logger/log_device"
