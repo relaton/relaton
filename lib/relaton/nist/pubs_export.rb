@@ -1,10 +1,14 @@
 require "yeptris"
-require "singleton"
+require_relative "../ractor_support"
 
 module Relaton
   module Nist
     class PubsExport
-      include Singleton
+      # Per-Ractor: a process-global Singleton raises Ractor::IsolationError
+      # in a non-main Ractor; each Ractor builds its own copy.
+      def self.instance
+        Relaton::RactorSupport.fetch(:nist_pubs_export) { new }
+      end
 
       DOMAIN = "https://csrc.nist.gov".freeze
       PUBS_EXPORT = URI.join(DOMAIN, "/CSRC/media/feeds/metanorma/pubs-export")

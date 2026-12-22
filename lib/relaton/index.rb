@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require "yaml"
+require_relative "ractor_support"
 require "zip"
 require "open-uri"
 require_relative "logger"
@@ -36,20 +37,29 @@ module Relaton
       end
 
       #
-      # Create new index pool object or return existing
+      # Create new index pool object or return existing. A non-main Ractor
+      # cannot access the module's instance variable, so it gets its own
+      # pool; the main Ractor keeps the process-wide memo.
       #
       # @return [Relaton::Index::Pool] index pool
       #
       def pool
+        return Relaton::RactorSupport.fetch(:index_pool) { Pool.new } unless
+          Relaton::RactorSupport.main_ractor?
+
         @pool ||= Pool.new
       end
 
-      #
-      # Create new config object or return existing
+      # Create new config object or return existing. A non-main Ractor
+      # starts from its own default configuration; the main Ractor keeps
+      # the process-wide memo.
       #
       # @return [Relaton::Index::Config] config object
       #
       def config
+        return Relaton::RactorSupport.fetch(:index_config) { Config.new } unless
+          Relaton::RactorSupport.main_ractor?
+
         @config ||= Config.new
       end
 

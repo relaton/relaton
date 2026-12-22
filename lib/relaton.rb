@@ -5,6 +5,7 @@
 # `require "relaton/<flavor>"`, loading that flavor's code on demand rather than
 # at `require "relaton"`. When adding a flavor, add an autoload line here.
 require_relative "relaton/version"
+require_relative "relaton/ractor_support"
 require "moxml"
 
 # YAML through stdlib Psych. The former yeptris drop-in rebind

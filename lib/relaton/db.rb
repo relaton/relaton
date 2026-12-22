@@ -1,3 +1,4 @@
+require_relative "ractor_support"
 require_relative "bib"
 require "yaml"
 require "net/http"

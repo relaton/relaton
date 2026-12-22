@@ -1,4 +1,5 @@
 require_relative "logger"
+require_relative "ractor_support"
 require "forwardable"
 # require "htmlentities"
 require "bibtex"
@@ -43,7 +44,13 @@ module Relaton
     # @return [Hash{String=>String}] schema versions
     #
     def schema_versions
-      @@schema_versions ||= Yeptris::JSON.load File.read(File.join(__dir__, "bib/versions.json"))
+      # Per-Ractor: a class variable cannot be accessed from non-main
+      # Ractors (Ractor::IsolationError). Stdlib JSON (unlike the
+      # Yeptris native parser) is usable in a non-main Ractor.
+      Relaton::RactorSupport.fetch(:schema_versions) do
+        require "json"
+        JSON.parse File.read(File.join(__dir__, "bib/versions.json"))
+      end
     end
   end
 
