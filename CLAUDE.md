@@ -477,8 +477,9 @@ propagate to workers: the explicit, safe channel is
 `snapshot = Relaton::Context.seal` → `Ractor.new(snapshot) { |s|
 Relaton::Context.adopt(s) }` (only the plain-value config slots are sealed;
 the worker gets mutable copies). Dependency-side: pubid >= 2.0.90 (pubid#888)
-and the lutaml implicit-collection-default fix (lutaml#1858) are what make a
-pubid parse work inside a Ractor — a `cast_value for nil` in a generated
+and lutaml >= 0.12.39 (lutaml#1797, the implicit collection default excluded
+from the Ractor metadata snapshot) are what make a pubid parse work inside a
+Ractor — a `cast_value for nil` in a generated
 setter means a model's Ractor metadata publish failed (an unshareable Proc
 default), not a relaton bug. `spec/relaton/ractor_spec.rb` and
 `spec/relaton/context_spec.rb` guard all of this.

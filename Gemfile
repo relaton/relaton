@@ -100,13 +100,12 @@ gemspec
 # joint draft so the ISO face prints the colon year (`ISO/IEC/IEEE FDIS
 # P15288/D3:2007`) and both faces round-trip; no release carries them yet.
 gem "pubid", "~> 2.0.90" # 2.0.90: Ractor-safe (pubid#888, relaton#886) and the first release with Pubid::Nema (pubid#863/#867) and Pubid::Bsh (pubid#859); was git ref b76004681dbf3419c84edc5d6981bd4741251da1, adds Pubid::Nema (pubid#863/#867); was 0259ce6e0695f321bed80bc7661e5fc2ff39afcb, adds Pubid::Bsh (pubid#859); was ef905a218726260819d7cb9752bcc12eb5780c04, 2.0.71-era: the IEEE joint-draft external-stage round trip (pubid#856); was 230367373, 2.0.71: the NIST month+year edition drops its empty id (pubid#843; the last Law 1b entry); was f45c9e64, 2.0.70: the ISO directives-supplement publisher round-trips as its own class (pubid#842; Law 1b exposure); was 09b32af7, 2.0.69: the CIE undated prints the corpus fuzz renders (pubid#840: /E, x-series + /slug, joint IEC without part or year); was 54ff8773 (2.0.67-era, the IEEE joint-draft render), before it "~> 2.0.66", before it "~> 2.0.64", before it "~> 2.0.55", before it "~> 2.0.46", then a git ref at the dotted-versions fix: 2.0.49 types the Wmo flavor (pubid#763), 2.0.50 the dotted publication versions (pubid#770); earlier: the WES (E)/TR/TS parse (pubid#716), after the 2.0.24 no-sector ITU OB face (pubid#696); a cached 2.0.24 must not satisfy
-# lutaml rides its git fix until the next release carries it: 5f7548f1
-# (lutaml#1858) builds the implicit empty-collection default as a shareable
-# Proc — one unshareable Proc default fails the whole model's Ractor metadata
-# publish, and a non-main Ractor then crashes on a generated setter with
-# `cast_value for nil` (the pubid parse in relaton's Ractor suite). Revert to
-# the release pin at lutaml 0.12.38.
-gem "lutaml", git: "https://github.com/lutaml/lutaml.git", ref: "5f7548f1dfea8eb39c48f2b9d796be5973c1e68f"
+# lutaml 0.12.39 is the first release carrying lutaml#1797: the implicit
+# empty-collection default is dropped from the Ractor metadata snapshot and
+# rebuilt per Ractor — without it a non-main Ractor reconstructs no attribute
+# descriptors and a generated setter crashes with `cast_value for nil` (the
+# pubid parse). Rode a git ref (5f7548f1) until 0.12.39 shipped.
+gem "lutaml", "~> 0.12.39"
 
 # parsanol 1.3.114 (ruby#361) carries the numeric capture editions —
 # the canonical edition 2 header and the integer envelope field — and
