@@ -8,8 +8,14 @@ require "logger"
 # cannot read — Logger::Severity.coerce then raises Ractor::IsolationError.
 # Deep-freeze the table shareable once at load so the stdlib coercion — and
 # Relaton::Logger::Log, which rides it — works in any Ractor.
-if defined?(::Ractor) && !::Ractor.shareable?(::Logger::Severity.const_get(:LEVELS))
-  ::Ractor.make_shareable ::Logger::Severity.const_get(:LEVELS)
+if defined?(::Ractor)
+  begin
+    levels = ::Logger::Severity.const_get(:LEVELS)
+    ::Ractor.make_shareable levels unless ::Ractor.shareable?(levels)
+  rescue NameError
+    # A logger without the private LEVELS constant: severity coercion is
+    # the stdlib's own concern; nothing to share here.
+  end
 end
 
 require_relative "version"

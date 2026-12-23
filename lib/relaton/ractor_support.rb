@@ -42,5 +42,9 @@ module Relaton
 
       s[key] = yield
     end
+
+    # Seed the store in the loading Ractor: an eager value means the lazy
+    # `||=` in #store can never race two threads into different stores.
+    ::Ractor.current[STORE_KEY] = {} if defined?(::Ractor)
   end
 end

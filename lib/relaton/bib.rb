@@ -37,6 +37,13 @@ require_relative "bib/model/relation"
 module Relaton
   # class Error < StandardError; end
 
+  # Deep-frozen shareable once: every Ractor reads the same table without a
+  # per-Ractor file read (a frozen Hash of frozen strings is shareable).
+  SCHEMA_VERSIONS = begin
+    data = Yeptris::JSON.load File.read(File.join(__dir__, "bib/versions.json"))
+    defined?(::Ractor) ? ::Ractor.make_shareable(data) : data.freeze
+  end
+
   class << self
     #
     # Read schema versions from file
@@ -44,12 +51,7 @@ module Relaton
     # @return [Hash{String=>String}] schema versions
     #
     def schema_versions
-      # Per-Ractor: a class variable cannot be accessed from non-main
-      # Ractors (Ractor::IsolationError). The Yeptris JSON parser is
-      # Ractor-safe (yeptris-ruby#486).
-      Relaton::RactorSupport.fetch(:schema_versions) do
-        Yeptris::JSON.load File.read(File.join(__dir__, "bib/versions.json"))
-      end
+      SCHEMA_VERSIONS
     end
   end
 
