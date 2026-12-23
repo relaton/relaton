@@ -44,8 +44,11 @@ lazy singletons (`Sdo::Store`, `Cli::RelatonDb`, `Nist::PubsExport`,
   (`Db.reset_configuration!`, `Logger.reset_configuration!`,
   `Index.reset_configuration!` / `reset_pool!`, `Sdo.reset_configuration!`,
   `Equivalence.reset!`, `Nist::PubsExport.reset!`).
-- **Worker cost.** A worker Ractor rebuilds its registry (45 processor
-  requires, ~23 ms after main's load) and reloads its indexes: context is
+- **Worker cost.** A worker Ractor builds its own registry but does not
+  re-require the processor files: it reads the classes the main Ractor
+  already loaded (`~1 ms` for the 43 flavors; a `require` under a Ractor
+  costs ~0.7 ms per path). A flavor the main Ractor never loaded is
+  required normally. Indexes are still reloaded per Ractor: context is
   per-Ractor by design, so each Ractor pays for what it uses.
 
 ## The explicit cross-Ractor channel: seal / adopt
