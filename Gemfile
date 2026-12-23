@@ -104,8 +104,10 @@ gem "pubid", "~> 2.0.90" # 2.0.90: Ractor-safe (pubid#888, relaton#886) and the 
 # empty-collection default is dropped from the Ractor metadata snapshot and
 # rebuilt per Ractor — without it a non-main Ractor reconstructs no attribute
 # descriptors and a generated setter crashes with `cast_value for nil` (the
-# pubid parse). Rode a git ref (5f7548f1) until 0.12.39 shipped.
-gem "lutaml", "~> 0.12.39"
+# pubid parse). It predates lutaml#1860 (Ruby 4.1 forbids a worker Ractor's
+# class_eval on a main-created class — lutaml#1853), so the pin rides main
+# at 5e4b72a7 until the next release carries it; revert to the release then.
+gem "lutaml", git: "https://github.com/lutaml/lutaml.git", ref: "5e4b72a70231bb171b10c552fc933c7e7e7c0531"
 
 # parsanol 1.3.114 (ruby#361) carries the numeric capture editions —
 # the canonical edition 2 header and the integer envelope field — and
