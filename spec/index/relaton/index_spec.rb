@@ -4,7 +4,7 @@ RSpec.describe Relaton::Index do
   let(:file) { File.join(Dir.home, ".relaton", "iso", "index.yaml") }
 
   before do
-    described_class.instance_variable_set(:@pool, nil)
+    described_class.reset_pool!
   end
 
   it "has a version number" do
@@ -34,7 +34,7 @@ RSpec.describe Relaton::Index do
   it "close" do
     pool = Relaton::Index::Pool.new
     expect(pool).to receive(:remove).with(:IHO)
-    described_class.instance_variable_set(:@pool, pool)
+    Relaton::Context.current.set(:index_pool, pool)
     described_class.close :IHO
   end
 

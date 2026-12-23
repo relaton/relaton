@@ -26,10 +26,17 @@ module Relaton
       # XML would otherwise overwrite the [] set in #initialize with nil --
       # `Item.from_xml` items then blew up in any consumer that iterated them,
       # while `from_yaml` ones did not.
+      #
+      # The setters are generated with a string class_eval, not
+      # define_method: a method defined from a block carries that Proc, and
+      # a non-main Ractor cannot call a method defined with an unshareable
+      # Proc ("defined with an un-shareable Proc in a different Ractor").
       (COLLECTION_ATTRBUTES + COLLECTION_WRITE_ONLY_ATTRIBUTES).each do |attr|
-        define_method("#{attr}=") do |value|
-          instance_variable_set("@#{attr}", array(value))
-        end
+        class_eval <<~RUBY, __FILE__, __LINE__ + 1
+          def #{attr}=(value)
+            instance_variable_set("@#{attr}", array(value))
+          end
+        RUBY
       end
 
       attr_reader :id, :docidentifier

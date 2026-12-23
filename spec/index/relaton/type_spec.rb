@@ -1,5 +1,5 @@
 describe Relaton::Index::Type do
-  before { Relaton::Index.instance_variable_set(:@config, nil) }
+  before { Relaton::Index.reset_configuration! }
 
   # Seed the raw side the lazy narrowing reads: precomputed root-number keys
   # plus to_hash rows, consistent with a loaded FileIO sidecar.
@@ -486,7 +486,7 @@ end
     before do
       stub_request(:get, url).to_return(body: zip_body)
       dir = Dir.mktmpdir
-      Relaton::Index.instance_variable_set(:@config, nil)
+      Relaton::Index.reset_configuration!
       Relaton::Index.configure { |c| c.storage_dir = dir }
       @dir = dir
     end
@@ -494,7 +494,7 @@ end
     after do
       subject.instance_variable_get(:@file_io).close_sqlite
       FileUtils.remove_entry(@dir)
-      Relaton::Index.instance_variable_set(:@config, nil)
+      Relaton::Index.reset_configuration!
     end
 
     subject do

@@ -8,7 +8,7 @@ RSpec.configure do |config|
     WebMock.reset!
     WebMock.disable_net_connect!
 
-    Relaton::Sdo.instance_variable_set(:@configuration, nil)
+    Relaton::Sdo.reset_configuration!
     Relaton::Sdo.configuration.storage_dir = Dir.mktmpdir("relaton-sdo-spec")
     Relaton::Sdo::Store.instance.reset!
   end

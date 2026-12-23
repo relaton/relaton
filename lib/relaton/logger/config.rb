@@ -1,4 +1,4 @@
-require_relative "../ractor_support"
+require_relative "../context"
 
 module Relaton::Logger
   module Config
@@ -6,14 +6,17 @@ module Relaton::Logger
       yield configuration if block_given?
     end
 
-    # A non-main Ractor cannot access the module's instance variable, so
-    # it starts from its own default configuration; the main Ractor keeps
-    # the process-wide memo.
+    # This Ractor's configuration (Relaton::Context): the logger pool holds
+    # IO objects, so it is never sealed into a worker — every Ractor builds
+    # its own.
     def configuration
-      return Relaton::RactorSupport.fetch(:logger_configuration) { self::Configuration.new } unless
-        Relaton::RactorSupport.main_ractor?
+      Relaton::Context.current.fetch(:logger_configuration) { self::Configuration.new }
+    end
 
-      @configuration ||= self::Configuration.new
+    # Drop the configuration; the next access builds the default pool
+    # (the spec seam).
+    def reset_configuration!
+      Relaton::Context.current.reset(:logger_configuration)
     end
   end
 

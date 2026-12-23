@@ -2,7 +2,7 @@
 
 RSpec.describe Relaton::Logger do
   before(:each) do
-    Relaton::Logger.instance_variable_set :@configuration, nil
+    Relaton::Logger.reset_configuration!
   end
 
   it "has a version number" do

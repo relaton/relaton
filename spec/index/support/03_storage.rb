@@ -8,13 +8,13 @@ RSpec.configure do |config|
   config.around(:each) do |example|
     if example.metadata[:file_path].to_s.match?(%r{(type|file_io)_spec\.rb})
       dir = Dir.mktmpdir
-      Relaton::Index.instance_variable_set(:@config, nil)
+      Relaton::Index.reset_configuration!
       Relaton::Index.configure { |c| c.storage_dir = dir }
       begin
         example.run
       ensure
-        Relaton::Index.instance_variable_set(:@config, nil)
-        Relaton::Index.instance_variable_set(:@pool, nil)
+        Relaton::Index.reset_configuration!
+        Relaton::Index.reset_pool!
         FileUtils.remove_entry(dir)
       end
     else

@@ -1,6 +1,6 @@
 require "fileutils"
 require "moxml"
-require_relative "ractor_support"
+require_relative "context"
 require_relative "bibdata_parser"
 require "thor"
 require "thor/hollaback"
@@ -15,9 +15,10 @@ module Relaton
   module Cli
     class RelatonDb
       # Per-Ractor: a process-global Singleton raises Ractor::IsolationError
-      # in a non-main Ractor; each Ractor keeps its own handle.
+      # in a non-main Ractor; each Ractor keeps its own handle
+      # (Relaton::Context).
       def self.instance
-        Relaton::RactorSupport.fetch(:cli_relaton_db) { new }
+        Relaton::Context.current.fetch(:cli_relaton_db) { new }
       end
 
       DBCONF = "#{Dir.home}/.relaton/dbpath".freeze
