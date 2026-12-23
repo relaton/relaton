@@ -88,9 +88,11 @@ end
 4. A pubid object, a bib item, a processor or a Db belongs to one Ractor;
    hand values (strings, hashes, shareable snapshots) across instead.
 5. Per-Ractor file locks mean two Ractors pointed at the same `~/.relaton`
-   directory do **not** exclude each other (cross-Ractor locking is tracked
-   in relaton#877): today, treat a cache directory as belonging to one
-   Ractor, or serialize with an OS-level `File.flock`.
+   directory do **not** exclude each other by mutex alone: `Index::FileIO`
+   takes an advisory `File.flock` on a sibling `<index file>.lock` around
+   the per-file critical section (relaton#877), which serializes Ractors
+   and processes sharing a cache dir. A read-only cache dir cannot hold a
+   lock file and runs unlocked. Other cache writers must do the same.
 
 ## Supported Rubies
 
