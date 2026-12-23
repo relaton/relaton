@@ -75,9 +75,20 @@ module Relaton
           self
         end
 
+        # ISO 639-2 (B/T) → the ISO 639-1 code the packs are named by.
+        # Relaton data and Metanorma documents carry "eng", "fra", "deu", …;
+        # the packs are en/fr/de/… (metanorma/metanorma-pdfa#193: data
+        # language "eng" was warned about once per process).
+        LANG_ALIASES = {
+          "eng" => "en", "fra" => "fr", "fre" => "fr",
+          "deu" => "de", "ger" => "de",
+          "jpn" => "ja", "zho" => "zh", "chi" => "zh",
+          "est" => "et"
+        }.freeze
+
         class << self
           def load(lang = "en")
-            code = lang.to_s.empty? ? "en" : lang
+            code = normalize_lang(lang)
             path = File.join(__dir__, "i18n", "#{code}.yml")
             unless File.file?(path)
               # 1.x carried declarations for every locale isodoc uses; the
@@ -92,6 +103,13 @@ module Relaton
             end
 
             from_yaml(File.read(path))
+          end
+
+          def normalize_lang(lang)
+            raw = lang.to_s.strip
+            return "en" if raw.empty?
+
+            LANG_ALIASES.fetch(raw.downcase, raw)
           end
 
           def fallback_warn(code)
