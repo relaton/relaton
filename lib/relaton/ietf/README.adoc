@@ -17,22 +17,16 @@ require 'relaton/ietf'
 
 # Fetch RFC document
 item = Relaton::Ietf::Bibliography.get 'IETF RFC 8341'
-relaton-ietf] INFO: (IETF RFC 8341) Fetching from Relaton repository ...
-[relaton-ietf] INFO: (IETF RFC 8341) Found: `RFC 8341`
 => #<Relaton::Ietf::ItemData:0x0000000125608cb0
 ...
 
 # Fetch Internet-Draft document
 Relaton::Ietf::Bibliography.get 'IETF I-D.draft-abarth-cake-01'
-[relaton-ietf] INFO: (IETF I-D.draft-abarth-cake-01) Fetching from Relaton repository ...
-[relaton-ietf] INFO: (IETF I-D.draft-abarth-cake-01) Found: `draft-abarth-cake-01`
 => #<Relaton::Ietf::ItemData:0x000000012141fdd0
 ...
 
 # Return nil if a document doesn't exist.
 Relaton::Ietf::Bibliography.get 'IETF 1111'
-[relaton-ietf] INFO: (IETF 1111) Fetching from Relaton repository ...
-[relaton-ietf] INFO: (IETF 1111) Not found.
 => nil
 ----
 

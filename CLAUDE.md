@@ -446,6 +446,21 @@ floors it there: on an older pubid, 14 of them (`WES 1112(E):2022`,
 `WES TR …`, `WES TS …`) do not parse, and the crawl writes them to `data/`
 but leaves them out of the index. `spec/jis` parses those 14 ids.
 
+**The default logger keeps `:info` off the screen (metanorma#1642).**
+`Logger::Configuration` creates `:default` (`$stderr`) at warn/error/fatal;
+`RELATON_LOG_LEVEL` names its lowest level, and the CLI adds or removes
+`:info` with `-v`. The flavors' `Util.info "Fetching …"`/`"Found: …"` stay
+at `:info`: don't move them to `:debug` or delete them, because
+metanorma-standoc adds its own `:info` JSON logger and reads the `Found:`
+entries into the metanorma log. A message the user must act on goes to
+`:warn`: the corrupt/invalid-index and SQLite-fallback messages of
+`Index::FileIO` and `Db`'s cached not-found hint. The "no recognised
+prefix" hint stays at `:info`: documents cite local references
+(`Smith 2020`) that would flood the screen. `spec/spec_helper.rb` sets
+`RELATON_LOG_LEVEL=info` (unless the caller set it), so the flavor suites
+still assert the INFO lines; the CLI suite has its own helper and runs at
+the real default. See `docs/logger.md`.
+
 **Run the suites with a UTF-8 locale.** With `LANG` unset Ruby reads files as
 US-ASCII: `rake spec` then reports most suites as "no examples run" and aborts
 in `SpecReporter.failure_details` with `Encoding::CompatibilityError`. Use

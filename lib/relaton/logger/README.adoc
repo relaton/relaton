@@ -12,9 +12,20 @@ The logger pool can be used to log messages by calling the methods of the logger
 ----
 require "relaton/logger"
 
-Relaton.logger_pool.info "message"
-INFO: message
+Relaton.logger_pool.warn "message"
+WARN: message
 ----
+
+The `:default` logger writes the `:warn`, `:error` and `:fatal` messages to `$stderr`. It does not write `:info` messages, so the fetch messages of the flavors ("Fetching from ...", "Found: ...") do not show on the screen. A logger that has the `:info` level still receives them.
+
+To change the levels of the `:default` logger without code, set the `RELATON_LOG_LEVEL` environment variable before Relaton writes its first log message. The value is the lowest level to show: `debug`, `info`, `warn`, `error` or `fatal`. The default logger then shows that level and all higher levels. A value that is not a Ruby `Logger` level name gives the default `warn`.
+
+[source, sh]
+----
+RELATON_LOG_LEVEL=info ruby fetch_references.rb
+----
+
+The `relaton` CLI does not use `RELATON_LOG_LEVEL` for the `:info` level. It adds `:info` to the `:default` logger when you give it the `-v` flag, and removes `:info` when you do not.
 
 The program name and the key can be passed as arguments to the log methods. The program name is a string that is added to the log message. The key is a string that is added to the log message in parentheses.
 

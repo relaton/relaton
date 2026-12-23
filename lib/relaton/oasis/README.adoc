@@ -16,8 +16,6 @@ require 'relaton/oasis'
 => true
 
 item = Relaton::Oasis::Bibliography.get "OASIS amqp-core"
-[relaton-oasis] INFO: (OASIS amqp-core) Fetching from Relaton repository ...
-[relaton-oasis] INFO: (OASIS amqp-core) Found: `OASIS amqp-core`
 => #<Relaton::Oasis::ItemData:0x0000000120db0fa8
 ...
 ----
@@ -60,8 +58,6 @@ Some OASIS documents have `src` type source link.
 [source,ruby]
 ----
 item = Relaton::Oasis::Bibliography.get "OASIS amqp-core-types-v1.0-Pt1"
-[relaton-oasis] INFO: (OASIS amqp-core-types-v1.0-Pt1) Fetching from Relaton repository ...
-[relaton-oasis] INFO: (OASIS amqp-core-types-v1.0-Pt1) Found: `OASIS amqp-core-types-v1.0-Pt1`
 => #<Relaton::Oasis::ItemData:0x0000000123ff12d8
 ...
 

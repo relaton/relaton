@@ -42,7 +42,7 @@ RSpec.describe Relaton::Db do
                                :relaton_iso, db: db, id: "ISO(ISO 123)"
           expect(entry).to be_nil
         end.to output(
-          "[relaton-db] INFO: (ISO 123) not found in cache, " \
+          "[relaton-db] WARN: (ISO 123) not found in cache, " \
           "if you wish to ignore cache please use " \
           "`no-cache` option.\n",
         ).to_stderr_from_any_process

@@ -644,7 +644,7 @@ module Relaton
       end
 
       if entry.is_a?(NotFound)
-        Util.info "not found in cache, if you wish to " \
+        Util.warn "not found in cache, if you wish to " \
                   "ignore cache please use `no-cache` option.", key: code
         return
       end

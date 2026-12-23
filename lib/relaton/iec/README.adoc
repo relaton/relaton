@@ -55,14 +55,10 @@ item.docidentifier[1].content
 [source,ruby]
 ----
 item = Relaton::Iec::Bibliography.get("IEC 60050-112:2010")
-[relaton-iec] INFO: (IEC 60050-112:2010) Fetching from Relaton repsitory ...
-[relaton-iec] INFO: (IEC 60050-112:2010) Found: `IEC 60050-112:2010`
 => #<Relaton::Iec::ItemData:0x000000012e5c6410
 ...
 
 item = Relaton::Iec::Bibliography.get("IEC 60050-112", "2010", all_parts: true)
-[relaton-iec] INFO: (IEC 60050-112:2010) Fetching from Relaton repsitory ...
-[relaton-iec] INFO: (IEC 60050-112:2010) Found: `IEC 60050 (all parts)`
 => #<Relaton::Iec::ItemData:0x000000012e1ebb88
 ...
 
@@ -70,8 +66,6 @@ item.docidentifier.first.content
 => "IEC 60050 (all parts)"
 
 item = Relaton::Iec::Bibliography.get("IEC 60050-112", "2010")
-[relaton-iec] INFO: (IEC 60050-112:2010) Fetching from Relaton repsitory ...
-[relaton-iec] INFO: (IEC 60050-112:2010) Found: `IEC 60050-112:2010`
 => #<Relaton::Iec::ItemData:0x000000012f0c6b80
 
 item.docidentifier.first.content

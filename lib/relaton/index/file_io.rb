@@ -219,11 +219,11 @@ module Relaton
       end
 
       def warn_local_index_error(reason)
-        Util.info "#{reason} file `#{file}`", progname
+        Util.warn "#{reason} file `#{file}`", progname
         if url.is_a? String
-          Util.info "Considering `#{file}` file corrupt, re-downloading from `#{url}`", progname
+          Util.warn "Considering `#{file}` file corrupt, re-downloading from `#{url}`", progname
         else
-          Util.info "Considering `#{file}` file corrupt, removing it.", progname
+          Util.warn "Considering `#{file}` file corrupt, removing it.", progname
           remove
         end
       end
@@ -270,7 +270,7 @@ module Relaton
       end
 
       def warn_remote_index_error(reason)
-        Util.info "#{reason} newly downloaded file `#{file}` at `#{url}`, " \
+        Util.warn "#{reason} newly downloaded file `#{file}` at `#{url}`, " \
              "the remote index seems to be invalid. Please report this " \
              "issue at https://github.com/relaton/relaton-cli.", progname
       end
@@ -455,7 +455,7 @@ module Relaton
         end
       rescue Yeptris::Psych::SyntaxError, SocketError, OpenURI::HTTPError, Errno::ECONNRESET,
              OpenSSL::SSL::SSLError => e
-        Util.info "SQLite index build failed (#{e.message}); falling back", progname
+        Util.warn "SQLite index build failed (#{e.message}); falling back", progname
         nil
       end
 

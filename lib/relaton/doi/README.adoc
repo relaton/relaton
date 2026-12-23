@@ -14,8 +14,6 @@ metadata.
 [source,ruby]
 ----
 Relaton::Doi.get "doi:10.13140/RG.2.1.4576.8809"
-[relaton-doi] INFO: (doi:10.13140/RG.2.1.4576.8809) Fetching from api.datacite.org ...
-[relaton-doi] INFO: (doi:10.13140/RG.2.1.4576.8809) Found: `10.13140/rg.2.1.4576.8809`
 => #<Relaton::Bib::ItemData:0x...
 ----
 
@@ -34,29 +32,21 @@ require 'relaton/doi'
 
 # get NIST standard
 Relaton::Doi::Crossref.get "doi:10.6028/nist.ir.8245"
-[relaton-doi] INFO: (doi:10.6028/nist.ir.8245) Fetching from search.crossref.org ...
-[relaton-doi] INFO: (doi:10.6028/nist.ir.8245) Found: `10.6028/nist.ir.8245`
 => #<Relaton::Nist::ItemData:0x000000011040a338
 ...
 
 # get RFC standard
 Relaton::Doi::Crossref.get "doi:10.17487/RFC0001"
-[relaton-doi] INFO: (doi:10.17487/RFC0001) Fetching from search.crossref.org ...
-[relaton-doi] INFO: (doi:10.17487/RFC0001) Found: `10.17487/rfc0001`
 => #<Relaton::Ietf::ItemData:0x0000000110be8410
 ...
 
 # get BIPM standard
 Relaton::Doi::Crossref.get "doi:10.1088/0026-1394/29/6/001"
-[relaton-doi] INFO: (doi:10.1088/0026-1394/29/6/001) Fetching from search.crossref.org ...
-[relaton-doi] INFO: (doi:10.1088/0026-1394/29/6/001) Found: `10.1088/0026-1394/29/6/001`
 => #<Relaton::Bipm::ItemData:0x00000001118dcbf8
 ...
 
 # get IEEE standard
 Relaton::Doi::Crossref.get "doi:10.1109/ieeestd.2014.6835311"
-[relaton-doi] INFO: (doi:10.1109/ieeestd.2014.6835311) Fetching from search.crossref.org ...
-[relaton-doi] INFO: (doi:10.1109/ieeestd.2014.6835311) Found: `10.1109/ieeestd.2014.6835311`
 => #<Relaton::Ieee::ItemData:0x0000000110ec5c00
 ...
 ----
@@ -69,8 +59,6 @@ to Relaton, an instance of RelatonBib::BibliographicItem will be returned.
 [source,ruby]
 ----
 Relaton::Doi::Crossref.get "doi:10.1109/ACCESS.2017.2739804"
-[relaton-doi] INFO: (doi:10.1109/ACCESS.2017.2739804) Fetching from search.crossref.org ...
-[relaton-doi] INFO: (doi:10.1109/ACCESS.2017.2739804) Found: `10.1109/access.2017.2739804`
 => #<Relaton::Bib::ItemData:0x0000000110f0bde0
 ...
 ----

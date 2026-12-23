@@ -30,8 +30,6 @@ OIML publications are identified with https://github.com/metanorma/pubid[pubid]
 require "relaton/oiml"
 
 item = Relaton::Oiml::Bibliography.get "OIML R 138"
-# [relaton-oiml] INFO: (OIML R 138) Fetching from Relaton repository ...
-# [relaton-oiml] INFO: (OIML R 138) Found: `OIML R 138:2007`
 => #<Relaton::Oiml::Item:0x...>
 
 item.docidentifier.first.content

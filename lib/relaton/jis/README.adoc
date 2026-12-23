@@ -37,14 +37,10 @@ item.docidentifier[0].content
 [source,ruby]
 ----
 item = Relaton::Jis::Bibliography.get "JIS X 0208:1997"
-[relaton-jis] INFO: (JIS X 0208:1997) Fetching from webdesk.jsa.or.jp ...
-[relaton-jis] INFO: (JIS X 0208:1997) Found: `JIS X 0208:1997`
 => #<Relaton::Jis::ItemData:0x000000012c0f2440
 ...
 
 item = Relaton::Jis::Bibliography.get "JIS X 0208", "1997"
-[relaton-jis] INFO: (JIS X 0208) Fetching from webdesk.jsa.or.jp ...
-[relaton-jis] INFO: (JIS X 0208) Found: `JIS X 0208:1997`
 => #<Relaton::Jis::ItemData:0x000000012c1d7810
 ...
 
@@ -57,8 +53,6 @@ item.docidentifier[0].content
 [source,ruby]
 ----
 item = Relaton::Jis::Bibliography.get "JIS B 0060 (all parts)"
-[relaton-jis] INFO: (JIS B 0060 (all parts)) Fetching from webdesk.jsa.or.jp ...
-[relaton-jis] INFO: (JIS B 0060 (all parts)) Found: `JIS B 0060 (all parts)`
 => #<Relaton::Jis::ItemData:0x00000001273c8840
 ...
 
@@ -66,8 +60,6 @@ item.docidentifier[0].content
 => "JIS B 0060 (all parts)"
 
 item = Relaton::Jis::Bibliography.get "JIS B 0060 (規格群)"
-[relaton-jis] INFO: (JIS B 0060 (規格群)) Fetching from webdesk.jsa.or.jp ...
-[relaton-jis] INFO: (JIS B 0060 (規格群)) Found: `JIS B 0060 (all parts)`
 => #<Relaton::Jis::ItemData:0x000000012cb367d0
 ...
 

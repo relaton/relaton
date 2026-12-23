@@ -34,29 +34,21 @@ Use `Relaton::Cen::Bibliography.get(ref, year, options)` to get a standard by it
 ----
 # With year in reference
 Relaton::Cen::Bibliography.get "EN 10160:1999"
-[relaton-cen] INFO: (EN 10160:1999) Fetching from standards.cencenelec.eu ...
-[relaton-cen] INFO: (EN 10160:1999) Found: `EN 10160:1999`
 => #<Relaton::Cen::ItemData:0x00000001273d5b58
 ...
 
 # With a year as a separate argument
 Relaton::Cen::Bibliography.get "EN 10160", "1999"
-[relaton-cen] INFO: (EN 10160:1999) Fetching from standards.cencenelec.eu ...
-[relaton-cen] INFO: (EN 10160:1999) Found: `EN 10160:1999`
 => #<Relaton::Cen::ItemData:0x00000001274d58c8
 ...
 
 # To get the most recent version of a standard by its code use reference without year
 Relaton::Cen::Bibliography.get "CEN/CLC Guide 6"
-[relaton-cen] INFO: (CEN/CLC Guide 6) Fetching from standards.cencenelec.eu ...
-[relaton-cen] INFO: (CEN/CLC Guide 6) Found: `CEN/CLC Guide 6:2014`
 => #<Relaton::Cen::ItemData:0x000000012759a010
 ...
 
 # To keep the year in ID use `keep_year` option
 > RelatonCen::CenBibliography.get "CEN/CLC Guide 6", nil, keep_year: true
-[relaton-cen] INFO: (CEN/CLC Guide 6) Fetching from standards.cencenelec.eu ...
-[relaton-cen] INFO: (CEN/CLC Guide 6) Found: `CEN/CLC Guide 6`
 => #<Relaton::Cen::ItemData:0x000000012c629760
 ...
 ----

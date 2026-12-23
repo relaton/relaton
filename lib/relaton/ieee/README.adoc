@@ -55,8 +55,6 @@ item.to_xml bibdata: true
 [source,ruby]
 ----
 Relaton::Ieee::Bibliography.get("IEEE Std 528-2019")
-[relaton-ieee] INFO: (IEEE Std 528-2019) Fetching from Relaton repository ...
-[relaton-ieee] INFO: (IEEE Std 528-2019) Found: `IEEE Std 528-2019`
 => #<Relaton::Ieee::ItemData:0x00000001288b9380
  ...
 ----

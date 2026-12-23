@@ -34,13 +34,9 @@ item.docidentifier.find { |id| id.type == "URN" }.to_s
 [source,ruby]
 ----
 item = Relaton::Iso::Bibliography.get "ISO 19115:2003"
-[relaton-iso] INFO: (ISO 19115:2003) Fetching from Relaton repository ...
-[relaton-iso] INFO: (ISO 19115:2003) Found: `ISO 19115:2003`
  => #<Relaton::Iso::ItemData:0x000000013c4cdac8 ...>
 
 item = Relaton::Iso::Bibliography.get "ISO 19115", "2003"
-[relaton-iso] INFO: (ISO 19115:2003) Fetching from Relaton repository ...
-[relaton-iso] INFO: (ISO 19115:2003) Found: `ISO 19115:2003`
  => #<Relaton::Iso::ItemData:0x000000013c4c5148 ...>
 
 item.docidentifier[0].to_s
@@ -52,8 +48,6 @@ item.docidentifier[0].to_s
 [source,ruby]
 ----
 item = Relaton::Iso::Bibliography.get "ISO 19115"
-[relaton-iso] INFO: (ISO 19115) Fetching from Relaton repository ...
-[relaton-iso] INFO: (ISO 19115) Found: `ISO 19115:2003`
  => #<Relaton::Iso::ItemData:0x000000013b6a6418 ...>
 
 item.docidentifier[0].to_s
@@ -65,8 +59,6 @@ item.docidentifier[0].to_s
 [source,ruby]
 ----
 item = Relaton::Iso::Bibliography.get "ISO 19115-1"
-[relaton-iso] INFO: (ISO 19115-1) Fetching from Relaton repository ...
-[relaton-iso] INFO: (ISO 19115-1) Found: `ISO 19115-1:2014`
  => #<Relaton::Iso::ItemData:0x000000013c761410 ...>
 
 item.docidentifier[0].to_s
@@ -78,26 +70,18 @@ item.docidentifier[0].to_s
 [source,ruby]
 ----
 item = Relaton::Iso::Bibliography.get "ISO 19115 (all parts)"
-[relaton-iso] INFO: (ISO 19115 (all parts)) Fetching from Relaton repository ...
-[relaton-iso] INFO: (ISO 19115 (all parts)) Found: `ISO 19115 (all parts)`
  => #<Relaton::Iso::ItemData:0x000000013bb87950 ...>
 
 item = Relaton::Iso::Bibliography.get "ISO 19115", nil, all_parts: true
-[relaton-iso] INFO: (ISO 19115 (all parts)) Fetching from Relaton repository ...
-[relaton-iso] INFO: (ISO 19115 (all parts)) Found: `ISO 19115 (all parts)`
  => #<Relaton::Iso::ItemData:0x000000013c855150 ...>
 
 item.docidentifier[0].to_s
  => "ISO 19115 (all parts)"
 
 item = Relaton::Iso::Bibliography.get "ISO 19115-1 (all parts)"
-[relaton-iso] INFO: (ISO 19115-1 (all parts)) Fetching from Relaton repository ...
-[relaton-iso] INFO: (ISO 19115-1 (all parts)) Found: `ISO 19115 (all parts)`
  => #<Relaton::Iso::ItemData:0x000000013b54c590 ...>
 
 item = Relaton::Iso::Bibliography.get "ISO 19115-1", nil, all_parts: true
-[relaton-iso] INFO: (ISO 19115-1 (all parts)) Fetching from Relaton repository ...
-[relaton-iso] INFO: (ISO 19115-1 (all parts)) Found: `ISO 19115 (all parts)`
  => #<Relaton::Iso::ItemData:0x000000013b54dad0 ...>
 
 item.docidentifier[0].to_s

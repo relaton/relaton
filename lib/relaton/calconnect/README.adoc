@@ -71,8 +71,6 @@ item.source
 [source,ruby]
 ----
 Relaton::Calconnect::Bibliography.get "CC/DIR 10005", "2019"
-[relaton-calconnect] INFO: (CC/DIR 10005) Fetching from Relaton repository ...
-[relaton-calconnect] INFO: (CC/DIR 10005) Found: `CC/DIR 10005:2019`
  => #<Relaton::Calconnect::ItemData:0x0000000111944b18
 ...
 ----

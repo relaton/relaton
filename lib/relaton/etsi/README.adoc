@@ -14,8 +14,6 @@ require "relaton/etsi"
 => true
 
 item = Relaton::Etsi::Bibliography.get("ETSI GS ZSM 012 V1.1.1")
-[relaton-etsi] INFO: (ETSI GS ZSM 012 V1.1.1) Fetching from Relaton repository ...
-[relaton-etsi] INFO: (ETSI GS ZSM 012 V1.1.1) Found: `ETSI GS ZSM 012 V1.1.1 (2022-12)`
 => #<Relaton::Etsi::ItemData:0x0000000125869dd8
 ...
 ----

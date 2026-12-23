@@ -24,8 +24,6 @@ item.docidentifier[0].content
 => "CCSDS 230.2-G-1"
 
 item = Relaton::Ccsds::Bibliography.get("CCSDS 230.2-G-1")
-[relaton-ccsds] INFO: (CCSDS 230.2-G-1) Fetching from Relaton repository ...
-[relaton-ccsds] INFO: (CCSDS 230.2-G-1) Found: `CCSDS 230.2-G-1`.
 => #<Relaton::Ccsds::ItemData:0x0000000125deba40
 ...
 ----

@@ -63,8 +63,6 @@ item.to_xml bibdata: true
 [source,ruby]
 ----
 item = Relaton::Xsf::Bibliography.get "XEP 0001"
-[relaton-xsf] INFO: (XEP 0001) Fetching from Relaton repository ...
-[relaton-xsf] INFO: (XEP 0001) Found: `XEP 0001`
 => #<Relaton::Bib::ItemData:0x0000000125036f58
 ...
 
