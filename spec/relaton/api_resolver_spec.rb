@@ -39,7 +39,7 @@ RSpec.describe Relaton::Db::ApiResolver do
   after do
     WebMock.reset!
     FileUtils.rm_rf %w[testcache testcache2]
-    Relaton::Db.instance_variable_set :@configuration, nil
+    Relaton::Db.reset_configuration!
     Relaton::Db.configure { |c| c.use_api = false }
   end
 

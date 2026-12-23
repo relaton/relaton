@@ -461,6 +461,28 @@ prefix" hint stays at `:info`: documents cite local references
 still assert the INFO lines; the CLI suite has its own helper and runs at
 the real default. See `docs/logger.md`.
 
+**Ractor safety is a Context architecture (`docs/ractor.md`).** State is in
+one of two tiers. *Global read-only* data is a load-time constant,
+deep-frozen and shareable (`SCHEMA_VERSIONS`, the stdlib severity table,
+`SUPPORTED_GEMS`, the i18n tables) — every Ractor reads the same objects.
+Everything mutable or with identity — configuration, the flavor registry,
+index pool, file locks, parse memos, the lazy singletons — is *Context*:
+`Relaton::Context.current.fetch(:slot) { build }`, one Context per Ractor,
+never shared implicitly. Never memoize gem state in a class/module instance
+variable or a class variable (a non-main Ractor raises
+`Ractor::IsolationError`), never hand a mutable object to `Ractor.new`, and
+never `instance_variable_set` a reset — owners expose `reset_configuration!`
+/ `reset_pool!` / `reset!` seams. Main-Ractor configuration does **not**
+propagate to workers: the explicit, safe channel is
+`snapshot = Relaton::Context.seal` → `Ractor.new(snapshot) { |s|
+Relaton::Context.adopt(s) }` (only the plain-value config slots are sealed;
+the worker gets mutable copies). Dependency-side: pubid >= 2.0.90 (pubid#888)
+and the lutaml implicit-collection-default fix (lutaml#1858) are what make a
+pubid parse work inside a Ractor — a `cast_value for nil` in a generated
+setter means a model's Ractor metadata publish failed (an unshareable Proc
+default), not a relaton bug. `spec/relaton/ractor_spec.rb` and
+`spec/relaton/context_spec.rb` guard all of this.
+
 **Run the suites with a UTF-8 locale.** With `LANG` unset Ruby reads files as
 US-ASCII: `rake spec` then reports most suites as "no examples run" and aborts
 in `SpecReporter.failure_details` with `Encoding::CompatibilityError`. Use

@@ -31,11 +31,11 @@ RSpec.describe "relaton fetch --api" do
 
   around do |ex|
     old = ENV.fetch("RELATON_USE_API", nil)
-    Relaton::Db.instance_variable_set :@configuration, nil
+    Relaton::Db.reset_configuration!
     ex.run
   ensure
     old ? ENV["RELATON_USE_API"] = old : ENV.delete("RELATON_USE_API")
-    Relaton::Db.instance_variable_set :@configuration, nil
+    Relaton::Db.reset_configuration!
   end
 
   before do
@@ -51,13 +51,13 @@ RSpec.describe "relaton fetch --api" do
 
       it "turns the tier off with --no-api over RELATON_USE_API" do
         ENV["RELATON_USE_API"] = "1"
-        Relaton::Db.instance_variable_set :@configuration, nil
+        Relaton::Db.reset_configuration!
         expect(run("--no-api", command: command)).to be false
       end
 
       it "keeps RELATON_USE_API without a flag" do
         ENV["RELATON_USE_API"] = "1"
-        Relaton::Db.instance_variable_set :@configuration, nil
+        Relaton::Db.reset_configuration!
         expect(run(command: command)).to be true
       end
 
@@ -68,7 +68,7 @@ RSpec.describe "relaton fetch --api" do
 
       it "keeps the tier off with an off value of RELATON_USE_API" do
         ENV["RELATON_USE_API"] = "0"
-        Relaton::Db.instance_variable_set :@configuration, nil
+        Relaton::Db.reset_configuration!
         expect(run(command: command)).to be false
       end
 

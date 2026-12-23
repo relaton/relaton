@@ -2,7 +2,7 @@ RSpec.describe Relaton::Db do
   before :each do |example|
     FileUtils.rm_rf %w(testcache testcache2)
     @db = Relaton::Db.new "testcache", "testcache2"
-    Relaton::Db.instance_variable_set :@configuration, nil
+    Relaton::Db.reset_configuration!
 
     if example.metadata[:vcr]
       require "relaton/index"

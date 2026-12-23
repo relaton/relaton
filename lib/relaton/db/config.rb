@@ -1,5 +1,5 @@
 require "uri"
-require_relative "../ractor_support"
+require_relative "../context"
 
 module Relaton
   class Db
@@ -8,14 +8,16 @@ module Relaton
         yield configuration if block_given?
       end
 
-      # A non-main Ractor cannot access the class's instance variable, so
-      # it starts from its own default configuration; the main Ractor
-      # keeps the process-wide memo.
+      # This Ractor's configuration (Relaton::Context): every Ractor starts
+      # from its own defaults unless it adopted a Context.seal snapshot.
       def configuration
-        return Relaton::RactorSupport.fetch(:db_configuration) { Configuration.new } unless
-          Relaton::RactorSupport.main_ractor?
+        Relaton::Context.current.fetch(:db_configuration) { Configuration.new }
+      end
 
-        @configuration ||= Configuration.new
+      # Drop the configuration; the next access builds it from the
+      # environment (the spec seam).
+      def reset_configuration!
+        Relaton::Context.current.reset(:db_configuration)
       end
     end
 

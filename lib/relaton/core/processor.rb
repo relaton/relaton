@@ -1,3 +1,5 @@
+require_relative "../context"
+
 module Relaton
   module Core
     class Processor
@@ -72,6 +74,10 @@ module Relaton
       # mutates a parsed identifier (`fold_year` and `to_all_parts` copy),
       # and an override of this method keeps its own behaviour.
       #
+      # The memo is Ractor context (Relaton::Context, docs/ractor.md): a
+      # non-main Ractor cannot touch a class-level hash or mutex, so every
+      # Ractor keeps its own.
+      #
       # @param ref [String]
       # @return [Pubid::Identifier, nil]
       def cache_pubid(ref)
@@ -86,16 +92,22 @@ module Relaton
       # the limit covers a compile's reference working set with headroom.
       MEMO_LIMIT = 2000
 
-      @pubid_memo = {}
-      @memo_mutex = Mutex.new
-
       class << self
+        # This Ractor's memo state: `{ mutex:, entries: }`.
+        def pubid_memo
+          Relaton::Context.current.fetch(:pubid_memo) do
+            { mutex: Mutex.new, entries: {} }
+          end
+        end
+
         def cached_pubid(klass, ref)
+          memo = pubid_memo
+          entries = memo[:entries]
           key = [klass, ref]
           hit = nil
-          present = @memo_mutex.synchronize do
-            hit = @pubid_memo[key]
-            @pubid_memo.key?(key)
+          present = memo[:mutex].synchronize do
+            hit = entries[key]
+            entries.key?(key)
           end
           # Copy on handout (relaton#636): the memo stores one parse per
           # [class, reference], and callers may mutate the identifier
@@ -115,9 +127,9 @@ require_relative "../bib"
                                       "written", "relaton-db", key: ref
               nil
             end
-          @memo_mutex.synchronize do
-            @pubid_memo.shift while @pubid_memo.size >= MEMO_LIMIT
-            @pubid_memo[key] = parsed
+          memo[:mutex].synchronize do
+            entries.shift while entries.size >= MEMO_LIMIT
+            entries[key] = parsed
           end
           parsed&.dup
         end

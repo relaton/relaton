@@ -1,5 +1,5 @@
 require_relative "../core/request_error"
-require_relative "../ractor_support"
+require_relative "../context"
 
 module Relaton
   class Db
@@ -21,10 +21,10 @@ module Relaton
       # Per-Ractor: the registry holds the registered flavor processors
       # and cannot be shared across Ractors (a process-global Singleton
       # raises Ractor::IsolationError on its state). Every Ractor builds
-      # its own registry from the installed flavor processors; each
-      # class (e.g. a clone) keeps its own.
+      # its own registry from the installed flavor processors (Relaton::
+      # Context); each class (e.g. a clone) keeps its own.
       def self.instance
-        instances = Relaton::RactorSupport.fetch(:db_registries) { {}.compare_by_identity }
+        instances = Relaton::Context.current.fetch(:db_registries) { {}.compare_by_identity }
         instances[self] ||= new
       end
 

@@ -31,7 +31,7 @@ RSpec.describe Relaton::Db do
 
   after do
     FileUtils.rm_rf %w[testcache testcache2]
-    described_class.instance_variable_set :@configuration, nil
+    described_class.reset_configuration!
   end
 
   context "a stale entry" do

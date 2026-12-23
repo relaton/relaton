@@ -1,5 +1,5 @@
 require "yeptris/psych"
-require_relative "../ractor_support"
+require_relative "../context"
 module Relaton
   module Index
     #
@@ -20,10 +20,10 @@ module Relaton
       attr_reader :url, :pubid_class
       attr_accessor :sorted
 
-      # Per-Ractor file locks: class variables cannot be accessed from
-      # non-main Ractors (Ractor::IsolationError).
+      # Per-Ractor file locks (Relaton::Context): class variables cannot be
+      # accessed from non-main Ractors (Ractor::IsolationError).
       def self.file_locks
-        Relaton::RactorSupport.fetch(:index_file_locks) do
+        Relaton::Context.current.fetch(:index_file_locks) do
           { mutex: Mutex.new, locks: {} }
         end
       end

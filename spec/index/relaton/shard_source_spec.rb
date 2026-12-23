@@ -33,7 +33,7 @@ describe Relaton::Index::ShardSource do
   end
 
   before do
-    Relaton::Index.instance_variable_set(:@config, nil)
+    Relaton::Index.reset_configuration!
     stub_request(:get, manifest_url).to_return(status: 200, body: manifest.to_json)
   end
 

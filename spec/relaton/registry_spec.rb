@@ -1,5 +1,5 @@
 RSpec.describe Relaton::Db::Registry do
-  before { Relaton::Db.instance_variable_set :@configuration, nil }
+  before { Relaton::Db.reset_configuration! }
 
   it "outputs backend not present" do
     stub_const "Relaton::Db::Registry::SUPPORTED_GEMS", ["not_supported_gem"]

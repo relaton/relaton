@@ -1,5 +1,5 @@
 require "yeptris/psych"
-require_relative "ractor_support"
+require_relative "context"
 
 module Relaton
   # Cross-SDO equivalence as data: chain patterns and explicit equivalences
@@ -8,12 +8,10 @@ module Relaton
   # table and callers register more with {.register}.
   module Equivalence
     class << self
-      # @return [Array<Hash>] loaded tables, innermost last
+      # @return [Array<Hash>] loaded tables, innermost last. This Ractor's
+      #   tables (Relaton::Context): every Ractor loads its own.
       def tables
-        return Relaton::RactorSupport.fetch(:equivalence_tables) { [] } unless
-          Relaton::RactorSupport.main_ractor?
-
-        @tables ||= []
+        Relaton::Context.current.fetch(:equivalence_tables) { [] }
       end
 
       # Register a table file or every *.yaml under a directory. Later
@@ -43,9 +41,7 @@ module Relaton
 
       # Reset (spec seam).
       def reset!
-        return @tables = nil if Relaton::RactorSupport.main_ractor?
-
-        Relaton::RactorSupport.store.delete(:equivalence_tables)
+        Relaton::Context.current.reset(:equivalence_tables)
       end
 
       # The canonical reference for `code`, or nil when no table maps it.

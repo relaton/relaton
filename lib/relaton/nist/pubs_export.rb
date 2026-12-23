@@ -1,13 +1,20 @@
 require "yeptris"
-require_relative "../ractor_support"
+require_relative "../context"
 
 module Relaton
   module Nist
     class PubsExport
       # Per-Ractor: a process-global Singleton raises Ractor::IsolationError
-      # in a non-main Ractor; each Ractor builds its own copy.
+      # in a non-main Ractor; each Ractor builds its own copy
+      # (Relaton::Context).
       def self.instance
-        Relaton::RactorSupport.fetch(:nist_pubs_export) { new }
+        Relaton::Context.current.fetch(:nist_pubs_export) { new }
+      end
+
+      # Drop the memoized instance; the next access builds a new one
+      # (the spec seam).
+      def self.reset!
+        Relaton::Context.current.reset(:nist_pubs_export)
       end
 
       DOMAIN = "https://csrc.nist.gov".freeze

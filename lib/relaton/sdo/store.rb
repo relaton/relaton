@@ -1,17 +1,18 @@
 # frozen_string_literal: true
 
 require "yeptris/psych"
-require_relative "../ractor_support"
+require_relative "../context"
 
 module Relaton
   module Sdo
-    # Singleton registry of organizations, built lazily from the index manifest
-    # and memoized for the process. `reset!` drops the memo (mainly for specs).
+    # Singleton registry of organizations, built lazily and memoized per
+    # Ractor. `reset!` drops the memo (mainly for specs).
     class Store
       # Per-Ractor: a process-global Singleton raises Ractor::IsolationError
-      # in a non-main Ractor; each Ractor builds its own store.
+      # in a non-main Ractor; each Ractor builds its own store
+      # (Relaton::Context).
       def self.instance
-        Relaton::RactorSupport.fetch(:sdo_store) { new }
+        Relaton::Context.current.fetch(:sdo_store) { new }
       end
 
       def initialize

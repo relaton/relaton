@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 require "yaml"
-require_relative "ractor_support"
+require_relative "context"
 require "zip"
 require "open-uri"
 require_relative "logger"
@@ -37,30 +37,33 @@ module Relaton
       end
 
       #
-      # Create new index pool object or return existing. A non-main Ractor
-      # cannot access the module's instance variable, so it gets its own
-      # pool; the main Ractor keeps the process-wide memo.
+      # Create new index pool object or return existing. This Ractor's pool
+      # (Relaton::Context): every Ractor gets its own.
       #
       # @return [Relaton::Index::Pool] index pool
       #
       def pool
-        return Relaton::RactorSupport.fetch(:index_pool) { Pool.new } unless
-          Relaton::RactorSupport.main_ractor?
-
-        @pool ||= Pool.new
+        Relaton::Context.current.fetch(:index_pool) { Pool.new }
       end
 
-      # Create new config object or return existing. A non-main Ractor
-      # starts from its own default configuration; the main Ractor keeps
-      # the process-wide memo.
+      # Drop the pool; the next access builds a new one (the spec seam).
+      def reset_pool!
+        Relaton::Context.current.reset(:index_pool)
+      end
+
+      # This Ractor's configuration (Relaton::Context): every Ractor starts
+      # from its own defaults unless it adopted a Context.seal snapshot.
       #
       # @return [Relaton::Index::Config] config object
       #
       def config
-        return Relaton::RactorSupport.fetch(:index_config) { Config.new } unless
-          Relaton::RactorSupport.main_ractor?
+        Relaton::Context.current.fetch(:index_config) { Config.new }
+      end
 
-        @config ||= Config.new
+      # Drop the configuration; the next access builds it from the
+      # defaults (the spec seam).
+      def reset_configuration!
+        Relaton::Context.current.reset(:index_config)
       end
 
       #

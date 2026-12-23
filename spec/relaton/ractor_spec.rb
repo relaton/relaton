@@ -95,6 +95,57 @@ RSpec.describe "Ractor safety",
     expect(ractor_result(ractor)).to eq "Array"
   end
 
+  it "keeps the global read-only tier shareable" do
+    expect(Ractor.shareable?(Relaton::SCHEMA_VERSIONS)).to be true
+    expect(Ractor.shareable?(Relaton::Db::Registry::SUPPORTED_GEMS)).to be true
+  end
+
+  it "keeps each Ractor's Context isolated" do
+    Relaton::Context.current.reset(:ractor_spec_probe)
+    ractor = Ractor.new do
+      context = Relaton::Context.current
+      context.set(:ractor_spec_probe, :from_worker)
+      context.equal?(Relaton::Context.current)
+    end
+
+    expect(ractor_result(ractor)).to be true
+    expect(Relaton::Context.current.fetch(:ractor_spec_probe) { :missing }).to eq :missing
+  end
+
+  it "adopts a sealed configuration snapshot in a non-main Ractor" do
+    Relaton::Db.configure { |c| c.api_timeout = 13 }
+    snapshot = Relaton::Context.seal
+
+    ractor = Ractor.new(snapshot) do |sealed|
+      Relaton::Context.adopt(sealed)
+      config = Relaton::Db.configuration
+      config.api_timeout = 42
+      config.api_timeout
+    end
+
+    expect(ractor_result(ractor)).to eq 42
+    expect(Relaton::Db.configuration.api_timeout).to eq 13
+    expect(Relaton::Db.configuration).not_to be_frozen
+  ensure
+    Relaton::Db.reset_configuration!
+    Relaton::Context.current.reset(:ractor_spec_probe)
+  end
+
+  it "parses through the per-Ractor pubid memo in a non-main Ractor" do
+    require "pubid"
+    Relaton::Core::Processor.cached_pubid(::Pubid::Iso::Identifier, "ISO 19115-1:2014")
+
+    ractor = Ractor.new do
+      parsed = Relaton::Core::Processor.cached_pubid(::Pubid::Iso::Identifier,
+                                                     "ISO 19115-1:2014")
+      [parsed.to_s, Relaton::Core::Processor.pubid_memo[:entries].size]
+    end
+
+    parsed, entries = ractor_result(ractor)
+    expect(parsed).to eq "ISO 19115-1:2014"
+    expect(entries).to eq 1
+  end
+
   it "parses and serializes a bibliographic item in a non-main Ractor" do
     ractor = Ractor.new do
       item = Relaton::Bib::Item.from_yaml(<<~YAML)
