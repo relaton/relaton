@@ -180,7 +180,7 @@ describe Relaton::Index::FileIO do
         expect(subject).to receive(:check_format).and_return false
         expect do
           expect(subject.fetch_and_save).to be_nil
-        end.to output(/\[relaton-iso\] INFO: Wrong structure of newly downloaded file/).to_stderr_from_any_process
+        end.to output(/\[relaton-iso\] WARN: Wrong structure of newly downloaded file/).to_stderr_from_any_process
       end
 
       it "fails to parse yaml" do
@@ -211,7 +211,7 @@ describe Relaton::Index::FileIO do
         expect do
           expect(subject.read_file).to eq []
         end.to output(
-          /\[relaton-iso\] INFO: YAML parsing error when reading file `index\.yaml`/,
+          /\[relaton-iso\] WARN: YAML parsing error when reading file `index\.yaml`/,
         ).to_stderr_from_any_process
       end
 
@@ -221,8 +221,8 @@ describe Relaton::Index::FileIO do
         expect do
           expect(subject.read_file).to eq []
         end.to output(
-          include("[relaton-iso] INFO: Wrong structure of file `index.yaml`",
-                  "[relaton-iso] INFO: Considering `index.yaml` file corrupt, removing it."),
+          include("[relaton-iso] WARN: Wrong structure of file `index.yaml`",
+                  "[relaton-iso] WARN: Considering `index.yaml` file corrupt, removing it."),
         ).to_stderr_from_any_process
       end
 
@@ -232,7 +232,7 @@ describe Relaton::Index::FileIO do
         expect do
           expect(subject.read_file).to eq []
         end.to output(
-          include("[relaton-iso] INFO: Wrong structure of file `index.yaml`"),
+          include("[relaton-iso] WARN: Wrong structure of file `index.yaml`"),
         ).to_stderr_from_any_process
       end
 
@@ -254,8 +254,8 @@ describe Relaton::Index::FileIO do
         expect do
           expect(subject.warn_local_index_error("Wrong")).to be_nil
         end.to output(
-          include("[relaton-iso] INFO: Wrong file `index.yaml`",
-                  "[relaton-iso] INFO: Considering `index.yaml` file corrupt, re-downloading from `url`"),
+          include("[relaton-iso] WARN: Wrong file `index.yaml`",
+                  "[relaton-iso] WARN: Considering `index.yaml` file corrupt, re-downloading from `url`"),
         ).to_stderr_from_any_process
       end
 
@@ -264,8 +264,8 @@ describe Relaton::Index::FileIO do
         expect do
           expect(subject.warn_local_index_error("Corrupt")).to eq []
         end.to output(
-          include("[relaton-iso] INFO: Corrupt file `index.yaml`",
-                  "[relaton-iso] INFO: Considering `index.yaml` file corrupt, removing it."),
+          include("[relaton-iso] WARN: Corrupt file `index.yaml`",
+                  "[relaton-iso] WARN: Considering `index.yaml` file corrupt, removing it."),
         ).to_stderr_from_any_process
       end
     end
@@ -403,3 +403,15 @@ end
         expect(keys).to eq(%w[1 7])
       end
     end
+
+describe Relaton::Index::FileIO, "#download_tuples" do
+  it "warns when the SQLite build cannot download the index" do
+    file_io = described_class.new("iso", url: "https://url.io/index.zip", filename: "index.yaml")
+    allow(Net::HTTP).to receive(:get).and_raise(SocketError, "offline")
+    expect do
+      expect(file_io.send(:download_tuples)).to be_nil
+    end.to output(
+      /\[relaton-iso\] WARN: SQLite index build failed \(offline\); falling back/,
+    ).to_stderr_from_any_process
+  end
+end

@@ -12,15 +12,11 @@ require 'relaton/cie'
 => true
 
 item = Relaton::Cie::Bibliography.get 'CIE 001-1980'
-[relaton-cie] INFO: (CIE 001-1980) Fetching from Relaton repository ...
-[relaton-cie] INFO: (CIE 001-1980) Found: `CIE 001-1980`
 => #<Relaton::Bib::ItemData:0x0000000123b05300
 ...
 
 # Return nil if a document doesn't exist.
 Relaton::Cie::Bibliography.get '1111'
-[relaton-cie] INFO: (1111) Fetching from Relaton repository ...
-[relaton-cie] INFO: (1111) Not found.
 => nil
 ----
 

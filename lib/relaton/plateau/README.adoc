@@ -15,8 +15,6 @@ You can use it to retrieve metadata of Plateau Standards from the GitHub reposit
 require "relaton/plateau"
 
 Relaton::Plateau::Bibliography.get("PLATEAU Technical Report #00")
-[relaton-plateau] INFO: (PLATEAU Technical Report #00) Fetching ...
-[relaton-plateau] INFO: (PLATEAU Technical Report #00) Found `PLATEAU Technical Report #00 1.0`
 => #<Relaton::Plateau::ItemData:0x00000001236204e8
 ...
 ----
@@ -26,8 +24,6 @@ Relaton::Plateau::Bibliography.get("PLATEAU Technical Report #00")
 [source,ruby]
 ----
 Relaton::Plateau::Bibliography.get("PLATEAU Handbook #00")
-[relaton-plateau] INFO: (PLATEAU Handbook #00) Fetching ...
-[relaton-plateau] INFO: (PLATEAU Handbook #00) Found `PLATEAU Handbook #00`
 => #<Relaton::Plateau::ItemData:0x00000001242bd200
 ...
 ----
@@ -37,8 +33,6 @@ Relaton::Plateau::Bibliography.get("PLATEAU Handbook #00")
 [source,ruby]
 ----
 bib = Relaton::Plateau::Bibliography.get("PLATEAU Handbook #00 1.0")
-[relaton-plateau] INFO: (PLATEAU Handbook #00 1.0) Fetching ...
-[relaton-plateau] INFO: (PLATEAU Handbook #00 1.0) Found `PLATEAU Handbook #00 1.0`
 => #<Relaton::Plateau::ItemData:0x0000000124157320
 ...
 ----

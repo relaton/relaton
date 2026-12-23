@@ -21,7 +21,6 @@ require 'relaton/gb'
 => true
 
 hit_collection = Relaton::Gb::Bibliography.search "GB/T 20223-2006"
-[relaton-gb] INFO: (GB/T 20223-2006) Fetching from openstd.samr.gov.cn ...
 => <Relaton::Gb::HitCollection:0x00000000001350 @ref= @fetched=false>
 
 hit_collection.first
@@ -74,8 +73,6 @@ hit_collection.first.item.date.first.at.to_date
 [source,ruby]
 ----
 Relaton::Gb::Bibliography.get "GB/T 20223-2006"
-[relaton-gb] INFO: (GB/T 20223-2006) Fetching from openstd.samr.gov.cn ...
-[relaton-gb] INFO: (GB/T 20223-2006) Found: `GB/T 20223-2006`
 => #<Relaton::Gb::ItemData:0x0000000129dd16a0
 ----
 
@@ -84,8 +81,6 @@ Relaton::Gb::Bibliography.get "GB/T 20223-2006"
 [source,ruby]
 ----
 Relaton::Gb::Bibliography.get "GB/T 20223", "2006"
-[relaton-gb] INFO: (GB/T 20223-2006) Fetching from openstd.samr.gov.cn ...
-[relaton-gb] INFO: (GB/T 20223-2006) Found: `GB/T 20223-2006`
 => #<Relaton::Gb::ItemData:0x00000001299ffdd8
 ----
 

@@ -23,7 +23,7 @@ module Relaton::Logger
 
     def initialize
       @logger_pool ||= Pool.new
-      @logger_pool[:default] = Log.new($stderr, levels: %i[info warn error fatal])
+      @logger_pool[:default] = Log.new($stderr, levels: default_levels)
     end
 
     #
@@ -35,6 +35,18 @@ module Relaton::Logger
     #
     def logger_pool=(loggers)
       @logger_pool.loggers = loggers
+    end
+
+    private
+
+    def default_levels
+      (default_threshold..::Logger::FATAL).to_a
+    end
+
+    def default_threshold
+      [::Logger::Severity.coerce(ENV.fetch("RELATON_LOG_LEVEL", "warn")), ::Logger::FATAL].min
+    rescue ArgumentError
+      ::Logger::WARN
     end
   end
 

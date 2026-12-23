@@ -61,8 +61,6 @@ item.to_xml bibdata: true
 [source,ruby]
 ----
 Relaton::Itu::Bibliography.get("ITU-T L.163", "2018", {})
-[relaton-itu] INFO: (ITU-T L.163 (2018)) Fetching from www.itu.int ...
-[relaton-itu] INFO: (ITU-T L.163 (2018)) Found: `ITU-T L.163 (11/2018)`
 => #<Relaton::Itu::ItemData:0x000000010f92a288
 ...
 ----
@@ -71,8 +69,6 @@ Relaton::Itu::Bibliography.get("ITU-T L.163", "2018", {})
 [source,ruby]
 ----
 Relaton::Itu::Bibliography.get "ITU-T G.989.2 (2019)/Amd 1"
-[relaton-itu] INFO: (ITU-T G.989.2 (2019)) Fetching from www.itu.int ...
-[relaton-itu] INFO: (ITU-T G.989.2 (2019)) Found: `ITU-T G.989.2 (02/2019)`
 => #<Relaton::Itu::ItemData:0x000000010fa4f3c0
 ...
 ----
@@ -82,8 +78,6 @@ Relaton::Itu::Bibliography.get "ITU-T G.989.2 (2019)/Amd 1"
 [source,ruby]
 ----
 Relaton::Itu::Bibliography.get "ITU-R BO.600-1"
-[relaton-itu] INFO: (ITU-R BO.600-1) Fetching from Relaton repository ...
-[relaton-itu] INFO: (ITU-R BO.600-1) Found: `ITU-R BO.600-1`
 => #<Relaton::Itu::ItemData:0x000000010fa4a3c0
 ...
 ----
@@ -93,8 +87,6 @@ Relaton::Itu::Bibliography.get "ITU-R BO.600-1"
 [source,ruby]
 ----
 Relaton::Itu::Bibliography.get 'ITU-R RR (2020)'
-[relaton-itu] INFO: (ITU-R RR (2020)) Fetching from www.itu.int ...
-[relaton-itu] INFO: (ITU-R RR (2020)) Found: `ITU-R RR (2020)`
 => #<Relaton::Itu::ItemData:0x000000010fa41e00
 ...
 ----

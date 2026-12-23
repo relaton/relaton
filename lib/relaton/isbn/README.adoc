@@ -19,15 +19,11 @@ require 'relaton/isbn'
 
 # get document by ISBN-13
 bibitem = Relaton::Isbn::OpenLibrary.get "ISBN 978-0-12-064481-0"
-[relaton-isbn] INFO: (ISBN 978-0-12-064481-0) Fetching from OpenLibrary ...
-[relaton-isbn] INFO: (ISBN 978-0-12-064481-0) Found: `9780120644810`
 => #<Relaton::Bib::Bibitem:0x0000000127ed25d8
 ...
 
 # get document by ISBN-10
 Relaton::Isbn::OpenLibrary.get "isbn:0120644819"
-[relaton-isbn] INFO: (isbn:0120644819) Fetching from OpenLibrary ...
-[relaton-isbn] INFO: (isbn:0120644819) Found: `9780120644810`
 => #<Relaton::Bib::Bibitem:0x0000000127f11698
 ...
 ----

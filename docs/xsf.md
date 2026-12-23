@@ -59,7 +59,7 @@ written, so a document that cannot be indexed is unindexed, never lost.
 The guard is not decoration. One unparseable row does not fail that row:
 `Relaton::Index` declares the **whole file** corrupt, deletes it, and hands back
 an **empty** index — measured, 519 good rows plus one unparseable id loads as
-**0 rows**, and the only trace is two INFO lines (`Wrong structure of file …`,
+**0 rows**, and the only trace is two WARN lines (`Wrong structure of file …`,
 `Considering … corrupt, removing it`). Every XSF lookup then fails silently.
 
 Two published rows are pages rather than XEPs — the XMPP repository's `README`

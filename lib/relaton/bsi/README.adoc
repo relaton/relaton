@@ -65,14 +65,10 @@ item.to_xml bibdata: true
 [source,ruby]
 ----
 Relaton::Bsi::Bibliography.get "BS EN ISO 8848:2021"
-[relaton-bsi] INFO: (BS EN ISO 8848:2021) Fetching from shop.bsigroup.com ...
-[relaton-bsi] INFO: (BS EN ISO 8848:2021) Found: `BS EN ISO 8848:2021`
  => #<Relaton::Bsi::ItemData:0x000000011f19b688
 ...
 
 Relaton::Bsi::Bibliography.get "BS EN ISO 8848", "2021"
-[relaton-bsi] INFO: (BS EN ISO 8848) Fetching from shop.bsigroup.com ...
-[relaton-bsi] INFO: (BS EN ISO 8848) Found: `BS EN ISO 8848:2021`
  => #<Relaton::Bsi::ItemData:0x000000011f1bdc10
 ...
 ----

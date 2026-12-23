@@ -17,14 +17,10 @@ require 'relaton/iho'
 
 # Search for a standard using a reference without an edition
 item = Relaton::Iho::Bibliography.search("IHO B-11")
-[relaton-iho] INFO: (IHO B-11) Fetching from Relaton repository ...
-[relaton-iho] INFO: (IHO B-11) Found: `B-11`
 => #<Relaton::Iho::ItemData:0x0000000121f85aa8...
 
 # Search for a standard using a reference with an edition
 item = Relaton::Iho::Bibliography.search("IHO B-11 1.0.0")
-[relaton-iho] INFO: (IHO B-11 1.0.0) Fetching from Relaton repository ...
-[relaton-iho] INFO: (IHO B-11 1.0.0) Found: `B-11`
 => #<Relaton::Iho::ItemData:0x0000000125b5bb90
 ...
 ----
@@ -63,8 +59,6 @@ item.to_xml bibdata: true
 [source,ruby]
 ----
 Relaton::Iho::Bibliography.get "IHO B-11"
-[relaton-iho] INFO: (IHO B-11) Fetching from Relaton repository ...
-[relaton-iho] INFO: (IHO B-11) Found: `B-11`
 => #<Relaton::Iho::ItemData:0x0000000125f530e0
 ...
 ----

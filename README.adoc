@@ -90,12 +90,16 @@ Relaton::Db.configure do |conf|
 end
 ----
 
-Logger configuration is managed via `Relaton.logger_pool`:
+Logger configuration is managed via `Relaton.logger_pool`. The `:default` logger writes warnings and errors to `$stderr`. It does not show the `:info` fetch messages ("Fetching from ...", "Found: ..."). To show them, set `RELATON_LOG_LEVEL=info` or add the level in code. The `relaton` CLI shows them only with the `-v` flag.
 
 [source,ruby]
 ----
 require "relaton"
 
+# Show the info messages on the default logger
+Relaton.logger_pool[:default].add_level :info
+
+# Or replace the default logger
 Relaton.logger_pool[:default] = Relaton::Logger::Log.new($stderr, levels: [:debug, :info, :warn, :error, :fatal])
 ----
 
@@ -176,20 +180,14 @@ x = db.fetch("IEEE 19011")
 => nil
 
 x = db.fetch("ISO 19011")
-[relaton-iso] INFO: (ISO 19011) Fetching from Relaton repository ...
-[relaton-iso] INFO: (ISO 19011) Found: `ISO 19011:2018`
 => #<Relaton::Iso::ItemData:0x0000000128631e00
 ...
 
 x = db.fetch("ISO 19011", "2011", retries: 3)
-[relaton-iso] INFO: (ISO 19011:2011) Fetching from Relaton repository ...
-[relaton-iso] INFO: (ISO 19011:2011) Found: `ISO 19011:2011`
 => #<Relaton::Iso::ItemData:0x000000013af95020
 ...
 
 x = db.fetch("ISO 19115", nil, all_parts: true)
-[relaton-iso] INFO: (ISO 19115 (all parts)) Fetching from Relaton repository ...
-[relaton-iso] INFO: (ISO 19115 (all parts)) Found: `ISO 19115 (all parts)`
 => #<Relaton::Iso::ItemData:0x00000001276f7f98
 ...
 
@@ -236,24 +234,16 @@ When a date filter is used, the cache is checked first for an existing entry who
 ----
 # Fetch documents published on or after 2018-01-01
 x = db.fetch("IEC 80000-6", nil, publication_date_after: Date.parse("2018-01-01"))
-[relaton-iec] INFO: (IEC 80000-6) Fetching from Relaton repository ...
-[relaton-iec] INFO: (IEC 80000-6) Found: `IEC 80000-6:2022`
 => #<Relaton::Iec::ItemData:0x000000013f311920
 ...
 
 # Fetch documents published before 2020-01-01
 x = db.fetch("IEC 80000-6", nil, publication_date_before: Date.parse("2020-01-01"))
-[relaton-iec] INFO: (IEC 80000-6) Fetching from Relaton repository ...
-[relaton-iec] INFO: (IEC 80000-6) Found: `IEC 80000-6:2008`
 => #<Relaton::Iec::ItemData:0x00000001282b5290
 ...
 
 # Fetch documents published within a range
 x = db.fetch("IEC 80000-6", nil, publication_date_after: Date.parse("2018-01-01"), publication_date_before: Date.parse("2020-01-01"))
-[relaton-iec] INFO: (IEC 80000-6) Fetching from Relaton repository ...
-[relaton-iec] INFO: (IEC 80000-6) Not found.
-[relaton-iec] INFO: (IEC 80000-6) TIP: No match for type, but matches exist: `IEC 80000-6:2008`, `IEC 80000-6:2022`.
-[relaton-iec] INFO: (IEC 80000-6) TIP: No match for type, but matches exist: `IEC 80000-6:2008`, `IEC 80000-6:2022`.
 => nil
 ----
 
@@ -264,8 +254,6 @@ This functionality works only for IEC documents.
 [source,ruby]
 ----
 x = db.fetch "urn:iec:std:iec:60050-102:2007:::"
-[relaton-iec] INFO: (IEC 60050-102:2007) Fetching from Relaton repository ...
-[relaton-iec] INFO: (IEC 60050-102:2007) Found: `IEC 60050-102:2007`
 => #<Relaton::Iec::ItemData:0x0000000130e37a98
 ...
 ----
@@ -278,10 +266,6 @@ This functionality works only for ISO, IEC, ITU, and NIST documents.
 [source,ruby]
 ----
 bib = db.fetch "ISO 19115-1 + Amd 1"
-[relaton-iso] INFO: (ISO 19115-1) Fetching from Relaton repository ...
-[relaton-iso] INFO: (ISO 19115-1) Found: `ISO 19115-1:2014`
-[relaton-iso] INFO: (ISO 19115-1/Amd 1) Fetching from Relaton repository ...
-[relaton-iso] INFO: (ISO 19115-1/Amd 1) Found: `ISO 19115-1:2014/Amd 1:2018`
 => #<Relaton::Iso::ItemData:0x000000012782e4c0
 ...
 

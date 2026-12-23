@@ -16,6 +16,8 @@ require_relative "simplecov_env" # start coverage before any app code loads
 # specs enable it themselves and stub api.relaton.org.
 ENV["RELATON_USE_API"] = "0"
 
+ENV["RELATON_LOG_LEVEL"] ||= "info"
+
 # Adapter selection is an end-user concern — the library never sets it.
 # The suite pins it so every run exercises one known serialization stack.
 # TODO(lutaml-model#856): flip to :leptris once its serializer calls the

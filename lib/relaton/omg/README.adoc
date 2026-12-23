@@ -19,15 +19,11 @@ require 'relaton/omg'
 => true
 
 item = Relaton::Omg::Bibliography.get 'OMG AMI4CCM 1.0'
-[relaton-omg] INFO: (OMG AMI4CCM 1.0) Fetching from www.omg.org ...
-[relaton-omg] INFO: (OMG AMI4CCM 1.0) Found: `OMG AMI4CCM 1.0`
 => #<Relaton::Bib::ItemData:0x0000000128bf7650
 ...
 
 # Return nil if the document doesn't exist.
 Relaton::Omg::Bibliography.get 'OMG 1111'
-[relaton-omg] INFO: (OMG 1111) Fetching from www.omg.org ...
-[relaton-omg] INFO: (OMG 1111) Not found.
 => nil
 ----
 

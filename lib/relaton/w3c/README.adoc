@@ -14,8 +14,6 @@ require 'relaton/w3c'
 => true
 
 item = Relaton::W3c::Bibliography.get "W3C REC-json-ld11-20200716"
-[relaton-w3c] INFO: (W3C REC-json-ld11-20200716) Fetching from Relaton repository ...
-[relaton-w3c] INFO: (W3C REC-json-ld11-20200716) Found: `W3C REC-json-ld11-20200716`
 => #<Relaton::W3c::ItemData:0x0000000129b05b38
 ...
 ----

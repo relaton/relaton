@@ -88,8 +88,6 @@ require 'relaton/nist'
 => true
 
 hit_collection = Relaton::Nist::Bibliography.search("NISTIR 8200")
-[relaton-nist] INFO: (NIST IR 8200) Fetching from csrc.nist.gov ...
-[relaton-nist] INFO: (NIST IR 8200) Fetching from Relaton repository ...
 => <Relaton::Nist::HitCollection:0x00000000002c10 @ref=NIST IR 8200 @fetched=false>
 
 item = hit_collection[0].item
@@ -107,9 +105,6 @@ revisions or editions.
 [source,ruby]
 ----
 Relaton::Nist::Bibliography.get("NIST IR 8200", "2018")
-[relaton-nist] INFO: (NIST IR 8200) Fetching from csrc.nist.gov ...
-[relaton-nist] INFO: (NIST IR 8200) Fetching from Relaton repository ...
-[relaton-nist] INFO: (NIST IR 8200) Found: `NIST IR 8200`
 => #<Relaton::Nist::ItemData:0x000000012c5e7590
 # ...
 ----
@@ -129,8 +124,6 @@ A NIST PubID can contain these optional parameters `{ptN}{vN}{verN}{rN}{/Add}`:
 [source,ruby]
 ----
 item = Relaton::Nist::Bibliography.get 'NIST SP 800-67r1'
-[relaton-nist] INFO: (NIST SP 800-67r1) Fetching from csrc.nist.gov ...
-[relaton-nist] INFO: (NIST SP 800-67r1) Found: `NIST SP 800-67r1 fpd`
 => #<Relaton::Nist::ItemData:0x000000012cf294c8
 ...
 
@@ -145,8 +138,6 @@ item.docidentifier.first.content
 [source,ruby]
 ----
 item = Relaton::Nist::Bibliography.get 'NIST SP 800-38A/Add'
-[relaton-nist] INFO: (NIST SP 800-38A Add) Fetching from csrc.nist.gov ...
-[relaton-nist] INFO: (NIST SP 800-38A Add) Found: `NIST SP 800-38A fpd Add`
 => #<Relaton::Nist::ItemData:0x0000000124864190
 ...
 
@@ -184,8 +175,6 @@ In case the state is "draft" it should be:
 [source,ruby]
 ----
 Relaton::Nist::Bibliography.get("NIST SP 800-205 (February 2019) (IPD)")
-[relaton-nist] INFO: (NIST SP 800-205) Fetching from csrc.nist.gov ...
-[relaton-nist] INFO: (NIST SP 800-205) Found: `NIST SP 800-205 ipd`
 => #<Relaton::Nist::ItemData:0x000000012494fb40
 # ...
 ----
@@ -204,8 +193,6 @@ The format for FIPS publications is:
 [source,ruby]
 ----
 Relaton::Nist::Bibliography.get("NIST FIPS 140-3")
-[relaton-nist] INFO: (NIST FIPS 140-3) Fetching from csrc.nist.gov ...
-[relaton-nist] INFO: (NIST FIPS 140-3) Found: `NIST FIPS 140-3 2pd`
 => #<Relaton::Nist::ItemData:0x0000000124d8dfe0
 # ...
 ----

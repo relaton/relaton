@@ -14,8 +14,6 @@ require 'relaton/iana'
 => true
 
 item = Relaton::Iana::Bibliography.get "IANA service-names-port-numbers"
-[relaton-iana] INFO: (IANA service-names-port-numbers) Fetching from Relaton repository ...
-[relaton-iana] INFO: (IANA service-names-port-numbers) Found: `IANA service-names-port-numbers`
 => #<Relaton::Iana::ItemData:0x0000000110a8ed80
 ...
 ----

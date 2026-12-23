@@ -15,8 +15,6 @@ version answers the latest version.
 require "relaton/arxiv"
 
 item = Relaton::Arxiv::Bibliography.get "arXiv:1706.03762"
-[relaton-arxiv] INFO: (arXiv:1706.03762) Fetching from arXiv ...
-[relaton-arxiv] INFO: (arXiv:1706.03762) Found: `arXiv:1706.03762v7`
 
 item.docidentifier.map(&:content)
 => ["arXiv:1706.03762v7", "10.48550/arXiv.1706.03762"]

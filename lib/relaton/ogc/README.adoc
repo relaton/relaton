@@ -58,8 +58,6 @@ item.to_xml bibdata: true
 [source,ruby]
 ----
 Relaton::Ogc::Bibliography.get "OGC 19-025r1", "2019"
-[relaton-ogc] INFO: (OGC 19-025r1) Fetching from Relaton repository ...
-[relaton-ogc] INFO: (OGC 19-025r1) Found: `19-025r1`
 => #<Relaton::Ogc::ItemData:0x00000001283d6f48
 ...
 ----

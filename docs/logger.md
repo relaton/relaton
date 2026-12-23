@@ -20,7 +20,7 @@ Namespace: `Relaton::Logger`. Key classes in `lib/relaton/logger/`:
 
 - **`Log`** (`log.rb`) — subclass of `::Logger`. Replaces the single severity threshold with a `levels` Set (`add_level`/`remove_level`); `Log#add` writes only when the severity is in `levels`. Each call accepts a `progname` and a `key:` keyword used by formatters.
 - **`Pool`** (`pool.rb`) — a container of named loggers (`[:default]`, `[:file]`, …); logging calls fan out to every logger in the pool.
-- **`Config`** (`config.rb`) — `Relaton.configure { |c| ... }` / `Relaton.configuration`; the default `Configuration` seeds a `Pool` with a `:default` stderr logger at levels info/warn/error/fatal.
+- **`Config`** (`config.rb`) — `Relaton.configure { |c| ... }` / `Relaton.configuration`; the default `Configuration` seeds a `Pool` with a `:default` stderr logger at levels warn/error/fatal. `RELATON_LOG_LEVEL` (`debug`/`info`/`warn`/`error`/`fatal`) sets the lowest level of that logger; a value that is not a `Logger` level name gives `warn`. The flavors' fetch messages stay at `:info`, so a logger that asks for `:info` (metanorma-standoc's JSON log) still gets them. A message that the user must act on is logged at `:warn`, so the default logger shows it: a corrupt or invalid index and the SQLite build fallback (`Index::FileIO`), and a cached not-found entry (`Db`).
 - **Formatters** — `FormatterString` emits `[progname] SEVERITY: (key) message`; `FormatterJSON` emits a JSON line merging the call's keyword args.
 - **`Channels::GhIssue`** (`channels/gh_issue.rb`) — accumulates de-duplicated log lines and opens a GitHub issue via the REST API on `close` (needs `GITHUB_TOKEN`; silently skips when unset or empty). Used by `Relaton::Core::DataFetcher` to report bulk-ingest errors.
 

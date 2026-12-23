@@ -25,22 +25,16 @@ require 'relaton/ecma'
 
 # fetch ECMA standard
 item = Relaton::Ecma::Bibliography.get 'ECMA-6'
-[relaton-ecma] INFO: (ECMA-6) Fetching from Relaton repository ...
-[relaton-ecma] INFO: (ECMA-6) Found: `ECMA-6`
 => #<Relaton::Ecma::ItemData:0x000000012791d7a0
 ...
 
 # fetch ECMA standard with edition and volume
 Relaton::Ecma::Bibliography.get "ECMA-269 ed3 vol2"
-[relaton-ecma] INFO: (ECMA-269 ed3 vol2) Fetching from Relaton repository ...
-[relaton-ecma] INFO: (ECMA-269 ed3 vol2) Found: `ECMA-269`
 => #<Relaton::Ecma::ItemData:0x0000000127b81410
 ...
 
 # fetch the last edition of ECMA standard
 bib = Relaton::Ecma::Bibliography.get "ECMA-269"
-[relaton-ecma] INFO: (ECMA-269) Fetching from Relaton repository ...
-[relaton-ecma] INFO: (ECMA-269) Found: `ECMA-269`
 => #<Relaton::Ecma::ItemData:0x0000000127cd0a00
 ...
 
@@ -49,8 +43,6 @@ bib.edition.content
 
 # fetch the first volume of ECMA standard
 bib = Relaton::Ecma::Bibliography.get "ECMA-269 ed3"
-[relaton-ecma] INFO: (ECMA-269 ed3) Fetching from Relaton repository ...
-[relaton-ecma] INFO: (ECMA-269 ed3) Found: `ECMA-269`
 => #<Relaton::Ecma::ItemData:0x0000000127cf7808
 ...
 
@@ -59,23 +51,17 @@ bib.extent.first.locality.first.reference_from
 
 # fetch ECMA technical report
 Relaton::Ecma::Bibliography.get 'ECMA TR/18'
-[relaton-ecma] INFO: (ECMA TR/18) Fetching from Relaton repository ...
-[relaton-ecma] INFO: (ECMA TR/18) Found: `ECMA TR/18`
 => #<Relaton::Ecma::ItemData:0x0000000127cdc940
 ...
 
 # fetch ECMA memento
 Relaton::Ecma::Bibliography.get "ECMA MEM/2021"
-[relaton-ecma] INFO: (ECMA MEM/2021) Fetching from Relaton repository ...
-[relaton-ecma] INFO: (ECMA MEM/2021) Found: `ECMA MEM/2021`
 => #<Relaton::Ecma::ItemData:0x0000000127cf71c8
 ...
 
 # Return nil if a document doesn't exist.
 Relaton::Ecma::Bibliography.get '1111'
-[relaton-ecma] INFO: (1111) Fetching from Relaton repository ...
 [relaton-ecma] WARN: Failed to parse pubid `1111`: Failed to parse ECMA identifier '1111': ...
-[relaton-ecma] INFO: (1111) Not found.
 => nil
 ----
 
