@@ -1,3 +1,4 @@
+require "fileutils"
 require "yeptris/psych"
 require_relative "../context"
 module Relaton
@@ -647,7 +648,31 @@ module Relaton
           locks[:locks][file] ||= Mutex.new
         end
 
-        locks[:locks][file].synchronize(&)
+        locks[:locks][file].synchronize do
+          with_os_lock(&)
+        end
+      end
+
+      # Cross-Ractor (and cross-process) exclusion for a cache directory two
+      # Ractors share: the in-Ractor Mutex above cannot see another Ractor's
+      # copy, so an advisory flock on a sibling lock file serializes them
+      # (relaton#877). A read-only cache directory (EACCES/EROFS) cannot
+      # hold a lock file: the block runs unlocked, as it did before.
+      def with_os_lock
+        lock_file = begin
+          FileUtils.mkdir_p File.dirname(file)
+          File.open("#{file}.lock", File::RDWR | File::CREAT, 0o644)
+        rescue SystemCallError
+          return yield
+        end
+
+        begin
+          lock_file.flock File::LOCK_EX
+          yield
+        ensure
+          lock_file.flock File::LOCK_UN
+          lock_file.close
+        end
       end
     end
   end

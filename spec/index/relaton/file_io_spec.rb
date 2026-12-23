@@ -415,3 +415,30 @@ describe Relaton::Index::FileIO, "#download_tuples" do
     ).to_stderr_from_any_process
   end
 end
+
+describe Relaton::Index::FileIO, "#with_file_lock (cross-Ractor OS lock, relaton#877)" do
+  let(:dir) { Dir.mktmpdir }
+  let(:fio) { described_class.new(dir, filename: File.join(dir, "index.yaml")) }
+
+  after { FileUtils.remove_entry(dir) }
+
+  it "holds an exclusive flock on the sibling lock file inside the lock" do
+    fio.send(:with_file_lock) do
+      File.open("#{fio.file}.lock") do |other|
+        expect(other.flock(File::LOCK_EX | File::LOCK_NB)).to be false
+      end
+    end
+
+    File.open("#{fio.file}.lock") do |other|
+      expect(other.flock(File::LOCK_EX | File::LOCK_NB)).to be_truthy
+    end
+  end
+
+  it "runs the block unlocked when the lock file cannot be opened" do
+    allow(File).to receive(:open).and_call_original
+    allow(File).to receive(:open).with("#{fio.file}.lock", anything, anything)
+      .and_raise(Errno::EACCES)
+
+    expect(fio.send(:with_file_lock) { :ok }).to eq :ok
+  end
+end
