@@ -50,6 +50,11 @@ lazy singletons (`Sdo::Store`, `Cli::RelatonDb`, `Nist::PubsExport`,
   costs ~0.7 ms per path). A flavor the main Ractor never loaded is
   required normally. Indexes are still reloaded per Ractor: context is
   per-Ractor by design, so each Ractor pays for what it uses.
+- **Runtime registrations are per-Ractor too.** `Registry#register` in the
+  main Ractor is invisible to workers (each registry is that Ractor's
+  context). A processor class is shareable: pass it to the worker and
+  register it there, or add the flavor to `SUPPORTED_GEMS` —
+  `Ractor.new(MyProcessor) { |klass| Relaton::Db::Registry.instance.register(klass) }`.
 
 ## The explicit cross-Ractor channel: seal / adopt
 
