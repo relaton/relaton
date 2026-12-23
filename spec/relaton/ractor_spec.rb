@@ -25,6 +25,18 @@ RSpec.describe "Ractor safety",
     expect(iso).to eq "Relaton::Iso::Processor"
   end
 
+  it "reads the processor class in a worker without re-requiring its file" do
+    Relaton::Db::Registry.instance
+    ractor = Ractor.new do
+      [Relaton::Db::Registry.instance.send(:processor_class, "relaton/iso").name,
+       Relaton.autoload?(:Iso)]
+    end
+
+    klass, pending = ractor_result(ractor)
+    expect(klass).to eq "Relaton::Iso::Processor"
+    expect(pending).to be_nil
+  end
+
   it "gives each Ractor its own registry instance" do
     ractor = Ractor.new do
       registry = Relaton::Db::Registry.instance

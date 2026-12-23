@@ -37,15 +37,36 @@ module Relaton
 
       def register_gems
         SUPPORTED_GEMS.each do |b|
-          # Load ONLY the lightweight processor file; its heavy flavor code is
-          # lazy-required inside the processor's methods. This keeps
-          # `require "relaton"` from eagerly loading every flavor at start.
-          require "#{b}/processor"
-          register Kernel.const_get "#{gem_to_module_path(b)}::Processor"
+          register processor_class(b)
         rescue LoadError => e
           Util.error "backend #{b} not present\n" \
                      "#{e.message}\n#{e.backtrace.join "\n"}"
         end
+      end
+
+      # The flavor's processor class. The main Ractor loads ONLY the
+      # lightweight processor file; its heavy flavor code is lazy-required
+      # inside the processor's methods, so `require "relaton"` never eagerly
+      # loads every flavor.
+      #
+      # A non-main Ractor reads the class that the main Ractor's require
+      # already defined: `require` there costs ~0.7 ms per path (~30 ms for
+      # the 43 flavors — the whole per-Ractor registry rebuild, relaton#878),
+      # while the constant is process-wide. It requires a processor only when
+      # the flavor module's autoload is still pending — a flavor the main
+      # Ractor never loaded (Relaton::Context architecture, docs/ractor.md).
+      def processor_class(gem)
+        mod = gem_to_module_path(gem)
+        main_ractor = !defined?(::Ractor) || ::Ractor.current == ::Ractor.main
+        if main_ractor || Relaton.autoload?(mod.split("::")[1].to_sym)
+          require "#{gem}/processor"
+          return Kernel.const_get("#{mod}::Processor")
+        end
+
+        Kernel.const_get("#{mod}::Processor")
+      rescue NameError
+        require "#{gem}/processor"
+        Kernel.const_get("#{mod}::Processor")
       end
 
       def register(processor)
