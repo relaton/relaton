@@ -47,10 +47,12 @@ module Relaton
         "date" => "d", "yaml" => "u", "link" => "l"
       }.freeze
       # flavor token -> [pubid namespace, relaton namespace], for the tokens
-      # that do not follow the plain capitalize rule. 3GPP is the only one:
-      # `Pubid::Tgpp` against `Relaton::ThreeGpp`.
+      # that do not follow the plain capitalize rule. 3GPP is the only
+      # namespace mismatch: `Pubid::Tgpp` against `Relaton::ThreeGpp`. CEN's
+      # pubid namespace is `CenCenelec` while the relaton namespace is `Cen`.
       FLAVOR_NAMESPACES = {
-        "3gpp" => %w[Tgpp ThreeGpp], "tgpp" => %w[Tgpp ThreeGpp]
+        "3gpp" => %w[Tgpp ThreeGpp], "tgpp" => %w[Tgpp ThreeGpp],
+        "cen_cenelec" => %w[CenCenelec Cen]
       }.freeze
       # A monolith base name: one path segment, so `--index-name` can neither
       # write outside the output directory nor collide with a hidden file.
