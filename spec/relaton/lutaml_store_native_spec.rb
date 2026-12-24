@@ -1,11 +1,11 @@
 require "fileutils"
 require "relaton/db"
 
-# relaton#548: the Db cache has one storage layer, lutaml-store. Every row
+# relaton#548: the Db cache has one storage layer, `Lutaml::Store`. Every row
 # and document goes through the two FileSystem stores under `<dir>/v2/`, and
-# no parallel IO layer writes beside them. See "lutaml-store audit" in
+# no parallel IO layer writes beside them. See "Lutaml::Store audit" in
 # docs/db.md.
-RSpec.describe "Relaton::Db::Cache on lutaml-store" do
+RSpec.describe "Relaton::Db::Cache on Lutaml::Store" do
   let(:dir) { "nativecache" }
   let(:cache) { Relaton::Db::Cache.new dir }
   let(:xml) do

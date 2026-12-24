@@ -1,7 +1,7 @@
 # Store protocol (relaton#555)
 
-The Ruby usage library's store layer: the store protocol of lutaml-store
-(`Lutaml::Store::Protocol`, lutaml-store 0.3.17) against api.relaton.org
+The Ruby usage library's store layer: the store protocol of `Lutaml::Store`
+(`Lutaml::Store::Protocol`, built into `lutaml` since 0.12.23) against api.relaton.org
 (relaton-api-js#160). It is the local-first composition of the LML-first
 SSOT chain (relaton/relaton-models#85):
 

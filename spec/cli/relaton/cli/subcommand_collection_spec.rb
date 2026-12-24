@@ -1,7 +1,7 @@
 RSpec.describe Relaton::Cli::SubcommandCollection do
   let(:dir) { "spec/fixtures" }
 
-  # The collections live in a lutaml-store store under `<dir>/v2` (#549).
+  # The collections live in a `Lutaml::Store` store under `<dir>/v2` (#549).
   def stored(name, directory = dir)
     Relaton::Cli::CollectionStore.new(directory).get(name)
   end

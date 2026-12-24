@@ -7,13 +7,13 @@ require_relative "util"
 
 module Relaton
   module Cli
-    # The collections of `relaton collection` (relaton#549): one lutaml-store
+    # The collections of `relaton collection` (relaton#549): one `Lutaml::Store`
     # FileSystem store under `<dir>/v2/`, keyed by the collection name the
     # user types. Each value is the collection's YAML (`{"root" => …}`, as
     # `Bibcollection#to_h` makes it) with a top-level `updated` time, so the
     # data file is the same YAML an older relaton wrote.
     #
-    # lutaml-store is the only storage layer, as for `Db::Cache` (relaton#548):
+    # `Lutaml::Store` is the only storage layer, as for `Db::Cache` (relaton#548):
     # its lock makes a read-modify-write atomic between threads and processes,
     # and its rename makes a write atomic. Nothing here builds a path from a
     # name or takes a lock of its own. The one raw IO is the one-time move of

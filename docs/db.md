@@ -214,9 +214,9 @@ asks the co-publishers' flavors (`Db#copublisher_fetch`):
 
 The dual-cache strategy uses a **global cache** (`~/.relaton/cache`) and an optional **local cache** (project-level). `check_bibliocache` checks local first, falls back to global, and syncs between them.
 
-### Cache (lib/relaton/db/cache.rb) — pubid-keyed index on lutaml-store
+### Cache (lib/relaton/db/cache.rb) — pubid-keyed index on `Lutaml::Store`
 
-relaton#189 item 2 / relaton#204. Two lutaml-store `FileSystem` stores under
+relaton#189 item 2 / relaton#204. Two `Lutaml::Store` `FileSystem` stores under
 `<dir>/v2/`:
 
 - **`rows/`** — the index. One store key per **bucket**, `<flavor>/<root number>`
@@ -281,8 +281,9 @@ then global after the fetch. The cache-only path (`fetch_db`, offline mode)
 never expires, and it reads both caches: a document in either one answers
 over a `not_found` in the other.
 
-Locking and atomic writes come from lutaml-store (≥ 0.3.2 — 0.3.0's
-FileSystem adapter was unsafe, lutaml/lutaml-store#17): an exclusive `flock`
+Locking and atomic writes come from `Lutaml::Store` (its FileSystem adapter
+has been safe since 0.3.2, lutaml/lutaml-store#17; built into `lutaml` since
+0.12.23): an exclusive `flock`
 on `<root>/.lock` plus a per-root Monitor for `update`/`transaction`, and temp
 file + rename per write. `Cache#store` writes the document and both rows in
 one `rows` transaction; the lock order is always `rows`, then `docs`.
@@ -331,10 +332,11 @@ kept for compatibility: `Cache#[]` and `Db#load_entry` return
 `"not_found <date>"` (`NotFound#to_s`), and `Cache#[]=`/`#store` still accept
 that string, which `Cache#coerce` turns into a `NotFound` at the entrance.
 
-### lutaml-store audit (relaton#548)
+### Lutaml::Store audit (relaton#548)
 
-The cache has one storage layer, lutaml-store. The state of the six points
-of relaton#548, on lutaml-store 0.3.14:
+The cache has one storage layer, `Lutaml::Store`. The state of the six points
+of relaton#548, on the then-standalone lutaml-store 0.3.14 (now built into
+`lutaml` as `Lutaml::Store`):
 
 1. **Store-native reads and writes — holds.** Every row and document goes
    through `@rows`/`@docs` (`Lutaml::Store::BasicStore`). The raw file calls
@@ -353,16 +355,16 @@ of relaton#548, on lutaml-store 0.3.14:
    to a path (percent-encoding, a two-character shard, a `~`-digest name over
    200 bytes), and `Cache` never builds a path. That map is the same from
    0.3.2 to 0.3.14, so two relaton versions share one cache directory.
-3. **Exclusion is lutaml-store's — holds.** `Cache` has no lock of its own.
+3. **Exclusion is `Lutaml::Store`'s — holds.** `Cache` has no lock of its own.
    It takes the adapter's lock through `@rows.adapter.transaction`
    (`BasicStore` has no `transaction`), in the order rows, then docs.
    `Cache#clear` cleared the two stores outside a transaction; it now runs in
    one. `Db`'s `@semaphore` is not a store lock: it serializes, in one
    process, the check-then-act sequences that span the two caches (see
    **Style** below).
-4. **Pin currency — holds.** `~> 0.3.2` admits 0.3.14, the newest release,
-   and the full suite passes on it. The floor stays: no spec needs a later
-   release.
+4. **Pin currency — holds.** The `lutaml ~> 0.12.23` floor carries the
+   built-in store, and the full suite passes on it. The floor stays: no spec
+   needs a later release.
 5. **Cloud/local parity — not applicable yet.** `Db` never calls
    `Relaton::Cloud`. Offline mode reads `Db::Cache` only, and `Cloud` keys on
    a collection's manifest storage keys, not on pubid buckets. The API
@@ -401,7 +403,7 @@ only a range that an online fetch already cached; an edition cached by an
 undated fetch does not answer it.
 
 `relaton collection`
-(`~/.relaton/collections`) keeps its collections on lutaml-store too
+(`~/.relaton/collections`) keeps its collections on `Lutaml::Store` too
 (relaton#549): `Relaton::Cli::CollectionStore`, one `FileSystem` store under
 `<dir>/v2/` keyed by the collection name, with the same rules as this cache
 — no own lock, no path built from a key. `fetch` and `import` add an item in
@@ -584,6 +586,6 @@ also sourcing `#prefixes` from pubid.
 ## Style
 
 - RuboCop config inherits from [Ribose OSS guides](https://github.com/riboseinc/oss-guides), target Ruby 3.3
-- Each cache operation is atomic in lutaml-store (threads and processes). `Db`'s
+- Each cache operation is atomic in `Lutaml::Store` (threads and processes). `Db`'s
   `@semaphore` (Mutex) only serializes its own check-then-act sequences across
   the two caches (validity check, clone, fetch-and-store).

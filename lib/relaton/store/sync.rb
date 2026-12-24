@@ -2,7 +2,7 @@
 
 module Relaton
   module Store
-    # The sync client (relaton#555): keeps a local lutaml-store
+    # The sync client (relaton#555): keeps a local `Lutaml::Store`
     # Protocol::Store in step with the API's store protocol, in both
     # directions, under the derivation law.
     #

@@ -2,7 +2,7 @@ require "relaton/cli/collection_store"
 # `run_children`: `Process.spawn`, not `fork`, which Windows does not have.
 require_relative "../../../relaton/support/child_processes"
 
-# relaton#549: `relaton collection` keeps its collections in one lutaml-store
+# relaton#549: `relaton collection` keeps its collections in one `Lutaml::Store`
 # FileSystem store under `<dir>/v2/`, and moves the flat files an older
 # relaton wrote to `<dir>-v1.bak/` once.
 RSpec.describe Relaton::Cli::CollectionStore do

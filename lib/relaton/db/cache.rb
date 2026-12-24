@@ -9,7 +9,7 @@ require_relative "cache_entry"
 module Relaton
   class Db
     #
-    # The document cache of one directory, on two lutaml-store FileSystem
+    # The document cache of one directory, on two `Lutaml::Store` FileSystem
     # stores under `<dir>/v2/`:
     #
     # - `rows/` holds the index. One store key per bucket, `<flavor>/<root
@@ -21,7 +21,7 @@ module Relaton
     #
     # A key is a parsed pubid, a wrapped string (`ISO(ISO 19115-1)`, parsed
     # through the prefix's processor), or a plain string that no processor
-    # owns. Locking and atomic writes come from lutaml-store.
+    # owns. Locking and atomic writes come from `Lutaml::Store`.
     #
     class Cache
       LAYOUT = "v2".freeze

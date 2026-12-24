@@ -8,8 +8,8 @@ require "tmpdir"
 FIXTURE_ROOT = ENV["RELATON_CLOUD_FIXTURES"] ||
                File.expand_path("../../../TODO.relaton-cloud-store/fixtures", __dir__)
 
-# These examples exercise the lutaml-store source layer, which ships with
-# lutaml/lutaml-store (released 0.3.0). The guard is evaluated lazily so
+# These examples exercise the `Lutaml::Store` source layer, which ships with
+# the `lutaml` gem (built in since 0.12.23). The guard is evaluated lazily so
 # the gem's autoloads have run by the time examples execute.
 def sources_available?
   require "lutaml/store"
@@ -20,7 +20,7 @@ RSpec.describe Relaton::Cloud do
   let(:fixture_dir) { FIXTURE_ROOT }
 
   before do
-    skip "lutaml-store source layer not released yet" unless sources_available?
+    skip "Lutaml::Store source layer not available" unless sources_available?
   end
 
   def rest_over_fixtures
