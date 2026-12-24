@@ -27,3 +27,12 @@ describe Relaton::Cen::Processor do
     expect(subject.grammar_hash).to be_a String
   end
 end
+
+RSpec.describe "the Pages index contract" do
+  # The CLI's index site generator resolves Relaton::Cen::INDEXFILE when a
+  # data repository publishes; the constant IS the fleet contract
+  # (relaton-data-cen serves index-v2).
+  it "names the machine index the data repository serves" do
+    expect(Relaton::Cen::INDEXFILE).to eq("index-v2")
+  end
+end

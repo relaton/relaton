@@ -156,6 +156,13 @@ RSpec.describe Relaton::Cli::IndexSiteGenerator do
       end
     end
 
+    it "maps the CEN flavor whose pubid namespace is CenCenelec (cen_cenelec -> Cen)" do
+      with_pubid_corpus(3, flavor: "cen_cenelec",
+                        ids: ["EN 13306:2017", "EN 50293:2012", "CWA 17500:2020"]) do
+        expect(manifest["index"]).to eq(Relaton::Cen::INDEXFILE)
+      end
+    end
+
     it "lets index_name override the derived name" do
       with_pubid_corpus(3, flavor: "iso", index_name: "index-v9") do
         expect(manifest["index"]).to eq("index-v9")

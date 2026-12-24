@@ -18,6 +18,11 @@ require_relative "cen/bibliography"
 
 module Relaton
   module Cen
+    # The machine-index flavour the Pages site serves (the relaton#206
+    # contract): `Relaton::Cli::IndexSiteGenerator#index_name_for` resolves
+    # it when a data repository publishes its index site.
+    INDEXFILE = "index-v2".freeze
+
     # Returns hash of XML greammar
     # @return [String]
     def self.grammar_hash
