@@ -81,6 +81,7 @@ module Relaton
 
       CROSSREF_API_URL = "https://api.crossref.org/works?query=%{query}&filter=%{filter}".freeze
       MAX_RETRIES = 3
+      RELATION_BATCH_SIZE = 50
       RATE_LIMITED = "429".freeze
       MAX_RETRY_DELAY = 60
 
@@ -440,10 +441,14 @@ module Relaton
       #
       def parent_item
         @parent_item ||= begin
-          query = Relaton::Core::Escape.escape [@src["container-title"][0], fetch_year].compact.join("+")
+          query = Relaton::Core::Escape.escape [@src["container-title"][0], fetch_year].compact.join(" ")
           filter = "type:#{%w[book book-set edited-book monograph reference-book].join ',type:'}"
-          items = fetch_crossref(query: query, filter: filter)
-          items&.detect { |i| i["title"].include? @src["container-title"][0] }
+          items = fetch_crossref(query: query, filter: filter,
+                                 select: "title,author,editor")
+          items&.detect { |i| Array(i["title"]).include?(@src["container-title"][0]) }
+        rescue Relaton::RequestError => e
+          Util.warn "Parent item lookup failed for #{@src["DOI"]}: #{e.message}"
+          nil
         end
       end
 
@@ -717,12 +722,16 @@ module Relaton
       def fetch_location
         title = @item[:title].first&.content
         qparts = [title, fetch_year, @src["publisher"]]
-        query = Relaton::Core::Escape.escape qparts.compact.join("+").gsub(" ", "+")
+        query = Relaton::Core::Escape.escape qparts.compact.join(" ")
         filter = "type:#{%w[book-chapter book-part book-section book-track].join(',type:')}"
-        items = fetch_crossref(query: query, filter: filter)
+        items = fetch_crossref(query: query, filter: filter,
+                               select: "publisher-location,container-title")
         items&.detect do |i|
-          i["publisher-location"] && i["container-title"].include?(title)
+          i["publisher-location"] && Array(i["container-title"]).include?(title)
         end&.dig("publisher-location")
+      rescue Relaton::RequestError => e
+        Util.warn "Publisher location lookup failed for #{@src["DOI"]}: #{e.message}"
+        nil
       end
 
       #
@@ -733,16 +742,46 @@ module Relaton
       def parse_relation # rubocop:disable Metrics/AbcSize, Metrics/MethodLength
         rels = included_in_relation
         # Crossref leaves the key out of some records (SAE standards).
-        (@src["relation"] || {}).each_with_object(rels) do |(k, v), a|
+        relations = @src["relation"] || {}
+        items = relation_items(relations)
+        relations.each_with_object(rels) do |(k, v), a|
           type, desc = relation_type k
           Array(v).each do |r|
-            rel_item = Crossref.get_by_id r["id"]
-            title = rel_item["title"].map { |t| create_title t }
+            rel_item = items[relation_doi(r)]
+            next unless rel_item
+
+            title = Array(rel_item["title"]).map { |t| create_title t }
             docid = Bib::Docidentifier.new(content: r["id"], type: "DOI")
             bib = create_bibitem r["id"], title: title, docidentifier: [docid]
             a << Bib::Relation.new(type: type, description: desc, bibitem: bib)
           end
         end
+      end
+
+      def relation_items(relations)
+        ids = relations.values.flat_map { |v| Array(v) }
+          .filter_map { |r| relation_doi(r) }.uniq
+        return {} if ids.empty?
+
+        ids.each_slice(RELATION_BATCH_SIZE).each_with_object({}) do |slice, out|
+          filter = slice.map { |id| "doi:#{id}" }.join(",")
+          items = fetch_crossref(query: "", filter: filter,
+                                 select: "DOI,title", rows: slice.size) || []
+          items.each do |item|
+            out[item["DOI"].to_s.downcase] = item
+          end
+        end
+      rescue Relaton::RequestError => e
+        Util.warn "Related item lookup failed for #{@src["DOI"]}: #{e.message}"
+        {}
+      end
+
+      def relation_doi(relation)
+        id = relation["id"].to_s
+        return nil unless relation["id-type"] == "doi" ||
+          id.match?(%r{\A(?:doi:|https?://(?:dx\.)?doi\.org/)?10\.\d{4,9}/})
+
+        id.sub(%r{\A(?:doi:|https?://(?:dx\.)?doi\.org/)}i, "").downcase
       end
 
       #
@@ -853,8 +892,10 @@ module Relaton
       # @raise [Relaton::RequestError] If request fails after retries, or if the
       #   rate limit does not clear.
       #
-      def fetch_crossref(query:, filter:) # rubocop:disable Metrics/AbcSize, Metrics/CyclomaticComplexity, Metrics/MethodLength, Metrics/PerceivedComplexity
+      def fetch_crossref(query:, filter:, select: nil, rows: nil) # rubocop:disable Metrics/AbcSize, Metrics/CyclomaticComplexity, Metrics/MethodLength, Metrics/PerceivedComplexity
         url = format(CROSSREF_API_URL, query: query, filter: filter)
+        url += "&select=#{select}" if select
+        url += "&rows=#{rows}" if rows
         retries = 0
         throttled = 0
         begin
