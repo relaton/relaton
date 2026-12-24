@@ -7,7 +7,7 @@ RSpec.describe Relaton::Evs::Scraper do
   # parses each page it already fetched, so parse_doc must read a page
   # exactly as parse_page does — the printed identifier off the page, the
   # source from the URL, the ext off the parsed id.
-  let(:agent) { Mechanize.new.tap { |a| a.user_agent_alias = "Mac Safari" } }
+  let(:agent) { Relaton::Core::HttpAgent.new.tap { |a| a.user_agent_alias = "Mac Safari" } }
   let(:url) { "https://www.evs.ee/en/evs-en-18216-2026" }
   # The collection a hit reads its agent from; nothing else of it is used.
   let(:collection) { Struct.new(:agent).new(agent) }

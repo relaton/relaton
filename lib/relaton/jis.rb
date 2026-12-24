@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 require "net/http"
-require "mechanize"
+require_relative "core/http_agent"
 require "pubid"
 require_relative "iso"
 require_relative "index"

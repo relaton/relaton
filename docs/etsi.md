@@ -179,7 +179,7 @@ once with PHP's `Array` text in place of JSON. It is transient and server side
 — the code had not changed since the good crawl of 2026-09-28, and a full
 re-crawl on 2026-10-02 gave valid JSON on all 1,353 pages (67,602 records,
 `RowNum` 1..67,602 with no gap). Note also that `curl` gets an HTTP 403 page from
-ETSI's web application firewall; Mechanize's user agent gets JSON.
+ETSI's web application firewall; the shared HTTP agent's user agent gets JSON.
 
 `DataFetcher#fetch_page` therefore parses the body **inside**
 `fetch_with_retry`: a body that is not a JSON array raises `BadPage`, which is

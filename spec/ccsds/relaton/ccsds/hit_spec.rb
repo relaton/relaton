@@ -8,7 +8,7 @@ describe Relaton::Ccsds::Hit do
 
   context "#item" do
     let(:agent) { double "agent" }
-    before { expect(Mechanize).to receive(:new).and_return agent }
+    before { expect(Relaton::Core::HttpAgent).to receive(:new).and_return agent }
 
     it "success" do
       resp = double "response", body: "--- {}\n"
@@ -18,7 +18,7 @@ describe Relaton::Ccsds::Hit do
     end
 
     it "raise RelatonBib::RequestError" do
-      expect(agent).to receive(:get).with(:url).and_raise Mechanize::Error.new(:response)
+      expect(agent).to receive(:get).with(:url).and_raise Relaton::Core::HttpError.new(nil, nil, "response")
       expect { subject.item }.to raise_error Relaton::RequestError
     end
   end

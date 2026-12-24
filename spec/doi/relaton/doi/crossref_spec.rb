@@ -26,7 +26,7 @@ describe Relaton::Doi::Crossref do
   end
 
   context "get_by_id" do
-    let(:agent) { instance_double(Mechanize) }
+    let(:agent) { instance_double(Relaton::Core::HttpAgent) }
 
     before do
       allow(described_class).to receive(:agent).and_return(agent)
@@ -41,9 +41,7 @@ describe Relaton::Doi::Crossref do
     end
 
     it "not found" do
-      error = Mechanize::ResponseCodeError.new(
-        double(code: "404", body: "Not Found"),
-      )
+      error = Relaton::Core::HttpError.new("404", double(body: "Not Found", response: {}))
       expect(agent).to receive(:get).with(
         "https://api.crossref.org/works/10.6028%2Fnist.ir.8245",
       ).and_raise(error)
@@ -55,10 +53,7 @@ describe Relaton::Doi::Crossref do
         body: "error",
         response: { "x-rate-limit-interval" => 1 },
       )
-      error = Mechanize::ResponseCodeError.new(
-        double(code: "500", body: "error", response: error_page.response),
-      )
-      allow(error).to receive(:page).and_return(error_page)
+      error = Relaton::Core::HttpError.new("500", error_page)
       expect(agent).to receive(:get).with(
         "https://api.crossref.org/works/10.6028%2Fnist.ir.8245",
       ).exactly(3).times.and_raise(error)
@@ -74,8 +69,7 @@ describe Relaton::Doi::Crossref do
       # Connection. Reading a missing header as 0 would retry with no delay at
       # all, hammering the endpoint that just asked us to slow down.
       error_page = double(body: "", response: {})
-      error = Mechanize::ResponseCodeError.new(double(code: "429", body: ""))
-      allow(error).to receive(:page).and_return(error_page)
+      error = Relaton::Core::HttpError.new("429", error_page)
       expect(agent).to receive(:get).with(
         "https://api.crossref.org/works/10.6028%2Fnist.ir.8245",
       ).exactly(3).times.and_raise(error)

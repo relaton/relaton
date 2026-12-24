@@ -266,9 +266,7 @@ describe Relaton::Itu::DataCrawlerR do
             <td>IMT Vision</td><td>In force</td></tr>
       </table></body></html>
     HTML
-    page = Mechanize::Page.new(
-      URI("https://www.itu.int/rec/R-REC-M.2083/en"), { "content-type" => "text/html" }, html, 200, Mechanize.new
-    )
+    page = Relaton::Core::HttpPage.new(html, uri: "https://www.itu.int/rec/R-REC-M.2083/en", status: 200)
     allow(subject).to receive(:get).and_return page
 
     expect(subject.editions("R-REC-M.2083").map { |e| e[:code] }).to eq ["M.2083-0 (09/2015)"]
@@ -285,9 +283,7 @@ describe Relaton::Itu::DataCrawlerR do
         <a href="/dms_pub/itu-r/opb/rep/R-REP-BT.2526-1-2024-PDF-E.pdf">PDF</a>
       </body></html>
     HTML
-    page = Mechanize::Page.new(
-      URI("https://www.itu.int/pub/R-REP-BT.2526-1-2024/en"), { "content-type" => "text/html" }, html, 200, Mechanize.new
-    )
+    page = Relaton::Core::HttpPage.new(html, uri: "https://www.itu.int/pub/R-REP-BT.2526-1-2024/en", status: 200)
     allow(subject).to receive(:get).and_return page
 
     expect(subject.edition("R-REP-BT.2526-1-2024")).to eq(
@@ -307,10 +303,7 @@ describe Relaton::Itu::DataCrawlerR do
         <a href="/dms_pub/itu-s/opb/gen/S-GEN-CAT.OL-2025-PDF-E.pdf">Publication Catalogue</a>
       </body></html>
     HTML
-    page = Mechanize::Page.new(
-      URI("https://www.itu.int/pub/R-REP-BO.215-7-1990/en"),
-      { "content-type" => "text/html" }, html, 200, Mechanize.new
-    )
+    page = Relaton::Core::HttpPage.new(html, uri: "https://www.itu.int/pub/R-REP-BO.215-7-1990/en", status: 200)
     allow(subject).to receive(:get).and_return page
 
     expect(subject.edition("R-REP-BO.215-7-1990")).to eq(date: "1990-01", pdf: nil)
@@ -336,12 +329,12 @@ describe Relaton::Itu::DataCrawlerR do
     before { allow(subject).to receive(:sleep) } # don't wait out the backoff
 
     def page(uri)
-      Mechanize::Page.new(URI(uri), { "content-type" => "text/html" }, "<html><body></body></html>", 200, Mechanize.new)
+      Relaton::Core::HttpPage.new("<html><body></body></html>", uri: uri)
     end
 
     it "retries a soft block that lands on notfound and succeeds" do
       good = page "https://www.itu.int/pub/R-REP-BO/en"
-      expect_any_instance_of(Mechanize).to receive(:get).twice
+      expect_any_instance_of(Relaton::Core::HttpAgent).to receive(:get).twice
         .and_return(page("https://www.itu.int/en/publications/pages/notfound.aspx"), good)
 
       expect(subject.send(:get, "https://www.itu.int/pub/R-REP-BO/en")).to eq good
@@ -353,7 +346,7 @@ describe Relaton::Itu::DataCrawlerR do
     end
 
     it "gives up after RETRIES and raises rather than reporting an empty series" do
-      allow_any_instance_of(Mechanize).to receive(:get)
+      allow_any_instance_of(Relaton::Core::HttpAgent).to receive(:get)
         .and_return page("https://www.itu.int/en/publications/pages/notfound.aspx")
 
       expect { subject.documents "BO", family: "R-REP" }
@@ -364,13 +357,11 @@ describe Relaton::Itu::DataCrawlerR do
       # What ITU actually returned for /rec under load, verbatim:
       # "503 => Net::HTTPServiceUnavailable for … -- unhandled response"
       good = page "https://www.itu.int/rec/R-REC-BO/en"
-      unavailable = Mechanize::Page.new(
-        URI("https://www.itu.int/rec/R-REC-BO/en"), { "content-type" => "text/html" }, "", 503, Mechanize.new
-      )
+      unavailable = Relaton::Core::HttpPage.new("", uri: "https://www.itu.int/rec/R-REC-BO/en", status: 503)
       calls = 0
-      allow_any_instance_of(Mechanize).to receive(:get) do
+      allow_any_instance_of(Relaton::Core::HttpAgent).to receive(:get) do
         calls += 1
-        raise Mechanize::ResponseCodeError.new(unavailable) if calls == 1
+        raise Relaton::Core::HttpError.new(unavailable.status, unavailable) if calls == 1
 
         good
       end
@@ -380,7 +371,7 @@ describe Relaton::Itu::DataCrawlerR do
     end
 
     it "wraps a persistent transport failure in a RequestError" do
-      allow_any_instance_of(Mechanize).to receive(:get).and_raise SocketError
+      allow_any_instance_of(Relaton::Core::HttpAgent).to receive(:get).and_raise SocketError
       expect { subject.series }.to raise_error Relaton::RequestError, /Could not access/
     end
 
@@ -391,13 +382,11 @@ describe Relaton::Itu::DataCrawlerR do
       crawler = described_class.new delay: 0, governor: governor
       allow(crawler).to receive(:sleep)
       good = page "https://www.itu.int/rec/R-REC-BO/en"
-      unavailable = Mechanize::Page.new(
-        URI("https://www.itu.int/rec/R-REC-BO/en"), { "content-type" => "text/html" }, "", 503, Mechanize.new
-      )
+      unavailable = Relaton::Core::HttpPage.new("", uri: "https://www.itu.int/rec/R-REC-BO/en", status: 503)
       calls = 0
-      allow_any_instance_of(Mechanize).to receive(:get) do
+      allow_any_instance_of(Relaton::Core::HttpAgent).to receive(:get) do
         calls += 1
-        raise Mechanize::ResponseCodeError.new(unavailable) if calls == 1
+        raise Relaton::Core::HttpError.new(unavailable.status, unavailable) if calls == 1
 
         good
       end
@@ -411,10 +400,8 @@ describe Relaton::Itu::DataCrawlerR do
       governor = instance_double(Relaton::Itu::Governor, wait: 0, exhausted?: false, succeeded!: nil, throttle_rounds: 1)
       crawler = described_class.new delay: 0, governor: governor
       allow(crawler).to receive(:sleep)
-      missing = Mechanize::Page.new(
-        URI("https://www.itu.int/rec/R-REC-BO.999/en"), { "content-type" => "text/html" }, "", 404, Mechanize.new
-      )
-      allow_any_instance_of(Mechanize).to receive(:get).and_raise Mechanize::ResponseCodeError.new(missing)
+      missing = Relaton::Core::HttpPage.new("", uri: "https://www.itu.int/rec/R-REC-BO.999/en", status: 404)
+      allow_any_instance_of(Relaton::Core::HttpAgent).to receive(:get).and_raise Relaton::Core::HttpError.new(missing.status, missing)
 
       expect(governor).not_to receive(:throttled!)
       expect { crawler.send(:get, "https://www.itu.int/rec/R-REC-BO.999/en") }
@@ -425,7 +412,7 @@ describe Relaton::Itu::DataCrawlerR do
       governor = instance_double(Relaton::Itu::Governor, wait: 0, exhausted?: false, succeeded!: nil, throttle_rounds: 1)
       crawler = described_class.new delay: 0, governor: governor
       allow(crawler).to receive(:sleep)
-      allow_any_instance_of(Mechanize).to receive(:get)
+      allow_any_instance_of(Relaton::Core::HttpAgent).to receive(:get)
         .and_return page("https://www.itu.int/en/publications/pages/notfound.aspx")
 
       expect(described_class::SoftBlock.ancestors).to include Relaton::Itu::Governor::SoftBlock
@@ -439,7 +426,7 @@ describe Relaton::Itu::DataCrawlerR do
       # rather than grind out its remaining hours.
       governor = instance_double(Relaton::Itu::Governor, wait: 0, exhausted?: true)
       crawler = described_class.new delay: 0, governor: governor
-      expect_any_instance_of(Mechanize).not_to receive(:get)
+      expect_any_instance_of(Relaton::Core::HttpAgent).not_to receive(:get)
       expect { crawler.send(:get, "https://www.itu.int/rec/R-REC-BO/en") }
         .to raise_error Relaton::RequestError, /abandoned/
     end
@@ -449,7 +436,7 @@ describe Relaton::Itu::DataCrawlerR do
       governor = instance_double(Relaton::Itu::Governor, exhausted?: false, succeeded!: nil)
       crawler = described_class.new delay: 0, pacer: pacer, governor: governor
       good = page "https://www.itu.int/rec/R-REC-BO/en"
-      allow_any_instance_of(Mechanize).to receive(:get).and_return good
+      allow_any_instance_of(Relaton::Core::HttpAgent).to receive(:get).and_return good
 
       expect(governor).to receive(:wait).ordered
       expect(pacer).to receive(:wait).ordered
@@ -492,11 +479,11 @@ describe Relaton::Itu::DataCrawlerR do
       expect(done.size).to be < 400
     end
 
-    it "gives every worker its own Mechanize agent" do
-      # Mechanize is not thread-safe; sharing one across the pool is the bug
-      # this file's own class comment has warned about since it was written.
+    it "gives every worker its own HTTP agent" do
+      # Sharing one agent across the pool would let one worker's request state
+      # leak into another's.
       agents = []
-      allow(described_class).to receive(:agent) { Mechanize.new.tap { |a| agents << a } }
+      allow(described_class).to receive(:agent) { Relaton::Core::HttpAgent.new.tap { |a| agents << a } }
       seen = Queue.new
       subject.send(:in_parallel, (1..40).to_a) { seen << subject.send(:agent).object_id }
       ids = []

@@ -36,13 +36,13 @@ module Relaton
           when "R" then request_document
           end
         end
-      rescue Mechanize::ResponseCodeError, SocketError, Timeout::Error, Errno::ECONNRESET,
+      rescue Relaton::Core::HttpError, SocketError, Timeout::Error, Errno::ECONNRESET,
               EOFError, Net::ProtocolError, OpenSSL::SSL::SSLError => e
         raise Relaton::RequestError, "Could not access #{ref}: #{e.message}"
       end
 
       def agent
-        @agent ||= Mechanize.new.tap { |agent| agent.user_agent_alias = "Mac Safari" }
+        @agent ||= Relaton::Core::HttpAgent.new.tap { |agent| agent.user_agent_alias = "Mac Safari" }
       end
 
       # Fetch and parse one document from the data repository. Public because
@@ -53,15 +53,13 @@ module Relaton
       # @return [Relaton::Itu::ItemData, nil] nil when the file is missing
       def fetch_item(url)
         resp = agent.get url
-        return if resp.code == "404"
-
         Item.from_yaml(resp.body).tap { |i| i.fetched = Date.today.to_s }
-      rescue Mechanize::ResponseCodeError, SocketError, Timeout::Error, Errno::ECONNRESET,
+      rescue Relaton::Core::HttpError, SocketError, Timeout::Error, Errno::ECONNRESET,
              EOFError, Net::ProtocolError, OpenSSL::SSL::SSLError => e
-        # Mechanize *raises* on 404 rather than returning the response, so an
+        # The agent *raises* on 404 rather than returning the response, so an
         # index row whose data file has gone missing is caught here —
         # Bibliography then moves on to the next edition instead of failing.
-        return if e.is_a?(Mechanize::ResponseCodeError) && e.response_code == "404"
+        return if e.is_a?(Relaton::Core::HttpError) && e.response_code == "404"
 
         # `#search` wraps its own failures, but a lazy hit is loaded later, from
         # `Hit#item` — outside that rescue.
@@ -251,7 +249,7 @@ module Relaton
       def fetch_idrec
         url = format(REC_URL, rec: CGI.escape(rec_query))
         agent.get(url).body[%r{11\.1002/1000/(\d+)}, 1]
-      rescue Mechanize::ResponseCodeError => e
+      rescue Relaton::Core::HttpError => e
         raise unless e.response_code == "404" # unknown code => treat as not found
 
         nil
@@ -309,10 +307,10 @@ module Relaton
         @array = [Hit.new({ code: publication_code, url: url, type: "publication" }, self)]
       end
 
-      # @return [Mechanize::Page, nil] nil when the publication does not exist
+      # @return [Relaton::Core::HttpPage, nil] nil when the publication does not exist
       def fetch_publication_page(url)
         agent.get url
-      rescue Mechanize::ResponseCodeError => e
+      rescue Relaton::Core::HttpError => e
         raise unless e.response_code == "404" # unknown publication => not found
 
         nil

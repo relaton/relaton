@@ -29,7 +29,7 @@ describe Relaton::Etsi::DataFetcher do
 
     it "#fetch single page" do
       agent = double("mechanize")
-      allow(Mechanize).to receive(:new).and_return agent
+      allow(Relaton::Core::HttpAgent).to receive(:new).and_return agent
       body = '[{"total_count":"1","wki_id":"73740","TITLE":"T",' \
              '"ETSI_DELIVERABLE":"ETSI EN 1 V1.0.0 (2024-01)",' \
              '"STATUS_CODE":"12","ACTION_TYPE":"PU",' \
@@ -46,7 +46,7 @@ describe Relaton::Etsi::DataFetcher do
 
     it "#fetch paginates by total_count" do
       agent = double("mechanize")
-      allow(Mechanize).to receive(:new).and_return agent
+      allow(Relaton::Core::HttpAgent).to receive(:new).and_return agent
       record = '{"total_count":"75","wki_id":"1","ETSI_DELIVERABLE":"ETSI EN 1 V1.0.0 (2024-01)",' \
                '"STATUS_CODE":"12","ACTION_TYPE":"PU","EDSpathname":"","EDSPDFfilename":"",' \
                '"TITLE":"T","Scope":"S","TB":"WG","Keywords":"k"}'
@@ -93,7 +93,7 @@ describe Relaton::Etsi::DataFetcher do
       end
 
       before do
-        allow(Mechanize).to receive(:new).and_return agent
+        allow(Relaton::Core::HttpAgent).to receive(:new).and_return agent
         allow(subject).to receive(:sleep)
         allow(Relaton::Etsi::Util).to receive(:info)
         allow(Relaton::Etsi::DataParser).to receive(:new) do |hash, _|
@@ -200,7 +200,7 @@ describe Relaton::Etsi::DataFetcher do
       # A document published during the crawl shifts the later pages by one,
       # so the last record lands on a page past page 1's total_count.
       agent = double("mechanize")
-      allow(Mechanize).to receive(:new).and_return agent
+      allow(Relaton::Core::HttpAgent).to receive(:new).and_return agent
       record = '{"total_count":"100","wki_id":"1","ETSI_DELIVERABLE":"ETSI EN 1 V1.0.0 (2024-01)",' \
                '"STATUS_CODE":"12","ACTION_TYPE":"PU","EDSpathname":"","EDSPDFfilename":"",' \
                '"TITLE":"T","Scope":"S","TB":"WG","Keywords":"k"}'
@@ -217,7 +217,7 @@ describe Relaton::Etsi::DataFetcher do
 
     it "#fetch reads past a full first page" do
       agent = double("mechanize")
-      allow(Mechanize).to receive(:new).and_return agent
+      allow(Relaton::Core::HttpAgent).to receive(:new).and_return agent
       record = '{"total_count":"50","wki_id":"1","ETSI_DELIVERABLE":"ETSI EN 1 V1.0.0 (2024-01)",' \
                '"STATUS_CODE":"12","ACTION_TYPE":"PU","EDSpathname":"","EDSPDFfilename":"",' \
                '"TITLE":"T","Scope":"S","TB":"WG","Keywords":"k"}'
@@ -235,7 +235,7 @@ describe Relaton::Etsi::DataFetcher do
       # `version=1` keeps the superseded editions of a document in the result
       # set. See lib/relaton/etsi/data_fetcher.rb SOURCEURL.
       agent = double("mechanize")
-      allow(Mechanize).to receive(:new).and_return agent
+      allow(Relaton::Core::HttpAgent).to receive(:new).and_return agent
       expect(agent).to receive(:get).with(a_string_matching(/page=3&.+&version=1&/))
         .and_return double("page", body: "[]")
       subject.fetch_page 3
@@ -342,7 +342,7 @@ describe Relaton::Etsi::DataFetcher do
       let(:url) { "http://example.com" }
 
       before do
-        allow(Mechanize).to receive(:new).and_return(agent)
+        allow(Relaton::Core::HttpAgent).to receive(:new).and_return(agent)
         allow(subject).to receive(:sleep)
       end
 

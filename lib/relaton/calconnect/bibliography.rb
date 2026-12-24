@@ -1,4 +1,4 @@
-require "mechanize"
+require_relative "../core/http_agent"
 
 module Relaton::Calconnect
   class Bibliography
@@ -7,7 +7,7 @@ module Relaton::Calconnect
       # @return [RelatonCalconnect::HitCollection]
       def search(ref, year = nil, _opts = {})
         HitCollection.new ref, year
-      rescue Mechanize::ResponseCodeError, SocketError, Errno::ECONNREFUSED
+      rescue Relaton::Core::HttpError, SocketError, Errno::ECONNREFUSED
         raise Relaton::RequestError, "Could not access https://standards.calconnect.org"
       end
 

@@ -43,7 +43,7 @@ RSpec.describe "lazy flavor loading" do
   end
 
   # CEN's processor used to `require_relative "../cen"` at file load, so simply
-  # building the registry pulled in mechanize, isoics and pubid.
+  # building the registry pulled in the HTTP stack, isoics and pubid.
   it "registers the CEN processor without loading the heavy cen.rb" do
     out = run_in_clean_process(<<~RUBY)
       require "relaton/db"

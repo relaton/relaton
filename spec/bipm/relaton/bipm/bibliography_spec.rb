@@ -11,8 +11,8 @@ RSpec.describe Relaton::Bipm::Bibliography do
         pubid_class: ::Pubid::Bipm::Identifier
       ).and_return index
       agent = double(:agent)
-      expect(agent).to receive(:get).and_raise Mechanize::ResponseCodeError.new(Mechanize::Page.new)
-      expect(Mechanize).to receive(:new).and_return agent
+      expect(agent).to receive(:get).and_raise Relaton::Core::HttpError.new("500")
+      expect(Relaton::Core::HttpAgent).to receive(:new).and_return agent
       expect do
         Relaton::Bipm::Bibliography.search "Metrologia"
       end.to raise_error Relaton::RequestError

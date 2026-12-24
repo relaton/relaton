@@ -13,7 +13,7 @@ require_relative "../cie"
 
 module Relaton
   module Cie
-    # Thin Ferrum-backed HTTP agent that mimics the Mechanize#get interface
+    # Thin Ferrum-backed HTTP agent answering the #get interface
     # used elsewhere in DataFetcher. Drives headful Chrome (under Xvfb on
     # Linux) with stealth tweaks so the CIE catalogue host (Cloudflare-protected
     # accuristech) serves real HTML instead of a "Just a moment..." challenge.
@@ -197,7 +197,7 @@ module Relaton
       end
 
       # @param hit [Moxml::Document]
-      # @param doc [Mechanize::Page]
+      # @param doc [Moxml::Document]
       # @return [Array<Relaton::Bib::Docidentifier>]
       def fetch_docid(hit, doc)
         code, code2 = parse_code hit, doc
@@ -261,7 +261,7 @@ module Relaton
         parse_code(hit).first.sub(/^CIE\s(?:ISO\s)?/, "")
       end
 
-      # @param doc [Mechanize::Page]
+      # @param doc [Moxml::Document]
       # @return [Array<Relaton::Bib::Title>]
       def fetch_title(doc, lang = nil)
         t = doc.at_xpath("//hgroup/h2/text()|//hgroup/h1/text()")
@@ -276,7 +276,7 @@ module Relaton
         result
       end
 
-      # @param doc [Mechanize::Page]
+      # @param doc [Moxml::Document]
       # @return [Array<Relaton::Bib::Date>]
       def fetch_date(doc)
         result = doc.xpath("//h3[.='Published:']/following-sibling::span").map do |d|
@@ -288,7 +288,7 @@ module Relaton
         result
       end
 
-      # @param doc [Mechanize::Page]
+      # @param doc [Moxml::Document]
       # @return [String]
       def fetch_edition(doc)
         ed = doc.at_xpath("//h3[.='Edition:']/following-sibling::span")
@@ -302,7 +302,7 @@ module Relaton
         end
       end
 
-      # @param doc [Mechanize::Page]
+      # @param doc [Moxml::Document]
       # @return [Array<Relaton::Cie::Relation>]
       def fetch_relation(doc) # rubocop:disable Metrics/AbcSize,Metrics/MethodLength
         rels = doc.xpath('//section[@class="history"]/ol/li[not(contains(@class,"selected-product"))]').map do |rel|
@@ -370,7 +370,7 @@ module Relaton
         div.xpath(ABSTRACT_TEXT_XPATH).map(&:text).join.strip
       end
 
-      # @param doc [Mechanize::Page]
+      # @param doc [Moxml::Document]
       # @return [Array<Relaton::Bib::Contributor>]
       def fetch_contributor(doc) # rubocop:disable Metrics/AbcSize,Metrics/MethodLength,Metrics/CyclomaticComplexity
         authors = doc.xpath('//hgroup/p[not(@class="pub_date")]').text.gsub "\"", ""

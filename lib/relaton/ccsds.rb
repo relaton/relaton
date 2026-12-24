@@ -1,6 +1,5 @@
 # frozen_string_literal: true
 
-# require "mechanize"
 # require "relaton/core"
 # require "relaton/bib"
 require_relative "index"

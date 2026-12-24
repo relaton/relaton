@@ -13,7 +13,7 @@ module Relaton
     # identical field-for-field.
     #
     # The includer must provide four hooks:
-    #   #agent — a Mechanize agent (browser UA; www.itu.int is behind an F5 WAF)
+    #   #agent — an HTTP agent (browser UA; www.itu.int is behind an F5 WAF)
     #   #idrec — the recommendation record id
     #   #imp   — whether this is an Implementers' Guide (live-only; harvester false)
     #   #cache — a cross-row cache, defaulting to NullCache (see below)
@@ -249,7 +249,7 @@ module Relaton
 
       def request_document(url)
         agent.get url
-      rescue Mechanize::ResponseCodeError, SocketError, Timeout::Error, Errno::ECONNRESET,
+      rescue Relaton::Core::HttpError, SocketError, Timeout::Error, Errno::ECONNRESET,
               EOFError, Net::ProtocolError, OpenSSL::SSL::SSLError => e
         raise Relaton::RequestError, "Could not access #{url}: #{e.message}"
       end

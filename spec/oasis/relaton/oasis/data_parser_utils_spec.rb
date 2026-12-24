@@ -8,7 +8,7 @@ RSpec.describe Relaton::Oasis::DataParserUtils do
       .at_xpath("//details")
   end
   let(:parser) { Relaton::Oasis::DataParser.new(node) }
-  let(:agent) { instance_double(Mechanize) }
+  let(:agent) { instance_double(Relaton::Core::HttpAgent) }
   let(:url) { "https://example.com/doc.html" }
 
   describe "errors guards" do # rubocop:disable Metrics/BlockLength

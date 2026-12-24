@@ -1,6 +1,6 @@
 require "yeptris"
 require "json"
-require "mechanize"
+require_relative "../../core/http_agent"
 require_relative "../../index"
 require "pubid"
 require_relative "../../ccsds"
@@ -14,7 +14,7 @@ module Relaton
       def agent
         return @agent if @agent
 
-        @agent = Mechanize.new
+        @agent = Relaton::Core::HttpAgent.new
         @agent.request_headers = { "Accept" => "application/json;odata=verbose" }
         @agent
       end

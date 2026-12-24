@@ -1,6 +1,6 @@
 # frozen_string_literal:true
 
-require "mechanize"
+require_relative "../core/http_agent"
 
 module Relaton
   module Ecma
@@ -141,15 +141,13 @@ module Relaton
           return unless row
 
           url = "#{ENDPOINT}#{row[:file]}"
-          resp = Mechanize.new.get(url)
+          resp = Relaton::Core::HttpAgent.new.get(url)
           Item.from_yaml(resp.body).tap { |item| item.fetched = Date.today.to_s }
-        rescue Mechanize::ResponseCodeError => e
+        rescue Relaton::Core::HttpError => e
           return if e.response_code == "404"
 
           raise Relaton::RequestError, "No document found for #{ref} reference. #{e.message}"
-        rescue Mechanize::RedirectLimitReachedError, Timeout::Error,
-            Mechanize::UnauthorizedError, Mechanize::UnsupportedSchemeError,
-            Mechanize::ResponseReadError, Mechanize::ChunkedTerminationError => e
+        rescue Timeout::Error, SocketError, SystemCallError, OpenSSL::SSL::SSLError => e
           raise Relaton::RequestError, "No document found for #{ref} reference. #{e.message}"
         end
       end

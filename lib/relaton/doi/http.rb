@@ -1,5 +1,5 @@
 require "cgi"
-require "mechanize"
+require_relative "../core/http_agent"
 require "openssl"
 require "yeptris"
 
@@ -22,9 +22,7 @@ module Relaton
       # A non-JSON 200 (a proxy's or a CDN's error page) is one too.
       NETWORK_ERRORS = [
         SocketError, Timeout::Error, SystemCallError, IOError, # IOError covers EOFError
-        OpenSSL::SSL::SSLError, Net::HTTP::Persistent::Error,
-        Mechanize::ResponseReadError, Mechanize::RedirectLimitReachedError,
-        Mechanize::RedirectNotGetOrHeadError, ::Yeptris::JSON::ParseError
+        OpenSSL::SSL::SSLError, Faraday::Error, ::Yeptris::JSON::ParseError
       ].freeze
 
       MAX_RETRY_DELAY = 60
@@ -39,12 +37,12 @@ module Relaton
         attempt = 0
         begin
           Relaton::Json.parse_external agent.get(url).body
-        rescue Mechanize::ResponseCodeError => e
+        rescue Relaton::Core::HttpError => e
           return nil if e.response_code == "404"
 
           attempt += 1
-          fail_after_retries attempt, service, e.page.body
-          sleep backoff(e.page.response, attempt)
+          fail_after_retries attempt, service, e.page&.body || e.message
+          sleep backoff(e.page&.response, attempt)
           retry
         rescue *NETWORK_ERRORS => e
           attempt += 1
@@ -71,7 +69,7 @@ module Relaton
       end
 
       def agent
-        @agent ||= Mechanize.new { |a| a.user_agent = Crossref::USER_AGENT }
+        @agent ||= Relaton::Core::HttpAgent.new { |a| a.user_agent = Crossref::USER_AGENT }
       end
 
       private

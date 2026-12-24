@@ -36,7 +36,7 @@ module Relaton
       # rows from a pool of threads.
       #
       # @param row [Hash] single row from searchRecs Data
-      # @param agent [Mechanize, nil] when present, enrich via getRecHdrDetail
+      # @param agent [Relaton::Core::HttpAgent, nil] when present, enrich via getRecHdrDetail
       # @param errors [Hash]
       # @return [Relaton::Itu::ItemData, nil]
       def parse(row, agent = nil, errors = {}, cache: NullCache.instance)
@@ -69,7 +69,7 @@ module Relaton
       # bureau "T".
       #
       # @param row [Hash]
-      # @param agent [Mechanize, nil]
+      # @param agent [Relaton::Core::HttpAgent, nil]
       # @param cache [#fetch, #warm] shared across the worker pool, so the
       #   family-invariant endpoints are fetched once per recommendation rather
       #   than once per edition. Like `errors`, it is threaded through as a

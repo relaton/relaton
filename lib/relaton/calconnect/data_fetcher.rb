@@ -1,7 +1,7 @@
 require "yeptris"
 # frozen_string_literal:true
 
-require "mechanize"
+require_relative "../core/http_agent"
 require_relative "../core"
 require_relative "../index"
 # The flavor top-level, for INDEXFILE and ::Pubid::Calconnect::Identifier.
@@ -42,7 +42,7 @@ module Relaton::Calconnect
     end
 
     def agent
-      @agent ||= Mechanize.new
+      @agent ||= Relaton::Core::HttpAgent.new
     end
 
     #

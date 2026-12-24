@@ -113,9 +113,9 @@ RSpec.describe Relaton::Itu::Scraper do
 
   context "when server is unavailable" do
     it "raises RequestError" do
-      agent = double "Mechanize agent"
+      agent = double "HTTP agent"
       expect(agent).to receive(:get)
-        .and_raise Mechanize::ResponseCodeError.new(Mechanize::Page.new)
+        .and_raise Relaton::Core::HttpError.new("503")
       hit_collection = double("Hit collection", agent: agent)
       hit = double(
         "Hit",

@@ -23,7 +23,7 @@ RSpec.describe "ITU-T family de-duplication" do
     [{ "idrec" => 16_818, "Version" => "16", "rec_name" => "H.264" },
      { "idrec" => 14_659, "Version" => "13", "rec_name" => "H.264" }]
   end
-  let(:agent) { instance_double Mechanize }
+  let(:agent) { instance_double Relaton::Core::HttpAgent }
   let(:cache) { Relaton::Itu::FamilyCache.new }
 
   def parser(idrec, cache)

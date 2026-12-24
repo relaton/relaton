@@ -1,4 +1,5 @@
 require_relative "../core"
+require_relative "../core/http_agent"
 
 module Relaton
   module Xsf
@@ -19,7 +20,7 @@ module Relaton
       end
 
       def fetch(_source = nil)
-        agent = Mechanize.new
+        agent = Relaton::Core::HttpAgent.new
         resp = agent.get "https://xmpp.org/extensions/refs/"
         resp.xpath("//a[contains(@href, 'XEP-')]").each do |link|
           doc = agent.get link[:href]

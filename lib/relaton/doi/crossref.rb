@@ -1,5 +1,5 @@
 require "yeptris"
-require "mechanize"
+require_relative "../core/http_agent"
 
 module Relaton
   module Doi
@@ -58,15 +58,15 @@ module Relaton
 
           n += 1
           sleep backoff(resp.response, n)
-        rescue Mechanize::ResponseCodeError => e
+        rescue Relaton::Core::HttpError => e
           return nil if e.response_code == "404"
 
           if n > 1
-            raise Relaton::RequestError, "Crossref error: #{e.page.body}"
+            raise Relaton::RequestError, "Crossref error: #{e.page&.body || e.message}"
           end
 
           n += 1
-          sleep backoff(e.page.response, n)
+          sleep backoff(e.page&.response, n)
         end
       end
 
@@ -88,7 +88,7 @@ module Relaton
       end
 
       def agent
-        @agent ||= Mechanize.new do |a|
+        @agent ||= Relaton::Core::HttpAgent.new do |a|
           a.user_agent = USER_AGENT
         end
       end

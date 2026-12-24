@@ -37,7 +37,7 @@ module Relaton
 
         private
 
-        # @param doc [Mechanize::Page]
+        # @param doc [Relaton::Core::HttpPage]
         # @return [Array<Relaton::Bib::ICS>]
         def fetch_ics(doc)
           doc.xpath("//tr[th[.='ICS']]/td/text()").filter_map do |ics|
@@ -50,7 +50,7 @@ module Relaton
         end
 
         # Fetch abstracts.
-        # @param doc [Mechanize::Page]
+        # @param doc [Relaton::Core::HttpPage]
         # @return [Array<Relaton::Bib::LocalizedMarkedUpString>]
         def fetch_abstract(doc)
           content = doc.at_xpath("//tr[th[.='Abstract/Scope']]/td")
@@ -65,7 +65,7 @@ module Relaton
         end
 
         # Fetch status.
-        # @param doc [Mechanize::Page]
+        # @param doc [Relaton::Core::HttpPage]
         # @return [Relaton::Bib::DocumentStatus, nil]
         def fetch_status(doc)
           s = doc.at_xpath("//tr[th[.='Status']]/td")
@@ -92,11 +92,11 @@ module Relaton
         end
 
         # Fetch relations.
-        # @param doc [Mechanize::Page]
+        # @param doc [Relaton::Core::HttpPage]
         # @return [Array<Relaton::Bib::Relation>]
         def fetch_relations(doc)
           doc.xpath(
-            "//div[@id='DASHBOARD_LISTRELATIONS']/table/tr[th[.!='Sales Points']]",
+            "//div[@id='DASHBOARD_LISTRELATIONS']//tr[th[.!='Sales Points']]",
           ).each_with_object([]) do |rt, acc|
             type = relation_type rt.at_xpath("th").text.downcase
             rt.xpath("td/a").each do |r|
@@ -121,7 +121,7 @@ module Relaton
         end
 
         # Fetch titles.
-        # @param doc [Mechanize::Page]
+        # @param doc [Relaton::Core::HttpPage]
         # @return [Array<Relaton::Bib::Title>]
         def fetch_titles(doc)
           te = doc.at_xpath("//tr[th[.='Title']]/td").text.strip
@@ -129,12 +129,12 @@ module Relaton
         end
 
         # Fetch dates
-        # @param hit [Mechanize::Page]
+        # @param hit [Relaton::Core::HttpPage]
         # @return [Array<Relaton::Bib::Date>]
         def fetch_dates(doc) # rubocop:disable Metrics/CyclomaticComplexity,Metrics/MethodLength
-          doc.xpath("//div[@id='DASHBOARD_LISTIMPLEMENTATIONDATES']/table/tr")
+          doc.xpath("//div[@id='DASHBOARD_LISTIMPLEMENTATIONDATES']//tr")
             .each_with_object([]) do |d, acc|
-            at = d.at_xpath("td").text
+            at = d.at_xpath("td").text.strip
             next if at.empty?
 
             t = d.at_xpath("th").text
@@ -151,7 +151,7 @@ module Relaton
         end
 
         # Fetch contributors
-        # @param doc [Mechanize::Page]
+        # @param doc [Relaton::Core::HttpPage]
         # @return [Array<Relaton::Bib::Contributor>]
         def fetch_contributors(doc)
           code = doc.at_xpath("//tr/td/h1/text()").text
@@ -187,7 +187,7 @@ module Relaton
         end
 
         # Fetch copyright.
-        # @param doc [Mechanize::Page]
+        # @param doc [Relaton::Core::HttpPage]
         # @return [Array<Bib::Copyright>]
         def fetch_copyright(doc)
           date = doc.at_xpath("//tr[th[.='date of Availability (DAV)']]/td").text

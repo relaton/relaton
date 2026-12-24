@@ -859,7 +859,7 @@ module Relaton
         begin
           resp = Crossref.agent.get url
           Relaton::Json.parse_external(resp.body).dig("message", "items")
-        rescue Mechanize::ResponseCodeError => e
+        rescue Relaton::Core::HttpError => e
           # 429 must be handled before the 4xx nil return: a throttle is not
           # "no such record". Returning nil here made a rate-limited lookup look
           # like a missing document, so callers such as #parent_item silently
@@ -876,10 +876,17 @@ module Relaton
             raise Relaton::RequestError,
                   "Crossref rate limit not cleared after #{MAX_RETRIES} retries: #{url}"
           end
+          if e.response_code.nil?
+            retries += 1
+            retry if retries <= MAX_RETRIES
+            raise Relaton::RequestError, "Crossref network error after #{MAX_RETRIES} retries: #{e.message}"
+          end
           return nil if e.response_code.start_with?("4")
 
-          raise Relaton::RequestError, "Crossref request failed: #{e.response_code} #{e.page.body}"
-        rescue Net::HTTP::Persistent::Error, Net::HTTPError, Errno::ECONNREFUSED => e
+          raise Relaton::RequestError,
+                "Crossref request failed: #{e.response_code} #{e.page&.body || e.message}"
+        rescue Net::HTTPError, SocketError, Timeout::Error,
+               SystemCallError => e
           retries += 1
           retry if retries <= MAX_RETRIES
           raise Relaton::RequestError, "Crossref network error after #{MAX_RETRIES} retries: #{e.message}"
@@ -894,7 +901,7 @@ module Relaton
       # (formatted "1s", hence the digit scan). An empty-bodied 429 carries
       # neither header, so this never assumes one is present.
       #
-      # @param [Mechanize::ResponseCodeError] err The rate-limit error.
+      # @param [Relaton::Core::HttpError] err The rate-limit error.
       #
       # @return [Integer] Delay in seconds, at least 1 and at most MAX_RETRY_DELAY.
       #

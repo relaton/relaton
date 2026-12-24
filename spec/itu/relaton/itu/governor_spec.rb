@@ -5,11 +5,9 @@ require "relaton/itu/governor"
 # failures mean "the F5 WAF is throttling us" and which mean "that document is
 # not there".
 RSpec.describe Relaton::Itu::Governor do
-  # A Mechanize::ResponseCodeError carrying `code`, without a live page.
+  # A Relaton::Core::HttpError carrying `code`, without a live page.
   def response_error(code)
-    instance_double(Mechanize::ResponseCodeError, response_code: code).tap do |e|
-      allow(e).to receive(:is_a?) { |k| k == Mechanize::ResponseCodeError }
-    end
+    Relaton::Core::HttpError.new(code)
   end
 
   it "uses ITU's own env prefix" do
@@ -40,7 +38,7 @@ RSpec.describe Relaton::Itu::Governor do
     end
 
     it "treats the /pub soft block as a rate limit" do
-      # A 302 to notfound.aspx, which Mechanize follows to a perfectly good 200
+      # A 302 to notfound.aspx, which the HTTP client follows to a perfectly good 200
       # — indistinguishable from "no such document" unless it is marked.
       soft = Class.new(StandardError) { include Relaton::Itu::Governor::SoftBlock }
       expect(described_class.throttle?(soft.new)).to be true

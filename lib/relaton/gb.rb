@@ -1,5 +1,5 @@
 require "digest/md5"
-require "mechanize"
+require_relative "core/http_agent"
 require_relative "core"
 require_relative "iso"
 require "cnccs"

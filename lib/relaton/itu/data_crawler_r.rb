@@ -1,4 +1,4 @@
-require "mechanize"
+require_relative "../core/http_agent"
 require_relative "../itu"
 require_relative "../core/pacer"
 require_relative "data_parser_r"
@@ -37,7 +37,7 @@ module Relaton
     #   fetcher.index.save
     #
     # **Politeness is not this class's `sleep` any more.** Levels 2 and 3 run on
-    # a small worker pool (`#in_parallel`, one Mechanize agent per thread), and
+    # a small worker pool (`#in_parallel`, one HTTP agent per thread), and
     # the rate is set by a shared `Relaton::Core::Pacer` — `delay:` is the
     # minimum gap between request *starts*, so ITU's own latency counts toward it
     # instead of being added on top. A `Relaton::Itu::Governor` gives the pool one
@@ -127,13 +127,13 @@ module Relaton
       RETRIES = 3
       RETRY_BACKOFF = 5 # seconds, multiplied by the attempt number
 
-      # The `/pub` soft block: a 302 to notfound.aspx, which Mechanize follows
-      # to a perfectly good 200. It stays a `Mechanize::ResponseCodeError`
+      # The `/pub` soft block: a 302 to notfound.aspx, which the HTTP client follows
+      # to a perfectly good 200. It stays a `Relaton::Core::HttpError`
       # subclass so #get's rescue list is unchanged, and it mixes in the
       # governor's marker so a rate limit can be told apart from the 404 it
       # otherwise looks exactly like — which is the whole point: a 404 must cost
       # one document, a soft block must pause the pool.
-      class SoftBlock < Mechanize::ResponseCodeError
+      class SoftBlock < Relaton::Core::HttpError
         include Governor::SoftBlock
       end
 
@@ -152,8 +152,8 @@ module Relaton
       # value only #get uses.
       AGENT_KEY = :relaton_itu_r_agent
 
-      # @param agent [Mechanize] one agent per crawler (Mechanize is not
-      #   thread-safe, so a parallel harvester needs one per worker)
+      # @param agent [Relaton::Core::HttpAgent] one agent per crawler (a
+      #   parallel harvester gives each worker its own)
       # @param delay [Numeric] politeness pause before each request — www.itu.int
       #   sits behind an F5 WAF that throttles, and a full crawl is ~10^4 pages
       # @param concurrency [Integer] worker threads for the level-2/3 fetches
@@ -189,7 +189,7 @@ module Relaton
         @governor.exhausted?
       end
 
-      # Release the pool's Mechanize agents and their persistent connections.
+      # Release the pool's agents.
       # The pool is memoised for the whole crawl (deliberately — rebuilding it
       # per series would churn ~300 agents), so nothing else can close them;
       # DataFetcher#fetch_publications calls this in an ensure, mirroring what
@@ -200,12 +200,11 @@ module Relaton
       end
 
       # Same hardening as DataFetcher#rec_agent: the browser UA is mandatory (the
-      # WAF rejects non-browser clients) and max_history keeps a long crawl from
-      # retaining every page it has read.
+      # WAF rejects non-browser clients), and the timeouts keep a stalled socket
+      # from parking a worker.
       def self.agent
-        Mechanize.new.tap do |a|
+        Relaton::Core::HttpAgent.new.tap do |a|
           a.user_agent_alias = "Mac Safari"
-          a.max_history = 1
           a.open_timeout = 15
           a.read_timeout = 60
         end
@@ -419,8 +418,7 @@ module Relaton
       end
 
       # One agent per worker, built once for the crawler rather than per phase:
-      # Mechanize is not thread-safe, and a per-worker agent also keeps one
-      # worker's cookie and history state out of another's.
+      # a per-worker agent keeps one worker's request state out of another's.
       def worker_agents
         @worker_agents ||= Array.new(@concurrency) { self.class.agent }
       end
@@ -478,7 +476,7 @@ module Relaton
       # downloadable file instead ("Posted"), which is the publication date the
       # corpus records — at month precision, so the day is dropped.
       #
-      # @param page [Mechanize::Page]
+      # @param page [Relaton::Core::HttpPage]
       # @param id [String]
       # @return [String, nil]
       def page_date(page, id)
@@ -494,7 +492,7 @@ module Relaton
       # posted date is no longer the publication date the id names. Say so
       # rather than quietly dating the record by a re-upload.
       #
-      # @param page [Mechanize::Page]
+      # @param page [Relaton::Core::HttpPage]
       # @param id [String]
       # @return [String, nil]
       def posted_date(page, id)
@@ -506,17 +504,22 @@ module Relaton
         date
       end
 
-      # The decoded document text minus scripts: the raw body is the response's
-      # bytes (Latin-1 here, ASCII-8BIT when replayed from a cassette), and the
-      # SharePoint chrome embeds JavaScript full of date literals that a bare
-      # date match would find first.
+      # The decoded document text minus scripts: the SharePoint chrome embeds
+      # JavaScript full of date literals that a bare date match would find
+      # first, so the text of every script/style element is cut out of
+      # `doc.text`. (Moxml's `//text()` lists each text node twice on these
+      # pages, so the text is taken whole and the script text subtracted.)
       #
-      # @param page [Mechanize::Page]
+      # @param page [Relaton::Core::HttpPage]
       # @return [String]
       def page_text(page)
-        doc = page.parser.dup
-        doc.search("script", "style").each(&:remove)
-        squish doc.text
+        doc = page.parser
+        text = doc.text.dup
+        doc.xpath("//script | //style").uniq.each do |el|
+          script = el.text.to_s
+          text = text.gsub(script, "") unless script.empty?
+        end
+        squish text
       end
 
       # An ITU restyle would leave every level matching nothing, and the crawl
@@ -582,15 +585,14 @@ module Relaton
         return "" unless cell
 
         cell = cell.dup
-        cell.search("font").each(&:remove)
+        cell.xpath(".//font").each(&:remove)
         squish(cell.text)
       end
 
       # The cells are padded with `&nbsp;`, which `\s` does not match — so the
-      # non-breaking spaces are folded in before collapsing. `scrub` first: the
-      # /rec pages declare no charset in Content-Type, so a page whose encoding
-      # Nokogiri sniffs as UTF-8 can hand back Latin-1 bytes, and `gsub` on an
-      # invalid-encoding String raises — which would kill the whole series.
+      # non-breaking spaces are folded in before collapsing. `scrub` first:
+      # bytes the HTTP layer could not decode still arrive raw, and `gsub` on
+      # an invalid-encoding String raises — which would kill the whole series.
       #
       # @param text [String, nil]
       # @return [String]
@@ -607,7 +609,7 @@ module Relaton
       # only a persistent one raises.
       #
       # @param url [String]
-      # @return [Mechanize::Page]
+      # @return [Relaton::Core::HttpPage]
       # @raise [Relaton::RequestError] after RETRIES attempts
       def get(url)
         attempt = 0
@@ -621,11 +623,11 @@ module Relaton
           @governor.wait # the pool-wide cooldown, if any worker opened one
           @pacer.wait    # the shared minimum gap between request starts
           page = agent.get url
-          raise SoftBlock.new(page), "redirected to notfound" if notfound? page
+          raise SoftBlock.new(page.status, page), "redirected to notfound" if notfound? page
 
           @governor.succeeded!
           page
-        rescue Mechanize::ResponseCodeError, SocketError, Timeout::Error, Errno::ECONNRESET,
+        rescue Relaton::Core::HttpError, SocketError, Timeout::Error, Errno::ECONNRESET,
                EOFError, Net::ProtocolError, OpenSSL::SSL::SSLError => e
           # A rate limit is a *pool* event and a transport error is not, so they
           # get different treatment. Four workers each running their own 5/10/15 s
@@ -645,7 +647,7 @@ module Relaton
         end
       end
 
-      # @param page [Mechanize::Page]
+      # @param page [Relaton::Core::HttpPage]
       # @return [Boolean]
       def notfound?(page)
         page.uri.to_s.include? NOTFOUND

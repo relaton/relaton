@@ -9,7 +9,7 @@ module Relaton
         # @return [Relaton::Cen::HitCollection]
         def search(ref, year = nil)
           HitCollection.new(ref, year).search
-        rescue Mechanize::ResponseCodeError, Net::ReadTimeout => e
+        rescue Relaton::Core::HttpError, Net::ReadTimeout => e
           raise Relaton::RequestError, e.message
         end
 

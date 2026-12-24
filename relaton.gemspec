@@ -89,7 +89,6 @@ Gem::Specification.new do |spec|
   spec.add_dependency "uri"
   spec.add_dependency "singleton"
 
-  spec.add_dependency "mechanize", "~> 2.10"
   spec.add_dependency "mini_portile2", "~> 2.8.0"
   spec.add_dependency "niso-jats", "~> 0.3.4"
   spec.add_dependency "moxml", "~> 0.6.55"

@@ -1,5 +1,5 @@
 require "csv"
-require "mechanize"
+require_relative "../../core/http_agent"
 require_relative "../../context"
 
 module Relaton
@@ -23,7 +23,7 @@ module Relaton
 
       def data
         @data ||= begin
-          csv = Mechanize.new.get(ISO_CSV_URL).body
+          csv = Relaton::Core::HttpAgent.new.get(ISO_CSV_URL).body
           rows = CSV.parse(csv, headers: true)
           rows.each_with_object({}) do |row, h|
             h[row["id"]] = row["reference"]

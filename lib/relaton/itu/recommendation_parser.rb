@@ -8,7 +8,7 @@ module Relaton
     class RecommendationParser
       include RecommendationFields
 
-      # @param agent [Mechanize] the HTTP agent (was a Hit before decoupling)
+      # @param agent [Relaton::Core::HttpAgent] the HTTP agent (was a Hit before decoupling)
       # @param idrec [String, Integer] the recommendation record id
       # @param imp [Boolean] Implementers' Guide flag
       # @param cache [#fetch, #warm] cross-row cache for the family-invariant

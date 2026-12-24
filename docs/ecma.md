@@ -213,12 +213,10 @@ the same, `ECMA-269 ed3` → vol1, all four `ed3 vol<N>`, `ECMA-262` → ed17
 - `spec/ecma/relaton/ecma/index_key_spec.rb` checks the whole fixture corpus for
   the properties the index depends on: every row deserializes, one distinct
   rendered key per row, no empty bsearch key, sorted, and a `to_hash` round-trip.
-- A live check of the flavor cannot use `Bibliography.get` behind an HTTP proxy:
-  the document fetch goes through **Mechanize**, which does not read
-  `http_proxy`/`https_proxy` the way `Net::HTTP` does, so it dies with a
-  connection error on a host `curl` reaches. The index download (`Net::HTTP`)
-  works, so drive `best_match` and fetch the resolved file with `Net::HTTP`
-  instead.
+- A live check of the flavor can drive `best_match` and fetch the resolved file
+  with `Net::HTTP`; the document fetch goes through the shared HTTP agent
+  (`Relaton::Core::HttpAgent`, Faraday/Net::HTTP), which honours
+  `http_proxy`/`https_proxy`.
 - The `bibdata`/`bibitem` round-trip examples validate XML with Jing, which
   needs a **JVM on PATH**. Without one they fail with `Jing::ExecutionError`;
   that is environmental, not a code defect.

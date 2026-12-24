@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-relaton-cen retrieves European Committee for Standardization (CEN/CENELEC) bibliographic data using the Relaton model. It has no API or curated index — it **scrapes** the CEN/CENELEC public portal (`standards.cencenelec.eu`) with Mechanize, simulating the search form and parsing HTML tables for title, status, ICS codes, publication dates, and committee info. Uses `Relaton::Bib::ItemData` directly (no relaton-iso dependency).
+relaton-cen retrieves European Committee for Standardization (CEN/CENELEC) bibliographic data using the Relaton model. It has no API or curated index — it **scrapes** the CEN/CENELEC public portal (`standards.cencenelec.eu`) with the shared HTTP agent (`Relaton::Core::HttpAgent`) and Moxml, simulating the search form and parsing HTML tables for title, status, ICS codes, publication dates, and committee info. Uses `Relaton::Bib::ItemData` directly (no relaton-iso dependency).
 
 ## Development
 
@@ -33,12 +33,13 @@ Retrieval flow:
    data side rescues, in `Hit#pubid`. `get` keeps an early `nil` for an **empty**
    reference — an empty string is no reference, not a malformed one — and
    otherwise lets `Pubid::Errors::ParseError` propagate. `search` keeps its
-   `rescue Mechanize::ResponseCodeError, Net::ReadTimeout` by name; don't widen
+   `rescue Relaton::Core::HttpError, Net::ReadTimeout` by name; don't widen
    it to `StandardError`, which would swallow the parse error and turn a
    transport failure into a class `Relaton::Db#net_retry` does not retry.
 2. **HitCollection** (`lib/relaton/cen/hit_collection.rb`, extends
    `Relaton::Core::HitCollection`) — the web flow: GET the portal, follow the
-   redirect, submit the search form (`STAND_REF`) via Mechanize, parse the result
+   redirect, submit the search form (`STAND_REF`) as a form POST (the controls read
+   from the page with Moxml), parse the result
    table, then `sort` by a pubid-derived key.
 3. **Hit** (`lib/relaton/cen/hit.rb`, extends `Relaton::Core::Hit`) — `item`
    lazy-loads the detail page via the scraper; `pubid` memoizes the hit code
@@ -46,7 +47,7 @@ Retrieval flow:
    portal lists draft revisions such as `prEN 13306 rev` and one such row must
    not abort the search. The filter, the sort and the scraper all read it, which
    is why it is memoized (the `Relaton::Bsi::Hit#pubid` idiom).
-4. **Scraper** (`lib/relaton/cen/scraper.rb`) — Mechanize/XPath HTML parser.
+4. **Scraper** (`lib/relaton/cen/scraper.rb`) — Moxml/XPath HTML parser.
    Maps CEN date abbreviations (DOR→adapted, DAV→issued, DOA→announced,
    DOP→published, DOW→obsoleted) and relation headers (supersedes→obsoletes,
    normative reference→cites); a small `COMMITTEES` map resolves codes like
@@ -65,7 +66,7 @@ Retrieval flow:
    `ES` would claim a very generic token for this flavor.
    It lazy-`require_relative`s `../cen` inside each method, like every other
    flavor: the require used to sit at file load, so merely building a `Db`
-   pulled in mechanize, isoics and pubid. `spec/relaton/lazy_loading_spec.rb`
+   pulled in the HTTP stack, isoics and pubid. `spec/relaton/lazy_loading_spec.rb`
    guards that.
 
 ### `#root` is the accessor that answers for every form
@@ -188,7 +189,7 @@ The `:supplement_year` exclude key is a different thing and stays.
 
 ## External dependencies
 
-`mechanize ~> 2.10`, `isoics ~> 0.1` (ICS descriptions), `pubid`,
+`faraday`, `moxml`, `isoics ~> 0.1` (ICS descriptions), `pubid`,
 `relaton-core`, `relaton-bib`.
 
 ## Testing

@@ -31,7 +31,7 @@ module Relaton
         # reads anyway. An unparseable code yields no id (the Hit#pubid
         # semantics), never a raise.
         #
-        # @param doc [Mechanize::Page] a product page
+        # @param doc [Relaton::Core::HttpPage] a product page
         # @param code [String, nil] the printed reference
         # @param url [String, nil] the page URL recorded as the source
         # @return [Relaton::Evs::ItemData]
@@ -71,7 +71,7 @@ module Relaton
           nil
         end
 
-        # @param doc [Mechanize::Page]
+        # @param doc [Relaton::Core::HttpPage]
         # @return [Array<Relaton::Evs::Docidentifier>]
         def fetch_docid(doc)
           code = doc.at_xpath("//h1")&.text&.strip
@@ -80,7 +80,7 @@ module Relaton
           [Docidentifier.new(type: "EVS", content: code, primary: true)]
         end
 
-        # @param doc [Mechanize::Page]
+        # @param doc [Relaton::Core::HttpPage]
         # @param lang [String]
         # @return [Array<Relaton::Bib::Title>]
         def fetch_titles(doc, lang)
@@ -96,7 +96,7 @@ module Relaton
         # with the Estonian label, so both are matched — the badge's class and
         # date format are identical, only the label text is translated.
         #
-        # @param doc [Mechanize::Page]
+        # @param doc [Relaton::Core::HttpPage]
         # @return [Relaton::Bib::Date, nil]
         def fetch_date(doc)
           badge = doc.at_xpath(
@@ -117,7 +117,7 @@ module Relaton
           [Bib::Contributor.new(role: [role], organization: evs_org)]
         end
 
-        # @param doc [Mechanize::Page]
+        # @param doc [Relaton::Core::HttpPage]
         # @param lang [String]
         # @return [Array<Relaton::Bib::Abstract>]
         def fetch_abstract(doc, lang)
@@ -127,7 +127,7 @@ module Relaton
           [Bib::Abstract.new(content: scope, language: lang, script: "Latn")]
         end
 
-        # @param doc [Mechanize::Page]
+        # @param doc [Relaton::Core::HttpPage]
         # @param id [Pubid::Evs::Identifier, nil]
         # @return [Array<Bib::Copyright>]
         def fetch_copyright(doc, id)
@@ -153,7 +153,7 @@ module Relaton
         # relation. The Estonian locale renders the group heading in Estonian
         # ("Alusdokumendid"), so both labels are matched.
         #
-        # @param doc [Mechanize::Page]
+        # @param doc [Relaton::Core::HttpPage]
         # @return [Array<Relaton::Bib::Relation>]
         def fetch_relations(doc)
           group = doc.at_xpath(
@@ -180,7 +180,7 @@ module Relaton
                .reject(&:empty?).uniq
         end
 
-        # @param doc [Mechanize::Page]
+        # @param doc [Relaton::Core::HttpPage]
         # @return [Array<Relaton::Bib::ICS>]
         def fetch_ics(doc)
           doc.xpath(
@@ -196,7 +196,7 @@ module Relaton
           end
         end
 
-        # @param doc [Mechanize::Page]
+        # @param doc [Relaton::Core::HttpPage]
         # @param hit [Relaton::Evs::Hit]
         # @return [Relaton::Evs::Ext]
         def fetch_ext(doc, id)

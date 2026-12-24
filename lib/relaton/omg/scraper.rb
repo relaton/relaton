@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 
-require "mechanize"
+require_relative "../core/http_agent"
 require "pubid"
 
 module Relaton
@@ -36,11 +36,11 @@ module Relaton
       def get_doc
         @url = "#{URL_PATTERN}#{@acronym}/"
         @url += @version.gsub(" ", "/") if @version
-        agent = Mechanize.new
+        agent = Relaton::Core::HttpAgent.new
         agent.open_timeout = 10
         begin
           @doc = agent.get(@url)
-        rescue Mechanize::ResponseCodeError => e
+        rescue Relaton::Core::HttpError => e
           raise if e.response_code != "404" || !@part
 
           # A glued beta label parses as the part ("1.5 Beta1" → version
@@ -48,7 +48,7 @@ module Relaton
           # segment — retry with the part appended.
           @doc = agent.get("#{@url}/#{@part}")
         end
-      rescue Mechanize::ResponseCodeError => e
+      rescue Relaton::Core::HttpError => e
         return if e.response_code == "404"
 
         raise Relaton::RequestError, "Unable acces #{@url} (#{e.response_code})"

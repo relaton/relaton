@@ -1,4 +1,4 @@
-require "mechanize"
+require_relative "../core/http_agent"
 require "stringio"
 require "zip"
 require_relative "model/item"
@@ -60,12 +60,12 @@ module Relaton
       def download_release_zip(hit)
         url = release_zip_url(hit)
         agent.get(url).body
-      rescue Mechanize::ResponseCodeError => e
+      rescue Relaton::Core::HttpError => e
         raise "Failed to download release zip #{url}: HTTP #{e.response_code}"
       end
 
       def agent
-        @agent ||= Mechanize.new
+        @agent ||= Relaton::Core::HttpAgent.new
       end
 
       def extract_rxl(zip_data, filename)

@@ -6,7 +6,7 @@ module Relaton
       ATTRS = %i[docidentifier title date source abstract relation edition ext].freeze
 
       # @param [Moxml::Element] hit document hit
-      # @param [Mechanize::Page] doc fetched document page
+      # @param [Relaton::Core::HttpPage] doc fetched document page
       # @param [Hash] errors error tracking hash
       def initialize(hit:, doc:, errors: {})
         @hit = hit
@@ -68,8 +68,8 @@ module Relaton
       def fetch_source # rubocop:disable Metrics/AbcSize
         source = []
         source << Bib::Uri.new(type: "src", content: @hit[:href]) if @hit[:href]
-        ref = @doc.at_xpath('//div[@class="ecma-item-content-wrapper"]/span/a',
-                      '//div[@class="ecma-item-content-wrapper"]/a')
+        ref = @doc.at_xpath('//div[@class="ecma-item-content-wrapper"]/span/a | ' \
+                            '//div[@class="ecma-item-content-wrapper"]/a')
         source << Bib::Uri.new(type: "pdf", content: ref[:href]) if ref
         result = source + edition_translation_source(fetch_edition_content)
         @errors[:standard_source] &&= result.empty?

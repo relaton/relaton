@@ -19,12 +19,12 @@ RSpec.describe Relaton::Itu::HitCollection do
       before { stub_index [row("ITU-R BO.600-1", "data/r.yaml")] }
 
       it "raises RequestError on SocketError" do
-        allow_any_instance_of(Mechanize).to receive(:get).and_raise SocketError
+        allow_any_instance_of(Relaton::Core::HttpAgent).to receive(:get).and_raise SocketError
         expect { collection.search }.to raise_error Relaton::RequestError, /Could not access/
       end
 
       it "raises RequestError on Timeout::Error" do
-        allow_any_instance_of(Mechanize).to receive(:get).and_raise Timeout::Error
+        allow_any_instance_of(Relaton::Core::HttpAgent).to receive(:get).and_raise Timeout::Error
         expect { collection.search }.to raise_error Relaton::RequestError, /Could not access/
       end
     end
@@ -53,7 +53,7 @@ RSpec.describe Relaton::Itu::HitCollection do
       end
 
       it "does not fetch any document while searching" do
-        expect_any_instance_of(Mechanize).not_to receive(:get)
+        expect_any_instance_of(Relaton::Core::HttpAgent).not_to receive(:get)
         expect { collection.search }.to output(/Fetching/).to_stderr_from_any_process
       end
     end
@@ -70,9 +70,9 @@ RSpec.describe Relaton::Itu::HitCollection do
       end
 
       before do
-        allow_any_instance_of(Mechanize).to receive(:get)
+        allow_any_instance_of(Relaton::Core::HttpAgent).to receive(:get)
           .with(a_string_including("rec.aspx?rec=H.264")).and_return(rec_page)
-        allow_any_instance_of(Mechanize).to receive(:get)
+        allow_any_instance_of(Relaton::Core::HttpAgent).to receive(:get)
           .with(a_string_including("getRecEditions?idrec=14659")).and_return(editions)
       end
 
@@ -99,7 +99,7 @@ RSpec.describe Relaton::Itu::HitCollection do
 
       it "keeps the indexed editions when the live path finds nothing" do
         stub_index [row("ITU-T H.264 (04/2013)", "data/itu-t-h-264-04-2013.yaml")]
-        allow_any_instance_of(Mechanize).to receive(:get)
+        allow_any_instance_of(Relaton::Core::HttpAgent).to receive(:get)
           .with(a_string_including("rec.aspx")).and_return(double("Page", body: "<html>no match</html>"))
         collection = described_class.new ::Pubid::Itu.parse("ITU-T H.264 (08/2021)")
 
@@ -119,7 +119,7 @@ RSpec.describe Relaton::Itu::HitCollection do
 
       it "asks rec.aspx for a supplement to a recommendation by the supplement" do
         stub_index []
-        allow_any_instance_of(Mechanize).to receive(:get)
+        allow_any_instance_of(Relaton::Core::HttpAgent).to receive(:get)
           .with(a_string_including("rec.aspx?rec=G.989+Suppl.+1")).and_return(double("Page", body: "<html></html>"))
         collection = described_class.new ::Pubid::Itu.parse("ITU-T G.989 Suppl. 1")
 
@@ -132,9 +132,9 @@ RSpec.describe Relaton::Itu::HitCollection do
       # and so must the live path, or the hit's code cannot be identified.
       it "canonicalises the rec_name of a live edition" do
         stub_index []
-        allow_any_instance_of(Mechanize).to receive(:get)
+        allow_any_instance_of(Relaton::Core::HttpAgent).to receive(:get)
           .with(a_string_including("rec.aspx?rec=G.231")).and_return(rec_page)
-        allow_any_instance_of(Mechanize).to receive(:get)
+        allow_any_instance_of(Relaton::Core::HttpAgent).to receive(:get)
           .with(a_string_including("getRecEditions?idrec=14659"))
           .and_return(double("Response", body: [{ "idrec" => 1, "rec_name" => "G 231 (10/1976)" }].to_json))
         collection = described_class.new ::Pubid::Itu.parse("ITU-T G.231")
@@ -145,7 +145,7 @@ RSpec.describe Relaton::Itu::HitCollection do
 
       it "asks rec.aspx for a supplement by its series and number" do
         stub_index []
-        allow_any_instance_of(Mechanize).to receive(:get)
+        allow_any_instance_of(Relaton::Core::HttpAgent).to receive(:get)
           .with(a_string_including("rec.aspx?rec=A+Suppl.+2")).and_return(double("Page", body: "<html></html>"))
         collection = described_class.new ::Pubid::Itu.parse("ITU-T A Suppl. 2")
 
@@ -156,8 +156,8 @@ RSpec.describe Relaton::Itu::HitCollection do
       it "returns empty when rec.aspx responds 404" do
         stub_index []
         page = double("Page", code: "404", uri: URI("https://www.itu.int/x"))
-        allow_any_instance_of(Mechanize).to receive(:get)
-          .and_raise(Mechanize::ResponseCodeError.new(page))
+        allow_any_instance_of(Relaton::Core::HttpAgent).to receive(:get)
+          .and_raise(Relaton::Core::HttpError.new(page.code, page))
         collection = described_class.new ::Pubid::Itu.parse("ITU-T Z.9999")
 
         expect { collection.search }.to output(/Fetching/).to_stderr_from_any_process
@@ -168,7 +168,7 @@ RSpec.describe Relaton::Itu::HitCollection do
     context "with a publication reference (RR / Operational Bulletin)" do
       it "builds a hit for the Radio Regulations /pub landing page" do
         page = double("Page", uri: URI("https://www.itu.int/pub/R-REG-RR-2020"))
-        allow_any_instance_of(Mechanize).to receive(:get).and_return(page)
+        allow_any_instance_of(Relaton::Core::HttpAgent).to receive(:get).and_return(page)
         collection = described_class.new ::Pubid::Itu.parse("ITU-R RR (2020)")
 
         expect { collection.search }.to output(/Fetching from www\.itu\.int/).to_stderr_from_any_process
@@ -180,7 +180,7 @@ RSpec.describe Relaton::Itu::HitCollection do
 
       it "builds a hit for the Operational Bulletin /pub landing page" do
         page = double("Page", uri: URI("https://www.itu.int/pub/T-SP-OB.1096-2016"))
-        allow_any_instance_of(Mechanize).to receive(:get).and_return(page)
+        allow_any_instance_of(Relaton::Core::HttpAgent).to receive(:get).and_return(page)
         collection = described_class.new ::Pubid::Itu.parse("ITU-T OB.1096 - 15.III.2016")
 
         expect { collection.search }.to output(/Fetching/).to_stderr_from_any_process
@@ -190,7 +190,7 @@ RSpec.describe Relaton::Itu::HitCollection do
 
       it "returns empty when the /pub page redirects to notfound" do
         page = double("Page", uri: URI("https://www.itu.int/en/publications/pages/notfound.aspx"))
-        allow_any_instance_of(Mechanize).to receive(:get).and_return(page)
+        allow_any_instance_of(Relaton::Core::HttpAgent).to receive(:get).and_return(page)
         collection = described_class.new ::Pubid::Itu.parse("ITU-R RR (2014)")
 
         expect { collection.search }.to output(/Fetching/).to_stderr_from_any_process
@@ -199,8 +199,8 @@ RSpec.describe Relaton::Itu::HitCollection do
 
       it "returns empty when the /pub page responds 404" do
         page = double("Page", code: "404", uri: URI("https://www.itu.int/pub/x"))
-        allow_any_instance_of(Mechanize).to receive(:get)
-          .and_raise(Mechanize::ResponseCodeError.new(page))
+        allow_any_instance_of(Relaton::Core::HttpAgent).to receive(:get)
+          .and_raise(Relaton::Core::HttpError.new(page.code, page))
         collection = described_class.new ::Pubid::Itu.parse("ITU-R RR (2014)")
 
         expect { collection.search }.to output(/Fetching/).to_stderr_from_any_process
@@ -210,7 +210,7 @@ RSpec.describe Relaton::Itu::HitCollection do
       # An annex to a bulletin has no landing page of its own, and it is not
       # a recommendation either, so no route can answer it.
       it "returns empty for an annex to a bulletin" do
-        expect_any_instance_of(Mechanize).not_to receive(:get)
+        expect_any_instance_of(Relaton::Core::HttpAgent).not_to receive(:get)
         expect(Relaton::Index).not_to receive(:find_or_create)
         collection = described_class.new ::Pubid::Itu.parse("Annex to ITU-T OB.1096 (2016)")
 
@@ -220,7 +220,7 @@ RSpec.describe Relaton::Itu::HitCollection do
 
       it "builds the same hit for a bulletin cited without its sector" do
         page = double("Page", uri: URI("https://www.itu.int/pub/T-SP-OB.1096-2016"))
-        allow_any_instance_of(Mechanize).to receive(:get).and_return(page)
+        allow_any_instance_of(Relaton::Core::HttpAgent).to receive(:get).and_return(page)
         collection = described_class.new ::Pubid::Itu.parse("ITU OB No. 1096 (2016)")
 
         expect { collection.search }.to output(/Fetching/).to_stderr_from_any_process
@@ -229,7 +229,7 @@ RSpec.describe Relaton::Itu::HitCollection do
       end
 
       it "returns empty when the reference has no year" do
-        expect_any_instance_of(Mechanize).not_to receive(:get)
+        expect_any_instance_of(Relaton::Core::HttpAgent).not_to receive(:get)
         collection = described_class.new ::Pubid::Itu.parse("ITU-R RR")
 
         expect { collection.search }.to output(/Fetching/).to_stderr_from_any_process
@@ -245,7 +245,7 @@ RSpec.describe Relaton::Itu::HitCollection do
         stub_index [row("ITU-R BO.600-1", "data/r.yaml")]
         item = double("Item", fetched: nil, "fetched=": nil)
         resp = double("Response", code: "200", body: "---\ntitle: test")
-        allow_any_instance_of(Mechanize).to receive(:get).and_return(resp)
+        allow_any_instance_of(Relaton::Core::HttpAgent).to receive(:get).and_return(resp)
         allow(Relaton::Itu::Item).to receive(:from_yaml).and_return(item)
 
         expect { collection.search }.to output(/Fetching from Relaton repository/).to_stderr_from_any_process
@@ -262,8 +262,8 @@ RSpec.describe Relaton::Itu::HitCollection do
 
       it "returns empty when response is 404" do
         stub_index [row("ITU-R BO.600-1", "data/r.yaml")]
-        resp = double("Response", code: "404")
-        allow_any_instance_of(Mechanize).to receive(:get).and_return(resp)
+        allow_any_instance_of(Relaton::Core::HttpAgent).to receive(:get)
+          .and_raise Relaton::Core::HttpError.new("404")
 
         expect { collection.search }.to output(/Fetching from Relaton repository/).to_stderr_from_any_process
         expect(collection).to be_empty
@@ -278,7 +278,7 @@ RSpec.describe Relaton::Itu::HitCollection do
         ]
         item = double("Item", fetched: nil, "fetched=": nil)
         resp = double("Response", code: "200", body: "---\ntitle: test")
-        allow_any_instance_of(Mechanize).to receive(:get).and_return(resp)
+        allow_any_instance_of(Relaton::Core::HttpAgent).to receive(:get).and_return(resp)
         allow(Relaton::Itu::Item).to receive(:from_yaml).and_return(item)
 
         col = described_class.new(::Pubid::Itu.parse("ITU-R P.838"))
@@ -296,7 +296,7 @@ RSpec.describe Relaton::Itu::HitCollection do
         ]
         item = double("Item", fetched: nil, "fetched=": nil)
         resp = double("Response", code: "200", body: "---\ntitle: test")
-        allow_any_instance_of(Mechanize).to receive(:get).and_return(resp)
+        allow_any_instance_of(Relaton::Core::HttpAgent).to receive(:get).and_return(resp)
         allow(Relaton::Itu::Item).to receive(:from_yaml).and_return(item)
 
         col = described_class.new(::Pubid::Itu.parse("ITU-R P.530"))
@@ -316,7 +316,7 @@ RSpec.describe Relaton::Itu::HitCollection do
         ]
         item = double("Item", fetched: nil, "fetched=": nil)
         resp = double("Response", code: "200", body: "---\ntitle: test")
-        allow_any_instance_of(Mechanize).to receive(:get).and_return(resp)
+        allow_any_instance_of(Relaton::Core::HttpAgent).to receive(:get).and_return(resp)
         allow(Relaton::Itu::Item).to receive(:from_yaml).and_return(item)
 
         col = described_class.new(::Pubid::Itu.parse("Resolution ITU-R 1"))
@@ -337,7 +337,7 @@ RSpec.describe Relaton::Itu::HitCollection do
           stub_index handbook_rows
           item = double("Item", fetched: nil, "fetched=": nil)
           resp = double("Response", code: "200", body: "---\ntitle: test")
-          allow_any_instance_of(Mechanize).to receive(:get).and_return(resp)
+          allow_any_instance_of(Relaton::Core::HttpAgent).to receive(:get).and_return(resp)
           allow(Relaton::Itu::Item).to receive(:from_yaml).and_return(item)
         end
 
@@ -387,7 +387,7 @@ RSpec.describe Relaton::Itu::HitCollection do
         ]
         item = double("Item", fetched: nil, "fetched=": nil)
         resp = double("Response", code: "200", body: "---\ntitle: test")
-        allow_any_instance_of(Mechanize).to receive(:get).and_return(resp)
+        allow_any_instance_of(Relaton::Core::HttpAgent).to receive(:get).and_return(resp)
         allow(Relaton::Itu::Item).to receive(:from_yaml).and_return(item)
 
         col = described_class.new(::Pubid::Itu.parse("ITU-R P.838-3 (03/2005)"))
@@ -465,31 +465,31 @@ RSpec.describe Relaton::Itu::HitCollection do
     subject(:collection) { described_class.new(::Pubid::Itu.parse("ITU-T L.163")) }
 
     it "returns nil when the document is not in the data repository" do
-      # Mechanize raises on 404 instead of returning the response
+      # The agent raises on 404 instead of returning the response
       page = double("Page", code: "404", uri: URI("https://example.com/x"))
-      allow_any_instance_of(Mechanize).to receive(:get)
-        .and_raise(Mechanize::ResponseCodeError.new(page))
+      allow_any_instance_of(Relaton::Core::HttpAgent).to receive(:get)
+        .and_raise(Relaton::Core::HttpError.new(page.code, page))
       expect(collection.fetch_item("#{described_class::GH_ITU}data/x.yaml")).to be_nil
     end
 
     it "raises RequestError on any other response code" do
       page = double("Page", code: "500", uri: URI("https://example.com/x"))
-      allow_any_instance_of(Mechanize).to receive(:get)
-        .and_raise(Mechanize::ResponseCodeError.new(page))
+      allow_any_instance_of(Relaton::Core::HttpAgent).to receive(:get)
+        .and_raise(Relaton::Core::HttpError.new(page.code, page))
       expect { collection.fetch_item("#{described_class::GH_ITU}data/x.yaml") }
         .to raise_error Relaton::RequestError, /Could not access/
     end
 
     it "raises RequestError when the data repository is unreachable" do
       # a lazily loaded hit is fetched outside #search's rescue
-      allow_any_instance_of(Mechanize).to receive(:get).and_raise SocketError
+      allow_any_instance_of(Relaton::Core::HttpAgent).to receive(:get).and_raise SocketError
       expect { collection.fetch_item("#{described_class::GH_ITU}data/x.yaml") }
         .to raise_error Relaton::RequestError, /Could not access/
     end
 
     it "stamps the fetched date on the parsed item" do
       resp = double("Response", code: "200", body: "---\ntitle: test")
-      allow_any_instance_of(Mechanize).to receive(:get).and_return(resp)
+      allow_any_instance_of(Relaton::Core::HttpAgent).to receive(:get).and_return(resp)
       item = double("Item")
       expect(item).to receive(:fetched=).with(Date.today.to_s)
       allow(Relaton::Itu::Item).to receive(:from_yaml).and_return(item)

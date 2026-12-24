@@ -201,7 +201,7 @@ logged first), `ITU-T OB. (2016)`.
   rate-limited and gives up, so a banned run fails in ~15 min rather than
   burning the job's remaining hours. Which failures count: **503** (what `/rec`
   answers) and the gateway codes, plus the `/pub` soft block, which
-  `DataCrawlerR::SoftBlock` marks because Mechanize follows the 302 to a
+  `DataCrawlerR::SoftBlock` marks because the HTTP client follows the 302 to a
   perfectly good 200 that is otherwise indistinguishable from a 404. **404 and
   a per-resource 500 deliberately do not** — a broken record must cost that
   record, not a pool-wide cooldown.
@@ -418,7 +418,7 @@ consumer-only load never pulls the crawler in.
 - **ITU-T enrichment** (`DataParserT.parse(row, agent, errors)`) — the searchRecs
   row is metadata-thin (docid/title/date/source/doctype), so each record is
   enriched to match the live runtime output: `#fetch_recommendations` builds a
-  browser-UA Mechanize `agent` (F5 WAF) and passes it per row; `DataParserT`
+  browser-UA HTTP `agent` (F5 WAF) and passes it per row; `DataParserT`
   fetches `getRecHdrDetail?idrec=…` (via `RecommendationParser`) and adds the
   **abstract** (`summary`), **ISO/IEC co-identifier** (`iso_number`), **status**,
   **editorial-group + publisher contributors** (the editorial group from the
@@ -709,7 +709,7 @@ Round-trip tests (serialize → deserialize → compare) are the primary pattern
 - `relaton-bib` — base bibliographic model classes (`Bib::Item`, `Bib::Ext`, etc.)
 - `relaton-core` — `Core::Processor`, `Core::DataFetcher` base classes
 - `lutaml-model` — serialization framework (XML/YAML mapping via `Lutaml::Model::Serializable`)
-- `mechanize` — web scraping for data fetching
+- `faraday` + `moxml` — web scraping for data fetching
 - `relaton-index` — document indexing
 
 ## Ruby Version

@@ -234,10 +234,10 @@ RSpec.describe Relaton::Itu do
   end
 
   it "could not access site" do
-    agent = double "Mechanize agent"
+    agent = double "HTTP agent"
     expect(agent).to receive(:get).and_raise SocketError
     expect(agent).to receive(:user_agent_alias=)
-    expect(Mechanize).to receive(:new).and_return agent
+    expect(Relaton::Core::HttpAgent).to receive(:new).and_return agent
     # a Radio Regulations reference goes straight to www.itu.int; an ITU-T one
     # is answered from the index and doesn't touch the agent until #item
     expect do

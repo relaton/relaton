@@ -113,7 +113,7 @@ RSpec.describe Relaton::Itu::DataFetcher do
         # any of the four detail requests. DataParserT.fetch_docid reads only
         # rec_name and does no I/O.
         row = { "rec_name" => "H.264 (06/2026)" }
-        expect_any_instance_of(Mechanize).not_to receive(:get)
+        expect_any_instance_of(Relaton::Core::HttpAgent).not_to receive(:get)
         expect(fetcher.held_t?(row)).to be_falsey
 
         FileUtils.touch fetcher.output_file("ITU-T H.264 (06/2026)")
@@ -169,7 +169,7 @@ RSpec.describe Relaton::Itu::DataFetcher do
 
     before do
       allow(fetcher).to receive(:search_recs).and_return rows
-      allow(fetcher).to receive(:rec_agent).and_return instance_double(Mechanize, shutdown: nil)
+      allow(fetcher).to receive(:rec_agent).and_return instance_double(Relaton::Core::HttpAgent, shutdown: nil)
       allow(Relaton::Itu::DataParserT).to receive(:parse).and_return nil
     end
 

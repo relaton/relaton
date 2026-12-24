@@ -1,7 +1,7 @@
 require "yeptris"
 require "net/http"
 require "uri"
-require "mechanize"
+require_relative "../core/http_agent"
 require_relative "../itu"
 require_relative "data_parser_t"
 require_relative "family_cache"
@@ -233,8 +233,7 @@ module Relaton
       # question 21 times. And `mode: :top_up` skips a family the dataset already
       # holds entirely, decided with no HTTP at all (see #held_t?).
       #
-      # Each worker owns its own Mechanize agent: Mechanize is not thread-safe,
-      # and per-worker agents also keep one worker's cookie/history state out of
+      # Each worker owns its own agent, keeping one worker's request state out of
       # another's. Rows carry their searchRecs position so #write_file can pick a
       # deterministic winner for duplicate filenames.
       def fetch_recommendations(mode: self.class.mode)
@@ -382,25 +381,19 @@ module Relaton
         Util.warn "ITU-T: enrichment failed for #{@enrichment_failures}/#{total} records"
       end
 
-      # Mechanize agent for per-record enrichment. A browser User-Agent is
-      # required — www.itu.int sits behind the F5 WAF that rejects non-browser
-      # clients (mirrors HitCollection#agent).
+      # HTTP agent for per-record enrichment. A browser User-Agent is required
+      # — www.itu.int sits behind the F5 WAF that rejects non-browser clients
+      # (mirrors HitCollection#agent).
       #
-      # max_history: Mechanize retains every response it fetches, unbounded by
-      #   default. Enrichment issues ~4 requests per record and one of them is
-      #   the ~90 KB rec.aspx page that #fetch_workgroup parses into a DOM; over
-      #   a 16k-record corpus (times one agent per worker) that history grows
-      #   into the gigabytes.
-      # timeouts: Mechanize sets none, so a single stalled www.itu.int socket
-      #   would park a worker indefinitely with no error and no progress. A
-      #   timeout raises Net::{Open,Read}Timeout < Timeout::Error, which
-      #   RecommendationFields#request_document already turns into a
-      #   Relaton::RequestError and DataParserT#enrichment rescues — so it costs
-      #   one thin record rather than the run.
+      # timeouts: a single stalled www.itu.int socket would park a worker
+      # indefinitely with no error and no progress. A timeout raises
+      # Net::{Open,Read}Timeout < Timeout::Error, which
+      # RecommendationFields#request_document already turns into a
+      # Relaton::RequestError and DataParserT#enrichment rescues — so it costs
+      # one thin record rather than the run.
       def rec_agent
-        Mechanize.new.tap do |a|
+        Relaton::Core::HttpAgent.new.tap do |a|
           a.user_agent_alias = "Mac Safari"
-          a.max_history = 1
           a.open_timeout = 15
           a.read_timeout = 60
         end

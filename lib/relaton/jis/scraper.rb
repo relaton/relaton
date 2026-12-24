@@ -23,7 +23,7 @@ module Relaton
 
       def initialize(url, errors = {})
         @url = url
-        @agent = Mechanize.new
+        @agent = Relaton::Core::HttpAgent.new
         @errors = errors
       end
 
@@ -179,7 +179,7 @@ module Relaton
       end
 
       def fetch_ics
-        td = @doc.at_xpath("./table/tr[th[.='ICS']]/td")
+        td = @doc.at_xpath("./table//tr[th[.='ICS']]/td")
         @errors[:ics] &&= td.nil?
         return [] unless td
 
@@ -192,7 +192,7 @@ module Relaton
         authorizer = create_contrib(
           "一般財団法人　日本規格協会", "authorizer"
         )
-        xpath = "./table/tr[th[.='原案作成団体']]/td"
+        xpath = "./table//tr[th[.='原案作成団体']]/td"
         result = @doc.xpath(xpath).reduce([authorizer]) do |a, node|
           a << create_contrib(node.text.strip, "author")
           a << create_contrib(node.text.strip, "publisher")
@@ -234,7 +234,7 @@ module Relaton
       end
 
       def fetch_editorialgroup_contributor # rubocop:disable Metrics/MethodLength
-        node = @doc.at_xpath("./table/tr[th[.='原案作成団体']]/td")
+        node = @doc.at_xpath("./table//tr[th[.='原案作成団体']]/td")
         # A WES page names no drafting body (see JWES_NAMES).
         @errors[:editorialgroup] &&= node.nil? unless wes?
         return unless node

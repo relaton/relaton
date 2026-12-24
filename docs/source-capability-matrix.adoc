@@ -183,7 +183,7 @@ source of its own.
   pacing, 4 retries. The browser path is the in-repo precedent for a
   JS-rendered source.
 * **ETSI** — PHP `Array` text can replace JSON; deferred page retries; WAF
-  rejects non-browser clients (Mechanize UA required).
+  rejects non-browser clients (browser UA required).
 * **IEC** — OAuth credentials (`IEC_HAPI_PROJ_PUBS_KEY`/`SECRET`); a non-200
   page warns and stops.
 * **ITU** — F5 WAF needs a browser UA; ITU-R `/rec` 503 / `/pub` 302 when

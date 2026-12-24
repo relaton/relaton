@@ -49,7 +49,7 @@ describe Relaton::Itu::DataParserT do
   end
 
   context "enrichment via getRecHdrDetail (agent given)" do
-    let(:agent) { instance_double Mechanize }
+    let(:agent) { instance_double Relaton::Core::HttpAgent }
     let(:detail) do
       { "summary" => "Information technology – Cloud computing – Overview and vocabulary",
         "iso_number" => "ISO/IEC 17788:2014 (Common)",
