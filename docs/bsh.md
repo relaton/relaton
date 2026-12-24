@@ -14,7 +14,7 @@ BSH-Nr. (e.g. "BSH 20061"). The processor claims `^BSH\s` via
 
 == Dataset
 
-relaton-data-bsh (https://github.com/metanorma/relaton-data-bsh) — one
+relaton-data-bsh (https://github.com/relaton/relaton-data-bsh) — one
 record per publication edition, `id:` the parseable Pubid::Bsh form
 (`BSH 20061`). `index-v2.yaml` and `index-v2.zip` map each BSH-Nr. to
 its record under `data/`. The consumer reads the published zip through

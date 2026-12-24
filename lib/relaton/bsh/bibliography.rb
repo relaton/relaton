@@ -6,7 +6,7 @@ module Relaton
     # Pubid::Bsh, looks it up in the `relaton-data-bsh` index, fetches the
     # matching YAML record, and deserializes it into a Relaton::Bsh::Item.
     module Bibliography
-      ENDPOINT = "https://raw.githubusercontent.com/metanorma/relaton-data-bsh/main/".freeze
+      ENDPOINT = "https://raw.githubusercontent.com/relaton/relaton-data-bsh/main/".freeze
 
       class << self
         # Search for a BSH publication by its identifier.
