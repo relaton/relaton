@@ -4,11 +4,11 @@ require "json"
 require "lutaml/store"
 
 module Relaton
-  # Access to LutaML data repositories through lutaml-store — the cloud
+  # Access to LutaML data repositories through `Lutaml::Store` — the cloud
   # store (api.relaton.org), a Pages/raw host, or a local GCR-style package,
   # all through one read API with an explicit local package cache.
   #
-  # This module composes lutaml-store sources; it is deliberately
+  # This module composes `Lutaml::Store` sources; it is deliberately
   # independent of Relaton::Db's own cache machinery (see
   # relaton#204/#205 for that rework).
   module Cloud

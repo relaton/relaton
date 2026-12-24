@@ -4,7 +4,7 @@ require "json"
 
 # The store protocol's canonical serialization vectors (relaton#555): the
 # digest the API computes (relaton-api-js#160, lib/store_protocol.ts) and the
-# digest lutaml-store's Protocol computes must be the same token, or every
+# digest `Lutaml::Store`'s Protocol computes must be the same token, or every
 # conditional read and sync decision breaks. The same fixture ships with the
 # TypeScript usage library (relaton-ts#28).
 RSpec.describe "store protocol canonical vectors" do

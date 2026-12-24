@@ -184,7 +184,7 @@ module Relaton
         options.fetch :dir, File.join(Dir.home, ".relaton/collections")
       end
 
-      # The collections, in a lutaml-store store under `<dir>/v2` (#549).
+      # The collections, in a `Lutaml::Store` store under `<dir>/v2` (#549).
       # @return [Relaton::Cli::CollectionStore]
       def store
         @store ||= CollectionStore.new directory
