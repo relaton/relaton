@@ -13,7 +13,7 @@ module Relaton
   module Bsh
     INDEXFILE = "index-v2".freeze
 
-    ENDPOINT = "https://raw.githubusercontent.com/metanorma/relaton-data-bsh/main/".freeze
+    ENDPOINT = "https://raw.githubusercontent.com/relaton/relaton-data-bsh/main/".freeze
 
     class Error < StandardError; end
 
