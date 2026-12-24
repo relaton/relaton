@@ -1,5 +1,5 @@
-require "cgi"
 
+require_relative "../../../core/escape"
 module Relaton
   module Bib
     module Converter
@@ -140,7 +140,7 @@ module Relaton
             return [] unless @reference.front.abstract&.t
 
             @reference.front.abstract.t.map do |t|
-              text = CGI.escapeHTML(t.content.join.strip)
+              text = Relaton::Core::Escape.escape_html(t.content.join.strip)
               Abstract.new(content: "<p>#{text}</p>", language: "en", script: "Latn")
             end
           end

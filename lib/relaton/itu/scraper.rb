@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require "cgi"
+require_relative "../core/escape"
 require_relative "recommendation_parser"
 require_relative "radio_regulations_parser"
 
@@ -72,7 +72,7 @@ module Relaton
       def idrec
         return @idrec if defined? @idrec
 
-        @idrec = CGI.unescape(hit.hit[:url]).split("/").last.slice(/^\d+(?=-)/)&.to_i
+        @idrec = Relaton::Core::Escape.unescape(hit.hit[:url]).split("/").last.slice(/^\d+(?=-)/)&.to_i
       end
 
       def parser

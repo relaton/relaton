@@ -1,5 +1,5 @@
-require "cgi"
 
+require_relative "../core/escape"
 module Relaton
   module Itu
     class RadioRegulationsParser
@@ -19,7 +19,7 @@ module Relaton
       end
 
       def doc_url
-        CGI.unescape(hit.hit[:url]).split("dest=").last
+        Relaton::Core::Escape.unescape(hit.hit[:url]).split("dest=").last
       end
 
       def fetch_edition = nil

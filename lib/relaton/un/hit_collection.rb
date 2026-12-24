@@ -2,8 +2,9 @@
 
 require "json"
 
-require "faraday"
+require "net/http"
 require "securerandom"
+require "uri"
 
 module Relaton
   module Un
@@ -27,11 +28,14 @@ module Relaton
       end
 
       def search_api(text) # rubocop:disable Metrics/MethodLength
-        resp = connection.post("search?l=en&rid=#{SecureRandom.uuid}") do |req|
-          req.headers["Content-Type"] = "application/json"
-          req.body = JSON.generate(search_body(text))
-        end
-        return unless resp.success?
+        uri = URI("#{API_BASE}/search?l=en&rid=#{SecureRandom.uuid}")
+        request = Net::HTTP::Post.new(uri)
+        request["Content-Type"] = "application/json"
+        request["Authorization"] = "Access #{TokenGenerator.generate}"
+        request["Cache-Control"] = "public, max-age=0"
+        request.body = JSON.generate(search_body(text))
+        resp = Net::HTTP.start(uri.host, uri.port, use_ssl: true) { |http| http.request(request) }
+        return unless resp.is_a?(Net::HTTPSuccess)
 
         body = Relaton::Json.parse_external(resp.body)
         return unless body["status"] == 1
@@ -49,13 +53,6 @@ module Relaton
           pagination: { currentPage: 1, itemsPerPage: 20 },
           screenLanguage: "en", tcodes: [],
         }
-      end
-
-      def connection
-        @connection ||= Faraday.new(url: API_BASE) do |f|
-          f.headers["Authorization"] = "Access #{TokenGenerator.generate}"
-          f.headers["Cache-Control"] = "public, max-age=0"
-        end
       end
     end
   end

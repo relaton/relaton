@@ -2,7 +2,7 @@
 
 
 require "fileutils"
-require "faraday"
+require "net/http"
 require_relative "../ogc"
 require_relative "scraper"
 
@@ -121,13 +121,16 @@ module Relaton
       end
 
       def get_data # rubocop:disable Metrics/AbcSize
-        h = {}
-        h["If-None-Match"] = etag if etag
-        resp = Faraday.new(ENDPOINT, headers: h).get
-        case resp.status
+        uri = URI(ENDPOINT)
+        headers = {}
+        headers["If-None-Match"] = etag if etag
+        http = Net::HTTP.new(uri.host, uri.port)
+        http.use_ssl = uri.scheme == "https"
+        resp = http.get(uri.request_uri, headers)
+        case resp.code.to_i
         when 200
           json = Relaton::Json.parse_external(resp.body)
-          block_given? ? yield(resp[:etag], json) : json
+          block_given? ? yield(resp["etag"], json) : json
         when 304 then []
         else raise Relaton::RequestError, "Could not access #{ENDPOINT}"
         end

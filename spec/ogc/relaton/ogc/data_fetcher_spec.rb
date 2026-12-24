@@ -121,28 +121,25 @@ RSpec.describe Relaton::Ogc::DataFetcher do
     end
 
     context "#get_data" do
+      let(:endpoint) { Relaton::Ogc::DataFetcher::ENDPOINT }
+
       it "200" do
         expect(subject).to receive(:etag).and_return("etag").twice
         data = { "title" => "title" }
-        resp = double "Faraday response", status: 200, body: data.to_json
-        faraday = double "Faraday instance"
-        expect(faraday).to receive(:get).and_return resp
-        expect(Faraday).to receive(:new).with(kind_of(String), headers: { "If-None-Match" => "etag" }).and_return faraday
+        stub_request(:get, endpoint)
+          .with(headers: { "If-None-Match" => "etag" })
+          .to_return(status: 200, body: data.to_json, headers: { "etag" => "new-etag" })
         expect(subject.get_data).to eq data
       end
 
       it "304" do
-        resp = double "Faraday response", status: 304
-        faraday = double "Faraday instance", get: resp
-        expect(Faraday).to receive(:new).and_return faraday
+        stub_request(:get, endpoint).to_return(status: 304)
         expect(File).to_not receive(:write)
         expect(subject.send(:get_data)).to eq []
       end
 
       it "500" do
-        resp = double "Faraday response", status: 500
-        faraday = double "Faraday instance", get: resp
-        expect(Faraday).to receive(:new).and_return faraday
+        stub_request(:get, endpoint).to_return(status: 500)
         expect(File).to_not receive(:write)
         expect { subject.send(:get_data) }.to raise_error Relaton::RequestError
       end

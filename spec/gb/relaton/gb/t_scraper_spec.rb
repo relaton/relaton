@@ -2,7 +2,7 @@ require "relaton/gb/t_scraper"
 
 RSpec.describe Relaton::Gb::TScraper do
   before(:each) do
-    described_class.instance_variable_set :@agent, nil
+    Relaton::Context.current.reset(:gb_t_scraper_agent)
   end
 
   context "when 404 response" do

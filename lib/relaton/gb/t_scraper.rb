@@ -1,6 +1,7 @@
 # encoding: UTF-8
 # frozen_string_literal: true
 
+require_relative "../core/escape"
 require "moxml"
 require_relative "../core/http_agent"
 require_relative "scraper"
@@ -19,7 +20,7 @@ module Relaton
         # @return [Relaton::Gb::HitCollection]
         def scrape_page(text)
           url = "http://www.ttbz.org.cn/Home/Standard?searchType=2&key=" \
-                "#{CGI.escape(text.tr('-', [8212].pack('U')))}"
+                "#{Relaton::Core::Escape.escape(text.tr('-', [8212].pack('U')))}"
           doc = agent.get(url)
           table = '//table[contains(@class, "standard_list_table")]'
           rows = doc.xpath("#{table}/tbody/tr | #{table}/tr")
@@ -60,7 +61,9 @@ module Relaton
         end
 
         def agent
-          @agent ||= Relaton::Core::HttpAgent.new
+          Relaton::Context.current.fetch(:gb_t_scraper_agent) do
+            Relaton::Core::HttpAgent.new
+          end
         end
 
         private

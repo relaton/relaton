@@ -7,8 +7,8 @@ require "relaton/gb/t_scraper"
 RSpec.describe Relaton::Gb do
   before do
     Relaton::Gb.instance_variable_set :@configuration, nil
-    Relaton::Gb::GbScraper.instance_variable_set :@agent, nil
-    Relaton::Gb::TScraper.instance_variable_set :@agent, nil
+    Relaton::Context.current.reset(:gb_scraper_agent)
+    Relaton::Context.current.reset(:gb_t_scraper_agent)
   end
 
   it "has a version number" do

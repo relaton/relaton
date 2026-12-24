@@ -125,41 +125,56 @@ module Relaton
     #
     def fetch_async(ref, year = nil, opts = {}, &block) # rubocop:disable Metrics/AbcSize,Metrics/MethodLength
       stdclass = async_route ref
-      if stdclass
-        unless @queues[stdclass]
-          processor = @registry[stdclass]
-          threads = ENV["RELATON_FETCH_PARALLEL"]&.to_i || processor.threads
-          wp = WorkersPool.new(threads) do |args|
-            args[3].call fetch(*args[0..2])
-          rescue Relaton::RequestError, Relaton::NotInLocalStoreError => e
-            args[3].call e
-          rescue StandardError => e
-            # An unparseable reference ("ISO Standards Tag Set" in a
-            # vocabulary corpus) is a not-found input, not a failure: the
-            # citation keeps its literal text and the build continues
-            # (relaton#412). Real errors keep the ERROR level.
-            if unreadable_reference?(e)
-              Util.info "`#{args[0]}` -- #{e.message}"
-            else
-              Util.error "`#{args[0]}` -- #{e.message}"
-            end
-            args[3].call nil
-          rescue Exception => e # rubocop:disable Lint/RescueException
-            # The completion callback is a contract: the consumer counts
-            # exactly one delivery per fetch, and a missing one blocks it
-            # forever (metanorma-standoc CI deadlock, 2026-11-13: an
-            # RSpec::Mocks::MockExpectationError -- an Exception, not a
-            # StandardError -- escaped the rescue above).
-            Util.error "`#{args[0]}` -- #{e.class}: #{e.message}"
-            args[3].call nil
-          end
-          @queues[stdclass] =
-            { queue: SizedQueue.new(threads * 2), workers_pool: wp }
-          Thread.new { process_queue @queues[stdclass] }
-        end
-        @queues[stdclass][:queue] << [ref, year, opts, block]
-      else yield nil
+      unless stdclass
+        yield nil
+        return
       end
+
+      # A worker Ractor must not spawn threads: a WorkersPool thread created
+      # inside a non-main Ractor segfaults Ruby 4.0.10 in the OpenSSL verify
+      # callback (relaton#903). Fetch inline on the calling Ractor instead.
+      if defined?(::Ractor) && ::Ractor.current != ::Ractor.main
+        yield fetch_async_result(ref, year, opts)
+        return
+      end
+
+      unless @queues[stdclass]
+        processor = @registry[stdclass]
+        threads = ENV["RELATON_FETCH_PARALLEL"]&.to_i || processor.threads
+        wp = WorkersPool.new(threads) do |args|
+          args[3].call fetch_async_result(*args[0..2])
+        end
+        @queues[stdclass] =
+          { queue: SizedQueue.new(threads * 2), workers_pool: wp }
+        Thread.new { process_queue @queues[stdclass] }
+      end
+      @queues[stdclass][:queue] << [ref, year, opts, block]
+    end
+
+    # One fetch_async item's delivery value: the item, a RequestError /
+    # NotInLocalStoreError the consumer handles, or nil for a miss. Every
+    # path calls the completion callback exactly once: the consumer counts
+    # deliveries, and a missing one blocks it forever (metanorma-standoc CI
+    # deadlock, 2026-11-13: an RSpec::Mocks::MockExpectationError -- an
+    # Exception, not a StandardError -- escaped the rescue).
+    def fetch_async_result(ref, year, opts)
+      fetch(ref, year, opts)
+    rescue Relaton::RequestError, Relaton::NotInLocalStoreError => e
+      e
+    rescue StandardError => e
+      # An unparseable reference ("ISO Standards Tag Set" in a vocabulary
+      # corpus) is a not-found input, not a failure: the citation keeps its
+      # literal text and the build continues (relaton#412). Real errors keep
+      # the ERROR level.
+      if unreadable_reference?(e)
+        Util.info "`#{ref}` -- #{e.message}"
+      else
+        Util.error "`#{ref}` -- #{e.message}"
+      end
+      nil
+    rescue Exception => e # rubocop:disable Lint/RescueException
+      Util.error "`#{ref}` -- #{e.class}: #{e.message}"
+      nil
     end
 
     #

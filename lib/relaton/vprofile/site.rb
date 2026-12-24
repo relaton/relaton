@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require "cgi"
+require_relative "../core/escape"
 require "fileutils"
 require "json"
 require "pathname"
@@ -355,7 +355,7 @@ module Relaton
       # @param value [Object]
       # @return [String]
       def h(value)
-        CGI.escapeHTML(value.to_s)
+        Relaton::Core::Escape.escape_html(value.to_s)
       end
     end
   end

@@ -1,6 +1,7 @@
 # encoding: UTF-8
 # frozen_string_literal: true
 
+require_relative "../core/escape"
 require "moxml"
 require_relative "../core/http_agent"
 require_relative "scraper"
@@ -17,7 +18,7 @@ module Relaton
         # @param text [Strin] code of standard for serarch
         # @return [RelatonGb::HitCollection]
         def scrape_page(text) # rubocop:disable Metrics/MethodLength, Metrics/AbcSize
-          doc = agent.get("#{SEARCH_URL}?p.p2=#{CGI.escape(text)}")
+          doc = agent.get("#{SEARCH_URL}?p.p2=#{Relaton::Core::Escape.escape(text)}")
           hits = doc.xpath(
             "//table[contains(@class, 'result_list')]/tbody[2]/tr",
           ).map do |h|
@@ -35,7 +36,9 @@ module Relaton
         end
 
         def agent
-          @agent ||= Relaton::Core::HttpAgent.new
+          Relaton::Context.current.fetch(:gb_scraper_agent) do
+            Relaton::Core::HttpAgent.new
+          end
         end
 
         # @param hit [RelatonGb::Hit] standard's page id

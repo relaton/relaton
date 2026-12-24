@@ -14,7 +14,7 @@ module Relaton::Bipm
 
       # @param data_fetcher [Relaton::Bipm::DataFetcher]
       def initialize(data_fetcher)
-        @data_fetcher = WeakRef.new data_fetcher
+        @data_fetcher = data_fetcher
       end
 
       #

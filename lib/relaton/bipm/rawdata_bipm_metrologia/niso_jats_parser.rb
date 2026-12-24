@@ -1,3 +1,4 @@
+require_relative "../../core/escape"
 require "niso-jats"
 
 module Relaton::Bipm
@@ -283,7 +284,7 @@ module Relaton::Bipm
 
       def division_address(aff)
         div_addr = aff.content.map do |c|
-          CGI.unescapeHTML(c.strip.gsub(/^\W*|\W*$/, ""))
+          Relaton::Core::Escape.unescape_html(c.strip.gsub(/^\W*|\W*$/, ""))
         end.reject(&:empty?)
 
         institutions = aff.institution || []

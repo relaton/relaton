@@ -9,8 +9,9 @@ module Relaton
         # @return [Relaton::Un::HitCollection]
         def search(text)
           HitCollection.search text
-        rescue Faraday::ConnectionFailed, Faraday::TimeoutError,
-               Faraday::SSLError => e
+        rescue SocketError, Timeout::Error, SystemCallError, IOError,
+               OpenSSL::SSL::SSLError, Net::HTTPBadResponse,
+               Net::ProtocolError => e
           raise Relaton::RequestError,
                 "Could not access #{HitCollection::API_BASE}: #{e.message}"
         end

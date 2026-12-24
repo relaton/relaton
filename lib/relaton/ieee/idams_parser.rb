@@ -1,4 +1,4 @@
-require "cgi"
+require_relative "../core/escape"
 require "ieee-idams"
 
 module Relaton
@@ -163,7 +163,7 @@ module Relaton
         # Create subdivisions for the committee (and its society,
         # "<committee> of the IEEE <Society> Society"), with the unit_ref
         # notation the org-units register keys (relaton/relaton#681)
-        committee_name, society = split_ieee_committee(CGI.unescapeHTML(committee))
+        committee_name, society = split_ieee_committee(Relaton::Core::Escape.unescape_html(committee))
         subdivisions = []
 
         committee_sub = Bib::Subdivision.new(
@@ -314,7 +314,7 @@ module Relaton
       #
       def parse_keyword
         result = @doc.keyword.map do |kw|
-          Bib::Keyword.new(vocab: [Bib::LocalizedString.new(content: CGI.unescapeHTML(kw), language: "en", script: "Latn")])
+          Bib::Keyword.new(vocab: [Bib::LocalizedString.new(content: Relaton::Core::Escape.unescape_html(kw), language: "en", script: "Latn")])
         end
         @errors[:keyword] &&= result.empty?
         result

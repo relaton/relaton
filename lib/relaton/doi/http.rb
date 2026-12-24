@@ -1,4 +1,3 @@
-require "cgi"
 require_relative "../core/http_agent"
 require "openssl"
 require "yeptris"
@@ -22,7 +21,8 @@ module Relaton
       # A non-JSON 200 (a proxy's or a CDN's error page) is one too.
       NETWORK_ERRORS = [
         SocketError, Timeout::Error, SystemCallError, IOError, # IOError covers EOFError
-        OpenSSL::SSL::SSLError, Faraday::Error, ::Yeptris::JSON::ParseError
+        OpenSSL::SSL::SSLError, Net::HTTPBadResponse, Net::HTTPHeaderSyntaxError,
+        Net::ProtocolError, Zlib::Error, ::Yeptris::JSON::ParseError
       ].freeze
 
       MAX_RETRY_DELAY = 60

@@ -1,3 +1,4 @@
+require_relative "../core/escape"
 require "yeptris"
 require_relative "../core/http_agent"
 
@@ -46,7 +47,7 @@ module Relaton
       #
       def get_by_id(id) # rubocop:disable Metrics/AbcSize,Metrics/MethodLength
         n = 0
-        url = "https://api.crossref.org/works/#{CGI.escape(id)}"
+        url = "https://api.crossref.org/works/#{Relaton::Core::Escape.escape(id)}"
         loop do
           resp = agent.get url
           work = Relaton::Json.parse_external resp.body

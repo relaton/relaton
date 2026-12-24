@@ -1,3 +1,4 @@
+require_relative "../core/escape"
 module Relaton
   module Doi
     #
@@ -22,7 +23,7 @@ module Relaton
       # @raise [Relaton::RequestError] when doi.org does not answer
       #
       def lookup(doi)
-        answer = Http.get_json format(URL, doi: CGI.escape(doi)), "doi.org"
+        answer = Http.get_json format(URL, doi: Relaton::Core::Escape.escape(doi)), "doi.org"
         Array(answer).first&.dig("RA")
       end
     end

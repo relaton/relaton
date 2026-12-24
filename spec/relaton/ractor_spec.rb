@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 require "relaton/equivalence"
+require "relaton/core/hit_collection"
+require "relaton/gb/gb_scraper"
 
 # Ruby's Windows Ractor support is experimental and its scheduler hangs
 # on the parallel path; gate these specs to non-Windows.
@@ -196,5 +198,38 @@ RSpec.describe "Ractor safety",
     end
 
     expect(results).to all(eq(expected))
+  end
+
+  it "builds a Hit collection in a non-main Ractor (relaton#899)" do
+    ractor = Ractor.new do
+      hits = Relaton::Core::HitCollection.new("ref")
+      hits << Relaton::Core::Hit.new({ code: "CC 18001" }, hits)
+      selected = hits.select { true }
+      [selected.size, selected.first.hit_collection.equal?(selected)]
+    end
+
+    expect(ractor_result(ractor)).to eq [1, true]
+  end
+
+  it "keeps the GB scraper STAGES table shareable (relaton#901)" do
+    expect(Ractor.shareable?(Relaton::Gb::Scraper::STAGES)).to be true
+  end
+
+  it "builds the GB scraper agent in a non-main Ractor (relaton#900)" do
+    ractor = Ractor.new { Relaton::Gb::GbScraper.agent.class.name }
+
+    expect(ractor_result(ractor)).to eq "Relaton::Core::HttpAgent"
+  end
+
+  it "delivers fetch_async inline in a non-main Ractor (relaton#903)" do
+    ractor = Ractor.new do
+      db = Relaton::Db.new(nil, nil)
+      db.define_singleton_method(:fetch) { |ref, _year, _opts| "item:#{ref}" }
+      delivered = nil
+      db.fetch_async("ISO 9001", nil, {}) { |item| delivered = item }
+      delivered
+    end
+
+    expect(ractor_result(ractor)).to eq "item:ISO 9001"
   end
 end
