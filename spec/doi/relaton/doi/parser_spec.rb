@@ -755,5 +755,94 @@ RSpec.describe Relaton::Doi::Parser do
       parser = described_class.new("type" => "standard")
       expect(parser.parse_relation).to eq []
     end
+
+    it "batches related DOI lookups and keeps the returned items" do
+      parser_class = Class.new(described_class) do
+        attr_reader :crossref_calls
+
+        def initialize(src)
+          @crossref_calls = []
+          super
+        end
+
+        private
+
+        def fetch_crossref(**args)
+          @crossref_calls << args
+          [{ "DOI" => "10.1000/one", "title" => ["First related title"] }]
+        end
+      end
+      src = {
+        "DOI" => "10.1000/parent", "type" => "book",
+        "relation" => { "has-part" => [
+          { "id-type" => "doi", "id" => "https://doi.org/10.1000/one" },
+          { "id-type" => "doi", "id" => "https://doi.org/10.1000/two" },
+        ] },
+      }
+      parser = parser_class.new(src)
+      relations = parser.parse_relation
+
+      expect(parser.crossref_calls.size).to eq 1
+      expect(parser.crossref_calls.first[:filter])
+        .to include("doi:10.1000/one", "doi:10.1000/two")
+      expect(relations.size).to eq 1
+      expect(relations.first.bibitem.title.first.content)
+        .to eq "First related title"
+    end
+
+    it "keeps parsing when related item lookup fails" do
+      parser_class = Class.new(described_class) do
+        private
+
+        def fetch_crossref(**)
+          raise Relaton::RequestError, "rate limited"
+        end
+      end
+      src = {
+        "DOI" => "10.1000/parent", "type" => "book",
+        "relation" => { "has-part" => [
+          { "id-type" => "doi", "id" => "https://doi.org/10.1000/one" },
+        ] },
+      }
+      expect(parser_class.new(src).parse_relation).to eq []
+    end
+  end
+
+  describe "optional Crossref enrichment" do
+    it "keeps the item when the publisher location lookup fails" do
+      parser_class = Class.new(described_class) do
+        private
+
+        def fetch_crossref(**)
+          raise Relaton::RequestError, "rate limited"
+        end
+      end
+      src = {
+        "DOI" => "10.1000/test", "type" => "book", "title" => ["Test"],
+        "published" => { "date-parts" => [[2020]] }, "publisher" => "Wiley",
+      }
+      item = parser_class.new(src).parse
+
+      expect(item.place).to eq []
+      expect(item).to be_a(Relaton::Bib::ItemData)
+    end
+
+    it "keeps the item when the parent item lookup fails" do
+      parser_class = Class.new(described_class) do
+        private
+
+        def fetch_crossref(**)
+          raise Relaton::RequestError, "rate limited"
+        end
+      end
+      src = {
+        "DOI" => "10.1000/test.ch1", "type" => "book-chapter",
+        "title" => ["Chapter"], "container-title" => ["Test Book"],
+        "published" => { "date-parts" => [[2020]] }, "publisher" => "Wiley",
+      }
+      item = parser_class.new(src).parse
+
+      expect(item).to be_a(Relaton::Bib::ItemData)
+    end
   end
 end

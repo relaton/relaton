@@ -68,8 +68,15 @@ module Relaton
         [[seconds, 1].max * num, MAX_RETRY_DELAY].min
       end
 
+      OPEN_TIMEOUT = 15
+      READ_TIMEOUT = 60
+
       def agent
-        @agent ||= Relaton::Core::HttpAgent.new { |a| a.user_agent = Crossref::USER_AGENT }
+        @agent ||= Relaton::Core::HttpAgent.new do |a|
+          a.user_agent = Crossref::USER_AGENT
+          a.open_timeout = OPEN_TIMEOUT
+          a.read_timeout = READ_TIMEOUT
+        end
       end
 
       private

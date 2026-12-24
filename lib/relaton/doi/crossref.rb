@@ -88,9 +88,14 @@ module Relaton
         [interval, 1].max * num
       end
 
+      OPEN_TIMEOUT = 15
+      READ_TIMEOUT = 60
+
       def agent
         @agent ||= Relaton::Core::HttpAgent.new do |a|
           a.user_agent = USER_AGENT
+          a.open_timeout = OPEN_TIMEOUT
+          a.read_timeout = READ_TIMEOUT
         end
       end
     end
