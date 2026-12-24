@@ -210,7 +210,7 @@ To apply the index stubbing pattern to other relaton gems:
 - `loc_mods` — MODS (Metadata Object Description Schema) XML parsing
 - `pubid` — NIST publication ID parsing
 - `relaton-index` — index/search utilities
-- `mechanize` — HTTP fetching for data sources
+- `faraday` + `moxml` — HTTP fetching for data sources
 
 ## Code Style
 

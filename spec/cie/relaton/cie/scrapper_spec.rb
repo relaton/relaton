@@ -9,18 +9,17 @@ RSpec.describe Relaton::Cie::Scrapper do
   # end
 
   context ".scrape_page" do
-    let(:agent) { instance_double Mechanize }
+    let(:agent) { instance_double Relaton::Core::HttpAgent }
     let(:index) { double "index" }
 
     before do
       expect(index).to receive(:search).and_return [id: "CIE 001-1980", file: "cie-001-1980.yaml"]
       expect(Relaton::Index).to receive(:find_or_create).and_return index
-      expect(Mechanize).to receive(:new).and_return agent
+      expect(Relaton::Core::HttpAgent).to receive(:new).and_return agent
     end
 
     it "HTTP Not Found error" do
-      resp = double "response", code: "404"
-      expect(agent).to receive(:get).and_raise Mechanize::ResponseCodeError.new(resp, "404")
+      expect(agent).to receive(:get).and_raise Relaton::Core::HttpError.new("404")
       expect(described_class.scrape_page("CIE 001-1980")).to be_nil
     end
 
@@ -28,8 +27,7 @@ RSpec.describe Relaton::Cie::Scrapper do
       pubid = Pubid::Cie.parse "CIE 001-1980"
       before = pubid.to_hash
       expect(Pubid::Cie).not_to receive(:parse)
-      resp = double "response", code: "404"
-      expect(agent).to receive(:get).and_raise Mechanize::ResponseCodeError.new(resp, "404")
+      expect(agent).to receive(:get).and_raise Relaton::Core::HttpError.new("404")
       expect(described_class.scrape_page(pubid)).to be_nil
       expect(pubid.to_hash).to eq before
     end

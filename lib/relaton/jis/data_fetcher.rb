@@ -141,7 +141,7 @@ module Relaton
       end
 
       def agent
-        @agent ||= Mechanize.new
+        @agent ||= Relaton::Core::HttpAgent.new
       end
 
       def parse_page(resp)

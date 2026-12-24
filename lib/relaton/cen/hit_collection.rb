@@ -19,16 +19,13 @@ module Relaton
         redirect_page = agent.get DOMAIN
         redirect_url = redirect_page.body.slice(/(?<=follow the <a href=')#{DOMAIN}[^']+/)
         search_page = agent.get redirect_url
-        form = search_page.form_with(id: "wwvFlowForm")
-        ref_field = form.field_with(id: "STAND_REF")
-        ref_field.value = ref
-        resp = agent.submit form
+        resp = submit_search search_page
         @array = hits resp
         sort
       end
 
       def agent
-        @agent ||= Mechanize.new.tap { |a| a.user_agent_alias = "Mac Safari" }
+        @agent ||= Relaton::Core::HttpAgent.new.tap { |a| a.user_agent_alias = "Mac Safari" }
       end
 
       def select!(&block)
@@ -37,6 +34,58 @@ module Relaton
       end
 
       private
+
+      # The portal is an Oracle APEX page: its search form (`wwvFlowForm`)
+      # carries per-session hidden fields and pairs of f10 (field key) + f11
+      # (value) controls; the STAND_REF control holds the standard reference.
+      # Read the form's controls in document order, fill STAND_REF, and post
+      # them to the form's action (the APEX search URL), carrying the session
+      # cookie the search page set.
+      def submit_search(page)
+        form = page.at_xpath "//form[@id='wwvFlowForm']"
+        fields = form_fields form
+        action = URI.join page.uri.to_s, form[:action]
+        agent.request_headers = session_headers page
+        agent.post action.to_s, URI.encode_www_form(fields)
+      end
+
+      def form_fields(form)
+        form.xpath(".//input|.//select|.//textarea").filter_map do |el|
+          name = el[:name]
+          next if name.nil? || name.empty?
+
+          value = field_value el
+          next if value.nil?
+
+          value = ref if el[:id] == "STAND_REF"
+          [name, value]
+        end
+      end
+
+      def field_value(el)
+        case el.name
+        when "select"
+          opts = el.xpath("./option")
+          sel = opts.find { |o| o[:"selected"] } || opts.first
+          sel && (sel[:value] || sel.text)
+        when "textarea"
+          el.text
+        else
+          case el[:type].to_s.downcase
+          when "checkbox", "radio" then el[:"checked"] ? (el[:value] || "on") : nil
+          when "submit", "button", "image", "reset", "file" then nil
+          else el[:value].to_s
+          end
+        end
+      end
+
+      def session_headers(page)
+        headers = { "Referer" => page.uri.to_s }
+        cookie = page.response["set-cookie"]
+        cookie = cookie.first if cookie.is_a?(Array)
+        headers["Cookie"] = cookie.split(";").first if cookie
+        headers
+      end
 
       def sort
         @array.sort_by! { |hit| sort_key hit }
@@ -101,13 +150,13 @@ module Relaton
         end
       end
 
-      # @param resp [Mechanize::Page]
+      # @param resp [Relaton::Core::HttpPage]
       # @return [Array<RelatonCen::Hit>]
       def hits(resp)
         resp.xpath("//table[@class='dashlist']/tbody/tr/td[2]").map do |h|
           ref = h.at_xpath("strong/a")
           code = ref.text.strip
-          url = ref[:href]
+          url = URI.join(resp.uri.to_s, ref[:href]).to_s
           Hit.new({ code: code, url: url }, self)
         end
       end

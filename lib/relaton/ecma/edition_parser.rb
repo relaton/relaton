@@ -3,7 +3,7 @@ module Relaton
     class EditionParser
       include ParserCommon
 
-      # @param [Mechanize::Page] doc document page
+      # @param [Relaton::Core::HttpPage] doc document page
       # @param [Hash] bib base bibliographic item attributes
       # @param [Hash] errors error tracking hash
       # @param [Array] translation_source precomputed translation sources

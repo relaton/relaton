@@ -76,10 +76,10 @@ RSpec.describe Relaton::Omg::Bibliography do
 
   it "deals with unavailable service" do
     agent = double("agent")
-    expect(Mechanize).to receive(:new).and_return(agent)
+    expect(Relaton::Core::HttpAgent).to receive(:new).and_return(agent)
     expect(agent).to receive(:open_timeout=).with(10)
     page = double("page", code: "503")
-    expect(agent).to receive(:get).and_raise Mechanize::ResponseCodeError.new(page)
+    expect(agent).to receive(:get).and_raise Relaton::Core::HttpError.new("503", page)
     expect do
       described_class.get "OMG AMI4CCM"
     end.to raise_error Relaton::RequestError

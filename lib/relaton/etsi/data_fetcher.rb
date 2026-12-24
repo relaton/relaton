@@ -1,6 +1,6 @@
 require "yeptris"
 require "date"
-require "mechanize"
+require_relative "../core/http_agent"
 require_relative "../core"
 require_relative "../index"
 require_relative "../etsi"
@@ -207,7 +207,7 @@ module Relaton
       MAX_EXTRA_PAGES = 10
 
       NETWORK_ERRORS = [
-        Mechanize::Error, Net::OpenTimeout, Net::ReadTimeout,
+        Relaton::Core::HttpError, Faraday::Error, Net::OpenTimeout, Net::ReadTimeout,
         SocketError, Errno::ECONNRESET
       ].freeze
 
@@ -218,7 +218,7 @@ module Relaton
       def fetch_with_retry(url, retries: 3, delay: 2) # rubocop:disable Metrics/MethodLength
         attempt = 0
         begin
-          body = Mechanize.new.get(url).body
+          body = Relaton::Core::HttpAgent.new.get(url).body
           block_given? ? yield(body) : body
         rescue *NETWORK_ERRORS, BadPage => e
           attempt += 1

@@ -4,8 +4,8 @@ module Relaton
       RETRIES = 3
 
       def initialize
-        @agent = Mechanize.new
-        @agent.user_agent_alias = Mechanize::AGENT_ALIASES.keys[rand(21)]
+        @agent = Relaton::Core::HttpAgent.new
+        @agent.user_agent_alias = Relaton::Core::HttpAgent::USER_AGENTS.keys.sample
       end
 
       #
@@ -20,7 +20,7 @@ module Relaton
       #
       # @param [String] url url to fetch
       #
-      # @return [Mechanize::Page] document
+      # @return [Relaton::Core::HttpPage] document
       # @raise [Relaton::RequestError] after RETRIES attempts
       #
       def get(url)

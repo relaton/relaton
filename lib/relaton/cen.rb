@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 require "digest/md5"
-require "mechanize"
+require_relative "core/http_agent"
 require_relative "core"
 require "isoics"
 require "pubid"

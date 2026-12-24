@@ -2,6 +2,7 @@
 # frozen_string_literal: true
 
 require "moxml"
+require_relative "../core/http_agent"
 require_relative "scraper"
 
 module Relaton
@@ -28,12 +29,13 @@ module Relaton
                     release_date: rdate, status: status
           end
           HitCollection.new hits.sort_by(&:release_date).reverse
-        rescue Mechanize::Error => e
+        rescue Relaton::Core::HttpError, Timeout::Error, SocketError,
+               SystemCallError, OpenSSL::SSL::SSLError => e
           raise Relaton::RequestError, e.message
         end
 
         def agent
-          @agent ||= Mechanize.new
+          @agent ||= Relaton::Core::HttpAgent.new
         end
 
         # @param hit [RelatonGb::Hit] standard's page id
@@ -42,7 +44,8 @@ module Relaton
           src = DOC_URL + hit.pid
           doc = agent.get src
           ItemData.new(**scrapped_data(doc, src, hit))
-        rescue Mechanize::Error => e
+        rescue Relaton::Core::HttpError, Timeout::Error, SocketError,
+               SystemCallError, OpenSSL::SSL::SSLError => e
           raise Relaton::RequestError, e.message
         end
 

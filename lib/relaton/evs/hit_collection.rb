@@ -12,7 +12,7 @@ module Relaton
       end
 
       def agent
-        @agent ||= Mechanize.new.tap { |a| a.user_agent_alias = "Mac Safari" }
+        @agent ||= Relaton::Core::HttpAgent.new.tap { |a| a.user_agent_alias = "Mac Safari" }
       end
 
       def select!(&block)
@@ -37,7 +37,7 @@ module Relaton
         return [] if page.uri.to_s.include? "page-not-found"
 
         [Hit.new({ code: code, url: page.uri.to_s }, self)]
-      rescue Mechanize::ResponseCodeError
+      rescue Relaton::Core::HttpError
         []
       end
 

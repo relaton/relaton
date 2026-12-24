@@ -37,7 +37,7 @@ All classes live under `lib/relaton/jis/`:
 
 - **relaton-iso / relaton-bib** — parent bibliographic item models this gem extends
 - **lutaml-model** — DSL for `attribute` definitions and serialization
-- **mechanize** — web scraping from JSA website
+- **moxml** / **faraday** — web scraping from JSA website
 
 ### Serialization & Validation
 

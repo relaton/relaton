@@ -4,8 +4,8 @@ RSpec.describe Relaton::Gb::GbScraper  do
   context "raise error when" do
     before(:each) do
       agent = double("agent")
-      expect(Mechanize).to receive(:new).and_return agent
-      expect(agent).to receive(:get).and_raise Mechanize::Error
+      expect(Relaton::Core::HttpAgent).to receive(:new).and_return agent
+      expect(agent).to receive(:get).and_raise Relaton::Core::HttpError.new("500")
       described_class.instance_variable_set :@agent, nil
     end
 

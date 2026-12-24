@@ -10,7 +10,7 @@ describe Relaton::Xsf::DataFetcher do
 
     it "#fetch" do
       agent = double "agent"
-      resp = Nokogiri::XML <<~XML
+      resp = Relaton::Core::HttpPage.new(<<~HTML)
         <html>
           <body>
             <pre>
@@ -18,9 +18,9 @@ describe Relaton::Xsf::DataFetcher do
             </pre>
           </body>
         </html>
-      XML
+HTML
       expect(agent).to receive(:get).with("https://xmpp.org/extensions/refs/").and_return resp
-      expect(Mechanize).to receive(:new).and_return agent
+      expect(Relaton::Core::HttpAgent).to receive(:new).and_return agent
       doc = double "doc", body: :body
       expect(agent).to receive(:get).with("reference.XSF.XEP-0001.xml").and_return doc
       expect(Relaton::Bib::Converter::BibXml).to receive(:to_item).with(:body).and_return :bib
@@ -31,7 +31,7 @@ describe Relaton::Xsf::DataFetcher do
 
     it "#fetch handles errors" do
       agent = double "agent"
-      resp = Nokogiri::XML <<~XML
+      resp = Relaton::Core::HttpPage.new(<<~HTML)
         <html>
           <body>
             <pre>
@@ -39,8 +39,8 @@ describe Relaton::Xsf::DataFetcher do
             </pre>
           </body>
         </html>
-      XML
-      expect(Mechanize).to receive(:new).and_return agent
+HTML
+      expect(Relaton::Core::HttpAgent).to receive(:new).and_return agent
       expect(agent).to receive(:get).with("https://xmpp.org/extensions/refs/").and_return resp
       expect(agent).to receive(:get).with("reference.XSF.XEP-0001.xml").and_raise(StandardError, "connection error")
       expect(subject).not_to receive(:save_doc)

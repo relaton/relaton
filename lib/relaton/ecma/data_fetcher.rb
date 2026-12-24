@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 require "English"
-require "mechanize"
+require_relative "../core/http_agent"
 require_relative "../core"
 require_relative "../ecma"
 require_relative "parser_common"
@@ -31,7 +31,9 @@ module Relaton
       end
 
       def agent
-        @agent ||= Mechanize.new.tap { |a| a.user_agent_alias = Mechanize::AGENT_ALIASES.keys.sample }
+        @agent ||= Relaton::Core::HttpAgent.new.tap do |a|
+          a.user_agent_alias = Relaton::Core::HttpAgent::USER_AGENTS.keys.sample
+        end
       end
 
       # @param bib [Relaton::Ecma::ItemData]
@@ -138,7 +140,7 @@ module Relaton
         result = agent.get "#{URL}#{type}/"
         # @last_call_time = Time.now
         result.xpath(
-          "//li/span[1]/a",
+          "//li/span[1]/a | " \
           "//div[contains(@class, 'entry-content-wrapper')][.//a[.='Download']]",
         ).each do |hit|
           parse_page(hit)

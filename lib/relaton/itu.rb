@@ -1,4 +1,4 @@
-require "mechanize"
+require_relative "core/http_agent"
 require "pubid"
 require "digest/md5"
 require_relative "index"

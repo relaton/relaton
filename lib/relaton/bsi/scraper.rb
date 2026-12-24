@@ -157,7 +157,7 @@ module Relaton::Bsi
       end
 
       # Fetch relations.
-      # @param doc [Mechanize::Page]
+      # @param doc [Relaton::Core::HttpPage]
       # @return [Array<Hash>]
       # def fetch_relations(doc)
       #   doc.xpath("//tr[th='Replaces']/td/a").map do |r|

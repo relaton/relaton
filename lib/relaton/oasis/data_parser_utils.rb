@@ -1,4 +1,4 @@
-require "mechanize"
+require_relative "../core/http_agent"
 require_relative "browser_agent"
 
 module Relaton
@@ -67,11 +67,13 @@ module Relaton
           @page = doc if doc && @agent.last_status == 200
         else
           # No injected agent (e.g. unit tests with VCR cassettes): fall back
-          # to a Mechanize request — VCR can intercept it.
-          agent = Mechanize.new
-          agent.agent.allowed_error_codes = [403, 404, 503]
-          resp = retry_page(link_node[:href], agent)
-          @page = resp if resp && resp.code == "200"
+          # to a plain HTTP request — VCR can intercept it.
+          begin
+            resp = retry_page(link_node[:href], Relaton::Core::HttpAgent.new)
+            @page = resp if resp && resp.code == "200"
+          rescue Relaton::Core::HttpError => e
+            raise unless %w[403 404 503].include?(e.response_code)
+          end
         end
       end
 
@@ -82,7 +84,7 @@ module Relaton
       # @param [#get] agent HTTP client responding to #get(url)
       # @param [Integer] retries number of retries
       #
-      # @return [Moxml::Document, Mechanize::Page, nil] page or nil
+      # @return [Moxml::Document, Relaton::Core::HttpPage, nil] page or nil
       #
       def retry_page(url, agent, retries = 3)
         sleep 1 # to avoid 429 error

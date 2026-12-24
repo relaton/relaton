@@ -5,7 +5,7 @@ module Relaton
       def item
         return @doc if @doc
 
-        agent = Mechanize.new
+        agent = Relaton::Core::HttpAgent.new
         resp = agent.get hit[:url]
         hash = Yeptris::Psych.safe_load resp.body
         hash["fetched"] = Date.today.to_s

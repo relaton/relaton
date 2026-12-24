@@ -2,7 +2,7 @@
 
 require "yeptris/psych"
 
-require "mechanize"
+require_relative "../core/http_agent"
 require "loc_mods"
 require_relative "../nist"
 require_relative "mods_parser"
@@ -27,7 +27,7 @@ module Relaton
       end
 
       def fetch_tech_pubs(source = nil)
-        page = Mechanize.new.get(source_url(source))
+        page = Relaton::Core::HttpAgent.new.get(source_url(source))
         # The resolved URI names the concrete release the redirect landed on
         # (latest/download moves as NIST-Tech-Pubs publishes) — log it so every
         # crawl proves which release it read.

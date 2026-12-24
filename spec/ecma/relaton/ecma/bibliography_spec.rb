@@ -1,9 +1,9 @@
 describe Relaton::Ecma::Bibliography do
   describe ".get" do
     context "unsuccessful" do
-      let(:agent) { instance_double Mechanize }
+      let(:agent) { instance_double Relaton::Core::HttpAgent }
       before do
-        allow(Mechanize).to receive(:new).and_return agent
+        allow(Relaton::Core::HttpAgent).to receive(:new).and_return agent
         allow(described_class).to receive(:search).with("ECMA-6").and_return [
           { id: Pubid::Ecma::Identifier.parse("ECMA-6 ed3"), file: "ECMA-6.yaml" }
         ]
@@ -17,7 +17,7 @@ describe Relaton::Ecma::Bibliography do
       end
 
       it "raise HTTP Not Found error" do
-        expect(agent).to receive(:get).and_raise Mechanize::ResponseCodeError.new(double(code: 404), "404")
+        expect(agent).to receive(:get).and_raise Relaton::Core::HttpError.new("404")
         expect do
           expect(described_class.get("ECMA-6")).to be_nil
         end.to output(/\[relaton-ecma\] INFO: \(ECMA-6\) Not found\./).to_stderr_from_any_process

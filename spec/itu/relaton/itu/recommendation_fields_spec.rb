@@ -4,7 +4,7 @@ require "relaton/itu/recommendation_parser"
 # (live path) and reused by DataParserT (harvester). Exercise it through its
 # canonical includer.
 RSpec.describe Relaton::Itu::RecommendationFields do
-  let(:agent) { instance_double Mechanize }
+  let(:agent) { instance_double Relaton::Core::HttpAgent }
   subject(:fields) { Relaton::Itu::RecommendationParser.new(agent, 5194, false) }
 
   def stub_detail(hash)

@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
-require "mechanize"
 require_relative "../core/governor"
+require_relative "../core/http_agent"
 
 module Relaton
   module Itu
@@ -13,7 +13,7 @@ module Relaton
     # marker module rather than by an error hierarchy. Measured over a
     # 49-minute full run, the F5 WAF in front of www.itu.int answers `/rec`
     # with **HTTP 503** and `/pub` with a **302 to notfound.aspx** — a soft
-    # block Mechanize follows to a perfectly good 200, indistinguishable from
+    # block the HTTP client follows to a perfectly good 200, indistinguishable from
     # "no such document" unless the crawler marks it (see
     # `DataCrawlerR::SoftBlock`, which includes {SoftBlock} for exactly this).
     #
@@ -25,7 +25,7 @@ module Relaton
     #
     class Governor < Relaton::Core::Governor
       # Mixed into the crawler's soft-block error. A module rather than a class
-      # so the exception can stay a `Mechanize::ResponseCodeError` subclass —
+      # so the exception can stay a `Relaton::Core::HttpError` subclass —
       # which is what keeps `#get`'s existing rescue list unchanged — while
       # still being distinguishable from the 404 it otherwise looks like.
       module SoftBlock; end
@@ -47,7 +47,7 @@ module Relaton
       # @return [Boolean]
       def self.throttle?(error)
         return true if error.is_a? SoftBlock
-        return false unless error.is_a? ::Mechanize::ResponseCodeError
+        return false unless error.is_a? Relaton::Core::HttpError
 
         THROTTLE_CODES.include? error.response_code.to_s
       end

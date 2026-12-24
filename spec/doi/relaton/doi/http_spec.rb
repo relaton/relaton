@@ -1,5 +1,5 @@
 describe Relaton::Doi::Http do
-  let(:agent) { instance_double(Mechanize) }
+  let(:agent) { instance_double(Relaton::Core::HttpAgent) }
   let(:url) { "https://api.datacite.org/dois/10.13140%2Frg.2.1.4576.8809" }
 
   before { allow(described_class).to receive(:agent).and_return(agent) }
@@ -10,14 +10,13 @@ describe Relaton::Doi::Http do
   end
 
   it "answers nil on a 404" do
-    error = Mechanize::ResponseCodeError.new(double(code: "404", body: ""))
+    error = Relaton::Core::HttpError.new("404", double(body: "", response: {}))
     expect(agent).to receive(:get).with(url).and_raise(error)
     expect(described_class.get_json(url, "DataCite")).to be_nil
   end
 
   it "retries twice with a 1 s floor, then raises Relaton::RequestError" do
-    error = Mechanize::ResponseCodeError.new(double(code: "503", body: "busy"))
-    allow(error).to receive(:page).and_return(double(body: "busy", response: {}))
+    error = Relaton::Core::HttpError.new("503", double(body: "busy", response: {}))
     expect(agent).to receive(:get).with(url).exactly(3).times.and_raise(error)
     expect(described_class).to receive(:sleep).with(1).ordered
     expect(described_class).to receive(:sleep).with(2).ordered
@@ -26,9 +25,7 @@ describe Relaton::Doi::Http do
   end
 
   it "waits for the Retry-After seconds of a 429" do
-    error = Mechanize::ResponseCodeError.new(double(code: "429", body: ""))
-    allow(error).to receive(:page)
-      .and_return(double(body: "", response: { "retry-after" => "3" }))
+    error = Relaton::Core::HttpError.new("429", double(body: "", response: { "retry-after" => "3" }))
     calls = 0
     expect(agent).to receive(:get).with(url).twice do
       calls += 1

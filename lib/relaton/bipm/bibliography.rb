@@ -1,4 +1,4 @@
-require "mechanize"
+require_relative "../core/http_agent"
 
 module Relaton::Bipm
   class Bibliography
@@ -20,7 +20,7 @@ module Relaton::Bipm
 
         Util.info "Found: `#{item.docidentifier[0].content}`", key: key
         item
-      rescue Mechanize::ResponseCodeError => e
+      rescue Relaton::Core::HttpError => e
         raise Relaton::RequestError, e.message unless e.response_code == "404"
       end
 
@@ -56,7 +56,7 @@ module Relaton::Bipm
         # lookup returns the same document (the index sort is not stable).
         row = rows.max_by { |r| [r[:id].year.to_i, r[:file]] }
         url = "#{GH_ENDPOINT}#{row[:file]}"
-        resp = Mechanize.new.get url
+        resp = Relaton::Core::HttpAgent.new.get url
         return unless resp.code == "200"
 
         item = Item.from_yaml resp.body

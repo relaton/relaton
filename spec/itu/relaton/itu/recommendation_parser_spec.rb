@@ -1,7 +1,7 @@
 require "relaton/itu/recommendation_parser"
 
 RSpec.describe Relaton::Itu::RecommendationParser do
-  let(:agent) { instance_double Mechanize }
+  let(:agent) { instance_double Relaton::Core::HttpAgent }
   let(:idrec) { 12345 }
   let(:imp) { false }
   subject(:parser) { described_class.new agent, idrec, imp }

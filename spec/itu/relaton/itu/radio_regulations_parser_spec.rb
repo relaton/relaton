@@ -1,7 +1,7 @@
 require "relaton/itu/radio_regulations_parser"
 
 RSpec.describe Relaton::Itu::RadioRegulationsParser do
-  let(:agent) { instance_double Mechanize }
+  let(:agent) { instance_double Relaton::Core::HttpAgent }
   let(:hit_collection) { double("Hit collection", agent: agent) }
   let(:hit_hash) { { url: "https://example.com/redirect?dest=https%3A%2F%2Fexample.com%2Fdoc" } }
   let(:hit) { double("Hit", hit_collection: hit_collection, hit: hit_hash) }
@@ -20,13 +20,13 @@ RSpec.describe Relaton::Itu::RadioRegulationsParser do
 
   describe "#doc" do
     it "fetches and returns the document page" do
-      page = instance_double Mechanize::Page
+      page = instance_double Relaton::Core::HttpPage
       expect(agent).to receive(:get).with("https://example.com/doc").and_return page
       expect(parser.doc).to eq page
     end
 
     it "memoizes the result" do
-      page = instance_double Mechanize::Page
+      page = instance_double Relaton::Core::HttpPage
       expect(agent).to receive(:get).once.and_return page
       2.times { parser.doc }
     end

@@ -29,7 +29,7 @@ module Relaton
     class FamilyCache
       # Entries resident at once. Bounded because an unbounded cache over ~7.7k
       # recommendations, each holding an editions list and a supplements list,
-      # runs to hundreds of MB on a CI runner alongside eight Mechanize agents.
+      # runs to hundreds of MB on a CI runner alongside eight HTTP agents.
       # With rows enqueued family-by-family only a handful are ever live, so the
       # cap costs no hit rate.
       DEFAULT_MAX_ENTRIES = 512

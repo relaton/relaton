@@ -7,7 +7,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 relaton-evs retrieves Estonian standardisation (EVS, Eesti Standardimis- ja
 Akrediteerimiskeskus) bibliographic data using the Relaton model. Like CEN/BSI,
 it publishes **no index and has no data repo**: the flavor **scrapes** the EVS
-e-shop (`www.evs.ee`) with Mechanize. Reference handling is entirely
+e-shop (`www.evs.ee`) with the shared HTTP agent. Reference handling is entirely
 `Pubid::Evs` (the `:evs` flavor, registered in pubid's registry). EVS records
 are dominated by **adoptions**: `EVS-EN …` adopts a European document,
 `EVS-EN ISO …` a European adoption of an international one, `EVS-ISO …` /
@@ -44,9 +44,9 @@ Retrieval flow:
    probe**, not a form submit: the catalogue URL is the printed reference
    slugified (`EVS-EN 18216:2026` → `/en/evs-en-18216-2026`), so the product
    page exists iff the reference denotes a published document. A miss
-   **redirects** to `/page-not-found` (HTTP 302, followed by Mechanize) — that
+   **redirects** to `/page-not-found` (HTTP 302, followed by the HTTP agent) — that
    redirect target is the "no hit" signal; a hard 4xx/5xx raises
-   `Mechanize::ResponseCodeError` and is a miss (`hits` rescues to `[]`).
+   `Relaton::Core::HttpError` and is a miss (`hits` rescues to `[]`).
    The `et`/`et-en` language codes probe the `/et/` locale, which serves the
    Estonian-language product.
    - **The hit's `code` keeps the language code** (only the slug derivation
@@ -73,7 +73,7 @@ Retrieval flow:
 3. **Hit** (`hit.rb`) — `item` lazy-loads the detail page via the scraper;
    `pubid` memoizes the hit code parsed with pubid and is **nil** when the
    grammar cannot read it.
-4. **Scraper** (`scraper.rb`) — Mechanize/XPath over the product page:
+4. **Scraper** (`scraper.rb`) — Moxml/XPath over the product page:
    `h1` → docidentifier, `h2.product-title` → title (`Bib::Title.from_string`
    splits " - " into intro/main — it returns an Array, don't re-wrap), the
    "Valid from dd.mm.yyyy" badge → `published` date, "Base Documents" →

@@ -1,13 +1,14 @@
 # frozen_string_literal: true
 
 require "relaton/jis/scraper"
+require "relaton/core/http_agent"
 
 describe Relaton::Jis::Scraper do
   context "instance methods" do
     subject { described_class.new "https://document.url" }
 
     context "#fetch" do
-      let(:doc) { Nokogiri::HTML File.read "fixtures/jis_x_0208_1997.html", encoding: "UTF-8" }
+      let(:doc) { Relaton::Core::HttpPage.new File.read("fixtures/jis_x_0208_1997.html", encoding: "UTF-8") }
 
       before do
         agent = subject.instance_variable_get :@agent
@@ -47,7 +48,7 @@ describe Relaton::Jis::Scraper do
     # A WES (Japan Welding Engineering Society) page from the JWES list
     # (relaton-jis#18). It has the JIS layout but no 原案作成団体 row.
     context "#fetch a WES document" do
-      let(:doc) { Nokogiri::HTML File.read "fixtures/wes_7700_1_2019.html", encoding: "UTF-8" }
+      let(:doc) { Relaton::Core::HttpPage.new File.read("fixtures/wes_7700_1_2019.html", encoding: "UTF-8") }
       let(:item) { subject.fetch }
 
       before do
@@ -141,7 +142,7 @@ describe Relaton::Jis::Scraper do
     end
 
     it "#fetch_ics" do
-      doc = Nokogiri::HTML(<<~HTML).at_xpath("//div[@id='main']/section")
+      doc = Relaton::Core::HttpPage.new(<<~HTML).at_xpath("//div[@id='main']/section")
         <div id="main">
           <section>
             <table>

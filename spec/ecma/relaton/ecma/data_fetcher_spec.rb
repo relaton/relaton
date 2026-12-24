@@ -13,7 +13,7 @@ describe Relaton::Ecma::DataFetcher do
 
   context "#html_index" do
     before do
-      doc = Nokogiri::HTML <<~HTML
+      doc = Relaton::Core::HttpPage.new(<<~HTML)
         <html>
           <body>
             <ul>

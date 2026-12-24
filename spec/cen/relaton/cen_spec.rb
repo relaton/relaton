@@ -120,11 +120,10 @@ RSpec.describe Relaton::Cen do
   end
 
   it "raise RequestError" do
-    agent = double "Mechanize agent"
+    agent = double "HTTP agent"
     expect(agent).to receive(:user_agent_alias=)
-    page = double "Mechanize response", code: 500
-    expect(agent).to receive(:get).and_raise Mechanize::ResponseCodeError.new(page)
-    expect(Mechanize).to receive(:new).and_return agent
+    expect(agent).to receive(:get).and_raise Relaton::Core::HttpError.new("500")
+    expect(Relaton::Core::HttpAgent).to receive(:new).and_return agent
     expect do
       Relaton::Cen::Bibliography.get "CEN ISO/TS 21003-7"
     end.to raise_error Relaton::RequestError

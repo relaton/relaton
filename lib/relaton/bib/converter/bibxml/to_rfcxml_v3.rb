@@ -147,7 +147,7 @@ module Relaton
             text = content.to_s
             return text unless text.include?("<")
 
-            Nokogiri::XML.fragment(text).text.squeeze(" ").strip
+            Moxml.new.parse_fragment(text).map(&:text).join.squeeze(" ").strip
           end
 
           def unknown_author

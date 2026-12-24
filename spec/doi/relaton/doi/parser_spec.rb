@@ -8,7 +8,7 @@ RSpec.describe Relaton::Doi::Parser do
     let(:url) { "https://api.crossref.org/works?query=#{query}&filter=#{filter}" }
     let(:items) { [{ "title" => ["Test"] }] }
     let(:success_body) { { "message" => { "items" => items } }.to_json }
-    let(:agent) { instance_double(Mechanize) }
+    let(:agent) { instance_double(Relaton::Core::HttpAgent) }
 
     before do
       allow(Relaton::Doi::Crossref).to receive(:agent).and_return(agent)
@@ -24,9 +24,7 @@ RSpec.describe Relaton::Doi::Parser do
 
     context "when response is 4xx" do
       it "returns nil" do
-        error = Mechanize::ResponseCodeError.new(
-          double(code: "404", body: "Not found"),
-        )
+        error = Relaton::Core::HttpError.new("404", double(body: "Not found", response: {}))
         expect(agent).to receive(:get).with(url).and_raise(error)
         expect(parser.fetch_crossref(query: query, filter: filter)).to be_nil
       end
@@ -38,8 +36,7 @@ RSpec.describe Relaton::Doi::Parser do
       # missing parent, so #parent_item returned nil and the item came back with
       # no editors at all -- a silently incomplete document rather than an error.
       def throttled(headers = {})
-        error = Mechanize::ResponseCodeError.new(double(code: "429", body: ""))
-        allow(error).to receive(:page).and_return(double(body: "", response: headers))
+        error = Relaton::Core::HttpError.new("429", double(body: "", response: headers))
         error
       end
 
@@ -106,12 +103,7 @@ RSpec.describe Relaton::Doi::Parser do
 
     context "when response is 5xx" do
       it "raises RequestError" do
-        error = Mechanize::ResponseCodeError.new(
-          double(code: "500", body: "Internal Server Error"),
-        )
-        allow(error).to receive(:page).and_return(
-          double(body: "Internal Server Error"),
-        )
+        error = Relaton::Core::HttpError.new("500", double(body: "Internal Server Error", response: {}))
         expect(agent).to receive(:get).with(url).and_raise(error)
         expect do
           parser.fetch_crossref(query: query, filter: filter)

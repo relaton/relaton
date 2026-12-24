@@ -76,7 +76,7 @@ describe Relaton::Calconnect::Scraper do
   it "#download_release_zip wraps HTTP errors with a descriptive message" do
     page = double "Mechanize page", code: "404"
     agent = double "Mechanize agent"
-    expect(agent).to receive(:get).and_raise Mechanize::ResponseCodeError.new(page)
+    expect(agent).to receive(:get).and_raise Relaton::Core::HttpError.new("404", page)
     expect(scraper).to receive(:agent).and_return agent
     expect { scraper.send(:download_release_zip, hit) }
       .to raise_error(/Failed to download release zip .+: HTTP 404/)

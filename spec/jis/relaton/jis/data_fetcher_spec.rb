@@ -94,7 +94,7 @@ describe Relaton::Jis::DataFetcher do # rubocop:disable Metrics/BlockLength
           status_1: 1, status_2: 2 } # rubocop:disable Naming/VariableNumber
       end
       let(:resp) do
-        Nokogiri::HTML(<<~HTML)
+        Relaton::Core::HttpPage.new(<<~HTML)
           <body>
             <form id="search_by_keyword" name="search_by_keyword" method="post" action="https://webdesk.jsa.or.jp/books/W11M0080/index">
               <input type="hidden" name="offset" id="offset" value="50">
@@ -108,7 +108,7 @@ describe Relaton::Jis::DataFetcher do # rubocop:disable Metrics/BlockLength
           "?dantai_cd=JWES&display=KOKUNAI"
       end
       let(:jwes_page) do
-        Nokogiri::HTML("<script>var count = 104;</script>")
+        Relaton::Core::HttpPage.new("<script>var count = 104;</script>")
       end
       let(:index) { double("index") }
 
@@ -147,7 +147,7 @@ describe Relaton::Jis::DataFetcher do # rubocop:disable Metrics/BlockLength
           .with(url1, body).and_return double(body: resp_body)
         expect(subject.agent).to receive(:get).with(url2).once.and_return resp
         expect(subject.agent).to receive(:get).with(jwes_url)
-          .and_return Nokogiri::HTML("<script>var count = 0;</script>")
+          .and_return Relaton::Core::HttpPage.new("<script>var count = 0;</script>")
         expect(subject).to receive(:parse_page).with(resp).once
         expect(index).not_to receive(:save)
         expect { subject.fetch }.to raise_error(Relaton::Jis::Error, /JWES/)
@@ -183,14 +183,14 @@ describe Relaton::Jis::DataFetcher do # rubocop:disable Metrics/BlockLength
       it "opens the JWES list by its group link" do
         subject.instance_variable_set :@list, "JWES"
         expect(subject.agent).to receive(:get).with(jwes_url)
-          .and_return Nokogiri::HTML("<script>var count = 104;</script>")
+          .and_return Relaton::Core::HttpPage.new("<script>var count = 104;</script>")
         expect(subject.initial_post).to be true
       end
 
       it "does not open a list again within 10 minutes" do
         subject.instance_variable_set :@list, "JWES"
         expect(subject.agent).to receive(:get).with(jwes_url).once
-          .and_return Nokogiri::HTML("<script>var count = 104;</script>")
+          .and_return Relaton::Core::HttpPage.new("<script>var count = 104;</script>")
         2.times { subject.initial_post }
       end
 
@@ -201,7 +201,7 @@ describe Relaton::Jis::DataFetcher do # rubocop:disable Metrics/BlockLength
         subject.instance_variable_set :@initial_time, Time.now - 601
         expect(subject.agent).not_to receive(:post)
         expect(subject.agent).to receive(:get).with(jwes_url)
-          .and_return Nokogiri::HTML("<script>var count = 104;</script>")
+          .and_return Relaton::Core::HttpPage.new("<script>var count = 104;</script>")
         expect(subject.initial_post).to be true
       end
     end
@@ -252,11 +252,11 @@ describe Relaton::Jis::DataFetcher do # rubocop:disable Metrics/BlockLength
     context "#parse_page" do
       let(:page1) do
         path = "fixtures/page1.html"
-        Nokogiri::HTML(File.read(path, encoding: "UTF-8"))
+        Relaton::Core::HttpPage.new(File.read(path, encoding: "UTF-8"))
       end
       let(:page2) do
         path = "fixtures/page2.html"
-        Nokogiri::HTML(File.read(path, encoding: "UTF-8"))
+        Relaton::Core::HttpPage.new(File.read(path, encoding: "UTF-8"))
       end
       before do
         expect(subject).to receive(:fetch_doc)

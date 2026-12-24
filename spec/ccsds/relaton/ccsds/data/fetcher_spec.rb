@@ -6,7 +6,7 @@ describe Relaton::Ccsds::DataFetcher do
 
   context "instance methods" do
     it "#agent" do
-      expect(subject.agent).to be_instance_of Mechanize
+      expect(subject.agent).to be_instance_of Relaton::Core::HttpAgent
       expect(subject.agent.request_headers["Accept"]).to eq "application/json;odata=verbose"
     end
 

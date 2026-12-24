@@ -184,4 +184,4 @@ The gem fetches from three external datasets:
 
 Key runtime dependencies: `pubid` (provides `Pubid::Bipm`), `relaton-bib` (core
 bibliographic model), `relaton-index` (index management), `relaton-core`
-(framework base), `parslet`, `mechanize` (HTTP), `faraday`, `rubyzip`.
+(framework base), `parslet`, `faraday` (HTTP), `moxml`, `rubyzip`.

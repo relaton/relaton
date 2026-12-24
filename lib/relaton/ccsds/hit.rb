@@ -1,4 +1,4 @@
-require "mechanize"
+require_relative "../core/http_agent"
 module Relaton
   module Ccsds
     class Hit < Relaton::Core::Hit
@@ -12,11 +12,11 @@ module Relaton
       def item
         return @item if @item
 
-        resp = Mechanize.new.get(hit[:url])
+        resp = Relaton::Core::HttpAgent.new.get(hit[:url])
         @item = Item.from_yaml(resp.body)
         @item.fetched = Date.today.to_s
         @item
-      rescue Mechanize::Error => e
+      rescue Relaton::Core::HttpError => e
         raise Relaton::RequestError, e.message
       end
     end

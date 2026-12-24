@@ -180,7 +180,7 @@ Constants: `INDEXFILE = "index-v2"`, `GHDATA_URL` points to relaton-data-xsf `v2
 - `relaton-core` — abstract base classes (Processor, HitCollection, Hit, DataFetcher)
 - `relaton-bib` — bibliographic models, XML/YAML serialization (lutaml-model based)
 - `relaton-index` — index management for quick document lookups
-- `mechanize` — HTTP fetching and HTML parsing
+- `faraday` + `moxml` — HTTP fetching and HTML parsing
 
 ## Style
 

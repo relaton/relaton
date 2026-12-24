@@ -577,13 +577,9 @@ then `spec:cli` and `spec:render`; plain `rake spec` stays flavors-only.
   `data/ieee-p802-16-d5-cor-1-2005.yaml` *and* its base id went from
   `_type: pubid:ieee:standard` (with `year`, `prefix: P`) to
   `_type: pubid:ieee:project-draft-identifier` (with `type: P`, no year).
-- **A re-record behind a proxy can fail on a host `curl` reaches.** The
-  flavors that crawl with **Mechanize** (doi, itu, ecma, …) do **not** read
-  `http_proxy`/`https_proxy` the way `Net::HTTP` does, so a re-record behind a
-  proxy dies with `Socket::ResolutionError`. After a deliberate re-record,
-  confirm the cassettes' `recorded_at` moved. (Before relaton#360 a 7-day
-  interval re-recorded silently, gated on a TCP ping to `example.com:80`; with
-  the interval nil that path is gone.)
+- **After a deliberate re-record, confirm the cassettes' `recorded_at` moved.**
+  (Before relaton#360 a 7-day interval re-recorded silently, gated on a TCP
+  ping to `example.com:80`; with the interval nil that path is gone.)
 - **A cassette refresh is only half the reconciliation — the expected-XML fixtures
   go with it.** Many specs compare `to_xml` against a committed
   `spec/<flavor>/fixtures/*.xml`. Re-recording the cassette changes what the code

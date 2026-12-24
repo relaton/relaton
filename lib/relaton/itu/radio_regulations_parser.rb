@@ -13,7 +13,7 @@ module Relaton
 
       def doc
         @doc ||= hit.hit_collection.agent.get doc_url
-      rescue Mechanize::ResponseCodeError, SocketError, Timeout::Error, Errno::ECONNRESET,
+      rescue Relaton::Core::HttpError, SocketError, Timeout::Error, Errno::ECONNRESET,
               EOFError, Net::ProtocolError, OpenSSL::SSL::SSLError => e
         raise Relaton::RequestError, "Could not access #{doc_url}: #{e.message}"
       end

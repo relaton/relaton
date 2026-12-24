@@ -2,6 +2,7 @@
 # frozen_string_literal: true
 
 require "moxml"
+require_relative "../core/http_agent"
 require_relative "scraper"
 require_relative "hit_collection"
 require_relative "hit"
@@ -20,20 +21,29 @@ module Relaton
           url = "http://www.ttbz.org.cn/Home/Standard?searchType=2&key=" \
                 "#{CGI.escape(text.tr('-', [8212].pack('U')))}"
           doc = agent.get(url)
-          xpath = '//table[contains(@class, "standard_list_table")]/tr/td/a'
-          t_xpath = "../preceding-sibling::td[4]"
-          hits = doc.xpath(xpath).map do |h|
-            docref = h.at_xpath(t_xpath).text.gsub(/â\u0080\u0094/, "-")
-            status = h.at_xpath("../preceding-sibling::td[1]").text.delete "\r\n"
-            pid = h[:href].sub(%r{/$}, "")
-            Hit.new pid: pid, docref: docref, status: status, scraper: self
+          table = '//table[contains(@class, "standard_list_table")]'
+          rows = doc.xpath("#{table}/tbody/tr | #{table}/tr")
+          hits = rows.flat_map do |row|
+            tds = row.xpath("./td")
+            tds.each_with_index.filter_map do |td, i|
+              link = td.at_xpath("./a")
+              next unless link && i >= 4
+
+              # The anchor's td: the code is the 4th preceding td, the status
+              # the immediately preceding one (Moxml has no preceding-sibling
+              # axis; index the row's tds instead).
+              docref = tds[i - 4].text.gsub(/â\u0080\u0094/, "-")
+              status = tds[i - 1].text.delete "\r\n"
+              pid = link[:href].sub(%r{/$}, "")
+              Hit.new pid: pid, docref: docref, status: status, scraper: self
+            end
           end
           HitCollection.new hits
-        rescue Mechanize::ResponseCodeError => e
+        rescue Relaton::Core::HttpError => e
           return nil if e.response_code == "404"
 
           raise Relaton::RequestError, "Cannot access #{url}: #{e.message}"
-        rescue Mechanize::Error => e
+        rescue Timeout::Error, SocketError, SystemCallError, OpenSSL::SSL::SSLError => e
           raise Relaton::RequestError, "Cannot access #{url}: #{e.message}"
         end
         # rubocop:enable Metrics/MethodLength, Metrics/AbcSize
@@ -44,12 +54,13 @@ module Relaton
           src = "http://www.ttbz.org.cn#{hit.pid}"
           doc = agent.get(src)
           ItemData.new(**scrapped_data(doc, src, hit))
-        rescue Mechanize::Error => e
+        rescue Relaton::Core::HttpError, Timeout::Error, SocketError,
+               SystemCallError, OpenSSL::SSL::SSLError => e
           raise Relaton::RequestError, "Cannot access #{src}: #{e.message}"
         end
 
         def agent
-          @agent ||= Mechanize.new
+          @agent ||= Relaton::Core::HttpAgent.new
         end
 
         private

@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require "mechanize"
+require_relative "core/http_agent"
 # pubid loads with the flavor, for the ::Pubid::Xsf::Identifier that the
 # index code names. Processor#remove_index_file names no pubid class: the
 # delete never reads the index (see docs/index.md).
