@@ -28,11 +28,11 @@ RSpec.describe Relaton::Core::HitCollection do
     expect(selected.size).to eq original.size
 
     selected.each do |hit|
-      expect(hit.hit_collection.__getobj__).to equal selected
+      expect(hit.hit_collection).to equal selected
     end
 
     original.each do |hit|
-      expect(hit.hit_collection.__getobj__).to equal original
+      expect(hit.hit_collection).to equal original
     end
   end
 

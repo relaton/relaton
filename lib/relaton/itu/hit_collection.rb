@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 
-require "cgi"
+require_relative "../core/escape"
 require_relative "hit"
 
 module Relaton
@@ -247,7 +247,7 @@ module Relaton
 
       # @return [String, nil] the record's idrec, or nil when the code is unknown
       def fetch_idrec
-        url = format(REC_URL, rec: CGI.escape(rec_query))
+        url = format(REC_URL, rec: Relaton::Core::Escape.escape(rec_query))
         agent.get(url).body[%r{11\.1002/1000/(\d+)}, 1]
       rescue Relaton::Core::HttpError => e
         raise unless e.response_code == "404" # unknown code => treat as not found

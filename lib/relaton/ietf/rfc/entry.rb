@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require "cgi"
+require_relative "../../core/escape"
 require_relative "rfc_index_namespace"
 require_relative "is_also"
 require_relative "author"
@@ -346,7 +346,7 @@ module Relaton
         def build_rfc_abstract
           return [] unless abstract&.p&.any?
 
-          content = abstract.p.map { |para| "<p>#{CGI.escapeHTML(para.strip)}</p>" }.join
+          content = abstract.p.map { |para| "<p>#{Relaton::Core::Escape.escape_html(para.strip)}</p>" }.join
           [Bib::Abstract.new(content: content, language: "en", script: "Latn")]
         end
 

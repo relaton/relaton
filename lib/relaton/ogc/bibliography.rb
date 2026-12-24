@@ -9,7 +9,7 @@ module Relaton
       def search(ref, year = nil, _opts = {})
         code = ref.is_a?(String) ? ref.sub(/^OGC\s/, "") : ref
         HitCollection.new(code, year).find
-      rescue Faraday::ConnectionFailed, Faraday::SSLError
+      rescue SocketError, Timeout::Error, SystemCallError, OpenSSL::SSL::SSLError
         raise Relaton::RequestError, HitCollection::ENDPOINT
       end
 

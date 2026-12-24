@@ -17,11 +17,13 @@ module Relaton
           row = find_row parse_pubid(ref), year
           return unless row
 
-          resp = Faraday.get "#{GH_URL}#{row[:file]}"
-          return unless resp.status == 200
+          resp = Net::HTTP.get_response URI("#{GH_URL}#{row[:file]}")
+          return unless resp.code == "200"
 
           Item.from_yaml(resp.body).tap { |item| item.fetched = Date.today.to_s }
-        rescue Faraday::ConnectionFailed
+        rescue SocketError, Timeout::Error, Errno::EINVAL, Errno::ECONNRESET,
+               EOFError, Net::HTTPBadResponse, Net::HTTPHeaderSyntaxError,
+               Net::ProtocolError, OpenSSL::SSL::SSLError
           raise Relaton::RequestError, "Could not access #{GH_URL}"
         end
 

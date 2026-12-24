@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require "faraday"
+require "net/http"
 require "moxml"
 require_relative "moxml_document_order"
 require "stringio"
@@ -9,7 +9,7 @@ require "zlib"
 
 module Relaton
   module Core
-    # The online scrapers' HTTP + HTML layer (relaton#861): a small Faraday
+    # The online scrapers' HTTP + HTML layer (relaton#861): a small Net::HTTP
     # client behind the agent interface the scraper code used to get from
     # Mechanize, and a page that parses the HTML into a Moxml document and
     # answers the Nokogiri-style queries the code is written against
@@ -92,7 +92,7 @@ module Relaton
       end
     end
 
-    # A Faraday-backed agent with the option surface the scrapers used
+    # A Net::HTTP-backed agent with the option surface the scrapers used
     # (`user_agent_alias`, `user_agent`, `request_headers`, `open_timeout`,
     # `read_timeout`). Redirects are followed up to MAX_REDIRECTS; a non-2xx
     # final answer raises HttpError carrying the page.
@@ -157,8 +157,8 @@ module Relaton
         request(:post, url, body: body)
       end
 
-      # Nothing to release: each request builds its own Faraday connection and
-      # no response history is kept. The seam stays for the callers' pools.
+      # Nothing to release: each request builds its own Net::HTTP connection
+      # and no response history is kept. The seam stays for the callers' pools.
       def shutdown; end
 
       private
@@ -168,11 +168,12 @@ module Relaton
         redirects = MAX_REDIRECTS
         loop do
           response = perform(method, uri, body)
-          code = response.status
+          code = response.code.to_i
+          headers = response_headers(response)
           if REDIRECT_CODES.include?(code)
-            location = response.headers["location"]
+            location = headers["location"]
             if location
-              raise HttpError.new(code, page_for(response, uri), "too many redirects") if redirects <= 0
+              raise HttpError.new(code, page_for(response, uri, headers), "too many redirects") if redirects <= 0
 
               uri = URI.join(uri.to_s, unescape_location(location))
               redirects -= 1
@@ -184,19 +185,13 @@ module Relaton
             end
           end
 
-          page = page_for(response, uri)
+          page = page_for(response, uri, headers)
           raise HttpError.new(code, page) if code >= 400
 
           return page
         end
       rescue HttpError
         raise
-      rescue Faraday::Error => e
-        # Hand back the transport exception the callers already rescue
-        # (SocketError, Timeout::Error, Errno::*, ...).
-        raise e.wrapped_exception if e.respond_to?(:wrapped_exception) && e.wrapped_exception
-
-        raise HttpError.new(nil, nil, e.message)
       end
 
       # Oracle APEX HTML-escapes the Location header (`&#38;` between query
@@ -205,12 +200,23 @@ module Relaton
         location.to_s.gsub(/&(?:amp|#38|#x26);/i, "&")
       end
 
+      # Net::HTTP rather than Faraday: Faraday's process-global class state
+      # (default options, middleware registry, Header key map) cannot be
+      # read from a non-main Ractor (relaton#902); Net::HTTP is stdlib and
+      # has no such global mutable state per request.
       def perform(method, uri, body)
-        connection = Faraday.new(url: uri.to_s) do |f|
-          f.options.open_timeout = open_timeout if open_timeout
-          f.options.timeout = read_timeout if read_timeout
-        end
-        connection.run_request(method, nil, body, request_headers_for(body))
+        http = Net::HTTP.new(uri.host, uri.port)
+        http.use_ssl = uri.scheme == "https"
+        http.open_timeout = open_timeout if open_timeout
+        http.read_timeout = read_timeout if read_timeout
+        http.request(build_request(method, uri, body))
+      end
+
+      def build_request(method, uri, body)
+        request = (method == :post ? Net::HTTP::Post : Net::HTTP::Get).new(uri)
+        request_headers_for(body).each { |name, value| request[name.to_s] = value.to_s }
+        request.body = body if body
+        request
       end
 
       def request_headers_for(body = nil)
@@ -223,10 +229,17 @@ module Relaton
         headers
       end
 
-      def page_for(response, uri)
-        headers = normalize_headers(response.headers)
+      # The response headers the callers read: lower-case names, one value as
+      # a String, several as an Array (set-cookie).
+      def response_headers(response)
+        response.to_hash.each_with_object({}) do |(name, values), out|
+          out[name.downcase] = values.length == 1 ? values.first : values
+        end
+      end
+
+      def page_for(response, uri, headers = response_headers(response))
         body = decode_body(response.body.to_s, headers)
-        HttpPage.new(body, uri: uri, status: response.status,
+        HttpPage.new(body, uri: uri, status: response.code,
                      response: headers)
       end
 
@@ -234,8 +247,8 @@ module Relaton
       CHARSET_RE = /charset\s*=\s*["']?([\w-]+)/i.freeze
 
       # The response body as text: undo the transport gzip some hosts send
-      # (which Net::HTTP's automatic decompression does not always do under
-      # Faraday), and tag the result UTF-8 when its bytes are valid UTF-8.
+      # (which Net::HTTP's automatic decompression does not always do), and
+      # tag the result UTF-8 when its bytes are valid UTF-8.
       # Bytes that are not valid UTF-8 take the charset the response header or
       # the HTML <meta> declares (an ISO-8859-1 page parsed as UTF-8 turns its
       # non-ASCII bytes into U+FFFD); with no usable charset they stay raw.
@@ -267,10 +280,6 @@ module Relaton
       rescue ArgumentError, Encoding::InvalidByteSequenceError,
              Encoding::UndefinedConversionError
         bytes
-      end
-
-      def normalize_headers(headers)
-        headers.to_h.transform_keys(&:downcase)
       end
     end
   end

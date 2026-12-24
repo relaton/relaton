@@ -1,5 +1,5 @@
-require "cgi"
 
+require_relative "../../../core/escape"
 module Relaton
   module Bib
     module Converter
@@ -312,7 +312,7 @@ module Relaton
             paragraphs = [content] if paragraphs.empty?
             ts = paragraphs.map do |p|
               Rfcxml::V3::Text.new(
-                content: CGI.unescapeHTML(p), indent: nil,
+                content: Relaton::Core::Escape.unescape_html(p), indent: nil,
                 keep_with_next: nil, keep_with_previous: nil
               )
             end

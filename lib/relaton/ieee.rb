@@ -1,5 +1,5 @@
 require "digest/md5"
-require "faraday"
+require "net/http"
 require "yaml"
 require "pubid"
 require_relative "index"

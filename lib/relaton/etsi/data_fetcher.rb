@@ -207,8 +207,9 @@ module Relaton
       MAX_EXTRA_PAGES = 10
 
       NETWORK_ERRORS = [
-        Relaton::Core::HttpError, Faraday::Error, Net::OpenTimeout, Net::ReadTimeout,
-        SocketError, Errno::ECONNRESET
+        Relaton::Core::HttpError, Net::OpenTimeout, Net::ReadTimeout,
+        SocketError, Errno::ECONNRESET, SystemCallError, OpenSSL::SSL::SSLError,
+        Net::ProtocolError, Net::HTTPBadResponse
       ].freeze
 
       #

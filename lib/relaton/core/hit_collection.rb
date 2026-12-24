@@ -1,6 +1,5 @@
 require "forwardable"
 require "moxml"
-require "weakref"
 require_relative "hit"
 
 module Relaton
@@ -80,7 +79,7 @@ module Relaton
         array = @array.select(&block)
         self.class.new(@ref, @year).tap do |hc|
           new_array = array.map do |hit|
-            hit.dup.tap { |h| h.hit_collection = WeakRef.new(hc) }
+            hit.dup.tap { |h| h.hit_collection = hc }
           end
           hc.instance_variable_set(:@array, new_array)
           hc.instance_variable_set(:@fetched, @fetched)

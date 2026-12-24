@@ -1,3 +1,4 @@
+require_relative "../core/escape"
 require "yeptris"
 module Relaton
   module Doi
@@ -255,7 +256,7 @@ module Relaton
       def normalize_markup(str)
         return str if str.nil? || str.match?(TAG_RE)
 
-        CGI.unescapeHTML(str)
+        Relaton::Core::Escape.unescape_html(str)
       end
 
       #
@@ -439,7 +440,7 @@ module Relaton
       #
       def parent_item
         @parent_item ||= begin
-          query = CGI.escape [@src["container-title"][0], fetch_year].compact.join("+")
+          query = Relaton::Core::Escape.escape [@src["container-title"][0], fetch_year].compact.join("+")
           filter = "type:#{%w[book book-set edited-book monograph reference-book].join ',type:'}"
           items = fetch_crossref(query: query, filter: filter)
           items&.detect { |i| i["title"].include? @src["container-title"][0] }
@@ -716,7 +717,7 @@ module Relaton
       def fetch_location
         title = @item[:title].first&.content
         qparts = [title, fetch_year, @src["publisher"]]
-        query = CGI.escape qparts.compact.join("+").gsub(" ", "+")
+        query = Relaton::Core::Escape.escape qparts.compact.join("+").gsub(" ", "+")
         filter = "type:#{%w[book-chapter book-part book-section book-track].join(',type:')}"
         items = fetch_crossref(query: query, filter: filter)
         items&.detect do |i|

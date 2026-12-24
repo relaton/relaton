@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+require_relative "../../../core/escape"
 module Relaton
   module Render
     module Iso690
@@ -63,8 +64,7 @@ module Relaton
               uris.find { |u| u.type == "attachment" } ||
               uris.find { |u| u.type == "src" } || uris.first
             # the uri lands inside a markup attribute: escape it
-            require "cgi"
-            CGI.escapeHTML(preferred&.content.to_s)
+            Relaton::Core::Escape.escape_html(preferred&.content.to_s)
           end
         end
       end

@@ -1,5 +1,19 @@
-require "faraday"
+require "net/http"
 require_relative "hit"
+
+module Relaton
+  module Ogc
+    # GET with the 10 s timeouts the OGC lookups used: Net::HTTP, not Faraday,
+    # whose class state is not Ractor-safe (relaton#902).
+    def self.http_get(url)
+      uri = URI(url)
+      Net::HTTP.start(uri.host, uri.port, use_ssl: uri.scheme == "https",
+                      open_timeout: 10, read_timeout: 10) do |http|
+        http.get(uri.request_uri)
+      end
+    end
+  end
+end
 
 module Relaton
   module Ogc
@@ -14,8 +28,8 @@ module Relaton
         return self unless row
 
         url = "#{ENDPOINT}#{row[:file]}"
-        resp = Faraday.get(url) { |req| req.options.timeout = 10 }
-        return self unless resp.status == 200
+        resp = Ogc.http_get(url)
+        return self unless resp.code == "200"
 
         item = Item.from_yaml resp.body
         item.fetched = Date.today.to_s

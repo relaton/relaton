@@ -6,7 +6,7 @@ RSpec.describe Relaton::Gb::GbScraper  do
       agent = double("agent")
       expect(Relaton::Core::HttpAgent).to receive(:new).and_return agent
       expect(agent).to receive(:get).and_raise Relaton::Core::HttpError.new("500")
-      described_class.instance_variable_set :@agent, nil
+      Relaton::Context.current.reset(:gb_scraper_agent)
     end
 
     it "scrape page" do

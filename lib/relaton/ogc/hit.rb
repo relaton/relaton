@@ -5,8 +5,8 @@ module Relaton
       def item
         @item ||= begin
           url = "#{HitCollection::ENDPOINT}#{hit[:file]}"
-          resp = Faraday.get(url) { |req| req.options.timeout = 10 }
-          return unless resp.status == 200
+          resp = Ogc.http_get(url)
+          return unless resp.code == "200"
 
           item = Item.from_yaml resp.body
           item.fetched = Date.today.to_s

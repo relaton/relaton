@@ -1,5 +1,3 @@
-require "weakref"
-
 module Relaton
   module Core
     class Hit
@@ -13,7 +11,10 @@ module Relaton
       # @param hit_collection [RelatonBib::HitCollection]
       def initialize(hit, hit_collection = nil)
         @hit            = hit
-        @hit_collection = WeakRef.new hit_collection if hit_collection
+        # A plain reference: WeakRef keeps its map in a class variable, which a
+        # non-main Ractor cannot read (relaton#899); Ruby's GC handles the
+        # hit <-> collection cycle.
+        @hit_collection = hit_collection if hit_collection
       end
 
       # @return [String]

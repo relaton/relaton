@@ -2,7 +2,7 @@
 
 describe Relaton::Un::Bibliography do
   it "raise RequestError" do
-    expect(Faraday).to receive(:new).and_raise Faraday::ConnectionFailed, "test"
+    expect(Net::HTTP).to receive(:start).and_raise SocketError, "test"
     expect do
       described_class.search "ref"
     end.to raise_error Relaton::RequestError

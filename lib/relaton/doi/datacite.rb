@@ -1,3 +1,4 @@
+require_relative "../core/escape"
 module Relaton
   module Doi
     #
@@ -33,7 +34,7 @@ module Relaton
       # @return [Hash, nil] the record's `attributes`
       #
       def get_by_id(id)
-        Http.get_json(format(URL, doi: CGI.escape(id)), "DataCite")&.dig("data", "attributes")
+        Http.get_json(format(URL, doi: Relaton::Core::Escape.escape(id)), "DataCite")&.dig("data", "attributes")
       end
     end
   end

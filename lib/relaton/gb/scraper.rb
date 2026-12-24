@@ -1,19 +1,20 @@
-require "yeptris/psych"
 # encoding: UTF-8
 # frozen_string_literal: true
 
+require "yeptris/psych"
 require "gb_agencies"
 
 module Relaton
   module Gb
     # Common scrapping methods.
     module Scraper
+      # Deep-frozen so the table is Ractor-shareable (relaton#901): the
+      # magic comment above must stay the first thing in the file, or the
+      # string values are mutable and reading the constant in a worker raises.
       STAGES = { "即将实施" => "published",
                 "现行" => "activated",
                 "废止" => "obsoleted",
                 "被代替" => "replaced" }.freeze
-
-      @prefixes = nil
 
       # @param doc [Moxml::Document]
       # @param src [String]
@@ -132,8 +133,10 @@ module Relaton
       # @param pref [String]
       # @return [Hash{String=>String}]
       def prefix(pref)
-        @prefixes ||= Yeptris::Psych.load_file File.join(__dir__, "yaml/prefixes.yaml")
-        @prefixes[pref]
+        prefixes = Relaton::Context.current.fetch(:gb_scraper_prefixes) do
+          Yeptris::Psych.load_file File.join(__dir__, "yaml/prefixes.yaml")
+        end
+        prefixes[pref]
       end
 
       # @param ref [String]
