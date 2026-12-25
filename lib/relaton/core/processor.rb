@@ -258,6 +258,23 @@ require_relative "../bib"
         pubid
       end
 
+      # The canonical key of a reference in a remote namespace the shared
+      # cache serves (relaton#910), or nil when this flavor's references are
+      # not in one. api.relaton.org holds one entry per remote identity
+      # however the caller spelled it, and this is the key agreement: the API
+      # tier asks for this key and checks an answer against it, so a
+      # reference the flavor's pubid cannot key (`http://dx.doi.org/…`, a DOI
+      # with its URL's query, one printed in another case) still reaches the
+      # entry every other spelling of it reaches. A remote flavor overrides
+      # it (`Relaton::Doi::Processor`); an ordinary flavor's references are
+      # dataset keys, asked for as the flavor spells them.
+      #
+      # @param ref [String] the reference, a docid or a cache key
+      # @return [String, nil] `<namespace>:<identifier>`
+      def remote_key(_ref)
+        nil
+      end
+
       def initialize
         raise "This is an abstract class!"
       end

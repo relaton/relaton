@@ -53,6 +53,16 @@ module Relaton
         @grammar_hash ||= ::Relaton::Doi.grammar_hash
       end
 
+      # The DOI is one remote identity however it is spelled (relaton#910):
+      # the key the shared cache holds it under, agreed with the server.
+      #
+      # @param ref [String] the reference, a docid or a cache key
+      # @return [String, nil] `doi:<doi>`; nil for a reference that is not a DOI
+      def remote_key(ref)
+        require_relative "key"
+        Key.key ref
+      end
+
       def remove_index_file
         require_relative "../doi" # defines Util — needed when called cold
         Util.info "This processor does not support index file. No action taken."

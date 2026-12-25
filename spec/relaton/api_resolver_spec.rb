@@ -380,4 +380,244 @@ RSpec.describe Relaton::Db::ApiResolver do
     db.fetch "ISO 19115-1:2014"
     assert_not_requested :get, /api\.relaton\.org/
   end
+
+  # A DOI is one remote identity however it is spelled (relaton#910). The API
+  # is asked for the canonical remote key the server folds every spelling
+  # into (`Relaton::Doi::Key`, mirrored from its `keys.ts`), so one shared
+  # entry answers them all, and the flavor's own Crossref/DataCite fetches --
+  # and the enrichment lookups of relaton#907, which is what a cold DOI fetch
+  # costs -- are made only for an entry the API does not hold.
+  #
+  # `Db#fetch` routes the `doi:`-prefixed spellings (`DOI`'s default prefix is
+  # `^doi:`); the doi.org URL and the bare form are `Relaton::Doi.get`'s own,
+  # which folds them with `Doi.doi_of`, and are pinned in `spec/doi`'s
+  # `key_spec.rb` as the server pins them.
+  context "a DOI reference" do
+    let(:doi) { "10.1002/9781118653128" }
+    let(:path) { "doi%3A10.1002%2F9781118653128" }
+    let(:url) { "#{api}/#{path}" }
+
+    # A DOI the flavor's Crossref path would have enriched: the shared entry
+    # carries what a cold fetch would have asked Crossref for.
+    def doi_item(id = doi, fetched: Date.today)
+      parent = Relaton::Bib::ItemData.new(
+        title: [Relaton::Bib::Title.new(content: "The Haiti Reader")],
+      )
+      relation = [Relaton::Bib::Relation.new(type: "partOf", bibitem: parent)]
+      item(Relaton::Bib::ItemData, id, "DOI", fetched: fetched).tap do |bib|
+        bib.relation = relation
+      end
+    end
+
+    def answer(status: 200, body: nil, etag: nil, **headers)
+      headers = { "Content-Type" => "application/yaml" }.merge(headers)
+      headers["ETag"] = etag if etag
+      { status: status, body: body.to_s, headers: headers }
+    end
+
+    def docid_of(bib) = bib.docidentifier.first.content
+
+    # A `Retry-After` deadline belongs to the Ractor, not to a `Db`, so a 503
+    # in one example would silence the API tier for the rest of the suite.
+    after { described_class.reset_backoff! }
+
+    before { allow(Relaton::Doi).to receive(:get).and_return(doi_item) }
+
+    it "answers the shared entry, with its enrichment, and asks no upstream" do
+      request = stub_request(:get, url)
+        .to_return(answer(body: doi_item.to_yaml))
+      bib = db.fetch "doi:#{doi}"
+      expect(docid_of(bib)).to eq doi
+      expect(bib.relation.first.type).to eq "partOf"
+      expect(Relaton::Doi).not_to have_received(:get)
+      assert_requested request, times: 1
+    end
+
+    it "answers the second fetch from the local cache" do
+      request = stub_request(:get, url).to_return(answer(body: doi_item.to_yaml))
+      2.times { db.fetch "doi:#{doi}" }
+      assert_requested request, times: 1
+    end
+
+    # The flavor's cache key keeps the case the reference was printed in and
+    # a directory-style trailing slash, and `Pubid::Doi` keys no DOI with a
+    # space after its colon; the API is keyed by none of those: one request
+    # path answers all four.
+    it "asks one path for every spelling of one DOI" do
+      stub_request(:get, url).to_return(answer(body: doi_item.to_yaml))
+      spellings = ["doi:#{doi}", "DOI:10.1002/9781118653128", "doi:#{doi}/",
+                   "doi: 10.1002/9781118653128"]
+      spellings.each do |ref|
+        dir = Dir.mktmpdir
+        begin
+          expect(docid_of(Relaton::Db.new(dir, nil).fetch(ref))).to eq doi
+        ensure
+          FileUtils.rm_rf dir
+        end
+      end
+      assert_requested :get, url, times: spellings.size
+    end
+
+    # None of these has a pubid cache key, so before the remote key the API
+    # tier was skipped for them and they went straight to Crossref. The API
+    # keys each of them as it is written (the server folds a query into the
+    # key of a `doi:` form, and cuts it only from a doi.org URL), so this is
+    # a request the shared cache answers with its own negative.
+    it "asks for a spelling the flavor's pubid cannot key" do
+      %w[doi:10.1002/abc?utm_source=ref doi:10.1002/abc#page-1].each do |ref|
+        stub_request(:get, "#{api}/#{Relaton::Db::ApiResolver.escape(ref)}")
+          .to_return(answer(status: 404, body: '{"status":404}'))
+        dir = Dir.mktmpdir
+        begin
+          Relaton::Db.new(dir, nil).fetch ref
+        ensure
+          FileUtils.rm_rf dir
+        end
+      end
+      assert_requested :get, "#{api}/doi%3A10.1002%2Fabc%3Futm_source%3Dref",
+                        times: 1
+      assert_requested :get, "#{api}/doi%3A10.1002%2Fabc%23page-1", times: 1
+      expect(Relaton::Doi).to have_received(:get).twice
+    end
+
+    it "falls back to the flavor when the API holds no entry" do
+      stub_request(:get, url).to_return(answer(status: 404, body: '{"status":404}'))
+      expect(docid_of(db.fetch("doi:#{doi}"))).to eq doi
+      expect(Relaton::Doi).to have_received(:get).with(be_a(Pubid::Identifier))
+    end
+
+    it "answers another document's entry to the flavor, not to the caller" do
+      stub_request(:get, url).to_return(answer(body: doi_item("10.1002/9781119967033").to_yaml))
+      expect(docid_of(db.fetch("doi:#{doi}"))).to eq doi
+      expect(Relaton::Doi).to have_received(:get)
+    end
+
+    # A negative is the upstream's own miss, cached for seconds by the API.
+    # It is never cached here: a local not_found row is the flavor's answer.
+    it "caches no not_found row for the API's negative answer" do
+      stub_request(:get, url).to_return(
+        answer(status: 404, body: '{"status":404}',
+               "X-Relaton-Cache" => "negative",
+               "Cache-Control" => "public, max-age=60, stale-while-revalidate=300"),
+      )
+      expect(docid_of(db.fetch("doi:#{doi}"))).to eq doi
+      expect(rows("testcache").map { _1["status"] }).to eq ["doc"]
+      expect(Relaton::Doi).to have_received(:get)
+    end
+
+    # `X-Relaton-Cache: stale`: the API's upstream could not confirm the entry
+    # just now, so the entry is answered with a warning, and the flavor is not
+    # asked -- a stale shared answer beats a cold DOI fetch that may not
+    # answer at all (relaton#907).
+    it "answers a stale entry, with a warning, and keeps its ETag" do
+      request = stub_request(:get, url).to_return(
+        answer(body: doi_item.to_yaml, etag: '"v1"', "X-Relaton-Cache" => "stale"),
+      )
+      expect do
+        expect(docid_of(db.fetch("doi:#{doi}"))).to eq doi
+      end.to output(/WARN.*api\.relaton\.org: answered a stale entry/)
+        .to_stderr_from_any_process
+      expect(Relaton::Doi).not_to have_received(:get)
+      expect(Relaton::Db::Cache.new("testcache").rows.map { _1["etag"] }.uniq)
+        .to eq ['"v1"']
+      assert_requested request, times: 1
+    end
+
+    # A 503 means the API's upstream is down, which is not a miss: the flavor
+    # answers, and the API tier is not asked again until the seconds of its
+    # `Retry-After` have passed.
+    it "falls back on a 503 and honours its Retry-After" do
+      stub_request(:get, /api\.relaton\.org/).to_return(
+        answer(status: 503, body: '{"type":"about:blank","status":503}',
+               "Retry-After" => "60"),
+      )
+      expect(docid_of(db.fetch("doi:#{doi}"))).to eq doi
+      assert_requested :get, /api\.relaton\.org/, times: 1
+
+      allow(Relaton::Doi).to receive(:get).and_return(doi_item("10.1002/9781119967033"))
+      expect do
+        expect(docid_of(db.fetch("doi:10.1002/9781119967033"))).to eq "10.1002/9781119967033"
+      end.to output(/api\.relaton\.org: backing off after HTTP 503/)
+        .to_stderr_from_any_process
+      expect(Relaton::Doi).to have_received(:get).twice
+      assert_requested :get, /api\.relaton\.org/, times: 1
+    end
+
+    it "asks the API again once the Retry-After has passed" do
+      stub_request(:get, /api\.relaton\.org/).to_return(
+        answer(status: 503, body: '{"status":503}', "Retry-After" => "1"),
+      )
+      allow(Relaton::Doi).to receive(:get).and_return(doi_item("10.1002/abc"))
+      fetch_fresh = lambda do |ref|
+        dir = Dir.mktmpdir
+        begin
+          Relaton::Db.new(dir, nil).fetch ref
+        ensure
+          FileUtils.rm_rf dir
+        end
+      end
+      fetch_fresh.call "doi:10.1002/abc"   # 503: the flavor answers, and the
+      fetch_fresh.call "doi:10.1002/abc-2"  # API tier is skipped for 1 s
+      assert_requested :get, /api\.relaton\.org/, times: 1
+
+      sleep 1.01
+      fetch_fresh.call "doi:10.1002/abc-3"
+      assert_requested :get, /api\.relaton\.org/, times: 2
+    end
+
+    it "makes no request in offline mode" do
+      Relaton::Db.configure { |c| c.offline = true }
+      expect { db.fetch "doi:#{doi}" }.to raise_error Relaton::NotInLocalStoreError
+      assert_not_requested :get, /api\.relaton\.org/
+    end
+
+    it "makes no request when use_api is off" do
+      Relaton::Db.configure { |c| c.use_api = false }
+      expect(docid_of(db.fetch("doi:#{doi}"))).to eq doi
+      expect(Relaton::Doi).to have_received(:get)
+      assert_not_requested :get, /api\.relaton\.org/
+    end
+
+    # The ETag of a shared entry revalidates the stale row it wrote: a 304
+    # keeps the cached document, fetched today, with no body and no flavor call.
+    context "the ETag of a stale shared entry" do
+      let(:etag) { '"v1"' }
+
+      def cache = Relaton::Db::Cache.new("testcache")
+
+      def seed_api_stale
+        stub_request(:get, url).to_return(
+          answer(body: doi_item(fetched: Date.today - 61).to_yaml, etag: etag),
+        )
+        db.fetch "doi:#{doi}"
+        WebMock.reset!
+      end
+
+      def conditional
+        stub_request(:get, url)
+          .with(headers: { "Accept" => "application/yaml",
+                           "If-None-Match" => etag })
+      end
+
+      it "sends If-None-Match for the stale row and keeps it on a 304" do
+        seed_api_stale
+        request = conditional.to_return(answer(status: 304, etag: etag))
+        expect(Relaton::Doi).not_to receive(:get)
+        expect(docid_of(db.fetch("doi:#{doi}"))).to eq doi
+        expect(cache.rows.map { _1["fetched"] }.uniq).to eq [Date.today.to_s]
+        assert_requested request, times: 1
+      end
+
+      it "replaces the document and the ETag on a 200" do
+        seed_api_stale
+        request = conditional.to_return(
+          answer(body: doi_item.to_yaml, etag: '"v2"'),
+        )
+        expect(Relaton::Doi).not_to receive(:get)
+        db.fetch "doi:#{doi}"
+        expect(cache.rows.map { _1["etag"] }.uniq).to eq ['"v2"']
+        assert_requested request, times: 1
+      end
+    end
+  end
 end

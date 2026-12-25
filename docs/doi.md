@@ -30,6 +30,16 @@ Key classes in `lib/relaton/doi/`:
 - **`Relaton::Doi.get`** (`lib/relaton/doi.rb`) — the entry point `Processor#get`
   calls; it picks the agency. `Relaton::Doi.doi_of` reduces a DOI to its bare form
   (`Crossref.doi_of` delegates to it).
+- **`Relaton::Doi::Key`** (`lib/relaton/doi/key.rb`) — the key the shared remote
+  cache holds a DOI under (`doi:<doi>`, lower-cased), mirrored from the server's
+  `canonicalizeRemoteKey` (`relaton-api-js`, `src/remote/keys.ts`). It folds
+  `doi:10.1002/…`, `https://doi.org/10.1002/…`, `http://dx.doi.org/10.1002/…` and
+  the bare `10.1002/…` into one key, cuts a URL's query/fragment and a
+  directory-style trailing slash, and answers nil for what is not a DOI at all.
+  `Processor#remote_key` hands it to the API tier; it is **not** the local cache
+  key, which stays `Pubid::Doi`'s (see **API tier** below). `doi_of` it is not
+  either: `Doi.doi_of` gives the identifier the agency APIs take, in the case it
+  was printed in.
 - **`RegistrationAgency`**, **`Datacite`**, **`DataciteParser`**, **`Http`** — see
   **Registration agency** below.
 - **`Crossref`** — module with `get(doi)` and `get_by_id(id)`. `get` takes a
@@ -40,6 +50,36 @@ Key classes in `lib/relaton/doi/`:
 - **`Parser`** — largest file (~827 lines). Converts Crossref JSON hashes to Relaton objects. Factory method `parse(src)` delegates to `create_bibitem` which picks the right ItemData class based on DOI pattern (`/nist/` → `Nist::ItemData`, `/rfc\d+/` → `Ietf::ItemData`, etc.). Contains ~30 `parse_*` helper methods for individual bibliographic fields.
 - **`Processor`** — `Relaton::Processor` subclass for the Relaton registry system. Entry point for `get`, `from_xml`, `hash_to_bib`.
 - **`Util`** — logging utility, extends `Relaton::Bib::Util` with `PROGNAME = "relaton-doi"`.
+
+## API tier (relaton#910)
+
+`Relaton::Db` asks api.relaton.org for a DOI **before** this flavor's own
+fetches (`local cache → API → flavor`, `docs/db.md`), because a cold DOI fetch
+is the expensive one: the registration-agency lookup, the record, and the
+enrichment lookups of relaton#907 (publisher location, parent item, one batched
+relation-title request) — several Crossref requests, any of which a rate limit
+can answer with a 429. A shared entry that is already warm answers with none of
+them.
+
+- **The key is agreed with the server.** `Processor#remote_key` answers
+  `Relaton::Doi::Key.key(ref)`, the mirror of the API's
+  `canonicalizeRemoteKey`: `doi:<lower-cased DOI>`, one entry for the `doi:`
+  scheme in any case, the `doi.org` / `dx.doi.org` URLs and the bare form.
+  `Db#fetch` routes only the `doi:`-prefixed spellings (the flavor's default
+  prefix is `^doi:`); the URL and bare forms are `Doi.get`'s own, which
+  `Doi.doi_of` folds.
+- **The local cache key is unchanged.** `Pubid::Doi` still keys the local row,
+  in the case the reference was printed in, and a document fetched through one
+  spelling is served to the others from the local store. The remote key names
+  the shared entry only.
+- **An API miss costs nothing here.** A 404 (with or without the API's
+  `X-Relaton-Cache: negative`), a 503, a transport failure, or a body
+  `Bib::Item.from_yaml` cannot read all answer nil, and the fetch continues at
+  `RegistrationAgency.lookup` exactly as before — including the enrichment
+  resilience of relaton#907, which stays the fallback path.
+- **`use_api: false`, `RELATON_USE_API=0`, `--no-api` and offline mode** bypass
+  the tier, and offline mode still reads what an API answer wrote
+  (`docs/db.md`).
 
 ## Registration agency (relaton#577, relaton-doi#20)
 
