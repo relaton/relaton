@@ -11,6 +11,10 @@ require "relaton"
 # registers every processor and touches flavor code, which would preload the
 # very files these examples are about (the same reason lazy_loading_spec.rb
 # shells out).
+# Ruby's Windows Ractor support is experimental and its scheduler hangs on
+# the parallel path — the same gate spec/relaton/ractor_spec.rb uses.
+WINDOWS_RACTOR = /mingw|mswin|windows/.match?(Gem::Platform.local.os) || false
+
 RSpec.describe "Relaton.prepare!" do
   def marker = "PREPARE_PASS"
 
@@ -71,7 +75,8 @@ RSpec.describe "Relaton.prepare!" do
       .to raise_error(ArgumentError, /unknown flavor no_such_flavor/)
   end
 
-  it "lets a worker run the prepared cold path without loading anything" do
+  it "lets a worker run the prepared cold path without loading anything",
+     if: RUBY_ENGINE == "ruby" && defined?(Ractor) && !WINDOWS_RACTOR do
     out = run_in_clean_process(<<~RUBY)
       require "relaton"
       Relaton.prepare!(:itu, :nist, :plateau, :iso)
