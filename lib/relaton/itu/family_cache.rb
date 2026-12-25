@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require_relative "../context"
+
 module Relaton
   module Itu
     #
@@ -153,8 +155,16 @@ module Relaton
     # `DataParserT`, walking one corpus of 16k rows, injects a real one.
     #
     class NullCache
+      # One instance per Ractor (docs/ractor.md): a class ivar raises
+      # Ractor::IsolationError in a worker, and `Bibliography.get`'s live
+      # path takes this default.
       def self.instance
-        @instance ||= new
+        Relaton::Context.current.fetch(:itu_family_cache_null_cache) { new }
+      end
+
+      # Drop this Ractor's instance (the spec seam).
+      def self.reset!
+        Relaton::Context.current.reset(:itu_family_cache_null_cache)
       end
 
       def fetch(_key)

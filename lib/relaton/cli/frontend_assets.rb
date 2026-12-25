@@ -1,3 +1,5 @@
+require_relative "../context"
+
 module Relaton
   module Cli
     # Resolves the compiled frontend bundle (`app.iife.js` + `style.css`) whose
@@ -15,20 +17,29 @@ module Relaton
       DEFAULT_DIST = File.expand_path("frontend/dist", __dir__).freeze
 
       class << self
-        # Overridable so specs can point at a fixture dist without a Node build.
-        attr_writer :dist_dir
-
+        # Overridable so specs can point at a fixture dist without a Node
+        # build. The override is a Context slot (docs/ractor.md): a module
+        # ivar raises Ractor::IsolationError in a worker, and two threads
+        # nesting #with_dist_dir used to race on it.
         def dist_dir
-          @dist_dir || DEFAULT_DIST
+          Relaton::Context.current.fetch(:cli_frontend_dist_dir) { DEFAULT_DIST }
+        end
+
+        # @param dir [String, nil] the dist dir this Ractor reads, nil for
+        #   the default
+        def dist_dir=(dir)
+          dir ? Relaton::Context.current.set(:cli_frontend_dist_dir, dir)
+              : Relaton::Context.current.reset(:cli_frontend_dist_dir)
         end
 
         # Run a block with a temporary dist dir, restoring the previous one.
         def with_dist_dir(dir)
-          previous = @dist_dir
-          @dist_dir = dir
+          context = Relaton::Context.current
+          previous = context.slots[:cli_frontend_dist_dir]
+          self.dist_dir = dir
           yield
         ensure
-          @dist_dir = previous
+          self.dist_dir = previous
         end
 
         def iife

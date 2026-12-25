@@ -4,7 +4,7 @@ require "yaml"
 describe Relaton::Un::TokenGenerator do
   describe ".generate" do
     before do
-      described_class.instance_variable_set(:@cached_token, nil)
+      described_class.reset!
     end
 
     it "returns a decimal string" do
@@ -20,13 +20,29 @@ describe Relaton::Un::TokenGenerator do
       expect(second).to eq(first)
     end
 
+    it "drops the cache with reset! (a Context slot, one per Ractor)" do
+      first = described_class.generate
+      described_class.reset!
+      expect(Relaton::Context.current.slots).not_to have_key(:un_token_generator_cache)
+      expect(described_class.generate).to be_a(String)
+      expect(first).to be_a(String)
+    end
+
+    it "builds the agent in a non-main Ractor" do
+      skip "Ractor is required" unless defined?(Ractor)
+
+      ractor = Ractor.new { Relaton::Un::TokenGenerator.generate }
+      token = ractor.respond_to?(:value) ? ractor.value : ractor.take
+      expect(token).to match(/\A-?\d+\z/)
+    end
+
     it "regenerates the token when the minute changes" do
       _first = described_class.generate
 
       future = Time.now.utc + 120
       allow(Time).to receive(:now).and_return(future)
 
-      described_class.instance_variable_set(:@cached_token, nil)
+      described_class.reset!
       second = described_class.generate
       expect(second).to be_a(String)
       expect(second).to match(/\A-?\d+\z/)

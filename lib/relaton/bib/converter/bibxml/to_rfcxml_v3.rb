@@ -1,3 +1,5 @@
+require_relative "../../../shareable"
+
 module Relaton
   module Bib
     module Converter
@@ -18,19 +20,19 @@ module Relaton
         class ToRfcxmlV3 < ToRfcxml
           # Organizations whose documents are "home" standards: their
           # identifiers are expressible as <seriesInfo>.
-          HOME_ORGS = [
+          HOME_ORGS = Relaton::Shareable.deep_freeze([
             "IETF", "Internet Engineering Task Force", "RFC Publisher"
-          ].freeze
+          ])
 
           # Identifier types that are already emitted as <seriesInfo> by the
           # parent, or that never belong in one.
-          NON_AUTHORITATIVE_TYPES = %w[DOI URI].freeze
+          NON_AUTHORITATIVE_TYPES = Relaton::Shareable.deep_freeze(%w[DOI URI])
 
           # Identifiers metanorma-ietf drops as internal bookkeeping.
           IGNORED_ID_RE = /\A(rfc-anchor|Internet-Draft)/
 
           # Series that name the document itself; handled as identifiers.
-          SUBSERIES = %w[BCP STD].freeze
+          SUBSERIES = Relaton::Shareable.deep_freeze(%w[BCP STD])
 
           HOME_ID_RE = /\A(?<name>RFC|BCP|STD|FYI)\s*(?<value>\d+)\z/i
           # xml2rfc only resolves a draft reference when seriesInfo carries the
@@ -41,38 +43,38 @@ module Relaton
 
           # Identifier types that duplicate a human-readable identifier or are
           # bookkeeping rather than citation content (metanorma-ietf#301).
-          EXCLUDED_ID_TYPES = %w[URN].freeze
+          EXCLUDED_ID_TYPES = Relaton::Shareable.deep_freeze(%w[URN])
 
           # Title parts joined when relaton supplies no composite title.
-          TITLE_PARTS = %w[title-intro title-main title-part].freeze
+          TITLE_PARTS = Relaton::Shareable.deep_freeze(%w[title-intro title-main title-part])
 
           # Roles that may stand in for an author when the item names none,
           # mirroring the released renderer's `creatornames_roles_allowed`.
-          FALLBACK_ROLES = %w[performer adapter translator publisher
-                              distributor authorizer].freeze
+          FALLBACK_ROLES = Relaton::Shareable.deep_freeze(%w[performer adapter translator publisher
+                              distributor authorizer])
 
           # The values RFC XML v3 allows on <stream>; "editorial" was added by
           # RFC 9280. Keyed by the spellings the RFC Editor and relaton-ietf
           # use, so "Independent Submission" is not silently thrown away.
-          STREAMS = {
+          STREAMS = Relaton::Shareable.deep_freeze({
             "ietf" => "IETF", "iab" => "IAB", "irtf" => "IRTF",
             "independent" => "independent",
             "independent submission" => "independent",
             "independent submission stream" => "independent",
             "editorial" => "editorial", "rfc editor" => "editorial",
             "rfc-editor" => "editorial"
-          }.freeze
+          })
 
           # Latin letters with no NFKD decomposition, which would otherwise be
           # dropped outright ("Sørensen" -> "Srensen").
-          TRANSLITERATIONS = {
+          TRANSLITERATIONS = Relaton::Shareable.deep_freeze({
             "æ" => "ae", "Æ" => "AE", "œ" => "oe", "Œ" => "OE",
             "ø" => "o", "Ø" => "O", "ß" => "ss", "ẞ" => "SS",
             "đ" => "d", "Đ" => "D", "ð" => "d", "Ð" => "D",
             "þ" => "th", "Þ" => "Th", "ł" => "l", "Ł" => "L",
             "ħ" => "h", "Ħ" => "H", "ŋ" => "ng", "Ŋ" => "NG",
             "ŧ" => "t", "Ŧ" => "T", "ı" => "i", "ĸ" => "k"
-          }.freeze
+          })
 
           def transform
             model = ::Rfcxml::V3::Reference.new(quote_title: nil)

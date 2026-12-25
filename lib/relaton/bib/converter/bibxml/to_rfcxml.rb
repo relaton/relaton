@@ -1,5 +1,7 @@
 
 require_relative "../../../core/escape"
+require_relative "../../../shareable"
+
 module Relaton
   module Bib
     module Converter
@@ -319,7 +321,7 @@ module Relaton
             Rfcxml::V3::Abstract.new(t: ts)
           end
 
-          FORMAT_TYPES = %w[TXT HTML PDF XML DOC].freeze
+          FORMAT_TYPES = Relaton::Shareable.deep_freeze(%w[TXT HTML PDF XML DOC])
 
           def create_format # rubocop:disable Metrics/AbcSize
             @item.source.each_with_object([]) do |l, a|

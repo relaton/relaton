@@ -1,6 +1,7 @@
 require "yeptris/psych"
 
 require_relative "../shareable"
+require_relative "../context"
 
 module Relaton
   module Nist
@@ -26,7 +27,9 @@ module Relaton
       class << self
         # @return [Hash] the table as written in cswp.yaml
         def table
-          @table ||= Yeptris::Psych.load_file File.expand_path("cswp.yaml", __dir__)
+          Relaton::Context.current.fetch(:nist_cswp_table) do
+            Yeptris::Psych.load_file File.expand_path("cswp.yaml", __dir__)
+          end
         end
 
         #
@@ -87,17 +90,31 @@ module Relaton
           )
         end
 
+        # Drop this Ractor's copies of the table and its two indexes (the
+        # spec seam). The memos are Relaton::Context slots: a module ivar
+        # raises Ractor::IsolationError in a worker, and this lookup is on
+        # `Processor#get`'s cold path (docs/ractor.md).
+        def reset!
+          %i[nist_cswp_table nist_cswp_legacy nist_cswp_translations].each do |slot|
+            Relaton::Context.current.reset(slot)
+          end
+        end
+
         private
 
         # dated id (upper case) => [dated id, numbered id]
         def legacy
-          @legacy ||= table["legacy"].to_h { |dated, numbered| [dated.upcase, [dated, numbered]] }
+          Relaton::Context.current.fetch(:nist_cswp_legacy) do
+            table["legacy"].to_h { |dated, numbered| [dated.upcase, [dated, numbered]] }
+          end
         end
 
         # translation id (upper case) => entry
         def translations
-          @translations ||= table["translations"].to_h do |id, fields|
-            [id.upcase, fields.transform_keys(&:to_sym).merge(id: id, authors: fields["authors"] || [])]
+          Relaton::Context.current.fetch(:nist_cswp_translations) do
+            table["translations"].to_h do |id, fields|
+              [id.upcase, fields.transform_keys(&:to_sym).merge(id: id, authors: fields["authors"] || [])]
+            end
           end
         end
 

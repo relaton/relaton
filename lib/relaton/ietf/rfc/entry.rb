@@ -9,6 +9,7 @@ require_relative "format"
 require_relative "keywords"
 require_relative "abstract"
 require_relative "../bibxml_parser"
+require_relative "../../shareable"
 
 module Relaton
   module Ietf
@@ -393,11 +394,11 @@ module Relaton
           end
         end
 
-        STREAM_ORGS = {
+        STREAM_ORGS = Relaton::Shareable.deep_freeze({
           "IETF" => ["IETF", "Internet Engineering Task Force"],
           "IRTF" => ["IRTF", "Internet Research Task Force"],
           "IAB" => ["IAB", "Internet Architecture Board"],
-        }.freeze
+        })
 
         # rfc-index.xml spells the independent stream "INDEPENDENT";
         # Ext.stream's declared values use "Independent". Match case-insensitively

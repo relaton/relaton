@@ -28,10 +28,12 @@ reassigned after a Ractor was created are read under different visibility
 rules) and deep-freeze it with the gem's one helper:
 
 ```ruby
-require_relative "../shareable"                # lib/relaton/shareable.rb
-PAGES_URL  = Shareable.deep_freeze("https://relaton.github.io/relaton-data-iso/")
-TYPES      = Shareable.deep_freeze(%w[guide standard amendment])
-SHORTTYPE  = Shareable.deep_freeze("Resolution" => "RES")
+require_relative "../shareable"        # lib/relaton/shareable.rb
+# Qualify the helper: a file that declares `module Relaton::Bsi` (compact
+# form) has no lexical `Relaton` scope, so a bare `Shareable` would not resolve.
+PAGES_URL = Relaton::Shareable.deep_freeze("https://relaton.github.io/relaton-data-iso/")
+TYPES     = Relaton::Shareable.deep_freeze(%w[guide standard amendment])
+SHORTTYPE = Relaton::Shareable.deep_freeze("Resolution" => "RES")
 ```
 
 `Shareable.deep_freeze` freezes the value and every String/Array/Hash it
@@ -103,8 +105,13 @@ Everything mutable or with identity is owned by `Relaton::Context`
 (`lib/relaton/context.rb`): the Db/Logger/Index/Sdo configuration, the flavor
 registry, the index pool, the equivalence tables, the index file locks, the
 lazy singletons (`Sdo::Store`, `Cli::RelatonDb`, `Nist::PubsExport`,
-`Ccsds::IsoReferences`) and the bounded pubid parse memo
-(`Core::Processor.cached_pubid`).
+`Ccsds::IsoReferences`, `Doi::Http.agent`, `Doi::Crossref.agent`,
+`Un::TokenGenerator`'s token and parsed WASM module, `W3c::SafeRealize`'s
+crawl state, `Bsi::Scraper`'s GraphQL surface), the loaded tables
+(`Nist::Cswp`, `Org::Schemes`), `Evs::Scraper`'s publisher,
+`Itu::NullCache`, `Cli::FrontendAssets.dist_dir`, the renderer's
+warn-once memo, the org query's filter predicates and the bounded pubid parse
+memo (`Core::Processor.cached_pubid`).
 
 - **One Context per Ractor.** `Context.current` reads the Ractor's own store
   (`Ractor.current[KEY]`), shared by that Ractor's threads and invisible to
@@ -117,7 +124,12 @@ lazy singletons (`Sdo::Store`, `Cli::RelatonDb`, `Nist::PubsExport`,
   specs use instead of `instance_variable_set`
   (`Db.reset_configuration!`, `Logger.reset_configuration!`,
   `Index.reset_configuration!` / `reset_pool!`, `Sdo.reset_configuration!`,
-  `Equivalence.reset!`, `Nist::PubsExport.reset!`).
+  `Equivalence.reset!`, `Nist::PubsExport.reset!`, `Nist::Cswp.reset!`,
+  `Org::Schemes.reset!`, `Org::Query.reset_filters!`,
+  `Doi::Http.reset_agent!`, `Doi::Crossref.reset_agent!`,
+  `Itu::NullCache.reset!`, `Render::Iso690::I18n.reset!`,
+  `Evs::Scraper.reset!`, `Un::TokenGenerator.reset!`, `Bsi::Scraper.reset!`,
+  `W3c::SafeRealize.reset!`).
 - **Worker cost.** A worker Ractor builds its own registry but does not
   re-require the processor files: it reads the classes the main Ractor
   already loaded (`~1 ms` for the 43 flavors; a `require` under a Ractor

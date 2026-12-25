@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require "yaml"
+require_relative "../context"
 
 require_relative "../shareable"
 
@@ -217,7 +218,8 @@ module Relaton
         # @return [Array<String>]
         def kind_closure(concept)
           key = concept.to_s
-          (@kind_closure ||= {})[key] ||= kind_closure_of(key)
+          closure = Relaton::Context.current.fetch(:org_schemes_kind_closure) { {} }
+          closure[key] ||= kind_closure_of(key)
         end
 
         #
@@ -269,12 +271,24 @@ module Relaton
           !exclusion(body, term).nil?
         end
 
+        # Drop this Ractor's copies of the scheme tables and their indexes
+        # (the spec seam). They are Relaton::Context slots: a module ivar
+        # raises Ractor::IsolationError in a worker (docs/ractor.md).
+        def reset!
+          %i[org_schemes_data org_schemes_kind_closure org_schemes_index
+             org_schemes_exclusions_index].each do |slot|
+            Relaton::Context.current.reset(slot)
+          end
+        end
+
         private
 
         def data
-          @data ||= Dir[File.join(DIR, "*.yaml")].to_h do |path|
-            [File.basename(path, ".yaml").to_sym,
-             YAML.safe_load(File.read(path, encoding: "UTF-8"))]
+          Relaton::Context.current.fetch(:org_schemes_data) do
+            Dir[File.join(DIR, "*.yaml")].to_h do |path|
+              [File.basename(path, ".yaml").to_sym,
+               YAML.safe_load(File.read(path, encoding: "UTF-8"))]
+            end
           end
         end
 
@@ -321,12 +335,14 @@ module Relaton
         end
 
         def index(scheme)
-          @index ||= {}
-          @index[scheme] ||= build_index(data.fetch(scheme)["bodies"])
+          indexes = Relaton::Context.current.fetch(:org_schemes_index) { {} }
+          indexes[scheme] ||= build_index(data.fetch(scheme)["bodies"])
         end
 
         def exclusions_index
-          @exclusions_index ||= build_index(data.fetch(:exclusions)["bodies"])
+          Relaton::Context.current.fetch(:org_schemes_exclusions_index) do
+            build_index(data.fetch(:exclusions)["bodies"])
+          end
         end
 
         # The rows of a scheme by the body and the term each is stated by, so

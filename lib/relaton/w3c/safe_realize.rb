@@ -1,6 +1,7 @@
 require "concurrent/map"
 require_relative "../core/pacer"
 require_relative "governor"
+require_relative "../context"
 
 module Relaton
   module W3c
@@ -34,35 +35,52 @@ module Relaton
       # per 10 minutes. RELATON_W3C_GAP overrides it; 0 disables it.
       DEFAULT_GAP = 0.12
 
-      # Hrefs that failed terminally — one map shared by every includer
-      # (DataFetcher and DataParser) since a broken resource is broken for the
-      # whole crawl. Initialized eagerly (at load, single-threaded) so the
-      # parallel fetcher's first concurrent access can't race a lazy `||=`;
-      # Concurrent::Map then handles the concurrent reads/writes.
-      @skipped = Concurrent::Map.new
-
-      # Hrefs lost to rate limiting rather than to a broken resource. Kept apart
-      # from @skipped because they measure how incomplete the crawl is, not a
-      # property of the resource: DataFetcher refuses to save an index once too
-      # many pile up.
-      @throttled = Concurrent::Map.new
-
-      # Shared back-pressure for the whole crawl (see Governor).
-      @governor = Governor.new
+      # The crawl-wide state, one set per Ractor (docs/ractor.md): the crawl's
+      # threads share it — that is the point — but a module ivar is out of
+      # reach of a non-main Ractor in both directions, and two Ractors
+      # crawling must not share one governor.
+      State = Struct.new(:skipped, :throttled, :governor, :pacer)
 
       class << self
-        attr_reader :skipped, :throttled
-        attr_accessor :governor, :pacer
+        # @return [Relaton::W3c::SafeRealize::State] this Ractor's crawl state
+        def state
+          Relaton::Context.current.fetch(:w3c_safe_realize) do
+            # Hrefs that failed terminally — one map shared by every includer
+            # (DataFetcher and DataParser) since a broken resource is broken
+            # for the whole crawl; and the ones lost to rate limiting, kept
+            # apart because they measure how incomplete the crawl is.
+            State.new(Concurrent::Map.new, Concurrent::Map.new, Governor.new,
+                      Core::Pacer.new(gap: gap))
+          end
+        end
+
+        def skipped = state.skipped
+
+        def throttled = state.throttled
+
+        def governor = state.governor
+
+        # @param value [Relaton::W3c::Governor]
+        def governor=(value)
+          state.governor = value
+        end
+
+        def pacer = state.pacer
+
+        # @param value [Relaton::Core::Pacer]
+        def pacer=(value)
+          state.pacer = value
+        end
 
         # Start a crawl (or a spec example) from a clean slate. The governor and
         # the pacer are reset in place, so a reference taken before the reset
         # stays live. The gap is read again, like the governor's env knobs.
         def reset!
-          @skipped.clear
-          @throttled.clear
-          @governor.reset!
-          @pacer.gap = gap
-          @pacer.reset!
+          state.skipped.clear
+          state.throttled.clear
+          state.governor.reset!
+          state.pacer.gap = gap
+          state.pacer.reset!
         end
 
         # @return [Float] RELATON_W3C_GAP, or DEFAULT_GAP when it is unset,
@@ -72,11 +90,6 @@ module Relaton
           value.match?(/\A\d+(\.\d+)?\z/) ? value.to_f : DEFAULT_GAP
         end
       end
-
-      # Shared by every worker: the pool between them starts at most one
-      # request per gap (see Core::Pacer). Built after `class << self`, which
-      # defines `gap`.
-      @pacer = Core::Pacer.new(gap: gap)
 
       # @param parent_resource [Object, nil] the index/page the link came from.
       #   When the page was fetched with `embed: true`, its inlined `_embedded`

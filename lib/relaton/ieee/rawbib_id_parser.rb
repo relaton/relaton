@@ -732,7 +732,7 @@ module Relaton
           # Mirrors pubid's rule (metanorma/pubid#322): the series is read off
           # the *number*, with a leading project `P` stripped, so `P802.8` counts
           # as 802 while a letter series like `C802.1` does not.
-          REGISTERED_SERIES = %w[802 8802 2030].freeze
+          REGISTERED_SERIES = Relaton::Shareable.deep_freeze(%w[802 8802 2030])
           # 8802 is the ISO-adopted form of 802 and carries ® on the number
           # alone; every other registered series also needs IEEE as (co)publisher,
           # so `AIEE Std No. 802` and `ANSI 802.1-1985` stay ™.
