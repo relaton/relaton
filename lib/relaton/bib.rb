@@ -22,6 +22,21 @@ require_relative "bib/converter/bibxml"
 require_relative "bib/converter/bibtex"
 require_relative "bib/converter/asciibib"
 
+# iso639 keeps its seven lookup tables in plain mutable Hashes, which a
+# non-main Ractor cannot read: `Iso639[code]` — the language lookup of the CSL
+# and BibTeX converters (bib/converter/csl/from_csl.rb,
+# bib/converter/bibtex/from_bibtex.rb) — then raises Ractor::IsolationError.
+# Make them shareable once at load, the way lib/relaton/logger.rb does the
+# stdlib's severity table, so the lookup answers in any Ractor.
+if defined?(::Ractor)
+  %i[LanguagesByAlpha2 LanguagesByAlpha3 LanguagesByAlpha3Bibliographic
+     LanguagesByAlpha3Terminology LanguagesByEnglishName
+     LanguagesByFrenchName LanguagesByName].each do |name|
+    table = Iso639.const_get(name)
+    ::Ractor.make_shareable table unless ::Ractor.shareable?(table)
+  end
+end
+
 module Relaton
   module Bib
     module Converter

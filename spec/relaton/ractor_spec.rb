@@ -187,6 +187,22 @@ RSpec.describe "Ractor safety",
     expect(ractor_result(ractor)).to be true
   end
 
+  # iso639's tables are plain mutable Hashes a worker cannot read, which made
+  # the CSL converter's language lookup raise; they are made shareable at load
+  # (lib/relaton/bib.rb).
+  it "looks a language code up in a non-main Ractor" do
+    ractor = Ractor.new { [Iso639["eng"].alpha2, Iso639["fre"].alpha2] }
+
+    expect(ractor_result(ractor)).to eq %w[en fr]
+  end
+
+  it "keeps every iso639 table shareable" do
+    tables = Iso639.constants.grep(/\ALanguagesBy/).map { |name| Iso639.const_get(name) }
+
+    expect(tables).not_to be_empty
+    expect(tables).to all(satisfy { |table| Ractor.shareable?(table) })
+  end
+
   it "runs several Ractors concurrently with the same answers" do
     reference = Ractor.new do
       registry = Relaton::Db::Registry.instance
