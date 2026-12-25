@@ -54,7 +54,9 @@ module Relaton
         return nil if text.empty? || text.length > IDENTIFIER_MAX
 
         text = url_identifier(text) || text.sub(SCHEME_PREFIX_RE, "")
-        text = text.strip.sub(%r{/+\z}, "").strip
+        # `rstrip`, not a `/+\z` pattern: this runs on a caller's string, and
+        # an unanchored-quantifier match over a run of slashes is quadratic.
+        text = text.strip.rstrip("/").strip
         return nil if text.empty? || UNSAFE_RE.match?(text)
         return nil unless DOI_RE.match?(text)
 
