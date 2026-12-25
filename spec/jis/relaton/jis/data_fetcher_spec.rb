@@ -82,6 +82,14 @@ describe Relaton::Jis::DataFetcher do # rubocop:disable Metrics/BlockLength
   end
 
   context "instance methods" do # rubocop:disable Metrics/BlockLength
+    # Webdesk names the session its open list lives in with this cookie; the
+    # list page and its paging are read from that session (relaton#927).
+    let(:session) { { "set-cookie" => "PHPSESSID=s3ss; path=/; secure; HttpOnly" } }
+    let(:jwes_page) do
+      Relaton::Core::HttpPage.new("<script>var count = 104;</script>",
+                                  response: session)
+    end
+
     context "#fetch" do
       let(:url1) do
         "https://webdesk.jsa.or.jp/books/W11M0270/index"
@@ -107,9 +115,6 @@ describe Relaton::Jis::DataFetcher do # rubocop:disable Metrics/BlockLength
         "https://webdesk.jsa.or.jp/books/W11S0260/getSearchAllListByLink" \
           "?dantai_cd=JWES&display=KOKUNAI"
       end
-      let(:jwes_page) do
-        Relaton::Core::HttpPage.new("<script>var count = 104;</script>")
-      end
       let(:index) { double("index") }
 
       before do
@@ -121,7 +126,8 @@ describe Relaton::Jis::DataFetcher do # rubocop:disable Metrics/BlockLength
       it "raises when the JIS search finds nothing" do
         resp_body = { "status" => false }.to_json
         expect(subject.agent).to receive(:post)
-          .with(url1, body).and_return double(body: resp_body)
+          .with(url1, body)
+          .and_return Relaton::Core::HttpPage.new(resp_body, response: session)
         expect(subject.agent).not_to receive(:get)
         expect(index).not_to receive(:save)
         expect { subject.fetch }.to raise_error(Relaton::Jis::Error, /JIS/)
@@ -132,7 +138,8 @@ describe Relaton::Jis::DataFetcher do # rubocop:disable Metrics/BlockLength
       it "reads the JIS search, then the JWES list" do
         resp_body = { "status" => true }.to_json
         expect(subject.agent).to receive(:post)
-          .with(url1, body).ordered.and_return double(body: resp_body)
+          .with(url1, body).ordered
+          .and_return Relaton::Core::HttpPage.new(resp_body, response: session)
         expect(subject.agent).to receive(:get).with(url2).ordered.and_return resp
         expect(subject.agent).to receive(:get).with(jwes_url).ordered.and_return jwes_page
         expect(subject.agent).to receive(:get).with(url2).ordered.and_return resp
@@ -144,7 +151,8 @@ describe Relaton::Jis::DataFetcher do # rubocop:disable Metrics/BlockLength
       it "raises when the JWES list is empty, after the JIS list" do
         resp_body = { "status" => true }.to_json
         allow(subject.agent).to receive(:post)
-          .with(url1, body).and_return double(body: resp_body)
+          .with(url1, body)
+          .and_return Relaton::Core::HttpPage.new(resp_body, response: session)
         expect(subject.agent).to receive(:get).with(url2).once.and_return resp
         expect(subject.agent).to receive(:get).with(jwes_url)
           .and_return Relaton::Core::HttpPage.new("<script>var count = 0;</script>")
@@ -152,6 +160,25 @@ describe Relaton::Jis::DataFetcher do # rubocop:disable Metrics/BlockLength
         expect(index).not_to receive(:save)
         expect { subject.fetch }.to raise_error(Relaton::Jis::Error, /JWES/)
           .and output(/No results found for JWES/).to_stderr_from_any_process
+      end
+
+      # A session-less request gets the list page empty (no documents, no
+      # paging button, no next offset), which is what reddened every crawl
+      # until the session cookie was kept (relaton#927).
+      it "raises when the list page states no next offset" do
+        resp_body = { "status" => true }.to_json
+        expect(subject.agent).to receive(:post)
+          .with(url1, body)
+          .and_return Relaton::Core::HttpPage.new(resp_body, response: session)
+        empty = Relaton::Core::HttpPage.new(
+          '<input type="hidden" name="offset" id="offset" value="0">' \
+          "<script>var count = 0;</script>",
+        )
+        expect(subject.agent).to receive(:get).with(url2).and_return empty
+        expect(index).not_to receive(:save)
+        expect { subject.fetch }
+          .to raise_error(Relaton::Jis::Error, /list JIS states no next offset/)
+        expect(subject.instance_variable_get(:@threads)).to all(satisfy { |t| !t.alive? })
       end
 
       it "ends the threads when a list page raises" do
@@ -185,6 +212,41 @@ describe Relaton::Jis::DataFetcher do # rubocop:disable Metrics/BlockLength
         expect(subject.agent).to receive(:get).with(jwes_url)
           .and_return Relaton::Core::HttpPage.new("<script>var count = 104;</script>")
         expect(subject.initial_post).to be true
+      end
+
+      # The list page and its paging are read from the session the opening
+      # answer named (relaton#927).
+      it "keeps the session cookie the JIS search sets" do
+        url = "https://webdesk.jsa.or.jp/books/W11M0270/index"
+        body = { record: 0, dantai: "JIS", searchtype2: 1,
+                 status_1: 1, status_2: 2 } # rubocop:disable Naming/VariableNumber
+        subject.instance_variable_set :@list, "JIS"
+        expect(subject.agent).to receive(:post)
+          .with(url, body)
+          .and_return Relaton::Core::HttpPage.new('{"status":true}', response: session)
+        expect(subject.initial_post).to be true
+        expect(subject.agent.request_headers["Cookie"]).to eq "PHPSESSID=s3ss"
+      end
+
+      it "keeps the session cookie the group list sets" do
+        subject.instance_variable_set :@list, "JWES"
+        expect(subject.agent).to receive(:get).with(jwes_url).and_return jwes_page
+        subject.initial_post
+        expect(subject.agent.request_headers["Cookie"]).to eq "PHPSESSID=s3ss"
+      end
+
+      # PHP names a session once: a refresh that sets no cookie stays in the
+      # session the crawl already holds.
+      it "keeps the session a refresh does not name again" do
+        subject.instance_variable_set :@list, "JWES"
+        expect(subject.agent).to receive(:get).with(jwes_url)
+          .and_return jwes_page
+        subject.initial_post
+        subject.instance_variable_set :@initial_time, Time.now - 601
+        expect(subject.agent).to receive(:get).with(jwes_url)
+          .and_return Relaton::Core::HttpPage.new("<script>var count = 104;</script>")
+        expect(subject.initial_post).to be true
+        expect(subject.agent.request_headers["Cookie"]).to eq "PHPSESSID=s3ss"
       end
 
       it "does not open a list again within 10 minutes" do
@@ -246,6 +308,38 @@ describe Relaton::Jis::DataFetcher do # rubocop:disable Metrics/BlockLength
           :jis, file: "index-v2.yaml", pubid_class: Pubid::Jis::Identifier
         ).and_return index
         expect(subject.index).to be index
+      end
+    end
+
+    # The first page of a list states the count and the offset of the page
+    # after it; every `getAddList` page states the offset of its own successor.
+    context "#parse_offset" do
+      let(:page1) do
+        Relaton::Core::HttpPage.new(File.read("fixtures/page1.html", encoding: "UTF-8"))
+      end
+      let(:page2) do
+        Relaton::Core::HttpPage.new(File.read("fixtures/page2.html", encoding: "UTF-8"))
+      end
+
+      it "reads the count and the next offset of a first page" do
+        expect(subject.parse_offset(page1)).to eq 50
+        expect(subject.count).to eq 78
+      end
+
+      it "reads the next offset of a later page" do
+        expect(subject.parse_offset(page2)).to eq 100
+      end
+
+      # What Webdesk answers a request that names no session: no documents, no
+      # paging button, no next offset. It used to raise NoMethodError here.
+      it "raises when the page states no next offset" do
+        subject.instance_variable_set :@list, "JIS"
+        empty = Relaton::Core::HttpPage.new(
+          '<input type="hidden" name="offset" id="offset" value="0">' \
+          "<script>var count = 0;</script>",
+        )
+        expect { subject.parse_offset empty }
+          .to raise_error(Relaton::Jis::Error, /list JIS states no next offset/)
       end
     end
 

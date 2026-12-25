@@ -128,6 +128,7 @@ module Relaton
         body = { record: 0, dantai: "JIS", searchtype2: 1,
                  status_1: 1, status_2: 2 } # rubocop:disable Naming/VariableNumber
         resp = agent.post "#{URL}W11M0270/index", body
+        keep_session resp
         Relaton::Json.parse_external(resp.body)["status"]
       end
 
@@ -136,12 +137,29 @@ module Relaton
       def open_group_list(dantai)
         page = agent.get "#{URL}W11S0260/getSearchAllListByLink" \
                          "?dantai_cd=#{dantai}&display=KOKUNAI"
+        keep_session page
         script = page.at_xpath('//script[contains(.,"var count =")]')
         script&.text.to_s[/var count = (\d+);/, 1].to_i.positive?
       end
 
       def agent
         @agent ||= Relaton::Core::HttpAgent.new
+      end
+
+      # The open list lives in Webdesk's PHP session, which the answer that
+      # opened the list names in its `PHPSESSID` cookie. The agent keeps no
+      # cookie jar, so the session is carried by hand: a request that comes
+      # without it is a new session, which answers the list page empty
+      # (`var count = 0`, no documents) and pages `getAddList` through another
+      # list. A refresh that sets no new cookie keeps the session it has.
+      def keep_session(page)
+        set_cookie = page.response["set-cookie"]
+        return unless set_cookie
+
+        cookies = Array(set_cookie).map { |cookie| cookie.split(";").first }
+        agent.request_headers = agent.request_headers.merge(
+          "Cookie" => cookies.join("; "),
+        )
       end
 
       def parse_page(resp)
@@ -155,15 +173,25 @@ module Relaton
         end
       end
 
+      # The offset the next page starts at. The first page of a list carries
+      # the count and the paging button; every `getAddList` page carries the
+      # offset of the page after it. A page that states neither is not a list
+      # page — Webdesk answers an empty list when the request names no session
+      # (see #keep_session) — and the crawl stops here rather than queueing
+      # nothing: in prune mode the unread documents would be deleted.
       def parse_offset(resp) # rubocop:disable Metrics/AbcSize
         if resp.at_xpath('//*[@id="btnPaging"]') # first page
           xpath = '//script[contains(.,"var count =")]'
           @count = resp.at_xpath(xpath).text.match(/var count = (\d+);/)[1]
-          resp.at_xpath("//*[@id='offset']")[:value].to_i
-        else
-          script = resp.at_xpath("//script").text
-          script.match(/\("offset"\)\.value = '(\d+)'/)[1].to_i
+          return resp.at_xpath("//*[@id='offset']")[:value].to_i
         end
+
+        script = resp.at_xpath("//script")&.text.to_s
+        offset = script[/\("offset"\)\.value = '(\d+)'/, 1]
+        return offset.to_i if offset
+
+        raise Error, "Webdesk list #{@list} states no next offset: " \
+                     "the session does not hold the open list"
       end
 
       def end_threads_and_wait
