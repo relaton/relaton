@@ -565,6 +565,18 @@ RSpec.describe Relaton::Db::ApiResolver do
       assert_requested :get, /api\.relaton\.org/, times: 2
     end
 
+    # RFC 9110 allows a date here. Scanning digits out of it would yield the
+    # day-of-month, so an unparseable hint backs off nothing.
+    it "backs off for no time when the Retry-After is an HTTP-date" do
+      stub_request(:get, /api\.relaton\.org/).to_return(
+        answer(status: 503, body: '{"status":503}',
+               "Retry-After" => "Fri, 25 Dec 2026 04:00:00 GMT"),
+      )
+      db.fetch "doi:#{doi}"
+      db.fetch "doi:10.1002/9781119967033"
+      assert_requested :get, /api\.relaton\.org/, times: 2
+    end
+
     it "makes no request in offline mode" do
       Relaton::Db.configure { |c| c.offline = true }
       expect { db.fetch "doi:#{doi}" }.to raise_error Relaton::NotInLocalStoreError
