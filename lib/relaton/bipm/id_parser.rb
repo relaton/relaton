@@ -1,3 +1,5 @@
+require_relative "../shareable"
+
 module Relaton
   module Bipm
     class Id
@@ -60,7 +62,7 @@ module Relaton
       #   root :result
       # end
 
-      TYPES = {
+      TYPES = Relaton::Shareable.deep_freeze({
         "Resolution" => "RES",
         "Résolution" => "RES",
         "Recommendation" => "REC",
@@ -71,7 +73,7 @@ module Relaton
         "Déclaration" => "DECL",
         "Réunion" => "Meeting",
         "Action" => "ACT",
-      }.freeze
+      })
 
       # @return [Hash] the parsed id components
       attr_accessor :id

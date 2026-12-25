@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require "date"
+require_relative "../context"
 
 module Relaton
   module Org
@@ -39,36 +40,57 @@ module Relaton
       # query states), the query and the filters of the query.
       Match = Struct.new(:record, :status, :query, :filters)
 
-      # The filters of the surface, one entry each: a new filter is one entry
-      # here, never a branch in the search. status_at is the date the status
-      # and the certainty of an answer are read at, and requires an assignment
-      # in force at it; with_descendants widens parent and is no filter of its
-      # own.
-      FILTERS = {
-        sdo: ->(match, value) { Matching.agent?(match.record.sdo, value) },
-        register: ->(match, value) { Matching.register?(match.record, value) },
-        kind: ->(match, value) { Matching.kind?(match.record, value) },
-        status: ->(match, value) { match.status&.status == value },
-        status_at: ->(match, _value) { !match.status.nil? },
-        certainty: ->(match, value) { match.status&.certainty == value },
-        parent: ->(match, value) do
-          match.query.under?(match.record, value,
-                             match.filters[:with_descendants])
-        end,
-        member: ->(match, value) do
-          match.record.members.any? do |membership|
-            Matching.agent?(membership.member, value)
-          end
-        end,
-        secretariat: ->(match, value) do
-          match.record.secretariats.any? do |secretariat|
-            Matching.agent?(secretariat.organization, value)
-          end
-        end,
-        duration: ->(match, value) { Matching.duration?(match.record, value) },
-        period: ->(match, value) { Matching.period?(match.record, value) },
-        q: ->(match, value) { Matching.text?(match.record, value) },
-      }.freeze
+      # The names of the filters of the surface, one entry each: a new filter
+      # is one name here and one predicate in {.filters}, never a branch in the
+      # search. status_at is the date the status and the certainty of an answer
+      # are read at, and requires an assignment in force at it;
+      # with_descendants widens parent and is no filter of its own.
+      FILTERS = %i[
+        sdo register kind status status_at certainty parent member
+        secretariat duration period q
+      ].freeze
+
+      # The predicates those names stand for. Each is a Proc, so the table is
+      # Context, not a global constant: a Proc is never shareable (its `self`
+      # is not), and a non-main Ractor reading a constant of them raises
+      # `Ractor::IsolationError` (docs/ractor.md). Every Ractor builds its own
+      # on first use; {.reset_filters!} drops this Ractor's.
+      #
+      # @return [Hash{Symbol => Proc}]
+      def self.filters
+        Relaton::Context.current.fetch(:org_query_filters) do
+          {
+            sdo: ->(match, value) { Matching.agent?(match.record.sdo, value) },
+            register: ->(match, value) { Matching.register?(match.record, value) },
+            kind: ->(match, value) { Matching.kind?(match.record, value) },
+            status: ->(match, value) { match.status&.status == value },
+            status_at: ->(match, _value) { !match.status.nil? },
+            certainty: ->(match, value) { match.status&.certainty == value },
+            parent: ->(match, value) do
+              match.query.under?(match.record, value,
+                                match.filters[:with_descendants])
+            end,
+            member: ->(match, value) do
+              match.record.members.any? do |membership|
+                Matching.agent?(membership.member, value)
+              end
+            end,
+            secretariat: ->(match, value) do
+              match.record.secretariats.any? do |secretariat|
+                Matching.agent?(secretariat.organization, value)
+              end
+            end,
+            duration: ->(match, value) { Matching.duration?(match.record, value) },
+            period: ->(match, value) { Matching.period?(match.record, value) },
+            q: ->(match, value) { Matching.text?(match.record, value) },
+          }.freeze
+        end
+      end
+
+      # Drop this Ractor's filter table (the spec seam).
+      def self.reset_filters!
+        Relaton::Context.current.reset(:org_query_filters)
+      end
 
       MODIFIERS = %i[with_descendants].freeze
 
@@ -276,12 +298,12 @@ module Relaton
       end
 
       def assert_filters(filters)
-        unknown = filters.keys - FILTERS.keys - MODIFIERS
+        unknown = filters.keys - FILTERS - MODIFIERS
         return if unknown.empty?
 
         raise Error,
               "no filter #{unknown.join(', ')}: the surface reads " \
-              "#{FILTERS.keys.join(', ')} (with_descendants widens parent)"
+              "#{FILTERS.join(', ')} (with_descendants widens parent)"
       end
 
       def matching_records(filters, date)
@@ -296,11 +318,12 @@ module Relaton
       end
 
       def stated_filters(filters)
-        filters.select { |name, value| FILTERS.key?(name) && !value.nil? }
+        filters.select { |name, value| FILTERS.include?(name) && !value.nil? }
       end
 
       def matches_filters?(match, stated)
-        stated.all? { |name, value| FILTERS[name].call(match, value) }
+        predicates = self.class.filters
+        stated.all? { |name, value| predicates.fetch(name).call(match, value) }
       end
 
       # The assignment the answer is about: the last one the record states

@@ -12,6 +12,8 @@ require "pubid"
 require_relative "index_item_normalizer"
 require_relative "../logger/channels/gh_issue"
 
+require_relative "../shareable"
+
 module Relaton
   module Cli
     # Builds a browsable HTML index site from a folder of Relaton bibliographic
@@ -39,30 +41,30 @@ module Relaton
       DETAIL_PATTERN = "detail-%04d.json".freeze
       # Output written by a previous build that must not survive into this one:
       # a shrunken corpus would otherwise leave orphan shards nothing points at.
-      STALE_GLOBS = ["search.json", "search-*.json", "detail-*.json", "index/*.json", "index-v*.yaml", "index-v*.zip"].freeze
+      STALE_GLOBS = Relaton::Shareable.deep_freeze(["search.json", "search-*.json", "detail-*.json", "index/*.json", "index-v*.yaml", "index-v*.zip"])
       # Normalized key -> compact key. Order defines the key order in a shard
       # record; a key NOT listed here is a detail field (see #detail_record).
-      COMPACT_KEYS = {
+      COMPACT_KEYS = Relaton::Shareable.deep_freeze({
         "id" => "r", "title" => "c", "doctype" => "t", "stage" => "s",
         "date" => "d", "yaml" => "u", "link" => "l"
-      }.freeze
+      })
       # flavor token -> [pubid namespace, relaton namespace], for the tokens
       # that do not follow the plain capitalize rule. 3GPP is the only
       # namespace mismatch: `Pubid::Tgpp` against `Relaton::ThreeGpp`. CEN's
       # pubid namespace is `CenCenelec` while the relaton namespace is `Cen`.
-      FLAVOR_NAMESPACES = {
+      FLAVOR_NAMESPACES = Relaton::Shareable.deep_freeze({
         "3gpp" => %w[Tgpp ThreeGpp], "tgpp" => %w[Tgpp ThreeGpp],
         "cen_cenelec" => %w[CenCenelec Cen]
-      }.freeze
+      })
       # A monolith base name: one path segment, so `--index-name` can neither
       # write outside the output directory nor collide with a hidden file.
       INDEX_NAME = /\A[A-Za-z0-9][A-Za-z0-9._-]*\z/
       # <link rel="icon"> type hints, keyed by the favicon href's extension. An
       # unlisted extension emits no type at all and lets the browser sniff.
-      FAVICON_TYPES = {
+      FAVICON_TYPES = Relaton::Shareable.deep_freeze({
         ".svg" => "image/svg+xml", ".png" => "image/png", ".ico" => "image/x-icon",
         ".gif" => "image/gif", ".jpg" => "image/jpeg", ".jpeg" => "image/jpeg"
-      }.freeze
+      })
 
       # Buffers records and flushes them as `dir/<pattern % n>` shards of at most
       # `size` records, so peak memory is O(size), not O(corpus). Writing is
@@ -798,7 +800,7 @@ module Relaton
         machine.shard_count
       end
 
-      UNINDEXED_ISSUE_TITLE = "Documents missing from the machine index"
+      UNINDEXED_ISSUE_TITLE = "Documents missing from the machine index".freeze
 
       # Report the documents no row could identify as a GitHub issue in the
       # data repo, as the ISO crawler reports its unparseable ids, so the

@@ -1,11 +1,14 @@
 require_relative "../core/escape"
 require "yeptris"
+
+require_relative "../shareable"
+
 module Relaton
   module Doi
     class Parser
-      COUNTRIES = %w[USA].freeze
+      COUNTRIES = Relaton::Shareable.deep_freeze(%w[USA])
 
-      TYPES = {
+      TYPES = Relaton::Shareable.deep_freeze({
         "book-chapter" => "inbook",
         "book-part" => "inbook",
         "book-section" => "inbook",
@@ -31,9 +34,9 @@ module Relaton
         "report-component" => "techreport",
         "report-series" => "techreport",
         "report" => "techreport",
-      }.freeze
+      })
 
-      REALATION_TYPES = {
+      REALATION_TYPES = Relaton::Shareable.deep_freeze({
         "is-cited-by" => "isCitedIn",
         "belongs-to" => "related",
         "is-child-of" => "includedIn",
@@ -70,7 +73,7 @@ module Relaton
         "is-required-by" => "complementOf",
         "is-supplement-to" => "complementOf",
         "is-supplemented-by" => "hasComplement",
-      }.freeze
+      })
 
       ATTRS = %i[type fetched title docidentifier date source abstract contributor place
                  ext relation extent series medium].freeze

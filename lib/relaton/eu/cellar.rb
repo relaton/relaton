@@ -2,6 +2,8 @@ require "net/http"
 require_relative "../core"
 require_relative "../json"
 
+require_relative "../shareable"
+
 module Relaton
   module Eu
     #
@@ -29,7 +31,7 @@ module Relaton
       # The wait before retry n (0-based) doubles from this: 15, 30, 60,
       # 120 s. CELLAR can answer 502/504 for a minute or more.
       FIRST_WAIT = 15
-      RETRY_CODES = %w[429 500 502 503 504].freeze
+      RETRY_CODES = Relaton::Shareable.deep_freeze(%w[429 500 502 503 504])
       NET_ERRORS = [
         SocketError, Errno::EINVAL, Errno::ECONNRESET, Errno::ECONNREFUSED,
         Errno::ETIMEDOUT, EOFError, Net::HTTPBadResponse,

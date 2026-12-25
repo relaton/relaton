@@ -1,3 +1,5 @@
+require_relative "../shareable"
+
 module Relaton
   module Doi
     #
@@ -7,7 +9,7 @@ module Relaton
     #
     class DataciteParser # rubocop:disable Metrics/ClassLength
       # DataCite `types.resourceTypeGeneral` → Relaton item type.
-      RESOURCE_TYPES = {
+      RESOURCE_TYPES = Relaton::Shareable.deep_freeze({
         "Audiovisual" => "audiovisual",
         "Book" => "book",
         "BookChapter" => "inbook",
@@ -21,11 +23,11 @@ module Relaton
         "Report" => "techreport",
         "Software" => "software",
         "Standard" => "standard",
-      }.freeze
+      })
 
       # DataCite `types.bibtex` → Relaton item type, for the general types
       # the table above leaves open (`Text`, `Other`, …).
-      BIBTEX_TYPES = {
+      BIBTEX_TYPES = Relaton::Shareable.deep_freeze({
         "article" => "article",
         "book" => "book",
         "inbook" => "inbook",
@@ -37,20 +39,20 @@ module Relaton
         "proceedings" => "proceedings",
         "techreport" => "techreport",
         "unpublished" => "unpublished",
-      }.freeze
+      })
 
       # DataCite `dateType` → Relaton date type. The other DataCite types
       # (Accepted, Available, Collected, Copyrighted, Submitted, Valid, …)
       # have no Relaton counterpart.
-      DATE_TYPES = {
+      DATE_TYPES = Relaton::Shareable.deep_freeze({
         "Issued" => "issued",
         "Created" => "created",
         "Updated" => "updated",
-      }.freeze
+      })
 
       # DataCite `relationType` → Relaton relation type. Any other type is
       # `related`, with the DataCite type as the description.
-      RELATION_TYPES = {
+      RELATION_TYPES = Relaton::Shareable.deep_freeze({
         "IsCitedBy" => "isCitedIn",
         "Cites" => "cites",
         "IsReferencedBy" => "isCitedIn",
@@ -82,7 +84,7 @@ module Relaton
         "HasTranslation" => "hasTranslation",
         "IsVariantFormOf" => "manifestationOf",
         "IsOriginalFormOf" => "hasManifestation",
-      }.freeze
+      })
 
       # DataCite's standard values for an unknown property (`(:unav)`
       # unavailable, `(:unkn)` unknown, …). They are not names.
@@ -197,12 +199,12 @@ module Relaton
       # (ContactPerson, DataCollector, HostingInstitution, ProjectMember, …)
       # have no Relaton role; an author role would make a citation name them
       # as authors, so they are left out.
-      CONTRIBUTOR_ROLES = {
+      CONTRIBUTOR_ROLES = Relaton::Shareable.deep_freeze({
         "Editor" => "editor",
         "Distributor" => "distributor",
         "Sponsor" => "enabler",
         "RightsHolder" => "owner",
-      }.freeze
+      })
 
       def typed_contributor(contrib)
         role = CONTRIBUTOR_ROLES[contrib["contributorType"]]

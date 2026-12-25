@@ -71,7 +71,7 @@ module Relaton
       # discovered across records, must stay outside the skip (TODO.sota,
       # crawl audit 2026-10-23).
 
-      LEDGER_FILE = ".digests.yaml"
+      LEDGER_FILE = ".digests.yaml".freeze
 
       # True when the ledger holds `key` with the entry's digest - the
       # record is unchanged and the caller may skip it. Records the

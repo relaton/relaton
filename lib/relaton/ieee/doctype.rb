@@ -1,7 +1,9 @@
+require_relative "../shareable"
+
 module Relaton
   module Ieee
     class Doctype < Bib::Doctype
-      TYPES = %w[guide recommended-practice standard whitepaper redline other].freeze
+      TYPES = Relaton::Shareable.deep_freeze(%w[guide recommended-practice standard whitepaper redline other])
 
       attribute :type, :string, values: TYPES
     end

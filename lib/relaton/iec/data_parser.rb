@@ -1,9 +1,11 @@
+require_relative "../shareable"
+
 module Relaton
   module Iec
     class DataParser
       include Core::ArrayWrapper
 
-      DOMAIN = "https://webstore.iec.ch"
+      DOMAIN = "https://webstore.iec.ch".freeze
 
       # The Harmonized API serves published records with a status WORD;
       # the harmonized stage system (ISO/IEC Directives Part 1) wants the
@@ -20,34 +22,34 @@ module Relaton
       # reversible at render time. An unmapped word raises: the table is
       # the contract, and a new API word is a spec change to make
       # deliberately, not silently.
-      HARMONIZED_STATUS = {
+      HARMONIZED_STATUS = Relaton::Shareable.deep_freeze({
         "PUBLISHED" => %w[60 60],
         "REVISED" => %w[95 99],
         "REPLACED" => %w[95 99],
         "WITHDRAWN" => %w[95 99],
         "MERGED" => %w[95 99],
-      }.freeze
+      })
 
       ATTRS = %i[
         type docidentifier language script title date contributor
         status edition abstract copyright source relation place ext
       ].freeze
 
-      ABBREVS = {
+      ABBREVS = Relaton::Shareable.deep_freeze({
         "ISO" => ["International Organization for Standardization", "www.iso.org"],
         "IEC" => ["International Electrotechnical Commission", "www.iec.ch"],
         "IEEE" => ["Institute of Electrical and Electronics Engineers", "www.ieee.org"],
         "ASTM" => ["American Society of Testing Materials", "www.astm.org"],
         "CISPR" => ["International special committee on radio interference", "www.iec.ch"],
-      }.freeze
+      })
 
-      DOCTYPES = {
+      DOCTYPES = Relaton::Shareable.deep_freeze({
         "IS" => "international-standard",
         "TR" => "technical-report",
         "TS" => "technical-specification",
         "PAS" => "publicly-available-specification",
         "SRD" => "system-reference-deliverable",
-      }.freeze
+      })
 
       #
       # Initialize new instance.

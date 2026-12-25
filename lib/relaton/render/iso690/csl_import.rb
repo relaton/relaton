@@ -1,5 +1,7 @@
 require "json"
 
+require_relative "../../shareable"
+
 module Relaton
   module Render
     module Iso690
@@ -14,7 +16,7 @@ module Relaton
       # lengths), the year-suffix disambiguation, and the delimiters.
       module CslImport
         # CSL variable -> the ISO 690 slot the engine resolves.
-        VARIABLE_SLOTS = {
+        VARIABLE_SLOTS = Relaton::Shareable.deep_freeze({
           "author" => "creator", "editor" => "creator",
           "title" => "title", "container-title" => "series",
           "edition" => "edition", "publisher" => "production",
@@ -23,15 +25,15 @@ module Relaton
           "number" => "numeration", "volume" => "numeration",
           "page" => "numeration", "medium" => "medium",
           "accessed" => "access", "version" => "edition",
-        }.freeze
+        })
 
         # CSL features the import drops, reported in `requires` so a resolver
         # fails loudly instead of silently mis-rendering.
-        DROPPED_FEATURES = [
+        DROPPED_FEATURES = Relaton::Shareable.deep_freeze([
           "csl macros (macro elements are not data-expressible)",
           "csl groups with conditional rendering (match= attributes)",
           "csl per-locator templates",
-        ].freeze
+        ])
 
         class << self
           # Build a CitationStyle instance from a parsed CSL style JSON.

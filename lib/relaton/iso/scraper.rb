@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require_relative "../shareable"
+
 module Relaton
   module Iso
     # Scrapper.
@@ -25,7 +27,7 @@ module Relaton
         "IWA" => "international-workshop-agreement",
       }.freeze
 
-      STGABBR = {
+      STGABBR = Relaton::Shareable.deep_freeze({
         "00" => "NWIP",
         "10" => "AWI",
         "20" => "WD",
@@ -33,16 +35,16 @@ module Relaton
         "40" => "DIS",
         "50" => "FDIS",
         "60" => { "00" => "PRF", "60" => "FINAL" },
-      }.freeze
+      })
 
-      PUBLISHERS = {
+      PUBLISHERS = Relaton::Shareable.deep_freeze({
         "IEC" => { name: "International Electrotechnical Commission", uri: "www.iec.ch" },
         "ISO" => { name: "International Organization for Standardization", uri: "www.iso.org" },
         "IEEE" => { name: "Institute of Electrical and Electronics Engineers", uri: "www.ieee.org" },
         "SAE" => { name: "SAE International", uri: "www.sae.org" },
         "CIE" => { name: " International Commission on Illumination", uri: "cie.co.at" },
         "ASME" => { name: "American Society of Mechanical Engineers", uri: "www.asme.org" },
-      }.freeze
+      })
 
       # extend self
 
@@ -491,11 +493,15 @@ module Relaton
           next mem unless publisher
 
           role = Bib::Contributor::Role.new(type: "publisher")
-          publisher[:abbreviation] = abbrev
+          # The publisher token is this document's own, so it is not written
+          # back into PUBLISHERS: the table is tier 1 (deep-frozen, shared
+          # with every Ractor — docs/ractor.md), and a write also let one
+          # document's token stick for the next.
           name = Bib::TypedLocalizedString.new content: publisher[:name]
-          abbrev = Bib::LocalizedString.new content: publisher[:abbreviation] if publisher[:abbreviation]
+          abbreviation = Bib::LocalizedString.new content: abbrev
           uri = Bib::Uri.new(content: publisher[:uri]) if publisher[:uri]
-          org = Bib::Organization.new(name: [name], abbreviation: abbrev, uri: [uri])
+          org = Bib::Organization.new(name: [name], abbreviation: abbreviation,
+                                      uri: [uri])
           mem << Bib::Contributor.new(organization: org, role: [role])
         end
       end

@@ -6,10 +6,12 @@ require_relative "converter/bibxml"
 require_relative "idams_parser"
 require_relative "rawbib_id_parser"
 
+require_relative "../shareable"
+
 module Relaton
   module Ieee
     class DataFetcher < Core::DataFetcher
-      RELATION_TYPES = {
+      RELATION_TYPES = Relaton::Shareable.deep_freeze({
         "S" => { type: "obsoletedBy" },
         "V" => { type: "updates", description: "revises" },
         "T" => { type: "updates", description: "amends" },
@@ -19,13 +21,13 @@ module Relaton
         "N" => false, "G" => false,
         "F" => false, "I" => false,
         "E" => false, "B" => false, "W" => false
-      }.freeze
+      })
 
       # Publication subtypes that IEEE does not give a designation to. Such a
       # record carries a category in `stdnumber` ("White Paper", "Smart Grid
       # Research: …") and a title in `normtitle`, and IEEE itself cites it by
       # title. See {#no_standard_number?}.
-      NON_STANDARD_SUBTYPES = ["Whitepapers", "Research Documents"].freeze
+      NON_STANDARD_SUBTYPES = Relaton::Shareable.deep_freeze(["Whitepapers", "Research Documents"])
 
       class << self
         #

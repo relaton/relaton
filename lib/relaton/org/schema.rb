@@ -3,6 +3,8 @@
 require "fileutils"
 require "lutaml/model"
 
+require_relative "../shareable"
+
 module Relaton
   module Org
     # Generates what a consumer validates a record with and expands a record
@@ -18,8 +20,8 @@ module Relaton
     #   Relaton::Org::Schema.generate   # the four artifacts, by file name
     #   Relaton::Org::Schema.stale      # the ones the repository holds stale
     module Schema
-      DIR = File.expand_path("generated", __dir__)
-      TABLE = File.expand_path("alignments.yaml", __dir__)
+      DIR = Relaton::Shareable.deep_freeze(File.expand_path("generated", __dir__))
+      TABLE = Relaton::Shareable.deep_freeze(File.expand_path("alignments.yaml", __dir__))
 
       autoload :Table, "relaton/org/schema/table"
       autoload :Graph, "relaton/org/schema/graph"

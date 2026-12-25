@@ -2,6 +2,8 @@
 
 require "yaml"
 
+require_relative "../shareable"
+
 module Relaton
   module Org
     # The vocabularies of the unit record as versioned schemes. Each YAML file
@@ -23,7 +25,7 @@ module Relaton
     #   Relaton::Org::Schemes.kind_closure("committee")
     #   # => ["committee", "technical-committee", ...]
     module Schemes
-      DIR = File.expand_path("schemes", __dir__)
+      DIR = Relaton::Shareable.deep_freeze(File.expand_path("schemes", __dir__))
 
       # A term no scheme knows, with where it was met (body, term, the caller's
       # position) and where it was looked for (scheme, version, file).

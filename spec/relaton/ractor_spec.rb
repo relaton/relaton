@@ -232,4 +232,49 @@ RSpec.describe "Ractor safety",
 
     expect(ractor_result(ractor)).to eq "item:ISO 9001"
   end
+
+  it "reads a prepared flavor's constants in a worker (relaton#912)" do
+    Relaton.prepare!(:itu, :nist, :plateau)
+
+    ractor = Ractor.new do
+      [Relaton::Itu::INDEXFILE, Relaton::Nist::INDEXFILE,
+       Relaton::Plateau::INDEXFILE, Relaton::Plateau::PAGES_URL,
+       Relaton::Nist::Cswp::LANGUAGES.size]
+    end
+
+    itu, nist, plateau, pages, languages = ractor_result(ractor)
+    expect([itu, nist, plateau]).to all(eq "index-v2")
+    expect(pages).to start_with "https://relaton.github.io/relaton-data-plateau/"
+    expect(languages).to eq 13
+  end
+
+  it "reads the Db cache components in a worker (relaton#914)" do
+    ractor = Ractor.new do
+      [Relaton::Db::Cache::EDITION_COMPONENTS.size,
+       Relaton::Db::Cache::LANGUAGE_COMPONENTS]
+    end
+
+    size, languages = ractor_result(ractor)
+    expect(size).to eq 7
+    expect(languages).to eq %w[language languages]
+  end
+
+  it "seals a configuration in a non-main Ractor (relaton#914)" do
+    # Resolve the autoloads in the main Ractor: a worker must not load gem
+    # code (docs/ractor.md) — these are the three configuration entry points
+    # whose slots Context.seal publishes.
+    Relaton::Db.configuration
+    Relaton::Index.config
+    Relaton::Sdo.configuration
+
+    ractor = Ractor.new do
+      Relaton::Db.configuration
+      Relaton::Index.config
+      Relaton::Sdo.configuration
+      Relaton::Context.seal.keys
+    end
+
+    expect(ractor_result(ractor))
+      .to eq %i[db_configuration index_config sdo_configuration]
+  end
 end

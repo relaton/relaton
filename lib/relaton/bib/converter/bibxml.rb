@@ -5,17 +5,19 @@ require_relative "bibxml/to_rfcxml_referencegroup_v3"
 require_relative "bibxml/from_rfcxml"
 require_relative "bibxml/from_rfcxml_referencegroup"
 
+require_relative "../../shareable"
+
 module Relaton
   module Bib
     module Converter
       module BibXml
-        ORGNAMES = {
+        ORGNAMES = Relaton::Shareable.deep_freeze({
           "IEEE" => "Institute of Electrical and Electronics Engineers",
           "W3C" => "World Wide Web Consortium",
           "3GPP" => "3rd Generation Partnership Project",
-        }.freeze
+        })
 
-        RFCPREFIXES = %w[RFC BCP FYI STD].freeze
+        RFCPREFIXES = Relaton::Shareable.deep_freeze(%w[RFC BCP FYI STD])
 
         # Forward: ItemData -> Rfcxml model
         #

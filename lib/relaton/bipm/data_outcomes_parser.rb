@@ -1,29 +1,32 @@
 require "yeptris/psych"
+
+require_relative "../shareable"
+
 module Relaton::Bipm
   class DataOutcomesParser
-    SHORTTYPE = {
+    SHORTTYPE = Relaton::Shareable.deep_freeze({
       "Resolution" => "RES",
       "Recommendation" => "REC",
       "Decision" => "DECN",
       "Statement" => "DECL",
       "Declaration" => "DECL",
       "Action" => "ACT",
-    }.freeze
+    })
 
-    TRANSLATIONS = {
+    TRANSLATIONS = Relaton::Shareable.deep_freeze({
       "Declaration" => "Déclaration",
       "Meeting" => "Réunion",
       "Recommendation" => "Recommandation",
       "Resolution" => "Résolution",
       "Decision" => "Décision",
-    }.freeze
+    })
 
     # Names of the committees that adopt outcomes in their own name under one
     # abbreviation, by the abbreviation the record carries. The CGPM, the CIPM
     # and the CCTF are not listed: their subdivisions are created separately.
     # The names are the committee titles published by the BIPM
     # (https://www.bipm.org/en/committees, and /fr/ for the French titles).
-    COMMITTEE_NAMES = {
+    COMMITTEE_NAMES = Relaton::Shareable.deep_freeze({
       "CCAUV" => [
         { content: "Consultative Committee for Acoustics, Ultrasound and Vibration", language: "en" },
         { content: "Comité consultatif de l'acoustique, des ultrasons et des vibrations", language: "fr" },
@@ -70,7 +73,7 @@ module Relaton::Bipm
         { content: "Joint Committee of the Regional Metrology Organizations and the BIPM", language: "en" },
         { content: "Comité mixte des organisations régionales de métrologie et du BIPM", language: "fr" },
       ],
-    }.freeze
+    })
 
     #
     # Create data-outcomes parser

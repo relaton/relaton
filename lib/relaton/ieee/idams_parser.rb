@@ -1,6 +1,8 @@
 require_relative "../core/escape"
 require "ieee-idams"
 
+require_relative "../shareable"
+
 module Relaton
   module Ieee
     class IdamsParser
@@ -204,7 +206,7 @@ module Relaton
       # organizations/ieee/ (relaton/relaton#681): name -> [scheme, notation,
       # register slug]. A committee whose name is in this table carries its
       # unitRef; the rest resolve at Stage 2 from the stored name.
-      IEEE_UNIT_NOTATIONS = {
+      IEEE_UNIT_NOTATIONS = Relaton::Shareable.deep_freeze({
         "LAN/MAN Standards Committee" => ["ieee-acronym", "LMSC", "lmsc"],
         "IEEE 802 LAN/MAN Standards Committee" => ["ieee-acronym", "LMSC", "lmsc"],
         "IEEE SA Standards Board" => ["ieee-acronym", "SASB", "sasb"],
@@ -219,7 +221,7 @@ module Relaton
         "Wireless Coexistence Working Group" => ["ieee-project", "802.19", "802.19"],
         "Radio Regulatory TAG" => ["ieee-project", "802.18", "802.18"],
         "Vertical Applications TAG" => ["ieee-project", "802.24", "802.24"],
-      }.freeze
+      })
 
       def ieee_unit_ref(name)
         entry = IEEE_UNIT_NOTATIONS[name]

@@ -16,12 +16,86 @@ the same objects:
 - The stdlib `Logger::Severity::LEVELS` table, deep-frozen at load
   (`logger.rb`) so `Logger::Severity.coerce` works anywhere.
 - `Db::Registry::SUPPORTED_GEMS`, the frozen flavor list.
-- The renderer's i18n tables (`Render::Iso690::I18n::LANG_ALIASES`).
+- The renderer's i18n tables (`Render::Iso690::I18n::LANG_ALIASES`), its
+  identifier-kind prefix table (`Render::Iso690::IdentifierKinds::PREFIXES`)
+  and its style tables.
+- Every flavor's `PAGES_URL` / `INDEXFILE`, every `Doctype::TYPES`, the Db
+  cache's `EDITION_COMPONENTS` / `LANGUAGE_COMPONENTS`, `Context::SEALABLE`,
+  and the crawlers' lookup tables.
 
 Add tier-1 state as a constant assigned **at load time only** (constants
 reassigned after a Ractor was created are read under different visibility
-rules). `spec/relaton/ractor_spec.rb` asserts shareability for the load-time
-tables.
+rules) and deep-freeze it with the gem's one helper:
+
+```ruby
+require_relative "../shareable"                # lib/relaton/shareable.rb
+PAGES_URL  = Shareable.deep_freeze("https://relaton.github.io/relaton-data-iso/")
+TYPES      = Shareable.deep_freeze(%w[guide standard amendment])
+SHORTTYPE  = Shareable.deep_freeze("Resolution" => "RES")
+```
+
+`Shareable.deep_freeze` freezes the value and every String/Array/Hash it
+reaches, in place, at load. `.freeze` alone is not enough: `[1].freeze` and
+`%w[a b].freeze` in a file without `# frozen_string_literal: true` are **not**
+shareable, because their elements are still mutable — and a non-main Ractor
+reading such a constant raises
+`Ractor::IsolationError: can not access non-shareable objects in constant …`.
+The helper refuses an object with identity (`URI`, a client) on purpose: that
+is Context, not tier 1. Its own comment names the rule; the audit that found
+the 131 unshareable constants is relaton#911.
+
+**A table of Procs is never tier 1** — a Proc's `self` is not shareable, so
+`Ractor.make_shareable` refuses it. Two such tables are load-time model
+declarations (`Bib::ItemShared::ATTRIBUTES` / `XML_BODY`): they are read only
+while the **main Ractor** loads a model, which is what {prepare!} guarantees
+(next section) and the reason it exists. Any other Proc table is Context: see
+`Org::Query.filters` (per-Ractor, `Org::Query.reset_filters!`).
+
+`spec/relaton/tier1_shareable_spec.rb` sweeps every constant under `Relaton`
+after loading `lib/relaton/**` and fails on anything unshareable that is not
+in its two-entry allowlist; `spec/relaton/ractor_spec.rb` reads the fetch-path
+constants from a worker.
+
+## Before you spawn a worker: `Relaton.prepare!`
+
+**A non-main Ractor must never load gem code.** Ruby does not refuse the
+`require` — the file runs, and its constants land in the process-wide table —
+but every object the file created belongs to the worker that required it, so
+the worker raises on the first unshareable constant it reads back
+(`Ractor::IsolationError: can not access non-shareable objects in constant …`),
+the constants stay readable only in the main Ractor, and the flavor's autoload
+is spent for the whole process. A worker that loads flavor code does not fail
+loudly; it poisons the process.
+
+Flavor code is loaded lazily (each processor requires its flavor inside
+`get`/`from_xml`/`from_yaml`/`grammar_hash`/`remove_index_file`; several
+flavors load their model through `autoload`; `pubid` is required on the first
+parse). Main-Ractor *loading* does not propagate to workers, exactly as
+main-Ractor configuration does not. The explicit channel is:
+
+```ruby
+Relaton.prepare!                        # every registered flavor
+Relaton.prepare!(:iso, :iec)            # only the flavors this process will use
+snapshot = Relaton::Context.seal        # configuration — the other half
+Ractor.new(snapshot) do |sealed|
+  Relaton::Context.adopt(sealed)
+  Relaton::Db.new(nil, nil).fetch("ISO 9001", nil, {})
+end
+```
+
+`Relaton.prepare!` runs in the main Ractor and loads, per flavor, what that
+flavor's runtime path needs — its own declaration
+`Core::Processor#runtime_requires` (default: the flavor's top-level file;
+`Gb` adds its three scrapers, `Itu` its `data_parser_t`) — then forces every
+pending `autoload` under the prepared namespaces and the gem's shared fetch
+components (`SHARED_COMPONENTS`: Bib, Index, Core, Db, Logger, Equivalence,
+Json, Store), and requires `pubid`. Flavors the caller did not name are left
+untouched, so `prepare!(:iso)` does not load the other forty-two — and so are
+the optional components a named call does not touch (`Sdo`, `Org`, `Cloud`,
+`VProfile`, `Bibdata`): a worker that uses one needs the no-argument
+`prepare!`, or the component loaded in the main Ractor beforehand. It is
+idempotent and returns the processors it prepared.
+`spec/relaton/prepare_spec.rb` guards it.
 
 ## Tier 2 — Context (per Ractor, never implicitly shared)
 
@@ -47,9 +121,12 @@ lazy singletons (`Sdo::Store`, `Cli::RelatonDb`, `Nist::PubsExport`,
 - **Worker cost.** A worker Ractor builds its own registry but does not
   re-require the processor files: it reads the classes the main Ractor
   already loaded (`~1 ms` for the 43 flavors; a `require` under a Ractor
-  costs ~0.7 ms per path). A flavor the main Ractor never loaded is
-  required normally. Indexes are still reloaded per Ractor: context is
+  costs ~0.7 ms per path). Indexes are still reloaded per Ractor: context is
   per-Ractor by design, so each Ractor pays for what it uses.
+- **A worker never loads flavor code** — call `Relaton.prepare!` in the main
+  Ractor first (see above). The registry's fallback `require` (the branch it
+  takes when a flavor's autoload is still pending) is a main-Ractor path only;
+  reaching it from a worker is the defect `prepare!` exists to prevent.
 - **Runtime registrations are per-Ractor too.** `Registry#register` in the
   main Ractor is invisible to workers (each registry is that Ractor's
   context). A processor class is shareable: pass it to the worker and
@@ -101,6 +178,15 @@ end
    the per-file critical section (relaton#877), which serializes Ractors
    and processes sharing a cache dir. A read-only cache dir cannot hold a
    lock file and runs unlocked. Other cache writers must do the same.
+6. A non-main Ractor never loads gem code — no `require` from a worker, and
+   no `autoload` left pending either: call `Relaton.prepare!` in the main
+   Ractor before spawning. Main-Ractor loading does not propagate, exactly as
+   main-Ractor configuration does not.
+7. A load-time constant is tier 1 only when it is shareable: declare it with
+   `Shareable.deep_freeze` (or `.freeze` on a String literal). A table of
+   Procs is never tier 1 — it is a Context slot (built per Ractor, with an
+   owner `reset_…!` seam) unless it is a `Bib::ItemShared` model-declaration
+   body, read in the main Ractor only.
 
 ## Supported Rubies
 

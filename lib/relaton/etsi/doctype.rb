@@ -1,7 +1,9 @@
+require_relative "../shareable"
+
 module Relaton
   module Etsi
     class Doctype < Bib::Doctype
-      DOCTYPES = {
+      DOCTYPES = Relaton::Shareable.deep_freeze({
         "EN" => "European Standard",
         "ES" => "ETSI Standard",
         "EG" => "ETSI Guide",
@@ -17,7 +19,7 @@ module Relaton
         "ETS" => "European Telecommunication Standard",
         "I-ETS" => "Interim European Telecommunication Standard",
         "NET" => "Norme Européenne de Télécommunication",
-      }.freeze
+      })
 
       attribute :abbreviation, :string, values: DOCTYPES.keys
       attribute :content, :string, values: DOCTYPES.values

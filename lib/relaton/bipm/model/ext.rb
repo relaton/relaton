@@ -2,13 +2,15 @@ require_relative "doctype"
 require_relative "comment_period"
 require_relative "structured_identifier"
 
+require_relative "../../shareable"
+
 module Relaton
   module Bipm
     class Ext < Bib::Ext
-      SI_ASPECTS = %w[
+      SI_ASPECTS = Relaton::Shareable.deep_freeze(%w[
         A_e_deltanu A_e cd_Kcd_h_deltanu cd_Kcd full K_k_deltanu K_k
         kg_h_c_deltanu kg_h m_c_deltanu m_c mol_NA s_deltanu
-      ]
+      ])
 
       attribute :doctype, Doctype
       attribute :comment_period, CommentPeriod

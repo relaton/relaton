@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require_relative "../shareable"
+
 module Relaton
   module VProfile
     # An organization: the counterparty of an affiliation role, and the
@@ -169,7 +171,7 @@ module Relaton
 
       # The class of each contact, named by the @type the JSON-LD
       # representation of the profile writes a contact with
-      CONTACT_TYPES = {
+      CONTACT_TYPES = Relaton::Shareable.deep_freeze({
         attribute: "@type",
         class_map: {
           "Email" => "Relaton::VProfile::Email",
@@ -178,7 +180,7 @@ module Relaton
           "LocatingAddress" => "Relaton::VProfile::LocatingAddress",
           "Website" => "Relaton::VProfile::Website",
         },
-      }.freeze
+      })
 
       key_value do
         map "@context", to: :context, render_default: true

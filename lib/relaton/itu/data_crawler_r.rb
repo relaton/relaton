@@ -4,6 +4,8 @@ require_relative "../core/pacer"
 require_relative "data_parser_r"
 require_relative "governor"
 
+require_relative "../shareable"
+
 module Relaton
   module Itu
     # The ITU-R harvester (issue #75) — the replacement for the decommissioned
@@ -56,7 +58,7 @@ module Relaton
       # the **publication** date the preserved records hold. So a harvested
       # Report reproduces the published `date:`, and a harvested Recommendation
       # cannot (see DataMergeR, which is why the merge never rewrites one).
-      FAMILIES = {
+      FAMILIES = Relaton::Shareable.deep_freeze({
         "R-REC" => {
           index: "#{DOMAIN}/pub/R-REC/en",
           page: "#{DOMAIN}/rec/%<id>s/en",
@@ -105,7 +107,7 @@ module Relaton
           date: :posted,
           group: :flat,
         }.freeze,
-      }.freeze
+      })
       DEFAULT_FAMILY = "R-REC".freeze
 
       # Every level is addressable by its id. The pages' own links are

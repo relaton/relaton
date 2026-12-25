@@ -2,10 +2,12 @@
 
 require_relative "wasm"
 
+require_relative "../shareable"
+
 module Relaton
   module Un
     module TokenGenerator
-      WASM_PATH = File.join(__dir__, "wasm_v_bg.wasm")
+      WASM_PATH = Relaton::Shareable.deep_freeze(File.join(__dir__, "wasm_v_bg.wasm"))
       DOMAIN = "documents.un.org"
 
       # Generates an auth token for the UN documents API.

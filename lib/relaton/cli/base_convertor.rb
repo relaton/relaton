@@ -5,6 +5,8 @@ require_relative "../bibdata"
 require_relative "../bibcollection"
 require_relative "xml_to_html_renderer"
 
+require_relative "../shareable"
+
 module Relaton
   module Cli
     class BaseConvertor
@@ -125,8 +127,8 @@ module Relaton
       end
 
       # From http://gavinmiller.io/2016/creating-a-secure-sanitization-function/
-      FILENAME_BAD_CHARS = ["/", '\\', "?", '%", "*", ":', "|", '"', "<", ">",
-                            ".", " "].freeze
+      FILENAME_BAD_CHARS = Relaton::Shareable.deep_freeze(["/", '\\', "?", '%", "*", ":', "|", '"', "<", ">",
+                            ".", " "])
 
       def docidentifier_code(docidentifier)
         return "" if docidentifier.nil?

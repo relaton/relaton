@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require_relative "../../shareable"
+
 module Relaton
   module Render
     module Iso690
@@ -23,7 +25,7 @@ module Relaton
         CONDITIONAL = :conditional
 
         # rubocop:disable Layout/LineLength
-        TABLES = {
+        TABLES = Relaton::Shareable.deep_freeze({
           "monograph" => ["8.2", "Monographs", [
             ["Name of creator(s)", "7.2", REQUIRED, :creator],
             ["Standard identifiers of creators' public identities", "7.2", OPTIONAL, :creator],
@@ -383,7 +385,7 @@ module Relaton
             ["Date of citation", "7.7", CONDITIONAL, :access],
             ["Relationships", "7.14", CONDITIONAL, :relation],
           ]],
-        }.freeze
+        })
         # rubocop:enable Layout/LineLength
 
         class << self

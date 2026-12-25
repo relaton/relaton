@@ -1,3 +1,5 @@
+require_relative "../shareable"
+
 module Relaton
   module Ieee
     module RawbibIdParser
@@ -8,10 +10,10 @@ module Relaton
 
       # Recurring OCR/spelling variants of month names seen in the raw IEEE
       # dataset, mapped to a name Ruby's Date tables recognise.
-      MONTH_TYPOS = {
+      MONTH_TYPOS = Relaton::Shareable.deep_freeze({
         "sept" => "sep", "feburary" => "february", "novemer" => "november",
         "octobor" => "october", "janurary" => "january"
-      }.freeze
+      })
 
       #
       # Parse a raw IEEE `normtitle` into a pubid identifier.
@@ -47,13 +49,13 @@ module Relaton
       # (relaton-data-ieee#11). A stripped title would name another document
       # (`IEEE 1512` is a different standard), so they get no id, and the
       # crawler skips them without an error. Each is the record's stdnumber.
-      NOT_A_DESIGNATION = [
+      NOT_A_DESIGNATION = Relaton::Shareable.deep_freeze([
         "1512 Guide",                        # a guide for implementing IEEE 1512
         "802.11ba Battery Life Improvement", # a technology report
         "3006HistoricalData-2012",           # reliability data for IEEE 3006
         "PR 1533-1998",                      # IEEE/NEMI specification
         "ST 430-9:2008 Am1:2011",            # a SMPTE amendment
-      ].freeze
+      ])
 
       #
       # True when a record gets no id and nothing explains it, so the crawler
