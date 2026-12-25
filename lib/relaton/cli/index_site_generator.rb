@@ -132,12 +132,12 @@ module Relaton
         # published supplement/part/annex/appendix carries. The base
         # components themselves are never refinable: they are identity
         # (the flavor matches subdivisions strictly).
-        REFINABLE_KEYS = %w[
+        REFINABLE_KEYS = Relaton::Shareable.deep_freeze(%w[
           edition volume issue year
           supplement_edition supplement_year part_edition part_year
           annex_edition annex_year appendix_edition appendix_year
           volume_edition volume_year
-        ].freeze
+        ])
         MAX_SHARDS = 65_536
 
         # Deliberately does NOT retain the pubid object: `add` extracts the only

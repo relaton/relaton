@@ -22,11 +22,6 @@ RSpec.describe "Ractor tier 1 shareability" do
     "Relaton::Bib::ItemShared::XML_BODY" =>
       "a Proc (never shareable): a model-declaration body, read only while the " \
       "MAIN Ractor loads a model — Relaton.prepare! is what keeps it there",
-    # Objects with identity that are Context, not tier 1 — they move to a
-    # Context slot in relaton#919 (the entry goes with it).
-    "Relaton::Bsi::Scraper::HTTP" => "a GraphQL client object: Context (relaton#919)",
-    "Relaton::Bsi::Scraper::Client" => "a GraphQL client object: Context (relaton#919)",
-    "Relaton::Nist::PubsExport::PUBS_EXPORT" => "a URI with identity: a frozen String (relaton#919)",
   }.freeze
 
   LIB_DIR = File.expand_path("../../lib", __dir__)
@@ -56,18 +51,21 @@ RSpec.describe "Ractor tier 1 shareability" do
 
       seen = {}
       unshareable = []
-      walk = lambda do |mod, depth|
-        next if seen[mod.object_id] || depth > 3
+      # Every namespace, at any depth: a constant on a class three modules
+      # down raises exactly as one on Relaton itself does.
+      walk = lambda do |mod|
+        next if seen[mod.object_id]
+
         seen[mod.object_id] = true
         mod.constants(false).sort.each do |name|
           value = mod.const_get(name, false)
           unshareable << "#{mod}::#{name}" unless Ractor.shareable?(value)
-          if value.is_a?(Module) && (!value.is_a?(Class) || depth < 2)
-            walk.call(value, depth + 1)
+          if value.is_a?(Module) && value.name.to_s.start_with?("Relaton")
+            walk.call(value)
           end
         end
       end
-      walk.call(Relaton, 0)
+      walk.call(Relaton)
       puts "UNSHAREABLE=#{unshareable.sort.inspect}"
     RUBY
 

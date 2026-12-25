@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require "lutaml/model"
+require_relative "../../context"
 
 module Relaton
   module Render
@@ -112,11 +113,20 @@ module Relaton
             LANG_ALIASES.fetch(raw.downcase, raw)
           end
 
+          # Warn once per language, per Ractor: the memo is a Context slot
+          # (docs/ractor.md) — a class ivar raises Ractor::IsolationError in
+          # a worker, and one Ractor's warning says nothing about another's.
           def fallback_warn(code)
-            (@fallback_warned ||= {})[code] and return
-            @fallback_warned[code] = true
+            warned = Relaton::Context.current.fetch(:render_i18n_fallback_warned) { {} }
+            warned[code] and return
+            warned[code] = true
             warn "relaton-render: no i18n declarations for language " \
                  "#{code}; falling back to en"
+          end
+
+          # Drop this Ractor's warn-once memo (the spec seam).
+          def reset!
+            Relaton::Context.current.reset(:render_i18n_fallback_warned)
           end
         end
       end

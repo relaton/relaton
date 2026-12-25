@@ -3,6 +3,15 @@
 require "relaton/equivalence"
 require "relaton/core/hit_collection"
 require "relaton/gb/gb_scraper"
+require "relaton/doi"
+require "relaton/nist"
+require "relaton/org/schemes"
+require "relaton/evs"
+require "relaton/itu/family_cache"
+require "relaton/render/iso690/i18n"
+require "relaton/un/token_generator"
+require "relaton/w3c/safe_realize"
+require "relaton/bsi"
 
 # Ruby's Windows Ractor support is experimental and its scheduler hangs
 # on the parallel path; gate these specs to non-Windows.
@@ -276,5 +285,107 @@ RSpec.describe "Ractor safety",
 
     expect(ractor_result(ractor))
       .to eq %i[db_configuration index_config sdo_configuration]
+  end
+
+  it "builds the DOI agents in a worker (relaton#915)" do
+    ractor = Ractor.new do
+      [Relaton::Doi::Http.agent.class.name,
+       Relaton::Doi::Crossref.agent.class.name,
+       Relaton::Doi::Http.agent.equal?(Relaton::Doi::Http.agent)]
+    end
+
+    http, crossref, memoized = ractor_result(ractor)
+    expect(http).to eq "Relaton::Core::HttpAgent"
+    expect(crossref).to eq "Relaton::Core::HttpAgent"
+    expect(memoized).to be true
+  end
+
+  it "gives each Ractor its own DOI agent (relaton#915)" do
+    main_agent = Relaton::Doi::Http.agent
+    ractor = Ractor.new { Relaton::Doi::Http.agent.class.name }
+
+    expect(ractor_result(ractor)).to eq main_agent.class.name
+    expect(Relaton::Doi::Http.agent).to equal(main_agent)
+  end
+
+  it "reads the NIST CSWP table in a worker (relaton#916)" do
+    ractor = Ractor.new do
+      Relaton::Nist::Cswp.reset!
+      Relaton::Nist::Cswp.lookup("NIST CSWP 6(spa)").first
+    end
+
+    expect(ractor_result(ractor)).to eq :translation
+  end
+
+  it "resolves an org scheme in a worker (relaton#916)" do
+    ractor = Ractor.new do
+      [Relaton::Org::Schemes.bodies(:kinds).class.name,
+       Relaton::Org::Schemes.excluded?("itu", "no-such-term")]
+    end
+
+    bodies, excluded = ractor_result(ractor)
+    expect(bodies).to eq "Array"
+    expect(excluded).to be false
+  end
+
+  it "builds the ITU null cache in a worker (relaton#916, relaton#921)" do
+    ractor = Ractor.new do
+      cache = Relaton::Itu::NullCache.instance
+      [cache.class.name, cache.caching?, cache.equal?(Relaton::Itu::NullCache.instance)]
+    end
+
+    name, caching, memoized = ractor_result(ractor)
+    expect(name).to eq "Relaton::Itu::NullCache"
+    expect(caching).to be false
+    expect(memoized).to be true
+  end
+
+  it "warns once per Ractor for a missing i18n pack (relaton#916)" do
+    ractor = Ractor.new do
+      i18n = Relaton::Render::Iso690::I18n
+      i18n.send(:fallback_warn, "xx")
+      warned = Relaton::Context.current.slots[:render_i18n_fallback_warned]
+      [warned.keys, i18n.send(:fallback_warn, "xx")]
+    end
+
+    keys, again = ractor_result(ractor)
+    expect(keys).to eq ["xx"]
+    expect(again).to be_nil
+  end
+
+  it "keeps the W3C crawl state per Ractor (relaton#917, relaton#921)" do
+    main_state = Relaton::W3c::SafeRealize.state
+
+    ractor = Ractor.new do
+      state = Relaton::W3c::SafeRealize.state
+      Relaton::W3c::SafeRealize.reset!
+      [state.equal?(Relaton::W3c::SafeRealize.state),
+       Relaton::W3c::SafeRealize.skipped.class.name,
+       Relaton::W3c::SafeRealize.governor.class.name]
+    end
+
+    same, skipped, governor = ractor_result(ractor)
+    expect(same).to be true
+    expect(skipped).to eq "Concurrent::Map"
+    expect(governor).to eq "Relaton::W3c::Governor"
+    expect(Relaton::W3c::SafeRealize.state).to equal(main_state)
+  end
+
+  it "reads the BSI scraper constants in a worker (relaton#918, relaton#919)" do
+    surface = Relaton::Bsi::Scraper.surface
+
+    expect(surface.client).to be_a GraphQL::Client
+    expect(surface.document::GetProducts.name).to include "GetProducts"
+
+    ractor = Ractor.new do
+      [Relaton::Bsi::Scraper::ENDPOINT,
+       Relaton::Bsi::Scraper::SCHEMA_PATH.frozen?,
+       Relaton::Bsi::Scraper::DOCUMENT.include?("query GetProducts")]
+    end
+
+    endpoint, frozen, document = ractor_result(ractor)
+    expect(endpoint).to start_with "https://shop-bsi.myshopify.com"
+    expect(frozen).to be true
+    expect(document).to be true
   end
 end

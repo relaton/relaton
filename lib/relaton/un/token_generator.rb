@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require_relative "wasm"
+require_relative "../context"
 
 require_relative "../shareable"
 
@@ -12,18 +13,32 @@ module Relaton
 
       # Generates an auth token for the UN documents API.
       # Tokens are cached per-minute since the WASM output changes each minute.
+      # The cache is this Ractor's (docs/ractor.md): a module ivar raises
+      # Ractor::IsolationError in a worker.
+      #
       # @return [String] decimal string representation of the i64 token
       def self.generate
         now = Time.now.utc
         key = [now.year, now.month, now.day, now.hour, now.min]
-        return @cached_token if @cached_key == key && @cached_token
+        cache = Relaton::Context.current.fetch(:un_token_generator_cache) { {} }
+        return cache[:token] if cache[:key] == key && cache[:token]
 
-        @cached_key = key
-        @cached_token = call_wasm(*key)
+        cache[:key] = key
+        cache[:token] = call_wasm(*key)
+      end
+
+      # Drop this Ractor's token cache and parsed module (the spec seam).
+      def self.reset!
+        Relaton::Context.current.reset(:un_token_generator_cache)
+        Relaton::Context.current.reset(:un_wasm_module)
       end
 
       def self.call_wasm(year, month, day, hour, minute)
-        mod = (@module ||= Wasm::Module.parse(File.binread(WASM_PATH)))
+        # A parsed module holds mutable state, so it is not shareable: every
+        # Ractor parses its own.
+        mod = Relaton::Context.current.fetch(:un_wasm_module) do
+          Wasm::Module.parse(File.binread(WASM_PATH))
+        end
         heap = Heap.new
         fake_window = Object.new
         fake_location = Object.new

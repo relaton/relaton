@@ -2,24 +2,24 @@
 
 require "graphql/client"
 require "graphql/client/http"
-
-Encoding.default_internal = Encoding::UTF_8
-Encoding.default_external = Encoding::UTF_8
+require_relative "../context"
 
 module Relaton::Bsi
   # Scraper.
   module Scraper
-    HTTP = GraphQL::Client::HTTP.new "https://shop-bsi.myshopify.com/api/2021-04/graphql.json" do
-      def headers(_context)
-        { "x-shopify-storefront-access-token": "c935c196c0b7d1d86bfb5139006cfd46" }
-      end
-    end
+    # The storefront endpoint, the schema file and the document the scraper
+    # asks for. These are tier 1 (frozen, shareable); the transport, the
+    # client and the parsed document built from them are Context — one per
+    # Ractor, on first use (docs/ractor.md). Until they were, the whole BSI
+    # flavor raised Ractor::IsolationError in a worker on its first constant
+    # reference (relaton#919).
+    ENDPOINT = "https://shop-bsi.myshopify.com/api/2021-04/graphql.json".freeze
+    STOREFRONT_TOKEN = "c935c196c0b7d1d86bfb5139006cfd46".freeze
+    SCHEMA_PATH = File.expand_path("schema.json", __dir__).freeze
 
-    Schema = GraphQL::Client.load_schema File.join(__dir__, "schema.json")
-
-    Client = GraphQL::Client.new(schema: Schema, execute: HTTP)
-
-    Product = Client.parse <<~'GRAPHQL'
+    # One document carries the fragment and the query, so no constant name
+    # has to resolve inside the GraphQL to spread the fragment.
+    DOCUMENT = <<~'GRAPHQL'
       fragment ProductFragment on Product {
         createdAt
         publishedAt
@@ -54,23 +54,44 @@ module Relaton::Bsi
         }
         description
       }
-    GRAPHQL
 
-    Query = Client.parse <<~GRAPHQL
       query GetProducts($h0: String!) {
         productByHandle(handle: $h0) {
-          ...Relaton::Bsi::Scraper::Product::ProductFragment
+          ...ProductFragment
         }
       }
     GRAPHQL
 
+    # This Ractor's GraphQL surface.
+    Surface = Struct.new(:http, :client, :document, keyword_init: true)
+
     class << self
+      # @return [Relaton::Bsi::Scraper::Surface] this Ractor's client
+      def surface
+        Relaton::Context.current.fetch(:bsi_scraper_surface) do
+          http = GraphQL::Client::HTTP.new(ENDPOINT) do
+            def headers(_context)
+              { "x-shopify-storefront-access-token": STOREFRONT_TOKEN }
+            end
+          end
+          schema = GraphQL::Client.load_schema(SCHEMA_PATH)
+          client = GraphQL::Client.new(schema: schema, execute: http)
+          Surface.new(http: http, client: client,
+                      document: client.parse(DOCUMENT))
+        end
+      end
+
+      # Drop this Ractor's client (the spec seam).
+      def reset!
+        Relaton::Context.current.reset(:bsi_scraper_surface)
+      end
+
       # Parse page.
       # @param hit [Relaton::Bsi::Hit]
       # @return [Relaton::Bsi::IetemData]
       def parse_page(hit) # rubocop:disable Metrics/AbcSize, Metrics/MethodLength
         # doc = hit.hit_collection.agent.get hit.hit[:url]
-        result = Client.query(Query::GetProducts, variables: { h0: hit.hit[:url] })
+        result = surface.client.query(surface.document::GetProducts, variables: { h0: hit.hit[:url] })
         data = result.data.product_by_handle.to_h
         item = Relaton::Bsi::ItemData.new(
           fetched: Date.today.to_s,

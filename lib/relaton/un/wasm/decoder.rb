@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require_relative "../../shareable"
+
 module Relaton
   module Un
     module Wasm
@@ -7,8 +9,8 @@ module Relaton
       # sign-extension proposal that the shipped wasm_v_bg.wasm uses. No
       # floats, no SIMD, no bulk-memory, no reference types beyond funcref.
       class Decoder
-        MAGIC = "\x00asm".b
-        VERSION = "\x01\x00\x00\x00".b
+        MAGIC = Relaton::Shareable.deep_freeze("\x00asm".b)
+        VERSION = Relaton::Shareable.deep_freeze("\x01\x00\x00\x00".b)
 
         VALTYPE_I32 = 0x7F
         VALTYPE_I64 = 0x7E

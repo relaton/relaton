@@ -1,4 +1,5 @@
 require_relative "../core/http_agent"
+require_relative "../context"
 require "openssl"
 require "yeptris"
 
@@ -71,12 +72,23 @@ module Relaton
       OPEN_TIMEOUT = 15
       READ_TIMEOUT = 60
 
+      # This Ractor's agent (docs/ractor.md): a module ivar raises
+      # Ractor::IsolationError in a worker, so the memo is a Context slot.
+      #
+      # @return [Relaton::Core::HttpAgent]
       def agent
-        @agent ||= Relaton::Core::HttpAgent.new do |a|
-          a.user_agent = Crossref::USER_AGENT
-          a.open_timeout = OPEN_TIMEOUT
-          a.read_timeout = READ_TIMEOUT
+        Relaton::Context.current.fetch(:doi_http_agent) do
+          Relaton::Core::HttpAgent.new do |a|
+            a.user_agent = Crossref::USER_AGENT
+            a.open_timeout = OPEN_TIMEOUT
+            a.read_timeout = READ_TIMEOUT
+          end
         end
+      end
+
+      # Drop this Ractor's agent (the spec seam).
+      def reset_agent!
+        Relaton::Context.current.reset(:doi_http_agent)
       end
 
       private

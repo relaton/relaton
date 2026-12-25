@@ -20,7 +20,10 @@ module Relaton
       end
 
       DOMAIN = "https://csrc.nist.gov".freeze
-      PUBS_EXPORT = URI.join(DOMAIN, "/CSRC/media/feeds/metanorma/pubs-export")
+      # A String, not a URI: it is only ever interpolated, and a URI is an
+      # object with identity — unshareable, so a worker reading the constant
+      # raised Ractor::IsolationError (relaton#919).
+      PUBS_EXPORT = "#{DOMAIN}/CSRC/media/feeds/metanorma/pubs-export".freeze
       # The default cache location. The live location is #datafile, which
       # follows Relaton::Index.config.storage_dir (default Dir.home).
       DATAFILEDIR = Relaton::Shareable.deep_freeze(File.expand_path ".relaton/nist", Dir.home)

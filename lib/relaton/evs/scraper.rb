@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require_relative "../context"
+
 module Relaton
   module Evs
     # Scraper.
@@ -238,9 +240,13 @@ module Relaton
           )
         end
 
-        # @return [Hash]
+        # The EVS publisher, this Ractor's own copy (docs/ractor.md): a module
+        # ivar raises Ractor::IsolationError in a worker, and an
+        # Organization is not a shareable value.
+        #
+        # @return [Relaton::Bib::Organization]
         def evs_org
-          @evs_org ||= begin
+          Relaton::Context.current.fetch(:evs_scraper_org) do
             name = Bib::TypedLocalizedString.new(
               content: "Eesti Standardimis- ja Akrediteerimiskeskus",
             )
@@ -248,6 +254,11 @@ module Relaton
             uri = Bib::Uri.new(content: "https://www.evs.ee")
             Bib::Organization.new(name: [name], abbreviation: abbr, uri: [uri])
           end
+        end
+
+        # Drop this Ractor's copy of the publisher (the spec seam).
+        def reset!
+          Relaton::Context.current.reset(:evs_scraper_org)
         end
       end
     end

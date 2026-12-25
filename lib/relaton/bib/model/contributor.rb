@@ -12,7 +12,7 @@ module Relaton
         # (lib/relaton/org/schemes/functions.yaml). The file is read once:
         # the role type validates against the data, never a copy of it.
         FUNCTIONS_PATH =
-          File.expand_path("../../org/schemes/functions.yaml", __dir__)
+          Relaton::Shareable.deep_freeze(File.expand_path("../../org/schemes/functions.yaml", __dir__))
         FUNCTIONS = YAML.safe_load(
           File.read(FUNCTIONS_PATH, encoding: "UTF-8"),
         ).fetch("values").keys.freeze
