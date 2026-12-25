@@ -203,6 +203,26 @@ cache rows, and a stale row revalidates with `If-None-Match`; on a `304`
 the document is stored again with today's `fetched` (the row's `fetched`
 comes from the document, so never touch the row alone). See `docs/db.md`.
 
+**A remote namespace is asked by the server's key, and is eligible through it
+(relaton#910).** `Core::Processor#remote_key` (nil on the base class) is the
+key agreement with the shared remote cache: `Relaton::Doi::Processor` answers
+`Relaton::Doi::Key.key(ref)`, the mirror of the API's `canonicalizeRemoteKey`
+(`relaton-api-js`, `src/remote/keys.ts` — `doi:<lower-cased DOI>`, one key for
+the `doi:` scheme in any case, the doi.org/dx.doi.org URLs and the bare form).
+`ApiResolver` builds its request path from it, and `Db#api_answer` asks the API
+when the flavor answers one **even with no pubid cache key** (`doi:10.1002/x?utm…
+` and `doi: 10.1002/x` have none, so they used to skip the tier and go straight
+to Crossref). The **local** store still keys a DOI as `Pubid::Doi` does, case
+and all: the remote key names the shared entry, not the local row — which is
+also why an answer's identity is checked against the remote key of its own
+docid (`Db#api_identity?`), not against the pubid. A new remote namespace is a
+new `remote_key` override, not a change to the tier. The API's own markers are
+data, never a miss: `X-Relaton-Cache: negative` falls back and writes no local
+`not_found` row (an upstream miss must not outlive the TTL the API gave it),
+`X-Relaton-Cache: stale` answers with a warning, and a 503's `Retry-After` is
+kept per host in a Context slot (`ApiResolver::BACKOFF`) so the tier is skipped
+until it passes.
+
 **The global API client and CLI surface (relaton#844).**
 `Relaton::ApiClient` (`lib/relaton/api_client.rb`, autoloaded from
 `relaton.rb` and `relaton/db.rb`) covers every api.relaton.org endpoint:
