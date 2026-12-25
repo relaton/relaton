@@ -45,7 +45,39 @@ All classes live under `lib/relaton/jis/`:
 - RelaxNG grammars in `grammars/` validate XML output; `relaton-jis.rng` defines JIS-specific elements (DocumentType, structuredidentifier, stagename)
 - Tests validate XML against these grammars using ruby-jing
 
-### Test Patterns
+### The Webdesk page contract (`DataFetcher`)
+
+A crawl reads two lists, in `LISTS` order: the JIS search, then the JWES group
+list (`W11S0260/getSearchAllListByLink?dantai_cd=JWES`, the WES standards).
+Webdesk keeps **one open list per session**, and three properties of the site
+shape the fetcher:
+
+- **The session is the `PHPSESSID` cookie** the answer that opens a list sets
+  (`W11M0270/index` for the JIS search, the group link for JWES). The list page
+  `W11M0070/index` and its `getAddList` paging are read from that session, and
+  `getAddList` ignores its `search_type`. `Core::HttpAgent` keeps no cookie jar,
+  so `#keep_session` carries the cookie by hand from every opening answer; a
+  refresh that sets no new cookie stays in the session it has. A request that
+  names no session is a *new* session: the list page comes back empty
+  (`var count = 0`, no documents, no paging button) and `getAddList` pages
+  another list. That is what reddened every crawl on 2026-12-24 (relaton#927) —
+  Mechanize's cookie jar had carried the session until it was replaced.
+- **A session expires, so a long crawl re-opens its list.** `#initial_post`
+  opens the *current* list again when the last opening is 10 minutes old, which
+  is also where the session cookie is renewed.
+- **Two page shapes state the paging.** The first page of a list carries
+  `#btnPaging`, `var count = N;` (the document count) and `input#offset` (the
+  offset of the page after it); every `getAddList` page carries
+  `("offset").value = 'N'`. A page that states neither is not a list page, and
+  `#parse_offset` raises `Relaton::Jis::Error` naming the list.
+
+`relaton-data-jis` crawls with `prune: true`, so an incomplete crawl must fail
+rather than publish: a list that does not open, a page that does not come after
+5 tries (`#get_next_page`) and a page that states no next offset each raise
+`Relaton::Jis::Error` before the prune, and a document that did not fetch makes
+`#prune_unwritten` delete nothing for that run.
+
+## Test Patterns
 
 - **Round-trip tests**: YAML → Object → YAML and XML → Object → XML (fixtures in `spec/fixtures/`)
 - **Schema validation**: Jing validates generated XML against RelaxNG grammars
