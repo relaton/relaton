@@ -433,6 +433,45 @@ and document a flavor answer writes, offline mode reads them back with no
 request, and a stale row is replaced by an API answer or served when the API
 and the flavor both fail (`spec/relaton/api_resolver_spec.rb`).
 
+**A remote namespace is asked by the key the server holds (relaton#910).**
+`Core::Processor#remote_key` is the key agreement with the shared remote cache:
+nil for an ordinary flavor, whose references are dataset keys the API is asked
+for as the flavor spells them, and a canonical `<namespace>:<identifier>` for a
+flavor whose documents a remote registry holds — `Relaton::Doi::Processor`
+answers `Relaton::Doi::Key.key(ref)`, mirrored from the server's
+`canonicalizeRemoteKey` (`relaton-api-js`, `src/remote/keys.ts`). Two things
+follow. The request path is that key, so `doi:10.1002/Xyz`, `DOI:10.1002/xyz`
+and `doi:10.1002/xyz/` name one entry, exactly as they do on the server (a DOI
+is case-insensitive, and a directory-style trailing slash is the URL's). And a
+reference is *eligible* through that key alone: `Db#api_answer` asks the API
+when the flavor answers a remote key even if the pubid gives no cache key —
+`doi:10.1002/xyz?utm_source=ref`, `doi:10.1002/xyz#page-1` and `doi: 10.1002/xyz`
+have none, so before it they skipped the API tier and went straight to
+Crossref. The **local store keeps keying a DOI as the flavor keys it** (by
+`Pubid::Doi`, case and all): the remote key names the shared entry, not the
+local row. An API answer is checked against the same remote key of its own
+primary docid (`Db#api_identity?`), because the pubid comparison would reject
+the lower-cased entry for a reference printed in upper case.
+
+**The cache's own markers are read, and none of them is a miss.** A 404 with
+`X-Relaton-Cache: negative` is the upstream's own miss, cached by the API for
+seconds; it is logged as that and the flavor answers — **the API's negative is
+never cached locally**, so a local `not_found` row is always the flavor's own
+answer with the flavor's own lifetime (60 days, `Cache#valid_entry?`), never an
+upstream miss outliving the TTL the API gave it. A 200 with
+`X-Relaton-Cache: stale` is an entry the API's upstream could not confirm just
+now: it is answered — a stale shared answer beats a cold DOI fetch, which may
+not answer at all (relaton#907) — with a warning, and stored with its ETag so
+the next revalidation of the row asks again. A 503 (`…/problems/remote-unavailable`)
+means the API's upstream is down, which is not a miss either: the flavor
+answers, and its `Retry-After` is kept per API host in a `Relaton::Context`
+slot, so the API tier is **skipped** rather than asked again until those
+seconds pass (a monotonic deadline; `ApiResolver.reset_backoff!` is the spec
+seam). `Cache-Control`'s `max-age` is the *server's* freshness and is not
+written into a local row: the client's own stale-serve plus ETag
+revalidation is its `stale-while-revalidate`, and the local validity window
+stays the user's contract.
+
 ### Global API client and CLI (relaton#844)
 
 `Relaton::ApiClient` (`lib/relaton/api_client.rb`) is the client for the

@@ -326,6 +326,14 @@ module Relaton
     # (`ISO 19115-1` answers the 2014 record), and the flavor's rule for
     # such a query is the one `Db` caches.
     #
+    # A reference in a remote namespace (a DOI) is asked for by its canonical
+    # remote key instead (`Core::Processor#remote_key`, relaton#910), and is
+    # eligible through that key alone: a spelling of one DOI that `Pubid::Doi`
+    # cannot key — `doi:10.1002/x?utm_source=ref`, `doi: 10.1002/x` — reaches
+    # the entry the others reach, one printed in another case asks the path
+    # the server holds, and the local store keeps keying all of them as the
+    # flavor keys them.
+    #
     # A stale row the API wrote is revalidated with its ETag. A 304 answers
     # the cached document, fetched today: `Cache#store` reads the row's
     # `fetched` from the document, so the document is stored again, not
@@ -337,22 +345,24 @@ module Relaton
       return unless Db.configuration.use_api
       return if opts[:all_parts] || date_range?(opts)
 
-      key = query && processor.cache_key(code, year, opts, query)
-      return unless key.is_a?(::Pubid::Identifier)
+      remote = processor.remote_key code
+      key = remote ? nil : query && processor.cache_key(code, year, opts, query)
+      return unless remote || key.is_a?(::Pubid::Identifier)
 
-      answer = ApiResolver.fetch(processor, key, etag: api[:stale_etag])
+      asked = remote || key
+      answer = ApiResolver.fetch(processor, asked, etag: api[:stale_etag])
       return unless answer
-      return revalidated(processor, api, answer, key) if answer.not_modified
+      return revalidated(processor, api, answer, asked) if answer.not_modified
 
       bib = answer.item
-      if api_identity?(bib, key, processor)
+      if api_identity?(bib, key, processor, remote)
         api[:etag] = answer.etag
         return bib
       end
 
       Util.info "api.relaton.org: answered another document " \
                 "(#{bib.docidentifier.first&.content}); asking the flavor",
-                key: key.to_s
+                key: asked.to_s
       nil
     end
 
@@ -386,12 +396,21 @@ module Relaton
     end
 
     # The API's document is data: an identifier the flavor cannot key is a
-    # mismatch, whatever the key raises for it.
-    def api_identity?(bib, key, processor)
-      item_key(bib, @registry.processors.key(processor)) == key
+    # mismatch, whatever the key raises for it. A remote namespace compares
+    # the canonical remote identity of the document's own identifier — a DOI
+    # is case-insensitive, and the local key keeps the case the reference was
+    # printed in, so the pubid comparison would reject the very entry the
+    # request asked for.
+    def api_identity?(bib, key, processor, remote = nil)
+      if remote
+        docid = bib.docidentifier.detect(&:primary) || bib.docidentifier.first
+        processor.remote_key(docid&.content.to_s) == remote
+      else
+        item_key(bib, @registry.processors.key(processor)) == key
+      end
     rescue StandardError => e
       Util.info "api.relaton.org: unkeyable answer (#{e.class}); " \
-                "asking the flavor", key: key.to_s
+                "asking the flavor", key: (remote || key).to_s
       false
     end
 
