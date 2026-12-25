@@ -93,7 +93,8 @@ RSpec.describe "Relaton.prepare!" do
       rescue StandardError => e
         "FAIL \#{e.class}: \#{e.message}"
       end
-      puts worker.value
+      # Ruby 4.0 renamed Ractor#take to Ractor#value.
+      puts worker.respond_to?(:value) ? worker.value : worker.take
     RUBY
 
     expect(out).to match(/READ 6: [0-9a-f]{6}/)
