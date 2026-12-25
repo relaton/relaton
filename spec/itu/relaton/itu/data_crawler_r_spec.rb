@@ -329,7 +329,137 @@ describe Relaton::Itu::DataCrawlerR do
     before { allow(subject).to receive(:sleep) } # don't wait out the backoff
 
     def page(uri)
-      Relaton::Core::HttpPage.new("<html><body></body></html>", uri: uri)
+      link = '<a href="./recommendation.asp?lang=en&parent=R-REC">Up</a>'
+      Relaton::Core::HttpPage.new("<html><body>#{link}</body></html>", uri: uri)
+    end
+
+    def answer(html, uri)
+      Relaton::Core::HttpPage.new(html, uri: uri)
+    end
+
+    def serve(*pages)
+      allow_any_instance_of(Relaton::Core::HttpAgent)
+        .to receive(:get).and_return(*pages)
+    end
+
+    context "when a block page arrives with HTTP 200" do
+      let(:url) { "https://www.itu.int/rec/R-REC-BR/en" }
+      let(:block_html) do
+        "<html><head><title>Sorry</title><script>var a = 1;</script></head>" \
+          "<body><p>Traffic\n\n   refused</p> Ref: 42</body></html>"
+      end
+
+      it "throttles the pool and returns the good page that follows" do
+        good = page url
+        serve answer(block_html, url), good
+
+        expect(subject.send(:get, url)).to eq good
+        expect(governor.throttle_count).to eq 1
+        expect(governor.throttle_rounds).to eq 0
+      end
+
+      it "raises with the page's text when the block persists" do
+        serve answer(block_html, url)
+
+        expect { subject.documents "BR" }
+          .to raise_error Relaton::RequestError,
+                          /Could not access .*Sorry Traffic refused Ref: 42/
+        expect(governor.throttle_count).to eq described_class::RETRIES + 1
+      end
+
+      it "is not fooled by a block page that echoes the requested URL" do
+        echo = %(<a href="#{url}">#{url}</a>)
+        serve answer("<html><body>Refused: #{echo}</body></html>", url)
+
+        expect { subject.send(:get, url) }
+          .to raise_error Relaton::RequestError, /Refused/
+      end
+
+      it "reports a block page whose bytes are not valid UTF-8" do
+        serve answer("<html><body>Acc\xE8s refus\xE9</body></html>".b, url)
+
+        expect { subject.send(:get, url) }
+          .to raise_error Relaton::RequestError,
+                          /Could not access .*Acc.*s refus/
+      end
+    end
+
+    it "accepts a family index, whose only ITU-R links are to other groups" do
+      url = "https://www.itu.int/pub/R-REC/en"
+      link = '<a href="/rec/R-REC-BO/en">BO</a>'
+      index = answer("<html><body>#{link}</body></html>", url)
+      serve index
+
+      expect(subject.send(:get, url)).to eq index
+      expect(governor.throttle_count).to eq 0
+    end
+
+    context "when an empty page arrives with HTTP 200" do
+      let(:group_url) { "https://www.itu.int/rec/R-REC-BO/en" }
+      let(:group_html) do
+        <<~HTML
+          <html><body><table><tr>
+            <td><a href="./recommendation.asp?lang=en&parent=R-REC-BO.566">BO.566</a></td>
+            <td>Terminology</td>
+          </tr></table></body></html>
+        HTML
+      end
+
+      it "throttles the pool and returns the rows of the good page after it" do
+        serve answer("", group_url), answer(group_html, group_url)
+
+        expect(subject.documents("BO"))
+          .to eq [{ id: "R-REC-BO.566", code: "BO.566", title: "Terminology" }]
+        expect(governor.throttle_count).to eq 1
+      end
+
+      it "raises when a group page stays empty" do
+        serve answer("", group_url)
+
+        expect { subject.documents "BO" }
+          .to raise_error Relaton::RequestError, /Could not access .*empty page/
+      end
+
+      it "raises when a document page stays empty" do
+        serve answer(" \n", "https://www.itu.int/rec/R-REC-BO.566/en")
+
+        expect { subject.editions "R-REC-BO.566" }
+          .to raise_error Relaton::RequestError, /Could not access .*empty page/
+      end
+
+      it "raises when a family index stays empty" do
+        serve answer("", "https://www.itu.int/pub/R-REC/en")
+
+        expect { subject.series }
+          .to raise_error Relaton::RequestError, /Could not access .*empty page/
+      end
+
+      it "tolerates an edition page, which ITU does serve empty" do
+        id = "R-REC-BO.1130-4-200104-S"
+        serve answer("", "https://www.itu.int/rec/#{id}/en")
+
+        expect(subject.edition(id)).to eq(date: nil, pdf: nil)
+        expect(governor.throttle_count).to eq 0
+      end
+
+      it "still throttles on a block page served for an edition" do
+        serve answer("<html><body>Refused</body></html>",
+                     "https://www.itu.int/rec/R-REC-BO.1130-4-200104-S/en")
+
+        expect { subject.edition "R-REC-BO.1130-4-200104-S" }
+          .to raise_error Relaton::RequestError, /Refused/
+      end
+    end
+
+    it "warns about a good page with no editions instead of throttling" do
+      serve page("https://www.itu.int/rec/R-REC-BO.1130/en")
+
+      editions = nil
+      expect { editions = subject.editions "R-REC-BO.1130" }
+        .to output(/no editions of R-REC-BO.1130 found/)
+        .to_stderr_from_any_process
+      expect(editions).to eq []
+      expect(governor.throttle_count).to eq 0
     end
 
     it "retries a soft block that lands on notfound and succeeds" do

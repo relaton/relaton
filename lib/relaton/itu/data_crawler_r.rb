@@ -3,6 +3,7 @@ require_relative "../itu"
 require_relative "../core/pacer"
 require_relative "data_parser_r"
 require_relative "governor"
+require_relative "page_excerpt"
 
 require_relative "../shareable"
 
@@ -126,15 +127,17 @@ module Relaton
       ID_YEAR_RE = /-((?:19|20)\d{2})\z/.freeze
       # Where a throttled /pub request lands instead of erroring.
       NOTFOUND = "notfound.aspx".freeze
+      ITU_R_LINK_RE = %r{parent=R-|/(?:rec|pub)/R-}
       RETRIES = 3
       RETRY_BACKOFF = 5 # seconds, multiplied by the attempt number
 
-      # The `/pub` soft block: a 302 to notfound.aspx, which the HTTP client follows
-      # to a perfectly good 200. It stays a `Relaton::Core::HttpError`
-      # subclass so #get's rescue list is unchanged, and it mixes in the
-      # governor's marker so a rate limit can be told apart from the 404 it
-      # otherwise looks exactly like — which is the whole point: a 404 must cost
-      # one document, a soft block must pause the pool.
+      # A block that arrives as a 200: the `/pub` 302 to notfound.aspx, which
+      # the HTTP client follows, or a page without a link to another ITU-R page.
+      # It stays a `Relaton::Core::HttpError` subclass so #get's rescue list is
+      # unchanged, and it mixes in the governor's marker so a rate limit can be
+      # told apart from the 404 it otherwise looks exactly like — which is the
+      # whole point: a 404 must cost one document, a soft block must pause the
+      # pool.
       class SoftBlock < Relaton::Core::HttpError
         include Governor::SoftBlock
       end
@@ -296,7 +299,7 @@ module Relaton
       # @param edition_id [String] e.g. "R-REC-BO.1130-5-202602-I"
       # @return [Hash] { date:, pdf: }
       def edition(edition_id)
-        page = get(page_url(edition_id))
+        page = get(page_url(edition_id), allow_empty: true)
         # Anchored on the edition id, which is what makes "no PDF ⇒ no source"
         # true. The link shape differs per family ("…!!PDF-E.pdf" for a rec,
         # "…-PDF-E.pdf" for a report) and every /pub page carries a QUICK LINKS
@@ -608,12 +611,15 @@ module Relaton
       # that is indistinguishable from "no such document" unless you look. That
       # second form silently emptied all 14 report series of one run. So a
       # notfound landing is treated as a retryable failure like any 5xx, and
-      # only a persistent one raises.
+      # only a persistent one raises. So is a 200 page without a link to
+      # another ITU-R page, an empty one included.
       #
       # @param url [String]
+      # @param allow_empty [Boolean] accept an empty 200, which ITU does serve
+      #   for some edition pages
       # @return [Relaton::Core::HttpPage]
       # @raise [Relaton::RequestError] after RETRIES attempts
-      def get(url)
+      def get(url, allow_empty: false)
         attempt = 0
         begin
           attempt += 1
@@ -626,6 +632,10 @@ module Relaton
           @pacer.wait    # the shared minimum gap between request starts
           page = agent.get url
           raise SoftBlock.new(page.status, page), "redirected to notfound" if notfound? page
+          if block_page? page, url, allow_empty: allow_empty
+            raise SoftBlock.new(page.status, page),
+                  "not an ITU-R page: #{PageExcerpt.of page.body}"
+          end
 
           @governor.succeeded!
           page
@@ -653,6 +663,17 @@ module Relaton
       # @return [Boolean]
       def notfound?(page)
         page.uri.to_s.include? NOTFOUND
+      end
+
+      def block_page?(page, url, allow_empty:)
+        return !allow_empty if page.body.b.strip.empty?
+
+        !links_other_itu_r_page?(page, url)
+      end
+
+      def links_other_itu_r_page?(page, url)
+        body_without_echoed_url = page.body.b.gsub(URI(url).path, "")
+        body_without_echoed_url.match? ITU_R_LINK_RE
       end
 
       # Linear backoff — the block is a rate limit, so the point is to wait out
