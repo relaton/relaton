@@ -90,7 +90,7 @@ heavy queries, so the crawler stays sequential.
 
 An update run selects works by `cmr:lastModificationDate`
 (`<http://publications.europa.eu/ontology/cdm/cmr#lastModificationDate>`)
-from one day (`DataFetcher::OVERLAP`) before the start of the last
+from seven days (`DataFetcher::OVERLAP`) before the start of the last
 finished run, which both sources write to `cellar-since.txt` in the working
 directory (the data repo must commit it). With no such file an update run
 raises. A filter on that time is fast: the last 7 days were 116–212 works
@@ -100,8 +100,38 @@ sometimes changes many works at once).
 An update run cannot see a work CELLAR deleted or one whose ELI changed
 (the old file stays), nor a change outside the work (an author body's new
 English label). So the full crawl still runs from time to time, for example
-monthly, with the update run between, for example daily or weekly. Both
-check the rows they read against a `COUNT` of the same scope.
+monthly, with the update run between, for example daily or weekly.
+
+**CELLAR answers from replicas of different ages.** The endpoint spreads the
+requests over at least three replicas. On 2026-12-24 one replica was more than
+three days old, and one query sent 20 times gave 57, 97 or 120 works. No
+header or cookie names the replica, and keep-alive does not hold one.
+
+Both sources compare the works they read with a `COUNT` of the same scope (a
+year, or the changes since a time). `Cellar#each_scoped` reads all pages of
+the scope before it gives a row to the fetcher. If the numbers differ, it logs
+a warning and reads the count and the pages again. It expects the largest
+count that it saw, because a smaller count comes from an older replica.
+
+`Cellar#each_scoped` keeps the rows of all attempts by CELEX, and a later row
+replaces an earlier one. Thus each page can come from a new replica in a
+different attempt. The check passes when the kept works are equal in number to
+the largest count. If there are more kept works, the count can be from an old
+replica, so the method reads again.
+
+`Cellar#each_scoped` makes a maximum of 10 attempts
+(`Cellar::SCOPE_ATTEMPTS`). After the last one, there can be more kept works
+than the largest count. If one attempt read exactly that count, the method
+gives all the kept works to the fetcher and logs a warning. This permits a
+work that CELLAR deleted and that an old replica still gives. In all other
+cases the method raises `Relaton::RequestError`, and `cellar-since.txt` does
+not change.
+
+This check has a limit. A run that reads only old replicas gets a count and
+pages that agree, so it passes without the newest changes. The seven-day
+overlap repairs this: a later run reads the same days again. If a replica is
+more than seven days old, an update run can lose changes until the next full
+crawl.
 
 **Write a property name with a hyphen as a full IRI.** Virtuoso misreads
 `cdm:resource_legal_date_entry-into-force` as a prefixed name: it answers,

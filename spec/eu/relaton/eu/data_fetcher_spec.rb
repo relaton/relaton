@@ -161,11 +161,11 @@ describe Relaton::Eu::DataFetcher, :no_index_fixture do
 
       before { run_at full_run, "eu-cellar" }
 
-      it "asks for the works changed since one day before the last run" do
+      it "asks for the works changed since seven days before the last run" do
         stub_modified [changed]
         WebMock::RequestRegistry.instance.reset! # forget the full crawl
         run_at update_run, "eu-cellar-updates"
-        expect(@since.uniq).to eq ["2026-10-31T06:30:00Z"]
+        expect(@since.uniq).to eq ["2026-10-25T06:30:00Z"]
         expect(cellar_requests(/resource_legal_year/)).not_to have_been_made
       end
 
@@ -201,8 +201,155 @@ describe Relaton::Eu::DataFetcher, :no_index_fixture do
           CellarStub.response(req, modified: ->(_) { rows })
         end
         expect { run_at update_run, "eu-cellar-updates" }
-          .to raise_error Relaton::RequestError, /1 of 2 works changed since 2026-10-31T06:30:00Z/
+          .to raise_error Relaton::RequestError, /1 of 2 works changed since 2026-10-25T06:30:00Z/
         expect(File.read(described_class::SINCE_FILE)).to eq "2026-11-01T06:30:00Z\n"
+      end
+
+      context "when CELLAR answers from replicas of different ages" do
+        let(:works) { [changed, cellar_row("32016R0679")] }
+
+        def stub_replicas(*attempts)
+          stub_answers(*attempts.transpose)
+        end
+
+        def stub_answers(counts, pages)
+          stub_request(:get, /#{Regexp.escape Relaton::Eu::Cellar::URL}/o)
+            .to_return do |req|
+              answers = req.uri.query.include?("COUNT") ? counts : pages
+              rows = answers.size > 1 ? answers.shift : answers.first
+              CellarStub.response(req, modified: ->(_) { rows })
+            end
+        end
+
+        def last_run
+          File.read(described_class::SINCE_FILE).strip
+        end
+
+        def written_celexes
+          celexes = []
+          allow(Relaton::Eu::Parser).to receive(:new)
+            .and_wrap_original do |new, row|
+              celexes << row.dig("celex", "value")
+              new.call(row)
+            end
+          yield
+          celexes
+        end
+
+        before do
+          WebMock::RequestRegistry.instance.reset!
+          allow(Relaton.logger_pool).to receive(:warn)
+        end
+
+        it "reads the scope again when the page is older than the count" do
+          stub_replicas [works, []], [works, works]
+          celexes = written_celexes { run_at update_run, "eu-cellar-updates" }
+          expect(celexes).to eq %w[32011R1227 32016R0679]
+          expect(Relaton.logger_pool).to have_received(:warn).once
+            .with(/0 of 2 works changed since 2026-10-25T06:30:00Z/, any_args)
+          expect(last_run).to eq "2026-11-08T06:30:00Z"
+        end
+
+        it "hands on no row of an attempt that read too few works" do
+          stub_replicas [works, works.first(1)], [works, works]
+          celexes = written_celexes { run_at update_run, "eu-cellar-updates" }
+          expect(celexes).to eq %w[32011R1227 32016R0679]
+          expect(Relaton.logger_pool).not_to have_received(:warn)
+            .with(/same act/, any_args)
+        end
+
+        it "does not accept a count and a page that are both older" do
+          stub_replicas [works, []], [[], []], [works, works]
+          celexes = written_celexes { run_at update_run, "eu-cellar-updates" }
+          expect(celexes).to eq %w[32011R1227 32016R0679]
+          expect(cellar_requests(/COUNT\(DISTINCT/)).to have_been_made.times(3)
+        end
+
+        it "reads the scope again when the count is older than the page" do
+          stub_replicas [works.first(1), works], [works, works]
+          celexes = written_celexes { run_at update_run, "eu-cellar-updates" }
+          expect(celexes).to eq %w[32011R1227 32016R0679]
+          expect(cellar_requests(/COUNT\(DISTINCT/)).to have_been_made.times(2)
+        end
+
+        it "does not count a work twice that two pages give" do
+          stub_const "Relaton::Eu::Cellar::ROWS", 2
+          three = works.dup.insert(1, cellar_row("32016L0680"))
+          mixed = [works.first, works.first, works.last]
+          stub_replicas [three, mixed], [three, mixed], [three, three]
+          celexes = written_celexes { run_at update_run, "eu-cellar-updates" }
+          expect(celexes).to eq %w[32011R1227 32016L0680 32016R0679]
+        end
+
+        it "joins the pages that different attempts read" do
+          stub_const "Relaton::Eu::Cellar::ROWS", 2
+          celexes = %w[32011R1227 32013D1082 32016L0680 32016R0679]
+          fresh = celexes.map { |celex| cellar_row(celex) }
+          old = fresh.values_at(0, 2, 3)
+          stub_answers [fresh], [fresh, old, old, fresh, fresh, old]
+          written = written_celexes { run_at update_run, "eu-cellar-updates" }
+          expect(written).to eq celexes
+          expect(cellar_requests(/COUNT\(DISTINCT/)).to have_been_made.times(2)
+        end
+
+        it "keeps more works than an older count until a new count agrees" do
+          three = [changed, cellar_row("32016L0680"), cellar_row("32016R0679")]
+          old = three.first(2)
+          stub_replicas [old, three], [old, three], [three, three.first(1)]
+          celexes = written_celexes { run_at update_run, "eu-cellar-updates" }
+          expect(celexes).to eq %w[32011R1227 32016L0680 32016R0679]
+          expect(cellar_requests(/COUNT\(DISTINCT/)).to have_been_made.times(3)
+        end
+
+        it "does not accept an older attempt after it read more works" do
+          old = works.first(1)
+          stub_replicas [old, works], [old, old], [works, works]
+          celexes = written_celexes { run_at update_run, "eu-cellar-updates" }
+          expect(celexes).to eq %w[32011R1227 32016R0679]
+          expect(cellar_requests(/COUNT\(DISTINCT/)).to have_been_made.times(3)
+        end
+
+        it "keeps a work that only an older page gives, with a warning" do
+          three = [*works, cellar_row("32016L0680")]
+          stub_replicas [works, three], [works, works]
+          celexes = written_celexes { run_at update_run, "eu-cellar-updates" }
+          expect(celexes).to eq %w[32011R1227 32016L0680 32016R0679]
+          expect(cellar_requests(/COUNT\(DISTINCT/)).to have_been_made.times(10)
+          expect(Relaton.logger_pool).to have_received(:warn).once
+            .with(/3 of 2 works changed since .*, kept all 3/, any_args)
+          expect(last_run).to eq "2026-11-08T06:30:00Z"
+        end
+
+        it "raises when no attempt agrees with a count that is too small" do
+          stub_replicas [works.first(1), works]
+          expect { run_at update_run, "eu-cellar-updates" }
+            .to raise_error Relaton::RequestError, /2 of 1 works changed since/
+          expect(last_run).to eq "2026-11-01T06:30:00Z"
+        end
+
+        it "raises when an attempt agrees only with a count that grew" do
+          old = works.first(1)
+          three = [*works, cellar_row("32016L0680")]
+          stub_replicas [old, three], [old, old], [works, three]
+          expect { run_at update_run, "eu-cellar-updates" }
+            .to raise_error Relaton::RequestError, /3 of 2 works changed since/
+          expect(last_run).to eq "2026-11-01T06:30:00Z"
+        end
+
+        it "reports the works that all attempts read together" do
+          three = [*works, cellar_row("32016L0680")]
+          stub_replicas [three, works.first(1)], [three, works.last(1)]
+          expect { run_at update_run, "eu-cellar-updates" }
+            .to raise_error Relaton::RequestError, /2 of 3 works changed since/
+        end
+
+        it "raises when no attempt reads every work" do
+          stub_replicas [works, works.first(1)]
+          expect { run_at update_run, "eu-cellar-updates" }
+            .to raise_error Relaton::RequestError, /1 of 2 works changed since/
+          expect(cellar_requests(/COUNT\(DISTINCT/)).to have_been_made.times(10)
+          expect(last_run).to eq "2026-11-01T06:30:00Z"
+        end
       end
 
       # A prune would delete every act the update run did not touch.

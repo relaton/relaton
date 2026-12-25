@@ -252,7 +252,8 @@ ELI, hands pubid the ELI unchanged (pubid 2.0.46 reads the subtype,
 and reads the print order from the title; don't derive the act from the
 CELEX or call `Pubid::Eu#to_celex` on a lookup path. `eu-cellar-updates`
 reads only the works changed since `cellar-since.txt` (`cmr:lastModificationDate`,
-one day of overlap) into the existing index and refuses `prune: true`; it
+seven days of overlap, because CELLAR's replicas differ in age) into the
+existing index and refuses `prune: true`; it
 cannot see a deleted work, so the full `eu-cellar` crawl must still run. In `Cellar::QUERY`,
 keep the query text ASCII (Virtuoso turns a non-ASCII character into `?`;
 the titles of every language are joined with the ASCII `Cellar::TITLE_SEP`),

@@ -28,6 +28,7 @@ module Relaton
       # One request at a time, one a second: the endpoint is public.
       GAP = 1
       ATTEMPTS = 5
+      SCOPE_ATTEMPTS = 10
       # The wait before retry n (0-based) doubles from this: 15, 30, 60,
       # 120 s. CELLAR can answer 502/504 for a minute or more.
       FIRST_WAIT = 15
@@ -129,33 +130,29 @@ module Relaton
       end
 
       #
-      # Each row of one scope, page by page.
+      # Each row of one scope, after every page of it is read.
       #
-      # A page shorter than ROWS ends the scope. Virtuoso can answer a page
-      # short with HTTP 200 (a query timeout, a server row cap), so the scope
-      # is checked against a COUNT of its works first: a scope that read
-      # fewer rows raises `Relaton::RequestError` instead of publishing an
-      # index without them.
+      # CELLAR answers from replicas of different ages, and Virtuoso can
+      # answer a page short with HTTP 200 (a query timeout, a server row
+      # cap). So the works read are checked against a COUNT of the scope. On
+      # a mismatch the count and the pages are read again, and the largest
+      # count stays the expected number: a smaller one is from an older
+      # replica. The rows of all attempts are kept by CELEX, a later row in
+      # place of an earlier one, and the check passes when the kept works
+      # are equal in number to the largest count.
+      #
+      # After the last attempt, more kept works than the largest count are
+      # yielded with a warning if one attempt read exactly that count: an old
+      # replica can still give a work that CELLAR deleted. No row is yielded
+      # before the check ends.
       #
       # @param scope [Scope]
       # @yieldparam binding [Hash{String=>Hash}] one SPARQL result row
+      # @raise [Relaton::RequestError] when the check does not pass in
+      #   SCOPE_ATTEMPTS attempts
       #
-      def each_scoped(scope, &block)
-        expected = count(scope)
-        read = 0
-        offset = 0
-        loop do
-          rows = page(scope, offset)
-          rows.each(&block)
-          read += rows.size
-          break if rows.size < ROWS
-
-          offset += ROWS
-        end
-        return if read == expected
-
-        raise Relaton::RequestError,
-              "CELLAR gave #{read} of #{expected} works #{scope.works}"
+      def each_scoped(scope, &)
+        read_scope(scope).sort.to_h.each_value(&)
       end
 
       # @param scope [Scope]
@@ -217,6 +214,50 @@ module Relaton
       end
 
       private
+
+      def read_scope(scope)
+        expected = 0
+        kept = {}
+        sizes = Array.new(SCOPE_ATTEMPTS) do |n|
+          expected = [expected, count(scope)].max
+          rows = read_pages(scope)
+          return kept if kept.merge!(rows).size == expected
+
+          warn_retry read_message(scope, kept, expected), n
+          rows.size
+        end
+        keep_extra scope, kept, expected, sizes
+      end
+
+      def read_pages(scope)
+        rows = []
+        (0..).step(ROWS) do |offset|
+          found = page(scope, offset)
+          rows.concat found
+          break if found.size < ROWS
+        end
+        rows.to_h { |row| [row.dig("celex", "value"), row] }
+      end
+
+      def read_message(scope, kept, expected)
+        "CELLAR gave #{kept.size} of #{expected} works #{scope.works}"
+      end
+
+      def warn_retry(message, attempt)
+        return if attempt == SCOPE_ATTEMPTS - 1
+
+        Util.warn "#{message}, retry #{attempt + 1} of #{SCOPE_ATTEMPTS - 1}"
+      end
+
+      def keep_extra(scope, kept, expected, sizes)
+        message = read_message(scope, kept, expected)
+        unless kept.size > expected && sizes.include?(expected)
+          raise Relaton::RequestError, message
+        end
+
+        Util.warn "#{message}, kept all #{kept.size}"
+        kept
+      end
 
       def fill(query, scope, **page)
         format(query, scope: scope.pattern, filter: scope.filter, **page)

@@ -21,7 +21,7 @@ module Relaton
     #   full crawl still runs from time to time. It refuses `prune: true`.
     #
     # Both write the start time of the run to SINCE_FILE; the next update
-    # run reads from one day before it. A page that keeps failing raises
+    # run reads from seven days before it. A page that keeps failing raises
     # before the index and SINCE_FILE are written, so a failed run
     # publishes nothing and the next one reads the same changes again.
     #
@@ -34,9 +34,11 @@ module Relaton
       # The start time of the last run that finished, in UTC (ISO 8601).
       SINCE_FILE = "cellar-since.txt".freeze
       # An update run reads from this long before the last run started:
-      # CELLAR's clock and the crawler's need not agree, and a work can be
-      # changed while a run reads its year.
-      OVERLAP = 24 * 60 * 60
+      # CELLAR answers from replicas of different ages, some more than three
+      # days old, so a run can miss the last changes. CELLAR's clock and the
+      # crawler's need not agree either, and a work can be changed while a
+      # run reads its year.
+      OVERLAP = 7 * 24 * 60 * 60
 
       def fetch(source = nil)
         unless SOURCES.include? source
