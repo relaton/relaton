@@ -1,6 +1,8 @@
 require "yeptris"
 require_relative "../context"
 
+require_relative "../shareable"
+
 module Relaton
   module Nist
     class PubsExport
@@ -21,8 +23,8 @@ module Relaton
       PUBS_EXPORT = URI.join(DOMAIN, "/CSRC/media/feeds/metanorma/pubs-export")
       # The default cache location. The live location is #datafile, which
       # follows Relaton::Index.config.storage_dir (default Dir.home).
-      DATAFILEDIR = File.expand_path ".relaton/nist", Dir.home
-      DATAFILE = File.expand_path "pubs-export.zip", DATAFILEDIR
+      DATAFILEDIR = Relaton::Shareable.deep_freeze(File.expand_path ".relaton/nist", Dir.home)
+      DATAFILE = Relaton::Shareable.deep_freeze(File.expand_path "pubs-export.zip", DATAFILEDIR)
 
       def initialize
         @mutex = Mutex.new

@@ -1,3 +1,5 @@
+require_relative "../shareable"
+
 module Relaton
   module Eu
     #
@@ -24,12 +26,12 @@ module Relaton
       CITATION = %r{\b(Regulation|Directive|Decision|Règlement|Décision)\b[^\d]{0,40}?(\d+)/(\d+)}
 
       # The French act words of CITATION, by pubid's class name.
-      ACT_WORDS = { "Règlement" => "Regulation", "Décision" => "Decision" }.freeze
+      ACT_WORDS = Relaton::Shareable.deep_freeze({ "Règlement" => "Regulation", "Décision" => "Decision" })
 
       # CELLAR's language authority code (`…/language/ENG`) → the title's
       # language (ISO 639-1) and script (ISO 15924). A code not here (a
       # language of no EU act) gives no title.
-      LANGUAGES = {
+      LANGUAGES = Relaton::Shareable.deep_freeze({
         "BUL" => %w[bg Cyrl], "CES" => %w[cs Latn], "DAN" => %w[da Latn],
         "DEU" => %w[de Latn], "ELL" => %w[el Grek], "ENG" => %w[en Latn],
         "EST" => %w[et Latn], "FIN" => %w[fi Latn], "FRA" => %w[fr Latn],
@@ -38,18 +40,18 @@ module Relaton
         "MLT" => %w[mt Latn], "NLD" => %w[nl Latn], "POL" => %w[pl Latn],
         "POR" => %w[pt Latn], "RON" => %w[ro Latn], "SLK" => %w[sk Latn],
         "SLV" => %w[sl Latn], "SPA" => %w[es Latn], "SWE" => %w[sv Latn]
-      }.freeze
+      })
 
       # Titles go English, French, German first (EUR-Lex shows the French
       # title of an act with no English version), then by CELLAR code.
-      FIRST_LANGUAGES = %w[ENG FRA DEU].freeze
+      FIRST_LANGUAGES = Relaton::Shareable.deep_freeze(%w[ENG FRA DEU])
 
       # The EEA relevance note in each language (regex source), in the form
       # the Official Journal prints now and in the older forms a sample of
       # ten years (1994-2024) showed five times or more. Rarer typing
       # errors, and the longer note that also names the EU-Switzerland
       # agreement, stay in the title. An apostrophe may be typographic.
-      EEA_TEXTS = [
+      EEA_TEXTS = Relaton::Shareable.deep_freeze([
         "Text with EEA relevance", "[ТтT]екст от значение за ЕИП",
         "Text ?s významem pro EHP", "EØS- ?relevant tekst",
         "Tekst af betydning for EØS", "Text (?:von|mit) Bedeutung für den EWR",
@@ -66,7 +68,7 @@ module Relaton
         "Besedilo (?:velja za|se nanaša na) EGP",
         "Texto pertinente a (?:efectos|los fines) del EEE",
         "Text av betydelse för EES"
-      ].freeze
+      ])
 
       # The note that closes many titles; it is not part of the title.
       # It is matched after `#initialize` collapses each whitespace run in
@@ -78,7 +80,7 @@ module Relaton
       # A placeholder CELLAR uses for an unknown entry-into-force date.
       PLACEHOLDER_DATE = /\A1001-/
 
-      PUBLISHER = %w[OP Publications\ Office\ of\ the\ European\ Union].freeze
+      PUBLISHER = Relaton::Shareable.deep_freeze(%w[OP Publications\ Office\ of\ the\ European\ Union])
 
       EURLEX = "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:".freeze
 

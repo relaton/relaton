@@ -465,7 +465,15 @@ the real default. See `docs/logger.md`.
 **Ractor safety is a Context architecture (`docs/ractor.md`).** State is in
 one of two tiers. *Global read-only* data is a load-time constant,
 deep-frozen and shareable (`SCHEMA_VERSIONS`, the stdlib severity table,
-`SUPPORTED_GEMS`, the i18n tables) — every Ractor reads the same objects.
+`SUPPORTED_GEMS`, the i18n tables, every flavor's `PAGES_URL`/`INDEXFILE`,
+`Doctype::TYPES`, the Db cache components, `Context::SEALABLE`) — every Ractor
+reads the same objects. Declare one with the gem's helper,
+`Shareable.deep_freeze(...)` (`lib/relaton/shareable.rb`), or `.freeze` on a
+String literal: `.freeze` alone is not shareable when the elements are mutable
+literals, and a worker reading an unshareable constant raises
+`Ractor::IsolationError`. A table of Procs is never tier 1 (a Proc is never
+shareable) — it is a Context slot, except the two `Bib::ItemShared`
+model-declaration lambdas, read in the main Ractor only.
 Everything mutable or with identity — configuration, the flavor registry,
 index pool, file locks, parse memos, the lazy singletons — is *Context*:
 `Relaton::Context.current.fetch(:slot) { build }`, one Context per Ractor,
@@ -477,13 +485,21 @@ never `instance_variable_set` a reset — owners expose `reset_configuration!`
 propagate to workers: the explicit, safe channel is
 `snapshot = Relaton::Context.seal` → `Ractor.new(snapshot) { |s|
 Relaton::Context.adopt(s) }` (only the plain-value config slots are sealed;
-the worker gets mutable copies). Dependency-side: pubid >= 2.0.90 (pubid#888)
+the worker gets mutable copies). **Main-Ractor loading does not propagate
+either: call `Relaton.prepare!` in the main Ractor before spawning.** A
+non-main Ractor never loads gem code — no `require` from a worker (it runs,
+but the objects it creates belong to that worker and every Ractor reading
+them raises; the flavor's autoload is then spent for the whole process) and no
+`autoload` left pending. `Relaton.prepare!` loads each flavor's
+`Core::Processor#runtime_requires`, forces the pending autoloads, and requires
+`pubid`; `Relaton.prepare!(:iso)` loads only the named flavors. Dependency-side: pubid >= 2.0.90 (pubid#888)
 and lutaml >= 0.12.39 (lutaml#1797, the implicit collection default excluded
 from the Ractor metadata snapshot) are what make a pubid parse work inside a
 Ractor — a `cast_value for nil` in a generated
 setter means a model's Ractor metadata publish failed (an unshareable Proc
-default), not a relaton bug. `spec/relaton/ractor_spec.rb` and
-`spec/relaton/context_spec.rb` guard all of this.
+default), not a relaton bug. `spec/relaton/ractor_spec.rb`,
+`spec/relaton/context_spec.rb`, `spec/relaton/prepare_spec.rb` and
+`spec/relaton/tier1_shareable_spec.rb` guard all of this (audit: relaton#911).
 
 **Run the suites with a UTF-8 locale.** With `LANG` unset Ruby reads files as
 US-ASCII: `rake spec` then reports most suites as "no examples run" and aborts

@@ -22,8 +22,8 @@ module Relaton
     # search narrows by number via binary search. The legacy string index-v1
     # (for older gem versions) is rebuilt separately by the relaton-data-nist
     # crawler, not by this gem's DataFetcher.
-    INDEXFILE = "index-v2"
-    PAGES_URL = "https://relaton.github.io/relaton-data-nist/"
+    INDEXFILE = "index-v2".freeze
+    PAGES_URL = "https://relaton.github.io/relaton-data-nist/".freeze
 
     class Error < StandardError; end
 

@@ -1,5 +1,6 @@
+# frozen_string_literal: true
+
 require "yeptris"
-# frozen_string_literal:true
 
 require_relative "../core/http_agent"
 require_relative "../core"
@@ -17,7 +18,7 @@ module Relaton::Calconnect
   # Relaton-calconnect data fetcher
   #
   class DataFetcher < Relaton::Core::DataFetcher
-    ENDPOINT = "https://standards.calconnect.org/cc/index.json"
+    ENDPOINT = "https://standards.calconnect.org/cc/index.json".freeze
 
     def etagfile
       @etagfile ||= File.join @output, "etag.txt"

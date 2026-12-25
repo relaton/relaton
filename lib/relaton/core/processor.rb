@@ -49,6 +49,23 @@ module Relaton
         @pubid_class ||= ::Pubid.const_get(flavor)::Identifier
       end
 
+      # The files this flavor's runtime path (`get`, `from_xml`, `from_yaml`,
+      # `grammar_hash`, `cache_key`, `remove_index_file`) requires lazily.
+      # `Relaton.prepare!` requires them in the main Ractor before any worker
+      # spawns: a non-main Ractor must never load gem code (docs/ractor.md).
+      #
+      # The default is the flavor's own top-level file, which is exactly what
+      # those methods require first: every processor's `@short` is its gem path
+      # with `_` for `/` (`:relaton_iso` → `relaton/iso`). A flavor whose
+      # runtime path requires more overrides this and appends the extra files;
+      # a flavor that only crawls on that path leaves them out, so `prepare!`
+      # stays as cheap as the fetch it prepares.
+      #
+      # @return [Array<String>]
+      def runtime_requires
+        [short.to_s.sub(/\Arelaton_/, "relaton/")]
+      end
+
       # Whether the flavor's identifiers print without a publisher token
       # (OGC `19-025r1`, 3GPP `TS 23.207:REL-18/18.0.0`). Routing then takes
       # an exact parse by the flavor although no prefix of it claims the

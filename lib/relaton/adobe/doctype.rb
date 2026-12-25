@@ -1,3 +1,5 @@
+require_relative "../shareable"
+
 module Relaton
   module Adobe
     # Adobe publication document types. The value is carried in the
@@ -5,10 +7,10 @@ module Relaton
     # The list mirrors the categories Adobe publishes through this
     # dataset (font tech notes and named publications).
     class Doctype < Bib::Doctype
-      TYPES = %w[
+      TYPES = Relaton::Shareable.deep_freeze(%w[
         tech-note
         publication
-      ].freeze
+      ])
     end
   end
 end

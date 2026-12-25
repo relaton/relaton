@@ -1,6 +1,8 @@
 require_relative "../itu"
 require_relative "recommendation_parser"
 
+require_relative "../shareable"
+
 module Relaton
   module Itu
     # Parse a single row of the ITU-T recommendation index returned by the
@@ -23,12 +25,12 @@ module Relaton
 
       # rec_name markers → Doctype. Ordered; first match wins. A plain edition
       # (no marker) is a "recommendation". Values are members of Doctype::TYPES.
-      DOCTYPE_MARKERS = {
+      DOCTYPE_MARKERS = Relaton::Shareable.deep_freeze({
         /\bSuppl\b/ => "recommendation-supplement",
         /\bAmd\b/ => "recommendation-amendment",
         /\bCor\b/ => "recommendation-corrigendum",
         /\bAnnex\b/ => "recommendation-annex",
-      }.freeze
+      })
 
       # The `errors` hash is threaded through the fetch_* helpers rather than
       # held in an ivar: this module is `extend self`, so an ivar would be state

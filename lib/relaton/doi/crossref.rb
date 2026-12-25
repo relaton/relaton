@@ -7,7 +7,7 @@ module Relaton
     module Crossref
       extend self
 
-      USER_AGENT = "Relaton::Doi (https://www.relaton.org/guides/doi/; mailto:open.source@ribose.com)"
+      USER_AGENT = "Relaton::Doi (https://www.relaton.org/guides/doi/; mailto:open.source@ribose.com)".freeze
 
       #
       # Get a document by DOI from the CrossRef API.

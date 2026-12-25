@@ -1,3 +1,5 @@
+require_relative "../shareable"
+
 module Relaton
   module Oiml
     # OIML document types, per relaton/relaton-oiml#1. The value is carried in
@@ -6,8 +8,8 @@ module Relaton
     # dataset does not yet contain such records. The list is intentionally not
     # enforced as an enum so unforeseen dataset values still round-trip.
     class Doctype < Bib::Doctype
-      TYPES = %w[recommendation document guide vocabulary basic-publication
-                 expert-report seminar-report translation bulletin].freeze
+      TYPES = Relaton::Shareable.deep_freeze(%w[recommendation document guide vocabulary basic-publication
+                 expert-report seminar-report translation bulletin])
     end
   end
 end

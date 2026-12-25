@@ -1,3 +1,5 @@
+require_relative "../shareable"
+
 module Relaton
   module Ansi
     # ANSI's lookup. ANSI publishes no machine-readable catalogue
@@ -9,7 +11,7 @@ module Relaton
     # (`Processor#copublishers`), which hold the rest of the ANSI-designated
     # documents.
     module Bibliography
-      DATA_DIR = File.expand_path("../../../data/ansi", __dir__)
+      DATA_DIR = Relaton::Shareable.deep_freeze(File.expand_path("../../../data/ansi", __dir__))
 
       module_function
 

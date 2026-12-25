@@ -6,6 +6,8 @@ require_relative "parser"
 require_relative "handbook_parser"
 require_relative "technical_report_parser"
 
+require_relative "../shareable"
+
 module Relaton
   module Plateau
     # Fetcher class to fetch data from the Plateau website
@@ -15,7 +17,7 @@ module Relaton
       # The Japanese volume label of a Handbook id gets an ASCII file-name
       # suffix: #file_name strips non-word characters, so 本編 and 本編＋付録
       # of one edition would otherwise share a file.
-      VOLUME_SUFFIX = { "本編＋付録" => "-with-appendix", "本編" => "-main" }.freeze
+      VOLUME_SUFFIX = Relaton::Shareable.deep_freeze({ "本編＋付録" => "-with-appendix", "本編" => "-main" })
 
       def index
         @index ||= Relaton::Index.find_or_create(

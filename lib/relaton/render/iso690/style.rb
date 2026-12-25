@@ -2,6 +2,8 @@
 
 require "lutaml/model"
 
+require_relative "../../shareable"
+
 module Relaton
   module Render
     module Iso690
@@ -37,7 +39,7 @@ module Relaton
         # elements one by one (the clause 8 tables), and a group survives
         # the composition when the kind names any element it stands for
         # (the creator-date {{dategroup}} of a kind that names {{date}})
-        HOUSE_GROUPS = { "dategroup" => %w[date] }.freeze
+        HOUSE_GROUPS = Relaton::Shareable.deep_freeze({ "dategroup" => %w[date] })
         WRAP_PAIRS = {
           "(" => ")", "（" => "）",
           "[" => "]", "［" => "］",

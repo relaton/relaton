@@ -1,3 +1,5 @@
+require_relative "../shareable"
+
 module Relaton
   module Iec
     # Parses Harmonized API project records (in-development standards) into
@@ -7,7 +9,7 @@ module Relaton
       # projectRelation types have no IEC-side reference, only a URN; map
       # them onto the bibdata relation vocabulary. Agreements carrying an
       # externalProject (Frankfurt agreement) have no URN and are skipped.
-      RELATION_TYPES = {
+      RELATION_TYPES = Relaton::Shareable.deep_freeze({
         "AMENDS" => "updates",
         "CORRECTS" => "updates",
         "CORRECTED_BY" => "updatedBy",
@@ -16,7 +18,7 @@ module Relaton
         "MERGED_INTO" => "mergedInto",
         "SPLIT_FROM" => "derivedFrom",
         "INTERPRETS" => "commentaryOf",
-      }.freeze
+      })
 
       private
 

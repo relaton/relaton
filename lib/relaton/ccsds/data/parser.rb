@@ -2,31 +2,33 @@ require_relative "../model/item"
 require_relative "fetcher"
 require_relative "iso_references"
 
+require_relative "../../shareable"
+
 module Relaton
   module Ccsds
     class DataParser
       include Core::ArrayWrapper
 
-      DOCTYPES = { B: "standard", M: "practice", G: "report", O: "specification", Y: "record" }.freeze
+      DOCTYPES = Relaton::Shareable.deep_freeze({ B: "standard", M: "practice", G: "report", O: "specification", Y: "record" })
       DOMAIN = "https://public.ccsds.org".freeze
 
-      AREAS = {
+      AREAS = Relaton::Shareable.deep_freeze({
         "SEA" => "Systems Engineering Area",
         "MOIMS" => "Mission Operations and Information Management Services Area",
         "CSS" => "Cross Support Services Area",
         "SOIS" => "Spacecraft Onboard Interface Services Area",
         "SLS" => "Space Link Services Area",
         "SIS" => "Space Internetworking Services Area",
-      }.freeze
+      })
 
       ATTRS = %i[
         title docidentifier abstract date status source edition relation contributor ext
       ].freeze
 
-      ID_MAPPING = {
+      ID_MAPPING = Relaton::Shareable.deep_freeze({
         "CCSDS 320.0-B-1-S Corrigendum 1" => "CCSDS 320.0-B-1-S Cor. 1", # TODO relaton/relaton-data-ccsds#5
         "CCSDS 701.00-R-3" => "CCSDS 701.00-R-3-S", # TODO relaton/relaton-data-ccsds#8
-      }.freeze
+      })
 
       def initialize(doc, docs, successor = nil)
         @doc = doc

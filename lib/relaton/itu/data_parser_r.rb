@@ -1,3 +1,5 @@
+require_relative "../shareable"
+
 module Relaton
   module Itu
     # Map one normalized ITU-R row to an ItemData.
@@ -20,13 +22,13 @@ module Relaton
     module DataParserR
       extend self
 
-      FAMILY_DOCTYPE = {
+      FAMILY_DOCTYPE = Relaton::Shareable.deep_freeze({
         "R-REC" => "recommendation",
         "R-REP" => "technical-report",
         "R-QUE" => "question",
         "R-RES" => "resolution",
         "R-HDB" => "handbook",
-      }.freeze
+      })
 
       #
       # Parse an ITU-R document from a normalized crawler row.

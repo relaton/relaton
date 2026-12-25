@@ -1,11 +1,14 @@
 
 require_relative "../core/escape"
+
+require_relative "../shareable"
+
 module Relaton
   module Itu
     class RadioRegulationsParser
       include Relaton::Core::ArrayWrapper
 
-      ROMAN_MONTHS = %w[I II III IV V VI VII VIII IX X XI XII].freeze
+      ROMAN_MONTHS = Relaton::Shareable.deep_freeze(%w[I II III IV V VI VII VIII IX X XI XII])
 
       def initialize(hit)
         @hit = hit

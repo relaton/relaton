@@ -25,7 +25,7 @@ module Relaton
     # The machine index on the data repo's Pages site (relaton#206) —
     # manifest + per-shard rows read by the consumer's index; the zip stays
     # on the Pages site for the whole-index retry on a miss.
-    PAGES_URL = "https://relaton.github.io/relaton-data-bipm/"
+    PAGES_URL = "https://relaton.github.io/relaton-data-bipm/".freeze
 
     # Returns hash of gems versions used to generate the data model.
     # @return [String]

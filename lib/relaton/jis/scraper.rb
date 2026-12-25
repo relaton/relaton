@@ -1,6 +1,8 @@
 # encoding: UTF-8
 # frozen_string_literal: true
 
+require_relative "../shareable"
+
 module Relaton
   module Jis
     class Scraper
@@ -9,8 +11,8 @@ module Relaton
         status contributor structuredidentifier ext
       ].freeze
 
-      LANGS = { "和文" => { lang: "ja", script: "Jpan" },
-                "英訳" => { lang: "en", script: "Latn" } }.freeze
+      LANGS = Relaton::Shareable.deep_freeze({ "和文" => { lang: "ja", script: "Jpan" },
+                "英訳" => { lang: "en", script: "Latn" } })
 
       DATETYPES = { "発行年月日" => "issued", "確認年月日" => "confirmed" }.freeze
       STATUSES = { "有効" => "valid", "廃止" => "withdrawn" }.freeze

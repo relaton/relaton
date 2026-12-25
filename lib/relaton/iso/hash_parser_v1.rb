@@ -1,6 +1,8 @@
 require_relative "../bib/hash_parser_v1"
 require_relative "../iso"
 
+require_relative "../shareable"
+
 module Relaton
   module Iso
     #
@@ -11,14 +13,14 @@ module Relaton
       include Bib::HashParserV1
       extend self
 
-      PUBLISHERS = {
+      PUBLISHERS = Relaton::Shareable.deep_freeze({
         "IEC" => "International Electrotechnical Commission",
         "ISO" => "International Organization for Standardization",
         "IEEE" => "Institute of Electrical and Electronics Engineers",
         "SAE" => "SAE International",
         "CIE" => " International Commission on Illumination",
         "ASME" => "American Society of Mechanical Engineers",
-      }.freeze
+      })
 
       private
 

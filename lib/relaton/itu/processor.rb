@@ -68,6 +68,15 @@ module Relaton
           :itu, url: true, file: "#{INDEXFILE}.yaml"
         ).remove_file
       end
+
+      # `Itu::HitCollection#recommendation_hit` requires `data_parser_t` inside
+      # the method to canonicalise a rec name, so it is on the fetch path
+      # `Relaton.prepare!` loads in the main Ractor (docs/ractor.md).
+      #
+      # @return [Array<String>]
+      def runtime_requires
+        super + %w[relaton/itu/data_parser_t]
+      end
     end
   end
 end

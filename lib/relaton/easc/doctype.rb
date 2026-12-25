@@ -1,3 +1,5 @@
+require_relative "../shareable"
+
 module Relaton
   module Easc
     # EASC document types. Two series, both issued by the Eurasian
@@ -5,10 +7,10 @@ module Relaton
     #   * PMG — ПМГ (Правила по межгосударственной стандартизации)
     #   * RMG — РМГ (Рекомендации по межгосударственной стандартизации)
     class Doctype < Bib::Doctype
-      TYPES = %w[
+      TYPES = Relaton::Shareable.deep_freeze(%w[
         pmg
         rmg
-      ].freeze
+      ])
     end
   end
 end

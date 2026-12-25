@@ -1,8 +1,10 @@
+require_relative "../shareable"
+
 module Relaton
   module Iho
     class Doctype < Bib::Doctype
-      TYPES = %w[policy-and-procedures best-practices supporting-document
-                 report legal directives proposal standard specification].freeze
+      TYPES = Relaton::Shareable.deep_freeze(%w[policy-and-procedures best-practices supporting-document
+                 report legal directives proposal standard specification])
 
       attribute :type, :string, values: TYPES
     end

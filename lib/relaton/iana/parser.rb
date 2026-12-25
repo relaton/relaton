@@ -1,9 +1,11 @@
+require_relative "../shareable"
+
 module Relaton
   module Iana
     # The IANA registry XML uses a default namespace, and moxml (unlike raw
     # nokogiri) does not bind the literal `xmlns:` prefix to it — every
     # namespaced query passes this binding explicitly.
-    NS = { "xmlns" => "http://www.iana.org/assignments" }.freeze
+    NS = Relaton::Shareable.deep_freeze({ "xmlns" => "http://www.iana.org/assignments" })
     class Parser
       #
       # Document parser initalization

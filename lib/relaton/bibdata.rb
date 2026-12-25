@@ -1,5 +1,7 @@
 require "date"
 
+require_relative "shareable"
+
 module Relaton
   class Bibdata
     URL_TYPES = %i[uri xml pdf doc html rxl txt].freeze
@@ -21,8 +23,8 @@ module Relaton
     # end
 
     # From http://gavinmiller.io/2016/creating-a-secure-sanitization-function/
-    FILENAME_BAD_CHARS = ["/", '\\', "?", "%", "*", ":", "|", '"', "<", ">",
-                          ".", " "].freeze
+    FILENAME_BAD_CHARS = Relaton::Shareable.deep_freeze(["/", '\\', "?", "%", "*", ":", "|", '"', "<", ">",
+                          ".", " "])
 
     def docidentifier_code
       return "" if docidentifier.nil?

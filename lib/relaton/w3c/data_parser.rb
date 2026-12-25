@@ -1,16 +1,18 @@
+require_relative "../shareable"
+
 module Relaton
   module W3c
     class DataParser
       include Relaton::W3c::SafeRealize
 
-      USED_TYPES = %w[WD NOTE PER PR REC CR].freeze
+      USED_TYPES = Relaton::Shareable.deep_freeze(%w[WD NOTE PER PR REC CR])
 
-      DOCTYPES = {
+      DOCTYPES = Relaton::Shareable.deep_freeze({
         "TR" => "technicalReport",
         "NOTE" => "groupNote",
-      }.freeze
+      })
 
-      STAGES = {
+      STAGES = Relaton::Shareable.deep_freeze({
         "RET" => "Retired",
         "SPSD" => "Superseded Recommendation",
         "OBSL" => "Obsoleted Recommendation",
@@ -20,7 +22,7 @@ module Relaton
         "PR" => "Proposed Recommendation",
         "PER" => "Proposed Edited Recommendation",
         "REC" => "Recommendation",
-      }.freeze
+      })
 
       #
       # Document parser initalization

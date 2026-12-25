@@ -1,3 +1,5 @@
+require_relative "../shareable"
+
 module Relaton
   module Wmo
     # WMO publication document types. The value is carried in the
@@ -5,13 +7,13 @@ module Relaton
     # dataset tracks (the Pubid::Wmo series heads) plus the S-100
     # product specifications WMO publishes.
     class Doctype < Bib::Doctype
-      TYPES = %w[
+      TYPES = Relaton::Shareable.deep_freeze(%w[
         technical-regulations
         technical-document
         technical-report
         report
         specification
-      ].freeze
+      ])
     end
   end
 end

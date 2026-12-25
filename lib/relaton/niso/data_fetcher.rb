@@ -4,6 +4,8 @@ require_relative "../json"
 require_relative "../niso"
 require_relative "../doi"
 
+require_relative "../shareable"
+
 module Relaton
   module Niso
     #
@@ -16,7 +18,7 @@ module Relaton
     # per publication and the pubid `index-v2`.
     #
     class DataFetcher < Core::DataFetcher
-      SOURCES = %w[niso-crossref].freeze
+      SOURCES = Relaton::Shareable.deep_freeze(%w[niso-crossref])
       URL = "https://api.crossref.org/prefixes/10.3789/works".freeze
       ROWS = 1000
       # Crossref's public pool allows far more; one request a second is polite
@@ -24,7 +26,7 @@ module Relaton
       GAP = 1
       # Attempts for one page before the crawl gives up.
       ATTEMPTS = 5
-      RETRY_CODES = %w[429 500 502 503 504].freeze
+      RETRY_CODES = Relaton::Shareable.deep_freeze(%w[429 500 502 503 504])
 
       def fetch(source = nil)
         unless SOURCES.include? source

@@ -1,5 +1,7 @@
 require "yeptris/psych"
 
+require_relative "../shareable"
+
 module Relaton
   module Nist
     #
@@ -13,13 +15,13 @@ module Relaton
     #
     module Cswp
       # ISO 639-2 code of a translation => [ISO 639-1 code, ISO 15924 script]
-      LANGUAGES = {
+      LANGUAGES = Relaton::Shareable.deep_freeze({
         "ara" => %w[ar Arab], "bul" => %w[bg Cyrl], "fre" => %w[fr Latn],
         "gre" => %w[el Grek], "ind" => %w[id Latn], "jpn" => %w[ja Jpan],
         "kor" => %w[ko Kore], "may" => %w[ms Latn], "nor" => %w[no Latn],
         "pol" => %w[pl Latn], "por" => %w[pt Latn], "spa" => %w[es Latn],
         "ukr" => %w[uk Cyrl]
-      }.freeze
+      })
 
       class << self
         # @return [Hash] the table as written in cswp.yaml

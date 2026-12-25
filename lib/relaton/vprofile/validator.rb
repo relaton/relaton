@@ -3,6 +3,8 @@
 require "json"
 require "uri"
 
+require_relative "../shareable"
+
 module Relaton
   module VProfile
     # The validator of a directory of profile documents. A directory is
@@ -34,7 +36,7 @@ module Relaton
       # resolve to a document the directory holds. The parents of an
       # organization additionally form the graph the validator walks for
       # cycles.
-      REFERENCE_MEMBERS = {
+      REFERENCE_MEMBERS = Relaton::Shareable.deep_freeze({
         Organization => %i[parent successor predecessor renamed_to],
         Person => %i[affiliations],
         PersonalName => [],
@@ -42,7 +44,7 @@ module Relaton
         AffiliationRole => %i[organizations],
         Relationship => [],
         AffiliationDisplay => %i[affiliation organizations],
-      }.freeze
+      })
 
       # The member whose references form the graph the validator walks for
       # cycles: the parents of an organization.

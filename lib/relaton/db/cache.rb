@@ -6,6 +6,8 @@ require "date"
 require "lutaml/store"
 require_relative "cache_entry"
 
+require_relative "../shareable"
+
 module Relaton
   class Db
     #
@@ -43,12 +45,12 @@ module Relaton
       # What a row may add to a dated key and still answer it: `===` also
       # reads an omitted `part` as "any part" (`ISO 19115:2003 ===
       # ISO 19115-1:2003`), which names another document.
-      LANGUAGE_COMPONENTS = %w[language languages].freeze
+      LANGUAGE_COMPONENTS = Relaton::Shareable.deep_freeze(%w[language languages])
       # What a row may add to a key and still be one of its editions. An
       # `edition` or a `version` comes from Core::Processor#item_cache_key
       # (IHO, ECMA; relaton#408). A `volume` names another document.
       EDITION_COMPONENTS =
-        (%w[year date month edition version] + LANGUAGE_COMPONENTS).freeze
+        Relaton::Shareable.deep_freeze(%w[year date month edition version] + LANGUAGE_COMPONENTS)
 
       # @return [String]
       attr_reader :dir

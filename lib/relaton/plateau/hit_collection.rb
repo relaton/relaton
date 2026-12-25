@@ -3,7 +3,7 @@ require_relative "hit"
 module Relaton
   module Plateau
     class HitCollection < Relaton::Core::HitCollection
-      ENDPOINT = "https://raw.githubusercontent.com/relaton/relaton-data-plateau/v2/"
+      ENDPOINT = "https://raw.githubusercontent.com/relaton/relaton-data-plateau/v2/".freeze
 
       # An edition suffix in either the canonical Japanese form (`第1.0版`) or the
       # legacy Latin form (`1.0`), stripped in #to_all_editions to derive the

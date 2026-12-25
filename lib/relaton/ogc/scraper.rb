@@ -1,9 +1,11 @@
 # frozen_string_literal: true
 
+require_relative "../shareable"
+
 module Relaton
   module Ogc
     class Scraper
-      TYPES = {
+      TYPES = Relaton::Shareable.deep_freeze({
         "AS" => { type: "abstract-specification-topic" },
         "BP" => { type: "best-practice", subtype: "general" },
         "CAN" => { type: "standard", subtype: "general", stage: "draft" },
@@ -28,7 +30,7 @@ module Relaton
         "WhitePaper" => { type: "white-paper" },
         "ATB" => { type: "other" },
         "RP" => { type: "discussion-paper" },
-      }.freeze
+      })
 
       def self.parse_page(hit, errors = Hash.new(true))
         new(hit, errors).parse

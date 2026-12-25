@@ -44,6 +44,18 @@ module Relaton
         require_relative "../gb"
         @grammar_hash ||= ::Relaton::Gb.grammar_hash
       end
+
+      # `Bibliography.search` requires the scraper the reference selects inside
+      # the method (`gb_scraper`, `t_scraper`, `sec_scraper`), so all three are
+      # on the fetch path `Relaton.prepare!` loads in the main Ractor
+      # (docs/ractor.md).
+      #
+      # @return [Array<String>]
+      def runtime_requires
+        super + %w[
+          relaton/gb/gb_scraper relaton/gb/t_scraper relaton/gb/sec_scraper
+        ]
+      end
     end
   end
 end

@@ -2,6 +2,8 @@ require "ferrum"
 require "moxml"
 require "rbconfig"
 
+require_relative "../shareable"
+
 module Relaton
   module Oasis
     # Thin Ferrum-backed agent that drives headless Chrome with stealth tweaks
@@ -10,8 +12,8 @@ module Relaton
     # Relaton::Cie::BrowserAgent.
     class BrowserAgent
       UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 " \
-           "(KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"
-      CHALLENGE_MARKERS = ["Just a moment", "challenge-platform"].freeze
+           "(KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36".freeze
+      CHALLENGE_MARKERS = Relaton::Shareable.deep_freeze(["Just a moment", "challenge-platform"])
       MAX_CHALLENGE_WAIT = 30
 
       def initialize

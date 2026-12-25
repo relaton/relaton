@@ -1,5 +1,11 @@
 # frozen_string_literal: true
 
+# Tier 1's one helper is loaded with tier 2's owner: every entry point and
+# every flavor file requires this file (directly or through relaton/bib,
+# relaton/index, relaton/core/processor), so `Relaton::Shareable.deep_freeze` is
+# defined before any of them declares a constant with it.
+require_relative "shareable"
+
 module Relaton
   # The Ractor Context architecture (docs/ractor.md), tier 2: everything
   # mutable or with identity — configuration, the flavor registry, index
@@ -36,11 +42,14 @@ module Relaton
     # the index pool, the file locks, the equivalence tables, the parse
     # memos — is never shared; a new configuration attribute is shared only
     # once it is listed here.
-    SEALABLE = {
+    #
+    # Tier 1, so it is deep-frozen: {.seal} may run in any Ractor (a worker
+    # sealing for its own sub-workers reads this table there).
+    SEALABLE = Relaton::Shareable.deep_freeze(
       db_configuration: ["Relaton::Db::Configuration", %i[use_api api_host api_timeout offline]],
       index_config: ["Relaton::Index::Config", %i[storage storage_dir filename build_sidecar_in_child sqlite_index]],
       sdo_configuration: ["Relaton::Sdo::Config", %i[url storage storage_dir ttl]],
-    }.freeze
+    )
 
     class << self
       # The calling Ractor's context. Threads inside one Ractor share it;

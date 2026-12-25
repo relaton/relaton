@@ -1,3 +1,5 @@
+require_relative "../shareable"
+
 module Relaton
   module Gost
     # GOST document types. The value is carried in the inherited
@@ -5,12 +7,12 @@ module Relaton
     # publishes (interstate GOST, Russian national GOST R,
     # preliminary standards, methodological documents).
     class Doctype < Bib::Doctype
-      TYPES = %w[
+      TYPES = Relaton::Shareable.deep_freeze(%w[
         interstate
         national
         preliminary
         methodological
-      ].freeze
+      ])
     end
   end
 end
