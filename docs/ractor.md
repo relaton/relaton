@@ -200,6 +200,18 @@ end
    owner `reset_…!` seam) unless it is a `Bib::ItemShared` model-declaration
    body, read in the main Ractor only.
 
+## Dependency-side limits
+
+- pubid >= 2.0.90 (pubid#888) and lutaml >= 0.12.39 (lutaml#1797) are what make
+  a pubid parse and a model (de)serialization work inside a Ractor — a
+  `cast_value for nil` in a generated setter means a model's Ractor metadata
+  publish failed (an unshareable Proc default), not a relaton bug.
+- **A GraphQL client is main-Ractor work.** `Bsi::Scraper.surface` is a
+  Context slot, but the graphql gem's schema loading writes class ivars
+  (`GraphQL::Schema::Member::TypeSystemHelpers#inherited`), which no non-main
+  Ractor may do. A worker reads the tier-1 constants (`ENDPOINT`,
+  `SCHEMA_PATH`, `DOCUMENT`); a BSI scrape runs in the main Ractor.
+
 ## Supported Rubies
 
 Ractor paths are gated on `defined?(::Ractor)`: on engines without Ractor
