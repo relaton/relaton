@@ -5,7 +5,10 @@ module Relaton
     module PageExcerpt
       LENGTH = 200
       EMPTY = "empty page".freeze
-      HIDDEN_RE = %r{<!--.*?-->|<(script|style)\b.*?</\1\s*>}im
+      HIDDEN_RE = %r{
+        <!--.*?(?:-->|\z) |
+        <(script|style)\b.*?(?:</\1\b[^>]*>?|\z)
+      }imx
       TAG_RE = /<[^<>]*>/
 
       # @param body [String, nil] the response body, in any encoding
