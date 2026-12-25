@@ -202,7 +202,8 @@ logged first), `ITU-T OB. (2016)`.
   burning the job's remaining hours. Which failures count: **503** (what `/rec`
   answers) and the gateway codes, plus the `/pub` soft block, which
   `DataCrawlerR::SoftBlock` marks because the HTTP client follows the 302 to a
-  perfectly good 200 that is otherwise indistinguishable from a 404. **404 and
+  perfectly good 200 that is otherwise indistinguishable from a 404, and a 200
+  page without a link to another ITU-R page, which is a block page. **404 and
   a per-resource 500 deliberately do not** — a broken record must cost that
   record, not a pool-wide cooldown.
 
@@ -324,12 +325,17 @@ records.
     the id by design (`R-HDB`), where finding none on the page is the norm and
     warning would cry wolf on every record. Every level also warns when it finds
     nothing (a layout change would otherwise read as an empty corpus).
-  - **Throttling has two shapes, and one is silent.** Measured over a full
+  - **Throttling has three shapes, and two are silent.** Measured over a full
     corpus run: `/rec` answers **HTTP 503**, `/pub` answers **302 →
     `/en/publications/pages/notfound.aspx`** — indistinguishable from "no such
     document" unless you look, and it once emptied all 14 report series while
-    every level dutifully reported success. `#get` therefore retries both
-    (`RETRIES` = 3, linear `RETRY_BACKOFF`) and raises when they persist, so a
+    every level dutifully reported success. The third is a block page served
+    with **HTTP 200**: `#block_page?` recognizes it by what it lacks, a link to
+    another ITU-R page, and the error quotes its text. An **empty** 200 is
+    a block too on an index, group or document page, which always have content;
+    only `#edition` tolerates one, because ITU does serve some edition pages
+    empty (`R-REC-BO.1130-4-200104-S` above). `#get` retries
+    all three behind the governor's cooldown and raises when they persist, so a
     throttled series fails loudly; `#warn_if_empty` is the backstop that caught
     it in the first place. A ~1 s delay ran 13 of 14 report series clean where
     0.4 s did not.

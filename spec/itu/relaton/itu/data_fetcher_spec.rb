@@ -295,6 +295,48 @@ end
               expect { subject.send(:search_recs) }
                 .to raise_error Relaton::RequestError, /503/
             end
+
+            context "when the answer is not JSON" do
+              let(:block_page) do
+                html = "<html><head><title>Sorry</title></head>" \
+                       "<body>Traffic\n  refused \xE9</body></html>".b
+                html_response html
+              end
+
+              def html_response(body)
+                http_response(Net::HTTPOK, "200", body)
+                  .tap { |r| r["Content-Type"] = "text/html; charset=utf-8" }
+              end
+
+              it "waits out the block and returns the rows that follow" do
+                expect(http).to receive(:request).and_return block_page, ok
+
+                expect(subject.send(:search_recs)).to eq rows
+                expect(subject).to have_received(:sleep).once.with(60)
+              end
+
+              it "waits out an empty answer too, and names it as empty" do
+                expect(http).to receive(:request)
+                  .and_return html_response(""), ok
+
+                expect { expect(subject.send(:search_recs)).to eq rows }
+                  .to output(/instead of JSON: empty page/)
+                  .to_stderr_from_any_process
+                expect(subject).to have_received(:sleep).once.with(60)
+              end
+
+              it "raises a RequestError describing a persistent answer" do
+                expect(http).to receive(:request).exactly(3).times
+                  .and_return block_page
+                waits = []
+                allow(subject).to receive(:sleep) { |seconds| waits << seconds }
+
+                expect { subject.send(:search_recs) }
+                  .to raise_error Relaton::RequestError,
+                                  %r{text/html.*Sorry Traffic refused}
+                expect(waits).to eq [60, 120]
+              end
+            end
           end
 
           context "#write_file" do

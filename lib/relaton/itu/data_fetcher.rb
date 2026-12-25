@@ -2,9 +2,11 @@ require "yeptris"
 require "net/http"
 require "uri"
 require_relative "../core/http_agent"
+require_relative "../core/governor"
 require_relative "../itu"
 require_relative "data_parser_t"
 require_relative "family_cache"
+require_relative "page_excerpt"
 
 module Relaton
   module Itu
@@ -31,6 +33,8 @@ module Relaton
         Net::OpenTimeout, Net::ReadTimeout, OpenSSL::SSL::SSLError,
         SocketError, EOFError, Relaton::RequestError
       ].freeze
+
+      class NonJsonAnswer < Relaton::RequestError; end
 
       # ITU-R crawl worker threads. Duplicated from DataCrawlerR::DEFAULT_CONCURRENCY
       # rather than read from it, so this knob does not drag the whole ITU-R
@@ -532,9 +536,16 @@ module Relaton
       # Fetch the full ITU-T recommendation index in one request.
       # @return [Array<Hash>] rows from the searchRecs "Data" array
       def search_recs
-        body = with_search_recs_retry { search_recs_request }
-        json = Relaton::Json.parse_external(body)
+        json = with_search_recs_retry { parse_search_recs(search_recs_request) }
         json["Data"] || []
+      end
+
+      def parse_search_recs(response)
+        Relaton::Json.parse_external(response.body)
+      rescue Yeptris::JSON::ParseError
+        content_type = response["Content-Type"] || "no content type"
+        raise NonJsonAnswer, "ITU-T searchRecs answered #{content_type} " \
+                             "instead of JSON: #{PageExcerpt.of response.body}"
       end
 
       def with_search_recs_retry
@@ -553,13 +564,19 @@ module Relaton
       def wait_before_search_recs_retry(error, attempt)
         Util.warn "ITU-T searchRecs failed (#{error.class}: #{error.message})" \
                   ", retry #{attempt}/#{SEARCH_RECS_ATTEMPTS - 1}"
-        sleep SEARCH_RECS_BACKOFF * attempt
+        sleep search_recs_backoff(error) * attempt
+      end
+
+      def search_recs_backoff(error)
+        return Core::Governor::BASE_COOLDOWN if error.is_a?(NonJsonAnswer)
+
+        SEARCH_RECS_BACKOFF
       end
 
       def search_recs_request
         uri = search_recs_uri
         response = search_recs_http(uri).request(search_recs_get(uri))
-        return response.body if response.is_a?(Net::HTTPSuccess)
+        return response if response.is_a?(Net::HTTPSuccess)
 
         raise Relaton::RequestError,
               "ITU-T searchRecs answered HTTP #{response.code}"
