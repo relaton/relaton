@@ -54,9 +54,13 @@ module Relaton
         return nil if text.empty? || text.length > IDENTIFIER_MAX
 
         text = url_identifier(text) || text.sub(SCHEME_PREFIX_RE, "")
-        # `rstrip`, not a `/+\z` pattern: this runs on a caller's string, and
-        # an unanchored-quantifier match over a run of slashes is quadratic.
-        text = text.strip.rstrip("/").strip
+        # Neither `rstrip("/")` (a Ruby 4.0 argument; 3.4 takes none) nor a
+        # `/+\z` pattern (an unanchored quantifier over a run of slashes is
+        # quadratic on a caller's string -- CodeQL's polynomial-ReDoS rule):
+        # drop the trailing slashes one at a time, from the end.
+        text = text.strip
+        text = text[0...-1] while text.end_with?("/")
+        text = text.strip
         return nil if text.empty? || UNSAFE_RE.match?(text)
         return nil unless DOI_RE.match?(text)
 
