@@ -8,30 +8,24 @@ http_interactions:
       string: ''
     headers:
       Accept-Encoding:
-      - gzip,deflate,identity
+      - gzip;q=1.0,deflate;q=0.6,identity;q=0.3
       Accept:
       - "*/*"
       User-Agent:
       - Relaton::Doi (https://www.relaton.org/guides/doi/; mailto:open.source@ribose.com)
-      Accept-Language:
-      - en-us,en;q=0.5
       Host:
       - api.crossref.org
-      Connection:
-      - keep-alive
-      Keep-Alive:
-      - '300'
   response:
     status:
       code: 200
       message: OK
     headers:
       Date:
-      - Fri, 02 Oct 2026 08:32:01 GMT
+      - Fri, 25 Dec 2026 03:00:26 GMT
       Content-Type:
       - application/json
       Content-Length:
-      - '854'
+      - '2164'
       Connection:
       - keep-alive
       Access-Control-Expose-Headers:
@@ -43,8 +37,6 @@ http_interactions:
       - "*"
       Vary:
       - Accept-Encoding
-      Content-Encoding:
-      - gzip
       Server:
       - Jetty(9.4.40.v20210413)
       X-Rate-Limit-Limit:
@@ -57,43 +49,42 @@ http_interactions:
       - polite-single
       Permissions-Policy:
       - interest-cohort=()
+      Strict-Transport-Security:
+      - max-age=31536000;
     body:
       encoding: ASCII-8BIT
-      string: !binary |-
-        H4sIAAAAAAAA/7VV227bOBD9FYHPpnXzJRG6AbptgBRYJEDTAsVGeaDFsc1GIgWSim0Y/vedkaxYzaXdxaKCDQgk5/DMzDmjPXNe+MaxjJkHNmIVOCdWwP2uBlzbGDtcfQTrlNG4EY+jcXTaYdmeKS1hC5JepfDAa2E94t7dJVGSjCaj9P5+1O14VRE4rfNowqP0SxRnk1kWzf5GSNpFUlXNsng2OTufRulsFk+mhxGzsAQLugBemEZ7lkUjVjeLUrk1WES8rMCKUiJIqQrQDm+521OG1r9BKx3F89d5pTyef4mirP295DWfzKdJRA/yKoz2oP2gPl5WGCKhFDuuNJdi51q2Xz//hbtr72uX5WEebjabMXSsx4Wp8lBpp1Zrn4dOEVmDiShw7HB/ukWaSijdJnR8u6Nda5yrhH3gFmlaVfiWyVKUDpCiWxvrOUFgBFjM1ZfQRfYVlLy2Sv+8UogkFggvCjzH3n0X3mUOigD/rWb+yNkahCzxjpxd5Dr48ekC2ruDPp1jWA/LXbMgCKVXiHB1BHuXh6fQt3Dri6ub649fP7+/zYLLLaJJRUUINqYpZbCGsg4+CLzF5E0SxecuUBVqt4eun8H265jaBfby480n0n00juPoLA/NVmgOLpmdRWlK6ugMYzwpkboBWMK3zPAL1cVplpxn09dUN03S+flRdc40tqDQD9R69AYeV44/mUTyxW5glL7j7GVpFsY431UjMMvgymjZWOH6MnVFYyQVBFfbUx3aCVAtWvPFExoILxXWuxJbUoP1wZ9WIYheOQI0Vq2UFuVQj9jvh9a4/94sRy3loTQqD5+adPPt/TW/vO2alIfLpizzcFuV7GSmY99EXaPTBNXk+YmTqR8NtVbRssTqDmLI8bD1vFIaM2OH0e8iv/avsW+0q6FQSwXyvxN3qlKlsMqjWNZQPLQJkDihNjSE/p+I47dEHB9FXBiLkTEN917Qe9QZitHu6PU31vFA9zeLgfS6KTlYUM41v6jA8LvkBn4TpQerscqPwJUkI7xOiWzwPEnMYGzsapDF83lj8dPSNXCPBD7d3l7TDcksTXkaTb6xjrs+KgTN9CjKpm3R05GnodWNfeo5VuM70Gj/4bvw8/QPh38Al6ONyEUIAAA=
-  recorded_at: Fri, 02 Oct 2026 08:31:57 GMT
+      string: '{"status":"ok","message-type":"work","message-version":"1.0.0","message":{"indexed":{"date-parts":[[2026,11,15]],"date-time":"2026-11-15T00:31:53Z","timestamp":1794702713994,"version":"4.9.1"},"reference-count":0,"publisher":"Emerald","license":[{"start":{"date-parts":[[2022,3,17]],"date-time":"2022-03-17T00:00:00Z","timestamp":1647475200000},"content-version":"tdm","delay-in-days":0,"URL":"https:\/\/www.emerald.com\/insight\/site-policies"}],"content-domain":{"domain":[],"crossmark-restriction":false},"short-container-title":[],"published-print":{"date-parts":[[2022,3,17]]},"abstract":"<jats:sec
+        sec-type=\"headline\">\n                    <jats:title content-type=\"abstract-subheading\">Headline<\/jats:title>\n                    <jats:p>HONDURAS:
+        Extradition would help Castro\u2019s image<\/jats:p>\n                  <\/jats:sec>","DOI":"10.1108\/oxan-es268033","type":"report-component","created":{"date-parts":[[2022,3,17]],"date-time":"2022-03-17T09:29:50Z","timestamp":1647509390000},"source":"Crossref","is-referenced-by-count":0,"title":["Extradition
+        would boost image of Honduras\u2019s Castro"],"prefix":"10.1108","member":"140","container-title":["Emerald
+        Expert Briefings"],"original-title":[],"link":[{"URL":"https:\/\/www.emerald.com\/insight\/content\/doi\/10.1108\/OXAN-ES268033\/full\/xml","content-type":"application\/xml","content-version":"vor","intended-application":"text-mining"},{"URL":"https:\/\/www.emerald.com\/insight\/content\/doi\/10.1108\/OXAN-ES268033\/full\/html","content-type":"unspecified","content-version":"vor","intended-application":"similarity-checking"}],"deposited":{"date-parts":[[2022,3,17]],"date-time":"2022-03-17T09:29:51Z","timestamp":1647509391000},"score":1,"resource":{"primary":{"URL":"https:\/\/www.emerald.com\/insight\/content\/doi\/10.1108\/OXAN-ES268033\/full\/html"}},"subtitle":[],"short-title":[],"issued":{"date-parts":[[2022,3,17]]},"references-count":0,"alternative-id":["10.1108\/OXAN-ES268033"],"URL":"https:\/\/doi.org\/10.1108\/oxan-es268033","relation":{},"ISSN":["2633-304X"],"issn-type":[{"value":"2633-304X","type":"print"}],"subject":[],"published":{"date-parts":[[2022,3,17]]}}}'
+  recorded_at: Fri, 25 Dec 2026 03:00:19 GMT
 - request:
     method: get
-    uri: https://api.crossref.org/works?filter=type:book-chapter,type:book-part,type:book-section,type:book-track&query=Extradition%2Bwould%2Bboost%2Bimage%2Bof%2BHonduras%E2%80%99s%2BCastro%2B2022%2BEmerald
+    uri: https://api.crossref.org/works?filter=type:book-chapter,type:book-part,type:book-section,type:book-track&query=Extradition%20would%20boost%20image%20of%20Honduras%E2%80%99s%20Castro%202022%20Emerald&select=publisher-location,container-title
     body:
       encoding: US-ASCII
       string: ''
     headers:
       Accept-Encoding:
-      - gzip,deflate,identity
+      - gzip;q=1.0,deflate;q=0.6,identity;q=0.3
       Accept:
       - "*/*"
       User-Agent:
       - Relaton::Doi (https://www.relaton.org/guides/doi/; mailto:open.source@ribose.com)
-      Accept-Language:
-      - en-us,en;q=0.5
       Host:
       - api.crossref.org
-      Connection:
-      - keep-alive
-      Keep-Alive:
-      - '300'
   response:
     status:
       code: 200
       message: OK
     headers:
       Date:
-      - Fri, 02 Oct 2026 08:32:03 GMT
+      - Fri, 25 Dec 2026 03:00:31 GMT
       Content-Type:
       - application/json
       Content-Length:
-      - '11848'
+      - '2192'
       Connection:
       - keep-alive
       Access-Control-Expose-Headers:
@@ -105,8 +96,6 @@ http_interactions:
       - "*"
       Vary:
       - Accept-Encoding
-      Content-Encoding:
-      - gzip
       Server:
       - Jetty(9.4.40.v20210413)
       X-Rate-Limit-Limit:
@@ -119,9 +108,136 @@ http_interactions:
       - polite-array
       Permissions-Policy:
       - interest-cohort=()
+      Strict-Transport-Security:
+      - max-age=31536000;
     body:
       encoding: ASCII-8BIT
-      string: !binary |-
-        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
-  recorded_at: Fri, 02 Oct 2026 08:31:59 GMT
-recorded_with: VCR 6.4.0
+      string: '{"status":"ok","message-type":"work-list","message-version":"1.0.0","message":{"facets":{},"total-results":1373856,"items":[{"container-title":["Wok\u00f3\u0142
+        ekstradycji Romana Pola\u0144skiego. Sp\u00f3r prawny czy cywilizacyjny? \/
+        The Would-Be Extradition of Roman Polanski. A Legal or Societal Dispute?"]},{"publisher-location":"London","container-title":["The
+        Law and Practice of Extradition"]},{"publisher-location":"London","container-title":["The
+        Law and Practice of Extradition"]},{"publisher-location":"London","container-title":["The
+        Law and Practice of Extradition"]},{"publisher-location":"London","container-title":["The
+        Law and Practice of Extradition"]},{"container-title":["Wok\u00f3\u0142 ekstradycji
+        Romana Pola\u0144skiego. Sp\u00f3r prawny czy cywilizacyjny? \/ The Would-Be
+        Extradition of Roman Polanski. A Legal or Societal Dispute?"]},{"container-title":["Wok\u00f3\u0142
+        ekstradycji Romana Pola\u0144skiego. Sp\u00f3r prawny czy cywilizacyjny? \/
+        The Would-Be Extradition of Roman Polanski. A Legal or Societal Dispute?"]},{"container-title":["Nelson
+        Goodman"]},{"container-title":["Nelson Goodman"]},{"container-title":["Wok\u00f3\u0142
+        ekstradycji Romana Pola\u0144skiego. Sp\u00f3r prawny czy cywilizacyjny? \/
+        The Would-Be Extradition of Roman Polanski. A Legal or Societal Dispute?"]},{"container-title":["Wok\u00f3\u0142
+        ekstradycji Romana Pola\u0144skiego. Sp\u00f3r prawny czy cywilizacyjny? \/
+        The Would-Be Extradition of Roman Polanski. A Legal or Societal Dispute?"]},{"container-title":["Convicts"]},{"container-title":["Nelson
+        Goodman"]},{"container-title":["The Law of Extradition and Mutual Assistance"]},{"container-title":["Aspects
+        of Extradition Law"]},{"container-title":["The Law of Extradition and Mutual
+        Assistance"]},{"publisher-location":"London","container-title":["The Law and
+        Practice of Extradition"]},{"container-title":["Aspects of Extradition Law"]},{"publisher-location":"London","container-title":["The
+        Law and Practice of Extradition"]},{"container-title":["Elgar Encyclopedia
+        of Human Rights"]}],"items-per-page":20,"query":{"start-index":0,"search-terms":"Extradition
+        would boost image of Honduras\u2019s Castro 2022 Emerald"}}}'
+  recorded_at: Fri, 25 Dec 2026 03:00:24 GMT
+- request:
+    method: get
+    uri: https://api.crossref.org/works?filter=type:book,type:book-set,type:edited-book,type:monograph,type:reference-book&query=Emerald%20Expert%20Briefings%202022&select=title,author,editor
+    body:
+      encoding: US-ASCII
+      string: ''
+    headers:
+      Accept-Encoding:
+      - gzip;q=1.0,deflate;q=0.6,identity;q=0.3
+      Accept:
+      - "*/*"
+      User-Agent:
+      - Relaton::Doi (https://www.relaton.org/guides/doi/; mailto:open.source@ribose.com)
+      Host:
+      - api.crossref.org
+  response:
+    status:
+      code: 200
+      message: OK
+    headers:
+      Date:
+      - Fri, 25 Dec 2026 03:00:38 GMT
+      Content-Type:
+      - application/json
+      Content-Length:
+      - '7681'
+      Connection:
+      - keep-alive
+      Access-Control-Expose-Headers:
+      - Link
+      Access-Control-Allow-Headers:
+      - X-Requested-With, Accept, Accept-Encoding, Accept-Charset, Accept-Language,
+        Accept-Ranges, Cache-Control
+      Access-Control-Allow-Origin:
+      - "*"
+      Vary:
+      - Accept-Encoding
+      Server:
+      - Jetty(9.4.40.v20210413)
+      X-Rate-Limit-Limit:
+      - '3'
+      X-Rate-Limit-Interval:
+      - 1s
+      X-Concurrency-Limit:
+      - '3'
+      X-Api-Pool:
+      - polite-array
+      Permissions-Policy:
+      - interest-cohort=()
+      Strict-Transport-Security:
+      - max-age=31536000;
+    body:
+      encoding: ASCII-8BIT
+      string: '{"status":"ok","message-type":"work-list","message-version":"1.0.0","message":{"facets":{},"total-results":113427,"items":[{"title":["DEUSTO
+        Social Impact Briefings No. 6 (2022)"],"editor":[{"name":"Universidad de Deusto","sequence":"first","affiliation":[],"role":[{"role":"editor","vocabulary":"crossref"}]},{"given":"Rosa
+        Maria","family":"Santiba\u00f1ez Gruber","sequence":"first","affiliation":[],"role":[{"role":"editor","vocabulary":"crossref"}]}]},{"title":["Expert
+        Witness Testimony"]},{"title":["Business planning using the Project Expert
+        program (full course)"],"author":[{"given":"Vagif","family":"Aliev","sequence":"first","affiliation":[],"role":[{"role":"author","vocabulary":"crossref"}]},{"given":"Dmitriy","family":"Chistov","sequence":"first","affiliation":[],"role":[{"role":"author","vocabulary":"crossref"}]}]},{"title":["The
+        Emerald Handbook of Luxury Management for Hospitality and Tourism"],"editor":[{"given":"Anupama
+        S.","family":"Kotur","sequence":"first","affiliation":[],"role":[{"vocabulary":"crossref","role":"editor"}]},{"given":"Saurabh
+        Kumar","family":"Dixit","sequence":"additional","affiliation":[],"role":[{"vocabulary":"crossref","role":"editor"}]}]},{"title":["The
+        Emerald Handbook of Computer-Mediated Communication and Social Media"],"editor":[{"given":"Jeremy
+        Harris","family":"Lipschultz","sequence":"first","affiliation":[],"role":[{"vocabulary":"crossref","role":"editor"}]},{"given":"Karen","family":"Freberg","sequence":"additional","affiliation":[],"role":[{"vocabulary":"crossref","role":"editor"}]},{"given":"Regina","family":"Luttrell","sequence":"additional","affiliation":[],"role":[{"vocabulary":"crossref","role":"editor"}]}]},{"title":["The
+        Emerald Handbook of Evidence-Informed Practice in Education"],"editor":[{"given":"Chris","family":"Brown","sequence":"first","affiliation":[{"name":"Durham
+        University, UK"}],"role":[{"vocabulary":"crossref","role":"editor"}]},{"given":"Joel
+        R.","family":"Malin","sequence":"additional","affiliation":[{"name":"Miami
+        University, USA"}],"role":[{"vocabulary":"crossref","role":"editor"}]}]},{"title":["The
+        Emerald Handbook of Work, Workplaces and Disruptive Issues in HRM"],"editor":[{"given":"Peter","family":"Holland","sequence":"first","affiliation":[{"name":"Swinburne
+        University of Technology, Australia"}],"role":[{"vocabulary":"crossref","role":"editor"}]},{"given":"Timothy","family":"Bartram","sequence":"additional","affiliation":[{"name":"RMIT
+        University, Australia"}],"role":[{"vocabulary":"crossref","role":"editor"}]},{"given":"Thomas","family":"Garavan","sequence":"additional","affiliation":[{"name":"University
+        College Cork, and National College of Ireland"}],"role":[{"vocabulary":"crossref","role":"editor"}]},{"given":"Kirsteen","family":"Grant","sequence":"additional","affiliation":[{"name":"Edinburgh
+        Napier University, UK"}],"role":[{"vocabulary":"crossref","role":"editor"}]}]},{"title":["The
+        Emerald Handbook of Entrepreneurship in Latin America"],"editor":[{"given":"Oscar
+        Javier","family":"Montiel M\u00e9ndez","sequence":"first","affiliation":[{"name":"Universidad
+        Aut\u00f3noma de Ciudad Ju\u00e1rez (UACJ), Mexico"}],"role":[{"vocabulary":"crossref","role":"editor"}]},{"given":"Araceli
+        Almaraz","family":"Alvarado","sequence":"additional","affiliation":[{"name":"El
+        Colegio de la Frontera Norte, Mexico"}],"role":[{"vocabulary":"crossref","role":"editor"}]}]},{"title":["The
+        Emerald Handbook of Destination Recovery in Tourism and Hospitality"],"editor":[{"given":"Priyakrushna","family":"Mohanty","sequence":"first","affiliation":[],"role":[{"vocabulary":"crossref","role":"editor"}]},{"given":"Anukrati","family":"Sharma","sequence":"additional","affiliation":[],"role":[{"vocabulary":"crossref","role":"editor"}]},{"given":"James","family":"Kennell","sequence":"additional","affiliation":[],"role":[{"vocabulary":"crossref","role":"editor"}]},{"given":"Azizul","family":"Hassan","sequence":"additional","affiliation":[],"role":[{"vocabulary":"crossref","role":"editor"}]}]},{"title":["Emerald"],"author":[{"given":"Gordon","family":"Campbell","sequence":"first","affiliation":[],"role":[{"role":"author","vocabulary":"crossref"}]}]},{"title":["EAF-Nansen
+        Programme expert workshop on ecosystem characterization"]},{"title":["Your
+        Money Mentors"],"author":[{"given":"Russell","family":"Robb","sequence":"first","affiliation":[],"role":[{"vocabulary":"crossref","role":"author"}]},{"given":"Katharine  Robb","family":"Meehan","sequence":"additional","affiliation":[],"role":[{"vocabulary":"crossref","role":"author"}]}]},{"title":["The
+        Emerald Handbook of Challenge Based Learning"],"editor":[{"given":"Eliseo","family":"Vilalta-Perdomo","sequence":"first","affiliation":[{"name":"Aston
+        University, UK"}],"role":[{"vocabulary":"crossref","role":"editor"}]},{"given":"Jorge","family":"Membrillo-Hern\u00e1ndez","sequence":"additional","affiliation":[{"name":"Tecnol\u00f3gico
+        de Monterrey, Mexico"}],"role":[{"vocabulary":"crossref","role":"editor"}]},{"given":"Rosario","family":"Michel-Villarreal","sequence":"additional","affiliation":[{"name":"Royal
+        Agricultural University, UK"}],"role":[{"vocabulary":"crossref","role":"editor"}]},{"given":"Geeta","family":"Lakshmi","sequence":"additional","affiliation":[{"name":"University
+        of Lincoln, UK"}],"role":[{"vocabulary":"crossref","role":"editor"}]},{"given":"Mariajulia","family":"Mart\u00ednez-Acosta","sequence":"additional","affiliation":[{"name":"Tecnol\u00f3gico
+        de Monterrey, Mexico"}],"role":[{"vocabulary":"crossref","role":"editor"}]}]},{"title":["The
+        Emerald Handbook of Multi-Stakeholder Communication"],"editor":[{"given":"Pantea","family":"Foroudi","sequence":"first","affiliation":[{"name":"Middlesex
+        University, UK"}],"role":[{"vocabulary":"crossref","role":"editor"}]},{"given":"Bang","family":"Nguyen","sequence":"additional","affiliation":[{"name":"Shanghai
+        University, China"}],"role":[{"vocabulary":"crossref","role":"editor"}]},{"given":"T.
+        C.","family":"Melewar","sequence":"additional","affiliation":[{"name":"Middlesex
+        University, UK"}],"role":[{"vocabulary":"crossref","role":"editor"}]}]},{"title":["Technical
+        guidance for the Nationally Determined Contribution Expert Tool (NEXT)"]},{"title":["The
+        Emerald Handbook of Higher Education in a Post-Covid World: New Approaches
+        and Technologies for Teaching and Learning"],"editor":[{"given":"Byron A.","family":"Brown","sequence":"first","affiliation":[{"name":"University
+        of Zululand, Republic of South Africa"},{"name":"Sheffield Hallam University,
+        UK"}],"role":[{"vocabulary":"crossref","role":"editor"}]},{"given":"Alastair","family":"Irons","sequence":"additional","affiliation":[{"name":"Abertay
+        University, UK"},{"name":"University of Johannesburg, Republic of South Africa"}],"role":[{"vocabulary":"crossref","role":"editor"}]}]},{"title":["Your
+        Money Mentors"],"author":[{"given":"Russell","family":"Robb","sequence":"first","affiliation":[],"role":[{"vocabulary":"crossref","role":"author"}]},{"given":"Katharine
+        Robb","family":"Meehan","sequence":"additional","affiliation":[],"role":[{"vocabulary":"crossref","role":"author"}]},{"given":"David","family":"Tabatsky","sequence":"additional","affiliation":[],"role":[{"vocabulary":"crossref","role":"author"}]}]},{"title":["DEUSTO
+        Social Impact Briefings No. 2 (2017)"]},{"title":["RAND Technical Expert Panel
+        Medicare Advantage (MA) and Part D Contract Star Ratings, February 7, 2022
+        Meeting"]},{"title":["The Portable Mentor"],"editor":[{"given":"Mitchell J.","family":"Prinstein","sequence":"first","affiliation":[],"role":[{"vocabulary":"crossref","role":"editor"}]}]}],"items-per-page":20,"query":{"start-index":0,"search-terms":"Emerald
+        Expert Briefings 2022"}}}'
+  recorded_at: Fri, 25 Dec 2026 03:00:32 GMT
+recorded_with: VCR 6.4.1

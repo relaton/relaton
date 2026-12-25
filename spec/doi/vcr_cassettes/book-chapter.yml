@@ -8,30 +8,24 @@ http_interactions:
       string: ''
     headers:
       Accept-Encoding:
-      - gzip,deflate,identity
+      - gzip;q=1.0,deflate;q=0.6,identity;q=0.3
       Accept:
       - "*/*"
       User-Agent:
       - Relaton::Doi (https://www.relaton.org/guides/doi/; mailto:open.source@ribose.com)
-      Accept-Language:
-      - en-us,en;q=0.5
       Host:
       - api.crossref.org
-      Connection:
-      - keep-alive
-      Keep-Alive:
-      - '300'
   response:
     status:
       code: 200
       message: OK
     headers:
       Date:
-      - Fri, 02 Oct 2026 08:31:31 GMT
+      - Fri, 25 Dec 2026 02:55:33 GMT
       Content-Type:
       - application/json
       Content-Length:
-      - '849'
+      - '2073'
       Connection:
       - keep-alive
       Access-Control-Expose-Headers:
@@ -43,8 +37,6 @@ http_interactions:
       - "*"
       Vary:
       - Accept-Encoding
-      Content-Encoding:
-      - gzip
       Server:
       - Jetty(9.4.40.v20210413)
       X-Rate-Limit-Limit:
@@ -57,43 +49,41 @@ http_interactions:
       - polite-single
       Permissions-Policy:
       - interest-cohort=()
+      Strict-Transport-Security:
+      - max-age=31536000;
     body:
       encoding: ASCII-8BIT
-      string: !binary |-
-        H4sIAAAAAAAA/7VVTXPaMBD9Kx6dLWOBwcbHfkzbmaSZSZNDGzjIsgAV2XIlmSTD8N+7a4dCCOnHoTfPrrR6+97b9ZY4z33rSE7MmoSkks7xpaT+sZEQuzf2OLqR1ilTQ4JFcRQfMiTfElWX8kGW+FlyL2nDrYe6d3fDeDgJk5BN5vOwT3lVYXVM0DihbHLDsjxOcpZ9g5qYBVRVQ3KWppPRZDgZZ1mahOTw/igas2hIdiGxciGtrIWkwrS1J3kckqYttHIraeHku/fBh+vbrzfvr4PLq9ubq8/wgnJF/dTi3ZZsuG4RzjTNRozFLAVYU8TRc9BYBWV34YuDWTZN4snhoNRSeGtqJcgOOhWm9rL2tDQVV3VHy9PXHWatca7idk0tNGuV8F1jC66dhK7cylhPsQTckBYY81r2N/fNlbRHdobvmIVsGI7YfA6l3l19QsHiiI3ZeDZ4Bj4ajtNDA4UxaypWvPHAHEKUUPesoIyFo5BlLwVljMYjyrIbhmrmjJ0KOorjZJxmUxbHMYBrOvMQgEGH2RDOOtNagaG3SBCI28lFf6lc0uJxrzRLsHZPDPkgwX824HUZdAyJwDVcyEDVAQ8KpVW9bLkOnFgZownyCDXVw4EaeIi3HnjvTLFUG4lGu0Q9OeQWvFL6ESIfpdYdP07+aBESxBbKOo8FFgt4ifdaoljW6N5k/cf+BbCyEbxoNbdYUux73c3ROZWsis67ozQhvZGeu4BcttrvW1KuCoMvEk6VwQXH0FIGF5LbGvJhR0jPDTZtrFqqmutjQ0GddYfx9voCHl1537h8NpgN7u/vo1IubfsIhiis0joSppoNSiPaCqyNX2o2eN1as8FDpclhFJ58xpsG9OlYOj1xmPBNR5PCcAmqH92BpJcPnlYKO+wm8z8gb8rFS+Rt7Rop1ELBWPwzaKfAQdwqDwZeSbHuwOMEycY49cqk/cXqnOTjaZ4k51bnOEuzpJ80J4yFmww35n7Itrjcqs6D/4XDlQdxd/h4WxwZrl9uRwHlXHu+/Web7NOXN5/R/aeL+vk+nh/9E9zRT4Fr6KMGMTaSqhLr/HYnnk9i9VOigIbI2OXvqCCIST8ZYdsT8h3+Ficb/Q8M7HY/ARCrahOvBwAA
-  recorded_at: Fri, 02 Oct 2026 08:31:27 GMT
+      string: '{"status":"ok","message-type":"work","message-version":"1.0.0","message":{"indexed":{"date-parts":[[2026,12,11]],"date-time":"2026-12-11T09:17:25Z","timestamp":1796980645016,"version":"4.11.3"},"reference-count":0,"publisher":"DE
+        GRUYTER MOUTON","isbn-type":[{"value":"9783110170269","type":"print"},{"value":"9783110889406","type":"electronic"}],"content-domain":{"domain":[],"crossmark-restriction":false},"short-container-title":[],"published-print":{"date-parts":[[2001,12,31]]},"DOI":"10.1515\/9783110889406.257","type":"book-chapter","created":{"date-parts":[[2011,3,18]],"date-time":"2011-03-18T14:18:11Z","timestamp":1300457891000},"page":"257-282","source":"Crossref","is-referenced-by-count":14,"title":["Gender
+        and public space in a bilingual school"],"prefix":"10.1515","author":[{"given":"Monica","family":"Heller","sequence":"first","affiliation":[],"role":[{"vocabulary":"crossref","role":"author"}]}],"member":"374","container-title":["Multilingualism,
+        Second Language Learning, and Gender"],"original-title":[],"link":[{"URL":"https:\/\/www.degruyterbrill.com\/document\/doi\/10.1515\/9783110889406.257\/xml","content-type":"application\/xml","content-version":"vor","intended-application":"text-mining"},{"URL":"https:\/\/www.degruyterbrill.com\/document\/doi\/10.1515\/9783110889406.257\/pdf","content-type":"unspecified","content-version":"vor","intended-application":"similarity-checking"}],"deposited":{"date-parts":[[2026,12,11]],"date-time":"2026-12-11T08:52:25Z","timestamp":1796979145000},"score":1,"resource":{"primary":{"URL":"https:\/\/www.degruyterbrill.com\/document\/doi\/10.1515\/9783110889406.257\/html"}},"subtitle":[],"short-title":[],"issued":{"date-parts":[[2001,12,31]]},"ISBN":["9783110170269","9783110889406"],"references-count":0,"alternative-id":["10.1515\/9783110889406.257","10.1515\/9783110889406"],"URL":"https:\/\/doi.org\/10.1515\/9783110889406.257","relation":{"is-part-of":[{"id-type":"doi","id":"https:\/\/doi.org\/10.1515\/9783110889406","asserted-by":"object"}]},"subject":[],"published":{"date-parts":[[2001,12,31]]}}}'
+  recorded_at: Fri, 25 Dec 2026 02:55:26 GMT
 - request:
     method: get
-    uri: https://api.crossref.org/works?filter=type:book-chapter,type:book-part,type:book-section,type:book-track&query=Gender%2Band%2Bpublic%2Bspace%2Bin%2Ba%2Bbilingual%2Bschool%2B2001%2BDE%2BGRUYTER%2BMOUTON
+    uri: https://api.crossref.org/works?filter=type:book-chapter,type:book-part,type:book-section,type:book-track&query=Gender%20and%20public%20space%20in%20a%20bilingual%20school%202001%20DE%20GRUYTER%20MOUTON&select=publisher-location,container-title
     body:
       encoding: US-ASCII
       string: ''
     headers:
       Accept-Encoding:
-      - gzip,deflate,identity
+      - gzip;q=1.0,deflate;q=0.6,identity;q=0.3
       Accept:
       - "*/*"
       User-Agent:
       - Relaton::Doi (https://www.relaton.org/guides/doi/; mailto:open.source@ribose.com)
-      Accept-Language:
-      - en-us,en;q=0.5
       Host:
       - api.crossref.org
-      Connection:
-      - keep-alive
-      Keep-Alive:
-      - '300'
   response:
     status:
       code: 200
       message: OK
     headers:
       Date:
-      - Fri, 02 Oct 2026 08:31:32 GMT
+      - Fri, 25 Dec 2026 02:55:41 GMT
       Content-Type:
       - application/json
       Content-Length:
-      - '12038'
+      - '1873'
       Connection:
       - keep-alive
       Access-Control-Expose-Headers:
@@ -105,8 +95,6 @@ http_interactions:
       - "*"
       Vary:
       - Accept-Encoding
-      Content-Encoding:
-      - gzip
       Server:
       - Jetty(9.4.40.v20210413)
       X-Rate-Limit-Limit:
@@ -119,43 +107,57 @@ http_interactions:
       - polite-array
       Permissions-Policy:
       - interest-cohort=()
+      Strict-Transport-Security:
+      - max-age=31536000;
     body:
       encoding: ASCII-8BIT
-      string: !binary |-
-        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
-  recorded_at: Fri, 02 Oct 2026 08:31:27 GMT
+      string: '{"status":"ok","message-type":"work-list","message-version":"1.0.0","message":{"facets":{},"total-results":2242598,"items":[{"container-title":["Multilingualism,
+        Second Language Learning, and Gender"]},{"publisher-location":"Dordrecht","container-title":["Yearbook
+        of Morphology","Yearbook of Morphology 2000"]},{"container-title":["Neoliberalism,
+        Gender and Education Work"]},{"container-title":["The De Gruyter Handbook
+        of Automated Futures"]},{"container-title":["Gender and Lynching"]},{"container-title":["Language,
+        Space and Power"]},{"container-title":["Educational Innovations and Contemporary
+        Technologies"]},{"container-title":["Language, Space and Power"]},{"container-title":["Breaking
+        the Bronze Ceiling"]},{"container-title":["Amsterdamer Beitr\u00e4ge zur \u00e4lteren
+        Germanistik, Band 56 (2002)"]},{"container-title":["Women and Public Space
+        in Turkey"]},{"container-title":["Youth Voices, Public Spaces, and Civic Engagement"]},{"container-title":["Women
+        and Public Space in Turkey"]},{"publisher-location":"London","container-title":["Educational
+        Innovations and Contemporary Technologies"]},{"container-title":["Gender and
+        the Rhetoric of Modernity in Spanish America, 1850-1910"]},{"container-title":["Paradoxes
+        of the Public School: Historical and Contemporary Foundations of American
+        Public Education"]},{"publisher-location":"Abingdon, Oxon; New York, NY: Routledge,
+        2017. | Series:","container-title":["Public Urban Space, Gender and Segregation"]},{"publisher-location":"London","container-title":["The
+        Social Quality of Public Space"]},{"container-title":["De Gruyter Handbook
+        of Eastern European Politics, Society and Culture"]},{"publisher-location":"New
+        York","container-title":["Re-Imagining Public Space"]}],"items-per-page":20,"query":{"start-index":0,"search-terms":"Gender
+        and public space in a bilingual school 2001 DE GRUYTER MOUTON"}}}'
+  recorded_at: Fri, 25 Dec 2026 02:55:34 GMT
 - request:
     method: get
-    uri: https://api.crossref.org/works?filter=type:book,type:book-set,type:edited-book,type:monograph,type:reference-book&query=Multilingualism,%20Second%20Language%20Learning,%20and%20Gender%2B2001
+    uri: https://api.crossref.org/works?filter=type:book,type:book-set,type:edited-book,type:monograph,type:reference-book&query=Multilingualism,%20Second%20Language%20Learning,%20and%20Gender%202001&select=title,author,editor
     body:
       encoding: US-ASCII
       string: ''
     headers:
       Accept-Encoding:
-      - gzip,deflate,identity
+      - gzip;q=1.0,deflate;q=0.6,identity;q=0.3
       Accept:
       - "*/*"
       User-Agent:
       - Relaton::Doi (https://www.relaton.org/guides/doi/; mailto:open.source@ribose.com)
-      Accept-Language:
-      - en-us,en;q=0.5
       Host:
       - api.crossref.org
-      Connection:
-      - keep-alive
-      Keep-Alive:
-      - '300'
   response:
     status:
       code: 200
       message: OK
     headers:
       Date:
-      - Fri, 02 Oct 2026 08:31:33 GMT
+      - Fri, 25 Dec 2026 02:55:51 GMT
       Content-Type:
       - application/json
       Content-Length:
-      - '8761'
+      - '6735'
       Connection:
       - keep-alive
       Access-Control-Expose-Headers:
@@ -167,8 +169,6 @@ http_interactions:
       - "*"
       Vary:
       - Accept-Encoding
-      Content-Encoding:
-      - gzip
       Server:
       - Jetty(9.4.40.v20210413)
       X-Rate-Limit-Limit:
@@ -181,9 +181,95 @@ http_interactions:
       - polite-array
       Permissions-Policy:
       - interest-cohort=()
+      Strict-Transport-Security:
+      - max-age=31536000;
     body:
       encoding: ASCII-8BIT
-      string: !binary |-
-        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
-  recorded_at: Fri, 02 Oct 2026 08:31:28 GMT
-recorded_with: VCR 6.4.0
+      string: '{"status":"ok","message-type":"work-list","message-version":"1.0.0","message":{"facets":{},"total-results":90616,"items":[{"title":["Multilingualism,
+        Second Language Learning, and Gender"],"editor":[{"given":"Aneta","family":"Pavlenko","sequence":"first","affiliation":[],"role":[{"vocabulary":"crossref","role":"editor"}]},{"given":"Adrian","family":"Blackledge","sequence":"additional","affiliation":[],"role":[{"vocabulary":"crossref","role":"editor"}]},{"given":"Ingrid","family":"Piller","sequence":"additional","affiliation":[],"role":[{"vocabulary":"crossref","role":"editor"}]},{"given":"Marya","family":"Teutsch-Dwyer","sequence":"additional","affiliation":[],"role":[{"vocabulary":"crossref","role":"editor"}]}]},{"title":["Multiculturalism,
+        Multilingualism and the Self"],"editor":[{"given":"Danuta","family":"Gabry\u015b-Barker","sequence":"first","affiliation":[],"role":[{"vocabulary":"crossref","role":"editor"}]},{"given":"Dagmara","family":"Ga\u0142ajda","sequence":"additional","affiliation":[],"role":[{"vocabulary":"crossref","role":"editor"}]},{"given":"Adam","family":"Wojtaszek","sequence":"additional","affiliation":[],"role":[{"vocabulary":"crossref","role":"editor"}]},{"given":"Pawe\u0142","family":"Zakrajewski","sequence":"additional","affiliation":[],"role":[{"vocabulary":"crossref","role":"editor"}]}]},{"title":["Multiculturalism,
+        Multilingualism and the Self: Literature and Culture Studies"],"editor":[{"given":"Jacek","family":"Mydla","sequence":"first","affiliation":[],"role":[{"vocabulary":"crossref","role":"editor"}]},{"given":"Ma\u0142gorzata","family":"Poks","sequence":"additional","affiliation":[],"role":[{"vocabulary":"crossref","role":"editor"}]},{"given":"Leszek","family":"Drong","sequence":"additional","affiliation":[],"role":[{"vocabulary":"crossref","role":"editor"}]}]},{"title":["Modern
+        Approaches to Researching Multilingualism"],"editor":[{"given":"Danuta","family":"Gabry\u015b-Barker","sequence":"first","affiliation":[],"role":[{"vocabulary":"crossref","role":"editor"}]},{"given":"Eva","family":"Vetter","sequence":"additional","affiliation":[],"role":[{"vocabulary":"crossref","role":"editor"}]}]},{"title":["Essential
+        Topics in Applied Linguistics and Multilingualism"],"editor":[{"given":"Miros\u0142aw","family":"Pawlak","sequence":"first","affiliation":[],"role":[{"vocabulary":"crossref","role":"editor"}]},{"given":"Larissa","family":"Aronin","sequence":"additional","affiliation":[],"role":[{"vocabulary":"crossref","role":"editor"}]}]},{"title":["Second
+        Language Acquisition Processes in the Classroom"],"author":[{"given":"Amy
+        Snyder","family":"Ohta","sequence":"first","affiliation":[],"role":[{"vocabulary":"crossref","role":"author"}]}]},{"title":["Multilingualism
+        and Multiculturalism"],"author":[{"given":"Sviatlana","family":"Karpava","sequence":"first","affiliation":[],"role":[{"vocabulary":"crossref","role":"author"}]}]},{"title":["Conversational
+        Dominance and Gender"],"author":[{"given":"Hiroko","family":"Itakura","sequence":"first","affiliation":[{"id":[{"id":"https:\/\/ror.org\/0030zas98","id-type":"ROR","asserted-by":"publisher"}],"name":"The
+        Hong Kong Polytechnic University"}],"role":[{"vocabulary":"crossref","role":"author"}]}]},{"title":["Applied
+        Linguistics: A Review of Second Language Acquisition; with a Supplement on
+        Multilingualism in the DR Congo"],"author":[{"given":"Maurice","family":"Lengo
+        Nsakala","sequence":"first","affiliation":[],"role":[{"role":"author","vocabulary":"crossref"}]}]},{"title":["Migration,
+        Adult Language Learning and Multilingualism"],"author":[{"given":"Anna-Elisabeth","family":"Holm","sequence":"first","affiliation":[],"role":[{"vocabulary":"crossref","role":"author"}]}]},{"title":["Telicity
+        in the Second Language"],"author":[{"ORCID":"https:\/\/orcid.org\/0000-0002-5839-460X","authenticated-orcid":true,"given":"Roumyana","family":"Slabakova","sequence":"first","affiliation":[{"id":[{"id":"https:\/\/ror.org\/036jqmy94","id-type":"ROR","asserted-by":"publisher"}],"name":"University
+        of Iowa"}],"role":[{"vocabulary":"crossref","role":"author"}]}]},{"title":["Investigating
+        Individual Learner Differences in Second Language Learning"],"editor":[{"given":"Miros\u0142aw","family":"Pawlak","sequence":"first","affiliation":[],"role":[{"vocabulary":"crossref","role":"editor"}]}]},{"title":["The
+        Usage-based Study of Language Learning and Multilingualism"],"editor":[{"given":"Mariko","family":"Uno","sequence":"additional","affiliation":[],"role":[{"role":"editor","vocabulary":"crossref"}]},{"given":"Hae
+        In","family":"Park","sequence":"additional","affiliation":[],"role":[{"role":"editor","vocabulary":"crossref"}]},{"given":"Andrea
+        E.","family":"Tyler","sequence":"additional","affiliation":[],"role":[{"role":"editor","vocabulary":"crossref"}]},{"given":"Lourdes","family":"Ortega","sequence":"additional","affiliation":[],"role":[{"role":"editor","vocabulary":"crossref"}]}]},{"title":["The
+        Many Faces of Multilingualism"],"editor":[{"given":"Piotr","family":"Romanowski","sequence":"first","affiliation":[],"role":[{"vocabulary":"crossref","role":"editor"}]},{"given":"Martin","family":"Guardado","sequence":"additional","affiliation":[],"role":[{"vocabulary":"crossref","role":"editor"}]}]},{"title":["The
+        Grammar Dimension in Instructed Second Language Learning : Advances in Instructed
+        Second Language Acquisition Research"]},{"title":["Second Language Learning
+        Data Analysis"],"author":[{"given":"Susan","family":"Gass","sequence":"first","affiliation":[],"role":[{"role":"author","vocabulary":"crossref"}]}]},{"title":["Cognition
+        and Second Language Instruction"],"editor":[{"given":"Peter","family":"Robinson","sequence":"first","affiliation":[],"role":[{"vocabulary":"crossref","role":"editor"}]}]},{"title":["Fossilized
+        Second Language Grammars"],"author":[{"given":"Florencia","family":"Franceschina","sequence":"first","affiliation":[{"id":[{"id":"https:\/\/ror.org\/04f2nsd36","id-type":"ROR","asserted-by":"publisher"}],"name":"Lancaster
+        University"}],"role":[{"vocabulary":"crossref","role":"author"}]}]},{"title":["Memory,
+        Psychology and Second Language Learning"],"author":[{"given":"Mick","family":"Randall","sequence":"first","affiliation":[{"id":[{"id":"https:\/\/ror.org\/00mc18523","id-type":"ROR","asserted-by":"publisher"}],"name":"British
+        University in Dubai"}],"role":[{"vocabulary":"crossref","role":"author"}]}]},{"title":["Investigating
+        the Role of Affective Factors in Second Language Learning Tasks"],"author":[{"given":"\u00c1gnes","family":"Albert","sequence":"first","affiliation":[],"role":[{"vocabulary":"crossref","role":"author"}]}]}],"items-per-page":20,"query":{"start-index":0,"search-terms":"Multilingualism,
+        Second Language Learning, and Gender 2001"}}}'
+  recorded_at: Fri, 25 Dec 2026 02:55:44 GMT
+- request:
+    method: get
+    uri: https://api.crossref.org/works?filter=doi:10.1515/9783110889406&query=&rows=1&select=DOI,title
+    body:
+      encoding: US-ASCII
+      string: ''
+    headers:
+      Accept-Encoding:
+      - gzip;q=1.0,deflate;q=0.6,identity;q=0.3
+      Accept:
+      - "*/*"
+      User-Agent:
+      - Relaton::Doi (https://www.relaton.org/guides/doi/; mailto:open.source@ribose.com)
+      Host:
+      - api.crossref.org
+  response:
+    status:
+      code: 200
+      message: OK
+    headers:
+      Date:
+      - Fri, 25 Dec 2026 02:55:59 GMT
+      Content-Type:
+      - application/json
+      Transfer-Encoding:
+      - chunked
+      Connection:
+      - keep-alive
+      Access-Control-Expose-Headers:
+      - Link
+      Access-Control-Allow-Headers:
+      - X-Requested-With, Accept, Accept-Encoding, Accept-Charset, Accept-Language,
+        Accept-Ranges, Cache-Control
+      Access-Control-Allow-Origin:
+      - "*"
+      Server:
+      - Jetty(9.4.40.v20210413)
+      X-Rate-Limit-Limit:
+      - '3'
+      X-Rate-Limit-Interval:
+      - 1s
+      X-Concurrency-Limit:
+      - '3'
+      X-Api-Pool:
+      - polite-array
+      Permissions-Policy:
+      - interest-cohort=()
+      Strict-Transport-Security:
+      - max-age=31536000;
+    body:
+      encoding: UTF-8
+      string: '{"status":"ok","message-type":"work-list","message-version":"1.0.0","message":{"facets":{},"total-results":1,"items":[{"DOI":"10.1515\/9783110889406","title":["Multilingualism,
+        Second Language Learning, and Gender"]}],"items-per-page":1,"query":{"start-index":0,"search-terms":""}}}'
+  recorded_at: Fri, 25 Dec 2026 02:55:52 GMT
+recorded_with: VCR 6.4.1

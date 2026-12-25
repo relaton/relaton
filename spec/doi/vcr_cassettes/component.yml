@@ -8,30 +8,24 @@ http_interactions:
       string: ''
     headers:
       Accept-Encoding:
-      - gzip,deflate,identity
+      - gzip;q=1.0,deflate;q=0.6,identity;q=0.3
       Accept:
       - "*/*"
       User-Agent:
       - Relaton::Doi (https://www.relaton.org/guides/doi/; mailto:open.source@ribose.com)
-      Accept-Language:
-      - en-us,en;q=0.5
       Host:
       - api.crossref.org
-      Connection:
-      - keep-alive
-      Keep-Alive:
-      - '300'
   response:
     status:
       code: 200
       message: OK
     headers:
       Date:
-      - Fri, 02 Oct 2026 08:31:41 GMT
+      - Fri, 25 Dec 2026 03:09:34 GMT
       Content-Type:
       - application/json
       Content-Length:
-      - '554'
+      - '1231'
       Connection:
       - keep-alive
       Access-Control-Expose-Headers:
@@ -43,8 +37,6 @@ http_interactions:
       - "*"
       Vary:
       - Accept-Encoding
-      Content-Encoding:
-      - gzip
       Server:
       - Jetty(9.4.40.v20210413)
       X-Rate-Limit-Limit:
@@ -57,43 +49,39 @@ http_interactions:
       - polite-single
       Permissions-Policy:
       - interest-cohort=()
+      Strict-Transport-Security:
+      - max-age=31536000;
     body:
       encoding: ASCII-8BIT
-      string: !binary |-
-        H4sIAAAAAAAA/41Uy47aMBT9FeRVK9nBD0Ie23ZTCamjDt0UssjDgGeSOLKdFoT4914nM0M0UHV2zn2ec+6BM7Iud71FKdLPCKNGWpvvJXGnTkLsjzbT6G9prNItJFhAA3rNoPSMVFvJo6z8s8qdJF1uHMzdbDjlS8wxj7IMjymnGj/dJwjlhEdrGqcLlobxL5jps4Cq6VDKooizmEUsFiHH6LpfBCENGLpgZOROGtmWkpS6bx1KKUZdX9TKHqSBygf/LmcrVZjcnGZ6N3ssla+ffXpY6cfPsLDUrZOtI5VuctUOBF5eG0BcGm1tk5tnYgCWUaUbIOzy2krYbw/aOOJHQIc0wM3Vcuz8+v2blwqAioht50+6N21eB51uZUApp4toGVhKQ8951LvUjc8CDb9XglZ39WQCM8zjWz2ZIJQRHq9ZmIo4Zcv3eoowEXG0SJaUUg8eIJW+9YsnCVJCubLkTdOKFKeJrhNuHdSo45Xe4IWmGCQXC/qi6o0k2qi9AhGmsUp22qp/UY0xo5gld7jGhFHCkjVLUsbSBX/PNRRJEi0FCD1yLbWBTuYt88r7DDwU3Pbknz9/rGDwwbnOptv5dl4dg67WNtBmv51/4IoXv6QvJsxGb0wCytr+Hs+2r+ssm7rZTmS/AabVh0H5kXU+Wvbsb/tmMaJ3sBpi1euvHeb6+1f/My0U5dZK4wZ/+L+O4kmWDl2yUYHhA/heLn8BES1vel8EAAA=
-  recorded_at: Fri, 02 Oct 2026 08:31:36 GMT
+      string: '{"status":"ok","message-type":"work","message-version":"1.0.0","message":{"indexed":{"date-parts":[[2026,11,12]],"date-time":"2026-11-12T06:51:52Z","timestamp":1794466312210,"version":"4.9.1"},"reference-count":0,"publisher":"Public
+        Library of Science (PLoS)","content-domain":{"domain":[],"crossmark-restriction":false},"short-container-title":[],"DOI":"10.1371\/journal.pone.0020476.s005","type":"component","created":{"date-parts":[[2013,1,28]],"date-time":"2013-01-28T15:38:16Z","timestamp":1359387496000},"source":"Crossref","is-referenced-by-count":0,"title":[],"prefix":"10.1371","member":"340","container-title":[],"original-title":[],"deposited":{"date-parts":[[2018,10,19]],"date-time":"2018-10-19T19:11:42Z","timestamp":1539976302000},"score":1,"resource":{"primary":{"URL":"https:\/\/dx.plos.org\/10.1371\/journal.pone.0020476.s005"}},"subtitle":[],"short-title":[],"issued":{"date-parts":[[null]]},"references-count":0,"URL":"https:\/\/doi.org\/10.1371\/journal.pone.0020476.s005","relation":{"is-part-of":[{"id-type":"doi","id":"https:\/\/doi.org\/10.1371\/journal.pone.0020476","asserted-by":"object"}],"is-component-of":[{"id-type":"doi","id":"10.1371\/journal.pone.0020476","asserted-by":"object"}]},"subject":[]}}'
+  recorded_at: Fri, 25 Dec 2026 03:09:28 GMT
 - request:
     method: get
-    uri: https://api.crossref.org/works?filter=type:book-chapter,type:book-part,type:book-section,type:book-track&query=2013%2BPublic%2BLibrary%2Bof%2BScience%2B(PLoS)
+    uri: https://api.crossref.org/works?filter=type:book-chapter,type:book-part,type:book-section,type:book-track&query=2013%20Public%20Library%20of%20Science%20(PLoS)&select=publisher-location,container-title
     body:
       encoding: US-ASCII
       string: ''
     headers:
       Accept-Encoding:
-      - gzip,deflate,identity
+      - gzip;q=1.0,deflate;q=0.6,identity;q=0.3
       Accept:
       - "*/*"
       User-Agent:
       - Relaton::Doi (https://www.relaton.org/guides/doi/; mailto:open.source@ribose.com)
-      Accept-Language:
-      - en-us,en;q=0.5
       Host:
       - api.crossref.org
-      Connection:
-      - keep-alive
-      Keep-Alive:
-      - '300'
   response:
     status:
       code: 200
       message: OK
     headers:
       Date:
-      - Fri, 02 Oct 2026 08:31:41 GMT
+      - Fri, 25 Dec 2026 03:09:42 GMT
       Content-Type:
       - application/json
       Content-Length:
-      - '10786'
+      - '2383'
       Connection:
       - keep-alive
       Access-Control-Expose-Headers:
@@ -105,8 +93,6 @@ http_interactions:
       - "*"
       Vary:
       - Accept-Encoding
-      Content-Encoding:
-      - gzip
       Server:
       - Jetty(9.4.40.v20210413)
       X-Rate-Limit-Limit:
@@ -119,43 +105,61 @@ http_interactions:
       - polite-array
       Permissions-Policy:
       - interest-cohort=()
+      Strict-Transport-Security:
+      - max-age=31536000;
     body:
       encoding: ASCII-8BIT
-      string: !binary |-
-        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
-  recorded_at: Fri, 02 Oct 2026 08:31:37 GMT
+      string: '{"status":"ok","message-type":"work-list","message-version":"1.0.0","message":{"facets":{},"total-results":2561526,"items":[{"container-title":["Contemporary
+        Library Architecture"]},{"container-title":["Science\/Fiction Collections"]},{"container-title":["Chinese
+        Librarianship in the Digital Era"]},{"container-title":["Making a Collection
+        Count"]},{"container-title":["Advances in Library and Information Science","Robots
+        in Academic Libraries"]},{"container-title":["Local Community in the Era of
+        Social Media Technologies"]},{"container-title":["Just Getting Started"]},{"container-title":["Encyclopedia
+        of Library and Information Science, Fourth Edition"]},{"container-title":["Library
+        and Information Science","New Directions in Information Organization"]},{"container-title":["Leadership
+        in Academic and Public Libraries"]},{"container-title":["Leadership in Academic
+        and Public Libraries"]},{"container-title":["Information Literacy and Lifelong
+        Learning"]},{"container-title":["Advances in Library and Information Science","Partnerships
+        and Collaborations in Public Library Communities"]},{"container-title":["The
+        Public Library"]},{"container-title":["Library Science and Administration"]},{"container-title":["Local
+        Community in the Era of Social Media Technologies"]},{"container-title":["Local
+        Community in the Era of Social Media Technologies"]},{"container-title":["\u041f\u0440\u043e\u0434\u0432\u0438\u0436\u0435\u043d\u0438\u0435
+        \u0431\u0438\u0431\u043b\u0438\u043e\u0442\u0435\u0447\u043d\u044b\u0445 \u0444\u043e\u043d\u0434\u043e\u0432,
+        \u0431\u0438\u0431\u043b\u0438\u043e\u0442\u0435\u0447\u043d\u043e-\u0438\u043d\u0444\u043e\u0440\u043c\u0430\u0446\u0438\u043e\u043d\u043d\u044b\u0445
+        \u0440\u0435\u0441\u0443\u0440\u0441\u043e\u0432 \u0438 \u0443\u0441\u043b\u0443\u0433
+        : \u0435\u0436\u0435\u0433\u043e\u0434\u043d\u044b\u0439 \u043c\u0435\u0436\u0432\u0435\u0434\u043e\u043c\u0441\u0442\u0432\u0435\u043d\u043d\u044b\u0439
+        \u0441\u0431\u043e\u0440\u043d\u0438\u043a \u043d\u0430\u0443\u0447\u043d\u044b\u0445
+        \u0442\u0440\u0443\u0434\u043e\u0432"]},{"container-title":["World\u00b4s
+        Leading National, Public, Monastery and Royal Library Directors"]},{"container-title":["World\u00b4s
+        Leading National, Public, Monastery and Royal Library Directors"]}],"items-per-page":20,"query":{"start-index":0,"search-terms":"2013
+        Public Library of Science (PLoS)"}}}'
+  recorded_at: Fri, 25 Dec 2026 03:09:35 GMT
 - request:
     method: get
-    uri: https://api.crossref.org/works/10.1371%2Fjournal.pone.0020476
+    uri: https://api.crossref.org/works?filter=doi:10.1371/journal.pone.0020476&query=&rows=1&select=DOI,title
     body:
       encoding: US-ASCII
       string: ''
     headers:
       Accept-Encoding:
-      - gzip,deflate,identity
+      - gzip;q=1.0,deflate;q=0.6,identity;q=0.3
       Accept:
       - "*/*"
       User-Agent:
       - Relaton::Doi (https://www.relaton.org/guides/doi/; mailto:open.source@ribose.com)
-      Accept-Language:
-      - en-us,en;q=0.5
       Host:
       - api.crossref.org
-      Connection:
-      - keep-alive
-      Keep-Alive:
-      - '300'
   response:
     status:
       code: 200
       message: OK
     headers:
       Date:
-      - Fri, 02 Oct 2026 08:31:42 GMT
+      - Fri, 25 Dec 2026 03:10:02 GMT
       Content-Type:
       - application/json
-      Content-Length:
-      - '4935'
+      Transfer-Encoding:
+      - chunked
       Connection:
       - keep-alive
       Access-Control-Expose-Headers:
@@ -165,25 +169,24 @@ http_interactions:
         Accept-Ranges, Cache-Control
       Access-Control-Allow-Origin:
       - "*"
-      Vary:
-      - Accept-Encoding
-      Content-Encoding:
-      - gzip
       Server:
       - Jetty(9.4.40.v20210413)
       X-Rate-Limit-Limit:
-      - '10'
+      - '3'
       X-Rate-Limit-Interval:
       - 1s
       X-Concurrency-Limit:
       - '3'
       X-Api-Pool:
-      - polite-single
+      - polite-array
       Permissions-Policy:
       - interest-cohort=()
+      Strict-Transport-Security:
+      - max-age=31536000;
     body:
-      encoding: ASCII-8BIT
-      string: !binary |-
-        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
-  recorded_at: Fri, 02 Oct 2026 08:31:37 GMT
-recorded_with: VCR 6.4.0
+      encoding: UTF-8
+      string: '{"status":"ok","message-type":"work-list","message-version":"1.0.0","message":{"facets":{},"total-results":1,"items":[{"DOI":"10.1371\/journal.pone.0020476","title":["Using
+        and Reporting the Delphi Method for Selecting Healthcare Quality Indicators:
+        A Systematic Review"]}],"items-per-page":1,"query":{"start-index":0,"search-terms":""}}}'
+  recorded_at: Fri, 25 Dec 2026 03:09:55 GMT
+recorded_with: VCR 6.4.1

@@ -8,30 +8,24 @@ http_interactions:
       string: ''
     headers:
       Accept-Encoding:
-      - gzip,deflate,identity
+      - gzip;q=1.0,deflate;q=0.6,identity;q=0.3
       Accept:
       - "*/*"
       User-Agent:
       - Relaton::Doi (https://www.relaton.org/guides/doi/; mailto:open.source@ribose.com)
-      Accept-Language:
-      - en-us,en;q=0.5
       Host:
       - api.crossref.org
-      Connection:
-      - keep-alive
-      Keep-Alive:
-      - '300'
   response:
     status:
       code: 200
       message: OK
     headers:
       Date:
-      - Fri, 02 Oct 2026 08:31:34 GMT
+      - Fri, 25 Dec 2026 02:56:26 GMT
       Content-Type:
       - application/json
       Content-Length:
-      - '708'
+      - '1672'
       Connection:
       - keep-alive
       Access-Control-Expose-Headers:
@@ -43,8 +37,6 @@ http_interactions:
       - "*"
       Vary:
       - Accept-Encoding
-      Content-Encoding:
-      - gzip
       Server:
       - Jetty(9.4.40.v20210413)
       X-Rate-Limit-Limit:
@@ -57,43 +49,45 @@ http_interactions:
       - polite-single
       Permissions-Policy:
       - interest-cohort=()
+      Strict-Transport-Security:
+      - max-age=31536000;
     body:
       encoding: ASCII-8BIT
-      string: !binary |-
-        H4sIAAAAAAAA/71UTXObMBD9K4wOPQEWGNyEW9t0ks600zZNJzONfRAgsGqB6Epy4vH4v3cFdoPzMT304yZ20b63b/V2S7RhxmqSEbUiPmm41qzmgdl0HGO3CsbRNQctVIuJKKQhvc+QbEtEW/I7XrpjyQwPOgYG697cxDSO/cSfLhb+kDGiccVdPKBJQKdXNMpSmk1PvmFJl0VSTUeyaJacnKZ0Nj05ndGdT4BXHHhb8KBQtjUkoz7pbC6FXnLAiq8k0yvmnYm1cDw9VXnnXElVi4JJ74X76JYb3X99sbDmG42AhWoNb01QqoaJtue/P90g4wKU1g2DVQBIC0RhegUqJjVHSnqpwASuBN7ggL0ZyYebZx/fOaVoGCUpPZ1P4imlL12Dg7a5UqtA86Gew+GozZPyRYmf+tHssX4RipcG0eyKzrKEZnH0UL+EosZxEkeUOv20slC4q29cU6gm/i508EvWMsg3I2kPvZALUS9d+0pax9aTomTgIRfmVQo80VbAUBtbGAvcKxSAKBVo37sWmjes9T5bVgJra8l9bxgSwWY6BBZ3I42QDrMGFUXQLanFmru3dhV6ZyGmKtYIucHAhc1zBiWGNP9hHXEMVgK0cQWqSkjBhim5MYDqm9juDwcEn6xVwXIrGbiaxUGR3WLn32N/CL33R9ivgdn2GJmVpXBwTP51+MvQe3sEf42jzUH1Xv0/FD49pHDOpGS1M9w/pbBwy6XJe1+ns3i2N+qxy373MvcL4bkH6h6hAlELZD12bsk7pcUfunGaPuPGabp3I/LAm5HbawdnbtEUounV2JKvl++x8NKYLptP5pPb29uwrGsdsr6rsFbr+QTXn55PRHlYLztX2OajZoYNNQoIre1TrbVWysVivGb1aBnck9E9m1KJUEE9nzxecMDlfvTbgc133HIOe7f7CRaAsgBwBgAA
-  recorded_at: Fri, 02 Oct 2026 08:31:30 GMT
+      string: '{"status":"ok","message-type":"work","message-version":"1.0.0","message":{"indexed":{"date-parts":[[2026,11,12]],"date-time":"2026-11-12T09:25:12Z","timestamp":1794475512031,"version":"4.9.1"},"reference-count":0,"publisher":"Alaska
+        Division of Geological & Geophysical Surveys","content-domain":{"domain":[],"crossmark-restriction":false},"short-container-title":[],"DOI":"10.14509\/23007","type":"report-component","created":{"date-parts":[[2014,5,16]],"date-time":"2014-05-16T02:40:21Z","timestamp":1400208021000},"source":"Crossref","is-referenced-by-count":0,"title":["High-resolution
+        lidar data for infrastructure corridors, Wiseman Quadrangle, Alaska"],"prefix":"10.14509","author":[{"given":"T.
+        D.","family":"Hubbard","sequence":"first","affiliation":[],"role":[{"vocabulary":"crossref","role":"author"}]},{"given":"M.
+        L.","family":"Braun","sequence":"additional","affiliation":[],"role":[{"vocabulary":"crossref","role":"author"}]},{"given":"R.
+        E.","family":"Westbrook","sequence":"additional","affiliation":[],"role":[{"vocabulary":"crossref","role":"author"}]},{"given":"P.
+        E.","family":"Gallagher","sequence":"additional","affiliation":[],"role":[{"vocabulary":"crossref","role":"author"}]}],"member":"5626","container-title":["High-resolution
+        lidar data for Alaska infrastructure corridors"],"original-title":[],"deposited":{"date-parts":[[2014,5,16]],"date-time":"2014-05-16T02:40:35Z","timestamp":1400208035000},"score":1,"resource":{"primary":{"URL":"http:\/\/www.dggs.alaska.gov\/pubs\/id\/23007"}},"subtitle":[],"short-title":[],"issued":{"date-parts":[[null]]},"references-count":0,"URL":"https:\/\/doi.org\/10.14509\/23007","relation":{},"subject":[]}}'
+  recorded_at: Fri, 25 Dec 2026 02:56:19 GMT
 - request:
     method: get
-    uri: https://api.crossref.org/works?filter=type:book-chapter,type:book-part,type:book-section,type:book-track&query=High-resolution%2Blidar%2Bdata%2Bfor%2Binfrastructure%2Bcorridors,%2BWiseman%2BQuadrangle,%2BAlaska%2B2014%2BAlaska%2BDivision%2Bof%2BGeological%2B%26%2BGeophysical%2BSurveys
+    uri: https://api.crossref.org/works?filter=type:book-chapter,type:book-part,type:book-section,type:book-track&query=High-resolution%20lidar%20data%20for%20infrastructure%20corridors,%20Wiseman%20Quadrangle,%20Alaska%202014%20Alaska%20Division%20of%20Geological%20%26%20Geophysical%20Surveys&select=publisher-location,container-title
     body:
       encoding: US-ASCII
       string: ''
     headers:
       Accept-Encoding:
-      - gzip,deflate,identity
+      - gzip;q=1.0,deflate;q=0.6,identity;q=0.3
       Accept:
       - "*/*"
       User-Agent:
       - Relaton::Doi (https://www.relaton.org/guides/doi/; mailto:open.source@ribose.com)
-      Accept-Language:
-      - en-us,en;q=0.5
       Host:
       - api.crossref.org
-      Connection:
-      - keep-alive
-      Keep-Alive:
-      - '300'
   response:
     status:
       code: 200
       message: OK
     headers:
       Date:
-      - Fri, 02 Oct 2026 08:31:35 GMT
+      - Fri, 25 Dec 2026 02:56:33 GMT
       Content-Type:
       - application/json
       Content-Length:
-      - '2110'
+      - '2213'
       Connection:
       - keep-alive
       Access-Control-Expose-Headers:
@@ -105,8 +99,6 @@ http_interactions:
       - "*"
       Vary:
       - Accept-Encoding
-      Content-Encoding:
-      - gzip
       Server:
       - Jetty(9.4.40.v20210413)
       X-Rate-Limit-Limit:
@@ -119,43 +111,59 @@ http_interactions:
       - polite-array
       Permissions-Policy:
       - interest-cohort=()
+      Strict-Transport-Security:
+      - max-age=31536000;
     body:
       encoding: ASCII-8BIT
-      string: !binary |-
-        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
-  recorded_at: Fri, 02 Oct 2026 08:31:30 GMT
+      string: '{"status":"ok","message-type":"work-list","message-version":"1.0.0","message":{"facets":{},"total-results":1936,"items":[{"publisher-location":"Washington,
+        D. C.","container-title":["Alaskan Geological and Geophysical Transect"]},{"publisher-location":"Washington,
+        D. C.","container-title":["Alaskan Geological and Geophysical Transect"]},{"container-title":["Pacific
+        Salmon: Ecology and Management of Western Alaska\u2019s Populations"]},{"publisher-location":"Washington,
+        D. C","container-title":["Geophysical Monograph Series","Active Tectonics
+        and Seismic Potential of Alaska"]},{"publisher-location":"Washington, D. C.","container-title":["Alaskan
+        Geological and Geophysical Transect"]},{"container-title":["Mitigating Impacts
+        of Natural Hazards on Fishery Ecosystems"]},{"publisher-location":"Washington,
+        D. C.","container-title":["Alaskan Geological and Geophysical Transect"]},{"container-title":["Slopovers"]},{"container-title":["Slopovers"]},{"container-title":["Slopovers"]},{"publisher-location":"Washington,
+        D. C.","container-title":["Alaskan Geological and Geophysical Transect"]},{"publisher-location":"Washington,
+        D. C.","container-title":["Alaskan Geological and Geophysical Transect"]},{"container-title":["Slopovers"]},{"container-title":["Cordilleran
+        Section of the Geological Society of America"]},{"publisher-location":"Washington,
+        D. C.","container-title":["Alaskan Geological and Geophysical Transect"]},{"publisher-location":"Washington,
+        D. C","container-title":["Geophysical Monograph Series","Active Tectonics
+        and Seismic Potential of Alaska"]},{"container-title":["Pacific Salmon: Ecology
+        and Management of Western Alaska\u2019s Populations"]},{"container-title":["Advances
+        in Understanding Landscape Influences on Freshwater Habitats and Biological
+        Assemblages"]},{"publisher-location":"Washington, D. C","container-title":["Geophysical
+        Monograph Series","Active Tectonics and Seismic Potential of Alaska"]},{"container-title":["Marine
+        Habitat Mapping Technology for Alaska"]}],"items-per-page":20,"query":{"start-index":0,"search-terms":"High-resolution
+        lidar data for infrastructure corridors, Wiseman Quadrangle, Alaska 2014 Alaska
+        Division of Geological & Geophysical Surveys"}}}'
+  recorded_at: Fri, 25 Dec 2026 02:56:26 GMT
 - request:
     method: get
-    uri: https://api.crossref.org/works?filter=type:book,type:book-set,type:edited-book,type:monograph,type:reference-book&query=High-resolution%20lidar%20data%20for%20Alaska%20infrastructure%20corridors%2B2014
+    uri: https://api.crossref.org/works?filter=type:book,type:book-set,type:edited-book,type:monograph,type:reference-book&query=High-resolution%20lidar%20data%20for%20Alaska%20infrastructure%20corridors%202014&select=title,author,editor
     body:
       encoding: US-ASCII
       string: ''
     headers:
       Accept-Encoding:
-      - gzip,deflate,identity
+      - gzip;q=1.0,deflate;q=0.6,identity;q=0.3
       Accept:
       - "*/*"
       User-Agent:
       - Relaton::Doi (https://www.relaton.org/guides/doi/; mailto:open.source@ribose.com)
-      Accept-Language:
-      - en-us,en;q=0.5
       Host:
       - api.crossref.org
-      Connection:
-      - keep-alive
-      Keep-Alive:
-      - '300'
   response:
     status:
       code: 200
       message: OK
     headers:
       Date:
-      - Fri, 02 Oct 2026 08:31:35 GMT
+      - Fri, 25 Dec 2026 02:56:38 GMT
       Content-Type:
       - application/json
       Content-Length:
-      - '7361'
+      - '4439'
       Connection:
       - keep-alive
       Access-Control-Expose-Headers:
@@ -167,8 +175,6 @@ http_interactions:
       - "*"
       Vary:
       - Accept-Encoding
-      Content-Encoding:
-      - gzip
       Server:
       - Jetty(9.4.40.v20210413)
       X-Rate-Limit-Limit:
@@ -181,9 +187,39 @@ http_interactions:
       - polite-array
       Permissions-Policy:
       - interest-cohort=()
+      Strict-Transport-Security:
+      - max-age=31536000;
     body:
       encoding: ASCII-8BIT
-      string: !binary |-
-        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
-  recorded_at: Fri, 02 Oct 2026 08:31:31 GMT
-recorded_with: VCR 6.4.0
+      string: '{"status":"ok","message-type":"work-list","message-version":"1.0.0","message":{"facets":{},"total-results":102255,"items":[{"title":["Protected
+        Areas and Deforestation: New Results from High Resolution Panel Data"],"author":[{"given":"Brian","family":"Blankespoor","sequence":"first","affiliation":[],"role":[{"vocabulary":"crossref","role":"author"}]},{"given":"Susmita","family":"Dasgupta","sequence":"additional","affiliation":[],"role":[{"vocabulary":"crossref","role":"author"}]},{"given":"David","family":"Wheeler","sequence":"additional","affiliation":[],"role":[{"vocabulary":"crossref","role":"author"}]}]},{"title":["Mega
+        Transport Infrastructure Planning"],"editor":[{"given":"Sandro","family":"Fabbro","sequence":"first","affiliation":[],"role":[{"vocabulary":"crossref","role":"editor"}]}]},{"title":["Infrastructure
+        and Regulatory Needs for Green Freight Corridors"],"author":[{"given":"Carlos","family":"Bellas
+        Lamas","sequence":"first","affiliation":[],"role":[{"vocabulary":"crossref","role":"author"}]},{"given":"Carlos","family":"Gabriel
+        Pereira","sequence":"additional","affiliation":[],"role":[{"vocabulary":"crossref","role":"author"}]},{"given":"Joanna","family":"Moody","sequence":"additional","affiliation":[],"role":[{"vocabulary":"crossref","role":"author"}]}]},{"title":["Les
+        corridors du quotidien"],"author":[{"given":"Paul","family":"Fustier","sequence":"first","affiliation":[],"role":[{"vocabulary":"crossref","role":"author"}]}]},{"title":["High
+        Spatial Resolution Remote Sensing"],"editor":[{"given":"Yuhong","family":"He","sequence":"first","affiliation":[],"role":[{"vocabulary":"crossref","role":"editor"}]},{"given":"Qihao","family":"Weng","sequence":"additional","affiliation":[],"role":[{"vocabulary":"crossref","role":"editor"}]}]},{"title":["High-Resolution
+        XAS\/XES"],"editor":[{"given":"Jacinto","family":"Sa","sequence":"first","affiliation":[],"role":[{"vocabulary":"crossref","role":"editor"}]}]},{"title":["Applications
+        of High-Resolution Mass Spectrometry in Drug Discovery and Development"],"author":[{"given":"Lekha","family":"Sleno","sequence":"first","affiliation":[],"role":[{"vocabulary":"crossref","role":"author"}]}]},{"title":["Forest
+        planning utilizing high spatial resolution data"]},{"title":["Structure Analysis
+        of Advanced Nanomaterials"],"author":[{"given":"Takeo","family":"Oku","sequence":"first","affiliation":[],"role":[{"vocabulary":"crossref","role":"author"}]}]},{"title":["Symulowane
+        dane LiDAR do modelowania z zastosowaniem Msplit estymacji"]},{"title":["Alaska
+        Sea Grant 2014-2015 Annual Report"]},{"title":["A Graphical user interface
+        for processing data from the high resolution profiler (HRP)"],"author":[{"given":"Ellyn
+        T.","family":"Montgomery","sequence":"first","affiliation":[],"role":[{"role":"author","vocabulary":"crossref"}]},{"given":"S.
+        Thompson","family":"Bolmer","sequence":"additional","affiliation":[],"role":[{"role":"author","vocabulary":"crossref"}]}]},{"title":["Advances
+        in Airborne Lidar Systems and Data Processing"]},{"title":["Alaska Sea Grant
+        College Program Strategic Plan 2014-2017"]},{"title":["Native Literatures
+        of Alaska"],"author":[{"given":"James","family":"Ruppert","sequence":"additional","affiliation":[],"role":[{"role":"author","vocabulary":"crossref"}]}],"editor":[{"given":"James
+        H.","family":"Cox","sequence":"first","affiliation":[],"role":[{"role":"editor","vocabulary":"crossref"}]},{"given":"Daniel
+        Heath","family":"Justice","sequence":"additional","affiliation":[],"role":[{"role":"editor","vocabulary":"crossref"}]}]},{"title":["Web-Based
+        Screening Tool for Shared-Use Rail Corridors"],"author":[{"name":"National
+        Cooperative Freight Research Program","sequence":"first","affiliation":[],"role":[{"role":"author","vocabulary":"crossref"}]},{"name":"Transportation
+        Research Board","sequence":"additional","affiliation":[],"role":[{"role":"author","vocabulary":"crossref"}]},{"name":"National
+        Academies of Sciences, Engineering, and Medicine","sequence":"additional","affiliation":[],"role":[{"role":"author","vocabulary":"crossref"}]}]},{"title":["A
+        Data Foundation For The National Spatial Data Infrastructure"]},{"title":["National
+        Agriculture Data Infrastructure"]},{"title":["National Agricultural Data Infrastructure"]},{"title":["National
+        Agricultural Data Infrastructure"]}],"items-per-page":20,"query":{"start-index":0,"search-terms":"High-resolution
+        lidar data for Alaska infrastructure corridors 2014"}}}'
+  recorded_at: Fri, 25 Dec 2026 02:56:31 GMT
+recorded_with: VCR 6.4.1

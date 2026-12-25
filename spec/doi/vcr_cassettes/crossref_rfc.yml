@@ -8,26 +8,20 @@ http_interactions:
       string: ''
     headers:
       Accept-Encoding:
-      - gzip,deflate,identity
+      - gzip;q=1.0,deflate;q=0.6,identity;q=0.3
       Accept:
       - "*/*"
       User-Agent:
       - Relaton::Doi (https://www.relaton.org/guides/doi/; mailto:open.source@ribose.com)
-      Accept-Language:
-      - en-us,en;q=0.5
       Host:
       - api.crossref.org
-      Connection:
-      - keep-alive
-      Keep-Alive:
-      - '300'
   response:
     status:
       code: 301
       message: Moved Permanently
     headers:
       Date:
-      - Fri, 02 Oct 2026 08:31:24 GMT
+      - Fri, 25 Dec 2026 02:54:41 GMT
       Transfer-Encoding:
       - chunked
       Connection:
@@ -53,10 +47,12 @@ http_interactions:
       - polite-single
       Permissions-Policy:
       - interest-cohort=()
+      Strict-Transport-Security:
+      - max-age=31536000;
     body:
       encoding: UTF-8
       string: ''
-  recorded_at: Fri, 02 Oct 2026 08:31:20 GMT
+  recorded_at: Fri, 25 Dec 2026 02:54:35 GMT
 - request:
     method: get
     uri: https://api.crossref.org/works/10.17487/rfc1
@@ -65,30 +61,24 @@ http_interactions:
       string: ''
     headers:
       Accept-Encoding:
-      - gzip,deflate,identity
+      - gzip;q=1.0,deflate;q=0.6,identity;q=0.3
       Accept:
       - "*/*"
       User-Agent:
       - Relaton::Doi (https://www.relaton.org/guides/doi/; mailto:open.source@ribose.com)
-      Accept-Language:
-      - en-us,en;q=0.5
       Host:
       - api.crossref.org
-      Connection:
-      - keep-alive
-      Keep-Alive:
-      - '300'
   response:
     status:
       code: 200
       message: OK
     headers:
       Date:
-      - Fri, 02 Oct 2026 08:31:25 GMT
+      - Fri, 25 Dec 2026 02:54:42 GMT
       Content-Type:
       - application/json
       Content-Length:
-      - '587'
+      - '1203'
       Connection:
       - keep-alive
       Access-Control-Expose-Headers:
@@ -100,8 +90,6 @@ http_interactions:
       - "*"
       Vary:
       - Accept-Encoding
-      Content-Encoding:
-      - gzip
       Server:
       - Jetty(9.4.40.v20210413)
       X-Rate-Limit-Limit:
@@ -114,43 +102,40 @@ http_interactions:
       - polite-single
       Permissions-Policy:
       - interest-cohort=()
+      Strict-Transport-Security:
+      - max-age=31536000;
     body:
       encoding: ASCII-8BIT
-      string: !binary |-
-        H4sIAAAAAAAA/6VTy46bMBT9lZHXmNgpCY/ttFUrVao0M910wsKBS+IGMLVNMhHi33sNeTDNTDeVWFj3ee45h44YK2xrSELUjnikAmPEBqg9NoCxg9LT6B60karGBPeZz64ZknRE1jm8QO6eubBAG6Etzn1+nrP50ou9eZym3piysnLTXYKymM7jJ75IFjz5wH/iTJdFVFVDEh7GbBmHLOYBjz1y3R/4iID0HtFQgIY6A5qptrYkYR5p2nUpzRY0Fj58vr/7lEurNE7OVG2htjRXlZD1gPT0ekZomVbGVELvqMb9WmZ22FWI0gBuMlulLXUjsAM0HmFLGDs/fv/qOGE+D4MoXM10kXF3yEiihgY73XoNeP17DAVe9DZBAWXREw+TBX7RDUHhYhlyFkaMMQdStTpzrffuGCQHy6WhF5Zyuj6emeLcjRqPIF+UsXePqrAHoYEgjgZ75MvkLJwkWoskYHlHNnIPTohHH+OFqGR5HLdmO3BUG/jduoUYLKQ27nxRFLKUYmTV0abVsLsje5WJdVsK7WZkV+RjwXltn/apc1y1HpQNWbAgV7FzquoShblll8fL2AvStB8NcKOe0nIja1FOYzlqZuT/iBUlLHxHrCg8iZUp5DrhzsVn4TokXlYDEx358fANB2+tbUyymq1mh8PBR29RGAztK71ZzWRdqJPjejezXU/OGD07CUhj2reOmnB08YqZ/FIChTPgSl/bHA/hzi1/I82VHOHd/BQaypMFuhHuL8jsCO4i5T/w9f0fglf/2rMEAAA=
-  recorded_at: Fri, 02 Oct 2026 08:31:20 GMT
+      string: '{"status":"ok","message-type":"work","message-version":"1.0.0","message":{"indexed":{"date-parts":[[2026,9,29]],"date-time":"2026-09-29T15:51:31Z","timestamp":1790697091419,"version":"4.1.0"},"reference-count":0,"publisher":"RFC
+        Editor","content-domain":{"domain":[],"crossmark-restriction":false},"short-container-title":[],"DOI":"10.17487\/rfc1","type":"report","created":{"date-parts":[[2026,4,8]],"date-time":"2026-04-08T17:57:58Z","timestamp":1775671078000},"source":"Crossref","is-referenced-by-count":11,"title":["Host
+        Software"],"prefix":"10.17487","author":[{"given":"S.","family":"Crocker","sequence":"first","affiliation":[],"role":[{"vocabulary":"crossref","role":"author"}]}],"member":"7045","published-online":{"date-parts":[[1969,4]]},"container-title":[],"original-title":[],"deposited":{"date-parts":[[2026,4,8]],"date-time":"2026-04-08T17:58:07Z","timestamp":1775671087000},"score":1,"resource":{"primary":{"URL":"https:\/\/www.rfc-editor.org\/info\/rfc1"}},"subtitle":[],"short-title":[],"issued":{"date-parts":[[1969,4]]},"references-count":0,"aliases":["10.17487\/rfc0001"],"URL":"https:\/\/doi.org\/10.17487\/rfc1","relation":{},"subject":[],"published":{"date-parts":[[1969,4]]}}}'
+  recorded_at: Fri, 25 Dec 2026 02:54:35 GMT
 - request:
     method: get
-    uri: https://api.crossref.org/works?filter=type:book-chapter,type:book-part,type:book-section,type:book-track&query=Host%2BSoftware%2B1969%2BRFC%2BEditor
+    uri: https://api.crossref.org/works?filter=type:book-chapter,type:book-part,type:book-section,type:book-track&query=Host%20Software%201969%20RFC%20Editor&select=publisher-location,container-title
     body:
       encoding: US-ASCII
       string: ''
     headers:
       Accept-Encoding:
-      - gzip,deflate,identity
+      - gzip;q=1.0,deflate;q=0.6,identity;q=0.3
       Accept:
       - "*/*"
       User-Agent:
       - Relaton::Doi (https://www.relaton.org/guides/doi/; mailto:open.source@ribose.com)
-      Accept-Language:
-      - en-us,en;q=0.5
       Host:
       - api.crossref.org
-      Connection:
-      - keep-alive
-      Keep-Alive:
-      - '300'
   response:
     status:
       code: 200
       message: OK
     headers:
       Date:
-      - Fri, 02 Oct 2026 08:31:25 GMT
+      - Fri, 25 Dec 2026 02:54:51 GMT
       Content-Type:
       - application/json
       Content-Length:
-      - '5145'
+      - '1636'
       Connection:
       - keep-alive
       Access-Control-Expose-Headers:
@@ -162,8 +147,6 @@ http_interactions:
       - "*"
       Vary:
       - Accept-Encoding
-      Content-Encoding:
-      - gzip
       Server:
       - Jetty(9.4.40.v20210413)
       X-Rate-Limit-Limit:
@@ -176,9 +159,27 @@ http_interactions:
       - polite-array
       Permissions-Policy:
       - interest-cohort=()
+      Strict-Transport-Security:
+      - max-age=31536000;
     body:
       encoding: ASCII-8BIT
-      string: !binary |-
-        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
-  recorded_at: Fri, 02 Oct 2026 08:31:21 GMT
-recorded_with: VCR 6.4.0
+      string: '{"status":"ok","message-type":"work-list","message-version":"1.0.0","message":{"facets":{},"total-results":168554,"items":[{"container-title":["Software
+        Deployment, Updating, and Patching"]},{"container-title":["Software Engineering"]},{"container-title":["Advances
+        in Water Pollution Research"]},{"container-title":["Host Integrity Monitoring
+        Using Osiris and Samhain"]},{"container-title":["Mucosal Barriers and Host-Microbiota
+        Interplay"]},{"publisher-location":"Wiesbaden","container-title":["SAP R\/3\u00ae
+        Kommunikation mit RFC und Visual Basic"]},{"publisher-location":"Boston, MA","container-title":["Computer
+        Graphics"]},{"publisher-location":"Boston, MA","container-title":["Computer
+        Graphics"]},{"publisher-location":"Wiesbaden","container-title":["SAP R\/3\u00ae
+        Kommunikation mit RFC und Visual Basic"]},{"container-title":["Fusion Technology
+        1980"]},{"container-title":["Software Piracy Exposed"]},{"container-title":["Luther\u2019s
+        Aesop"]},{"container-title":["Content Networking"]},{"publisher-location":"Boston,
+        MA","container-title":["Computer Graphics"]},{"publisher-location":"Berlin,
+        Heidelberg","container-title":["Encyclopedia of Pain"]},{"publisher-location":"Cham","container-title":["Encyclopedia
+        of GIS"]},{"publisher-location":"New York, NY","container-title":["The Origin
+        of Concurrent Programming"]},{"container-title":["Advances in Parasitology","Advances
+        in Parasitology Volume 7"]},{"container-title":["John Strachan"]},{"publisher-location":"Berlin,
+        Heidelberg","container-title":["Encyclopedia of Pain"]}],"items-per-page":20,"query":{"start-index":0,"search-terms":"Host
+        Software 1969 RFC Editor"}}}'
+  recorded_at: Fri, 25 Dec 2026 02:54:44 GMT
+recorded_with: VCR 6.4.1

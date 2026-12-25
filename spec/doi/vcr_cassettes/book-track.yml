@@ -8,30 +8,24 @@ http_interactions:
       string: ''
     headers:
       Accept-Encoding:
-      - gzip,deflate,identity
+      - gzip;q=1.0,deflate;q=0.6,identity;q=0.3
       Accept:
       - "*/*"
       User-Agent:
       - Relaton::Doi (https://www.relaton.org/guides/doi/; mailto:open.source@ribose.com)
-      Accept-Language:
-      - en-us,en;q=0.5
       Host:
       - api.crossref.org
-      Connection:
-      - keep-alive
-      Keep-Alive:
-      - '300'
   response:
     status:
       code: 200
       message: OK
     headers:
       Date:
-      - Fri, 02 Oct 2026 08:31:38 GMT
+      - Fri, 25 Dec 2026 03:08:34 GMT
       Content-Type:
       - application/json
       Content-Length:
-      - '788'
+      - '1581'
       Connection:
       - keep-alive
       Access-Control-Expose-Headers:
@@ -43,8 +37,6 @@ http_interactions:
       - "*"
       Vary:
       - Accept-Encoding
-      Content-Encoding:
-      - gzip
       Server:
       - Jetty(9.4.40.v20210413)
       X-Rate-Limit-Limit:
@@ -57,43 +49,43 @@ http_interactions:
       - polite-single
       Permissions-Policy:
       - interest-cohort=()
+      Strict-Transport-Security:
+      - max-age=31536000;
     body:
       encoding: ASCII-8BIT
-      string: !binary |-
-        H4sIAAAAAAAA/41UX2/bNhD/KoSeRZuUIssWMAxr2iIBim6IExRd7AeKOttsKNIlqbSG4e/eo5TEWpsCe6Fpnu74+3PHY+KDCJ1PqsQ+JGnSgvdiCzQc9oBn36wbnz6C88oaDPAJm7BzJKmOiTINfIcmbhsRgO6FC1j3/j5j2UV6kWblep0OoaDaWD0GKLugWXnLWZXxii3+xZoxiqjafVLxkl9kPM9mi5wtTmmy72qt/A4c1VaKMGD5CN/IZwSakrvlX5jvYAMOjAQqbWdCUrFRIn5/KdraqWYL5M6onlI4kH8cMsFk5WvzxP7+mDwK3UWkrOAcYSzKLOIbtNk7hcVPyElaE8AE2thWKNML8LS7j1FnvW+Fe6B4RXBKDrA3QntASn5nXaCxBGYgsaCChiHz7d/XUWo24YyXq2kPbVHOX8DwCexwQ3lenGHV1j7Q4ISMxkkHqPernrAyzdPZr5awkrKcstktzyo+r4riZ0t4mfN5XuQFYyxa0tufFLRcFLRf8XtvOyfj8WUkj4b0ytIXZxpaH0buPHNOPu2sBi80EGnb1jbRGdRZAhm6y+MvuVFy11rTpCTsgIDwAZwhl9ZsoAEkfkjJuSWEachSGPLeCSOVl7YifD7jFJciQfJ7xKS+n2Xue7qt+0YpZslg7n+dSa6UDxZRCU2WOD34T0lP7KbHgz2FivcB8PEG/HKrjNBjZ7Uw224QDgxe0sDeevUbp3ie8izlr3jFc8rR/tltlldsXuXZz17l8zJDq3g2eIX0HWbyOCPPFh1jI2N7HuL27uYDFt6FsK9W09V05zs/kc/jMrFuu5peLe+Wn6BeTYOVuIhaw62Vk8b+qZo/3r304yle19UjzoBuWteP1RbHLk7ujd2CIx8miHojWqUP8UwYb9vYQ/C1i72CZxvlfMAjsdkorZ7mPtZ0Vg+DOmye70iTR3we6k73tIYJjE14WsdxHSZuhEx5370mvem0Xq+RyPXyzcdo/OgZWI/eGT9q5bOCvpewsWrQ7f+OsQP9RPA4SPgFZIg4T6cfTq9f/60FAAA=
-  recorded_at: Fri, 02 Oct 2026 08:31:33 GMT
+      string: '{"status":"ok","message-type":"work","message-version":"1.0.0","message":{"indexed":{"date-parts":[[2026,11,10]],"date-time":"2026-11-10T21:10:37Z","timestamp":1794345037820,"version":"4.9.0"},"publisher-location":"New
+        York, USA","reference-count":0,"publisher":"Cambridge University Press","isbn-type":[{"value":"0511132972","type":"print"}],"content-domain":{"domain":[],"crossmark-restriction":false},"short-container-title":[],"DOI":"10.1017\/isbn-9780511132971.eh132-135","type":"book-track","created":{"date-parts":[[2007,3,6]],"date-time":"2007-03-06T07:18:55Z","timestamp":1173165535000},"page":"5-795-5-795","source":"Crossref","is-referenced-by-count":0,"title":["Wholesale
+        commodity price indexes in Richmond, the eastern Confederacy, New York, and
+        San Francisco: 1861-1865"],"prefix":"10.1017","member":"56","container-title":["Historical
+        Statistics of the United States"],"original-title":[],"language":"en","deposited":{"date-parts":[[2013,12,16]],"date-time":"2013-12-16T18:08:32Z","timestamp":1387217312000},"score":1,"resource":{"primary":{"URL":"http:\/\/hsus.cambridge.org\/HSUSWeb\/toc\/tableToc.do?id=Eh132-135"}},"subtitle":[],"editor":[{"given":"Roger
+        L.","family":"Ransom","sequence":"first","affiliation":[],"role":[{"vocabulary":"crossref","role":"editor"}]}],"short-title":[],"issued":{"date-parts":[[null]]},"ISBN":["0511132972"],"references-count":0,"URL":"https:\/\/doi.org\/10.1017\/isbn-9780511132971.eh132-135","relation":{"is-part-of":[{"id-type":"doi","id":"https:\/\/doi.org\/10.1017\/isbn-9780511132971","asserted-by":"object"}]},"subject":[]}}'
+  recorded_at: Fri, 25 Dec 2026 03:08:27 GMT
 - request:
     method: get
-    uri: https://api.crossref.org/works?filter=type:book,type:book-set,type:edited-book,type:monograph,type:reference-book&query=Historical%20Statistics%20of%20the%20United%20States%2B2007
+    uri: https://api.crossref.org/works?filter=type:book,type:book-set,type:edited-book,type:monograph,type:reference-book&query=Historical%20Statistics%20of%20the%20United%20States%202007&select=title,author,editor
     body:
       encoding: US-ASCII
       string: ''
     headers:
       Accept-Encoding:
-      - gzip,deflate,identity
+      - gzip;q=1.0,deflate;q=0.6,identity;q=0.3
       Accept:
       - "*/*"
       User-Agent:
       - Relaton::Doi (https://www.relaton.org/guides/doi/; mailto:open.source@ribose.com)
-      Accept-Language:
-      - en-us,en;q=0.5
       Host:
       - api.crossref.org
-      Connection:
-      - keep-alive
-      Keep-Alive:
-      - '300'
   response:
     status:
       code: 200
       message: OK
     headers:
       Date:
-      - Fri, 02 Oct 2026 08:31:39 GMT
+      - Fri, 25 Dec 2026 03:08:46 GMT
       Content-Type:
       - application/json
       Content-Length:
-      - '7292'
+      - '6922'
       Connection:
       - keep-alive
       Access-Control-Expose-Headers:
@@ -105,8 +97,6 @@ http_interactions:
       - "*"
       Vary:
       - Accept-Encoding
-      Content-Encoding:
-      - gzip
       Server:
       - Jetty(9.4.40.v20210413)
       X-Rate-Limit-Limit:
@@ -119,43 +109,87 @@ http_interactions:
       - polite-array
       Permissions-Policy:
       - interest-cohort=()
+      Strict-Transport-Security:
+      - max-age=31536000;
     body:
       encoding: ASCII-8BIT
-      string: !binary |-
-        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
-  recorded_at: Fri, 02 Oct 2026 08:31:35 GMT
+      string: '{"status":"ok","message-type":"work-list","message-version":"1.0.0","message":{"facets":{},"total-results":79991,"items":[{"title":["Historical
+        Statistics of the States of the United States"],"author":[{"given":"Donald
+        B.","family":"Dodd","sequence":"first","affiliation":[],"role":[{"role":"author","vocabulary":"crossref"}]}]},{"title":["Annual
+        report on tobacco statistics"],"author":[{"name":"United States.","sequence":"first","affiliation":[],"role":[{"role":"author","vocabulary":"crossref"}]},{"name":"United
+        States.","sequence":"additional","affiliation":[],"role":[{"role":"author","vocabulary":"crossref"}]},{"name":"United
+        States.","sequence":"additional","affiliation":[],"role":[{"role":"author","vocabulary":"crossref"}]}]},{"title":["Fishery
+        statistics of the United States 1975 \/ prepared by Resource Statistics Division."],"author":[{"name":"United
+        States.","sequence":"first","affiliation":[],"role":[{"role":"author","vocabulary":"crossref"}]}]},{"title":["Historical
+        Dictionary of United States-Japan Relations"],"author":[{"given":"John Van","family":"Sant","sequence":"first","affiliation":[],"role":[{"role":"author","vocabulary":"crossref"}]},{"given":"Peter","family":"Mauch","sequence":"additional","affiliation":[],"role":[{"role":"author","vocabulary":"crossref"}]},{"given":"Yoneyuki","family":"Sugita","sequence":"additional","affiliation":[],"role":[{"role":"author","vocabulary":"crossref"}]}]},{"title":["Slavery
+        in the United States"],"editor":[{"given":"Junius P.","family":"Rodriguez","sequence":"first","affiliation":[],"role":[{"vocabulary":"crossref","role":"editor"}]}]},{"title":["A
+        handbook of dairy statistics"],"author":[{"given":"Thomas Ross","family":"Pirtle","sequence":"first","affiliation":[],"role":[{"role":"author","vocabulary":"crossref"}]},{"name":"United
+        States.","sequence":"additional","affiliation":[],"role":[{"role":"author","vocabulary":"crossref"}]},{"name":"United
+        States.","sequence":"additional","affiliation":[],"role":[{"role":"author","vocabulary":"crossref"}]}]},{"title":["Historical
+        Writing in the United States"],"author":[{"given":"Ian","family":"Tyrrell","sequence":"first","affiliation":[],"role":[{"role":"author","vocabulary":"crossref"}]}]},{"title":["Joint
+        Fire Science Program 2006 - 2007 progress report : research supporting sound
+        decisions"],"author":[{"name":"Joint Fire Science Program (U.S.)","sequence":"first","affiliation":[],"role":[{"role":"author","vocabulary":"crossref"}]},{"name":"Geological
+        Survey (U.S.)","sequence":"additional","affiliation":[],"role":[{"role":"author","vocabulary":"crossref"}]},{"name":"U.S.
+        Fish and Wildlife Service","sequence":"additional","affiliation":[],"role":[{"role":"author","vocabulary":"crossref"}]},{"name":"United
+        States.","sequence":"additional","affiliation":[],"role":[{"role":"author","vocabulary":"crossref"}]},{"name":"United
+        States.","sequence":"additional","affiliation":[],"role":[{"role":"author","vocabulary":"crossref"}]},{"name":"United
+        States.","sequence":"additional","affiliation":[],"role":[{"role":"author","vocabulary":"crossref"}]},{"name":"United
+        States.","sequence":"additional","affiliation":[],"role":[{"role":"author","vocabulary":"crossref"}]},{"name":"United
+        States.","sequence":"additional","affiliation":[],"role":[{"role":"author","vocabulary":"crossref"}]},{"name":"United
+        States.","sequence":"additional","affiliation":[],"role":[{"role":"author","vocabulary":"crossref"}]}]},{"title":["The
+        United States in Historical Perspectives"],"author":[{"given":"Takashi","family":"Hikino","sequence":"first","affiliation":[],"role":[{"role":"author","vocabulary":"crossref"}]},{"given":"Marcelo","family":"Bucheli","sequence":"additional","affiliation":[],"role":[{"role":"author","vocabulary":"crossref"}]}]},{"title":["Report
+        of the United States commission to the Columbian historical exposition at
+        Madrid"],"author":[{"name":"United States Commission to the Columbian Historical
+        Exposition at Madrid","sequence":"first","affiliation":[],"role":[{"role":"author","vocabulary":"crossref"}]}]},{"title":["Fisheries
+        of the United States, 1996 \/ prepared by Fisheries Statistics Division, National
+        Marine Fisheries Service."],"author":[{"name":"United States.","sequence":"first","affiliation":[],"role":[{"role":"author","vocabulary":"crossref"}]}]},{"title":["Statistics
+        of cooperative extension work"],"author":[{"name":"United States.","sequence":"first","affiliation":[],"role":[{"role":"author","vocabulary":"crossref"}]}]},{"title":["Forest
+        statistics for New York"],"author":[{"name":"United States.","sequence":"first","affiliation":[],"role":[{"role":"author","vocabulary":"crossref"}]}]},{"title":["Ambient
+        water quality criteria for dissolved oxygen, water clarity and chlorophyll
+        a for Chesapeake Bay and its tidal tributaries : 2007 addendum \/"],"author":[{"name":"United
+        States.","sequence":"first","affiliation":[],"role":[{"role":"author","vocabulary":"crossref"}]},{"name":"United
+        States.","sequence":"additional","affiliation":[],"role":[{"role":"author","vocabulary":"crossref"}]},{"name":"United
+        States.","sequence":"additional","affiliation":[],"role":[{"role":"author","vocabulary":"crossref"}]},{"name":"United
+        States.","sequence":"additional","affiliation":[],"role":[{"role":"author","vocabulary":"crossref"}]}]},{"title":["OECD
+        Economic Surveys: United States 2007"],"author":[{"name":"OECD","sequence":"first","affiliation":[],"role":[{"role":"author","vocabulary":"crossref"}]}]},{"title":["Fisheries
+        of the United States, 2004 \/ National Marine Fisheries Service, Office of
+        Science and Technology, Fisheries Statistics Division."],"author":[{"name":"United
+        States.","sequence":"first","affiliation":[],"role":[{"role":"author","vocabulary":"crossref"}]}]},{"title":["Forest
+        statistics for Connecticut \/"],"author":[{"given":"Carol L.","family":"Alerich","sequence":"first","affiliation":[],"role":[{"role":"author","vocabulary":"crossref"}]},{"name":"United
+        States.","sequence":"additional","affiliation":[],"role":[{"role":"author","vocabulary":"crossref"}]}]},{"title":["Small
+        States"],"author":[{"name":"Commonwealth Secretariat","sequence":"first","affiliation":[],"role":[{"vocabulary":"crossref","role":"author"}]}]},{"title":["Report
+        of the United States Commission to the Columbian Historical Exposition at
+        Madrid. 1892-93. With special papers"],"author":[{"name":"United States.","sequence":"first","affiliation":[],"role":[{"role":"author","vocabulary":"crossref"}]}]},{"title":["Redress
+        for Historical Injustices in the United States"],"editor":[{"given":"Michael
+        T.","family":"Martin","sequence":"first","affiliation":[],"role":[{"vocabulary":"crossref","role":"editor"}]},{"given":"Marilyn","family":"Yaquinto","sequence":"additional","affiliation":[],"role":[{"vocabulary":"crossref","role":"editor"}]}]}],"items-per-page":20,"query":{"start-index":0,"search-terms":"Historical
+        Statistics of the United States 2007"}}}'
+  recorded_at: Fri, 25 Dec 2026 03:08:39 GMT
 - request:
     method: get
-    uri: https://api.crossref.org/works?filter=type:book,type:book-set,type:edited-book,type:monograph,type:reference-book&query=Historical%20Statistics%20of%20the%20United%20States%2B2007
+    uri: https://api.crossref.org/works?filter=type:book,type:book-set,type:edited-book,type:monograph,type:reference-book&query=Historical%20Statistics%20of%20the%20United%20States%202007&select=title,author,editor
     body:
       encoding: US-ASCII
       string: ''
     headers:
       Accept-Encoding:
-      - gzip,deflate,identity
+      - gzip;q=1.0,deflate;q=0.6,identity;q=0.3
       Accept:
       - "*/*"
       User-Agent:
       - Relaton::Doi (https://www.relaton.org/guides/doi/; mailto:open.source@ribose.com)
-      Accept-Language:
-      - en-us,en;q=0.5
       Host:
       - api.crossref.org
-      Connection:
-      - keep-alive
-      Keep-Alive:
-      - '300'
   response:
     status:
       code: 200
       message: OK
     headers:
       Date:
-      - Fri, 02 Oct 2026 08:31:40 GMT
+      - Fri, 25 Dec 2026 03:08:52 GMT
       Content-Type:
       - application/json
       Content-Length:
-      - '7291'
+      - '6922'
       Connection:
       - keep-alive
       Access-Control-Expose-Headers:
@@ -167,8 +201,6 @@ http_interactions:
       - "*"
       Vary:
       - Accept-Encoding
-      Content-Encoding:
-      - gzip
       Server:
       - Jetty(9.4.40.v20210413)
       X-Rate-Limit-Limit:
@@ -181,9 +213,113 @@ http_interactions:
       - polite-array
       Permissions-Policy:
       - interest-cohort=()
+      Strict-Transport-Security:
+      - max-age=31536000;
     body:
       encoding: ASCII-8BIT
-      string: !binary |-
-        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
-  recorded_at: Fri, 02 Oct 2026 08:31:35 GMT
-recorded_with: VCR 6.4.0
+      string: '{"status":"ok","message-type":"work-list","message-version":"1.0.0","message":{"facets":{},"total-results":79991,"items":[{"title":["Historical
+        Statistics of the States of the United States"],"author":[{"given":"Donald
+        B.","family":"Dodd","sequence":"first","affiliation":[],"role":[{"role":"author","vocabulary":"crossref"}]}]},{"title":["Annual
+        report on tobacco statistics"],"author":[{"name":"United States.","sequence":"first","affiliation":[],"role":[{"role":"author","vocabulary":"crossref"}]},{"name":"United
+        States.","sequence":"additional","affiliation":[],"role":[{"role":"author","vocabulary":"crossref"}]},{"name":"United
+        States.","sequence":"additional","affiliation":[],"role":[{"role":"author","vocabulary":"crossref"}]}]},{"title":["Fishery
+        statistics of the United States 1975 \/ prepared by Resource Statistics Division."],"author":[{"name":"United
+        States.","sequence":"first","affiliation":[],"role":[{"role":"author","vocabulary":"crossref"}]}]},{"title":["Historical
+        Dictionary of United States-Japan Relations"],"author":[{"given":"John Van","family":"Sant","sequence":"first","affiliation":[],"role":[{"role":"author","vocabulary":"crossref"}]},{"given":"Peter","family":"Mauch","sequence":"additional","affiliation":[],"role":[{"role":"author","vocabulary":"crossref"}]},{"given":"Yoneyuki","family":"Sugita","sequence":"additional","affiliation":[],"role":[{"role":"author","vocabulary":"crossref"}]}]},{"title":["Slavery
+        in the United States"],"editor":[{"given":"Junius P.","family":"Rodriguez","sequence":"first","affiliation":[],"role":[{"vocabulary":"crossref","role":"editor"}]}]},{"title":["A
+        handbook of dairy statistics"],"author":[{"given":"Thomas Ross","family":"Pirtle","sequence":"first","affiliation":[],"role":[{"role":"author","vocabulary":"crossref"}]},{"name":"United
+        States.","sequence":"additional","affiliation":[],"role":[{"role":"author","vocabulary":"crossref"}]},{"name":"United
+        States.","sequence":"additional","affiliation":[],"role":[{"role":"author","vocabulary":"crossref"}]}]},{"title":["Historical
+        Writing in the United States"],"author":[{"given":"Ian","family":"Tyrrell","sequence":"first","affiliation":[],"role":[{"role":"author","vocabulary":"crossref"}]}]},{"title":["The
+        United States in Historical Perspectives"],"author":[{"given":"Takashi","family":"Hikino","sequence":"first","affiliation":[],"role":[{"role":"author","vocabulary":"crossref"}]},{"given":"Marcelo","family":"Bucheli","sequence":"additional","affiliation":[],"role":[{"role":"author","vocabulary":"crossref"}]}]},{"title":["Joint
+        Fire Science Program 2006 - 2007 progress report : research supporting sound
+        decisions"],"author":[{"name":"Joint Fire Science Program (U.S.)","sequence":"first","affiliation":[],"role":[{"role":"author","vocabulary":"crossref"}]},{"name":"Geological
+        Survey (U.S.)","sequence":"additional","affiliation":[],"role":[{"role":"author","vocabulary":"crossref"}]},{"name":"U.S.
+        Fish and Wildlife Service","sequence":"additional","affiliation":[],"role":[{"role":"author","vocabulary":"crossref"}]},{"name":"United
+        States.","sequence":"additional","affiliation":[],"role":[{"role":"author","vocabulary":"crossref"}]},{"name":"United
+        States.","sequence":"additional","affiliation":[],"role":[{"role":"author","vocabulary":"crossref"}]},{"name":"United
+        States.","sequence":"additional","affiliation":[],"role":[{"role":"author","vocabulary":"crossref"}]},{"name":"United
+        States.","sequence":"additional","affiliation":[],"role":[{"role":"author","vocabulary":"crossref"}]},{"name":"United
+        States.","sequence":"additional","affiliation":[],"role":[{"role":"author","vocabulary":"crossref"}]},{"name":"United
+        States.","sequence":"additional","affiliation":[],"role":[{"role":"author","vocabulary":"crossref"}]}]},{"title":["Report
+        of the United States commission to the Columbian historical exposition at
+        Madrid"],"author":[{"name":"United States Commission to the Columbian Historical
+        Exposition at Madrid","sequence":"first","affiliation":[],"role":[{"role":"author","vocabulary":"crossref"}]}]},{"title":["Fisheries
+        of the United States, 1996 \/ prepared by Fisheries Statistics Division, National
+        Marine Fisheries Service."],"author":[{"name":"United States.","sequence":"first","affiliation":[],"role":[{"role":"author","vocabulary":"crossref"}]}]},{"title":["Statistics
+        of cooperative extension work"],"author":[{"name":"United States.","sequence":"first","affiliation":[],"role":[{"role":"author","vocabulary":"crossref"}]}]},{"title":["Forest
+        statistics for New York"],"author":[{"name":"United States.","sequence":"first","affiliation":[],"role":[{"role":"author","vocabulary":"crossref"}]}]},{"title":["Ambient
+        water quality criteria for dissolved oxygen, water clarity and chlorophyll
+        a for Chesapeake Bay and its tidal tributaries : 2007 addendum \/"],"author":[{"name":"United
+        States.","sequence":"first","affiliation":[],"role":[{"role":"author","vocabulary":"crossref"}]},{"name":"United
+        States.","sequence":"additional","affiliation":[],"role":[{"role":"author","vocabulary":"crossref"}]},{"name":"United
+        States.","sequence":"additional","affiliation":[],"role":[{"role":"author","vocabulary":"crossref"}]},{"name":"United
+        States.","sequence":"additional","affiliation":[],"role":[{"role":"author","vocabulary":"crossref"}]}]},{"title":["OECD
+        Economic Surveys: United States 2007"],"author":[{"name":"OECD","sequence":"first","affiliation":[],"role":[{"role":"author","vocabulary":"crossref"}]}]},{"title":["Fisheries
+        of the United States, 2004 \/ National Marine Fisheries Service, Office of
+        Science and Technology, Fisheries Statistics Division."],"author":[{"name":"United
+        States.","sequence":"first","affiliation":[],"role":[{"role":"author","vocabulary":"crossref"}]}]},{"title":["Small
+        States"],"author":[{"name":"Commonwealth Secretariat","sequence":"first","affiliation":[],"role":[{"vocabulary":"crossref","role":"author"}]}]},{"title":["Forest
+        statistics for Connecticut \/"],"author":[{"given":"Carol L.","family":"Alerich","sequence":"first","affiliation":[],"role":[{"role":"author","vocabulary":"crossref"}]},{"name":"United
+        States.","sequence":"additional","affiliation":[],"role":[{"role":"author","vocabulary":"crossref"}]}]},{"title":["Report
+        of the United States Commission to the Columbian Historical Exposition at
+        Madrid. 1892-93. With special papers"],"author":[{"name":"United States.","sequence":"first","affiliation":[],"role":[{"role":"author","vocabulary":"crossref"}]}]},{"title":["Redress
+        for Historical Injustices in the United States"],"editor":[{"given":"Michael
+        T.","family":"Martin","sequence":"first","affiliation":[],"role":[{"vocabulary":"crossref","role":"editor"}]},{"given":"Marilyn","family":"Yaquinto","sequence":"additional","affiliation":[],"role":[{"vocabulary":"crossref","role":"editor"}]}]}],"items-per-page":20,"query":{"start-index":0,"search-terms":"Historical
+        Statistics of the United States 2007"}}}'
+  recorded_at: Fri, 25 Dec 2026 03:08:45 GMT
+- request:
+    method: get
+    uri: https://api.crossref.org/works?filter=doi:10.1017/isbn-9780511132971&query=&rows=1&select=DOI,title
+    body:
+      encoding: US-ASCII
+      string: ''
+    headers:
+      Accept-Encoding:
+      - gzip;q=1.0,deflate;q=0.6,identity;q=0.3
+      Accept:
+      - "*/*"
+      User-Agent:
+      - Relaton::Doi (https://www.relaton.org/guides/doi/; mailto:open.source@ribose.com)
+      Host:
+      - api.crossref.org
+  response:
+    status:
+      code: 200
+      message: OK
+    headers:
+      Date:
+      - Fri, 25 Dec 2026 03:08:57 GMT
+      Content-Type:
+      - application/json
+      Transfer-Encoding:
+      - chunked
+      Connection:
+      - keep-alive
+      Access-Control-Expose-Headers:
+      - Link
+      Access-Control-Allow-Headers:
+      - X-Requested-With, Accept, Accept-Encoding, Accept-Charset, Accept-Language,
+        Accept-Ranges, Cache-Control
+      Access-Control-Allow-Origin:
+      - "*"
+      Server:
+      - Jetty(9.4.40.v20210413)
+      X-Rate-Limit-Limit:
+      - '3'
+      X-Rate-Limit-Interval:
+      - 1s
+      X-Concurrency-Limit:
+      - '3'
+      X-Api-Pool:
+      - polite-array
+      Permissions-Policy:
+      - interest-cohort=()
+      Strict-Transport-Security:
+      - max-age=31536000;
+    body:
+      encoding: UTF-8
+      string: '{"status":"ok","message-type":"work-list","message-version":"1.0.0","message":{"facets":{},"total-results":1,"items":[{"DOI":"10.1017\/isbn-9780511132971","title":["Historical
+        Statistics of the United States: Millennial Edition Online"]}],"items-per-page":1,"query":{"start-index":0,"search-terms":""}}}'
+  recorded_at: Fri, 25 Dec 2026 03:08:50 GMT
+recorded_with: VCR 6.4.1

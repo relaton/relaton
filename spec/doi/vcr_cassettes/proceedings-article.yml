@@ -8,30 +8,24 @@ http_interactions:
       string: ''
     headers:
       Accept-Encoding:
-      - gzip,deflate,identity
+      - gzip;q=1.0,deflate;q=0.6,identity;q=0.3
       Accept:
       - "*/*"
       User-Agent:
       - Relaton::Doi (https://www.relaton.org/guides/doi/; mailto:open.source@ribose.com)
-      Accept-Language:
-      - en-us,en;q=0.5
       Host:
       - api.crossref.org
-      Connection:
-      - keep-alive
-      Keep-Alive:
-      - '300'
   response:
     status:
       code: 200
       message: OK
     headers:
       Date:
-      - Fri, 02 Oct 2026 08:32:07 GMT
+      - Fri, 25 Dec 2026 03:01:07 GMT
       Content-Type:
       - application/json
       Content-Length:
-      - '1315'
+      - '3391'
       Connection:
       - keep-alive
       Access-Control-Expose-Headers:
@@ -43,8 +37,6 @@ http_interactions:
       - "*"
       Vary:
       - Accept-Encoding
-      Content-Encoding:
-      - gzip
       Server:
       - Jetty(9.4.40.v20210413)
       X-Rate-Limit-Limit:
@@ -57,43 +49,83 @@ http_interactions:
       - polite-single
       Permissions-Policy:
       - interest-cohort=()
+      Strict-Transport-Security:
+      - max-age=31536000;
     body:
       encoding: ASCII-8BIT
-      string: !binary |-
-        H4sIAAAAAAAA/8VX72/bNhD9Vwh9agFLJiXFig0MQ5ZkS7ClzdZ0wBbnAy3R8tWSqJFUEiPI/747yT+UOGk3YO0Af5Ao6e7d493j84NnnXSN9SaeXnoDr1TWylz5blUrXLvTpr96q4wFXeEDEfCA7554kwcPqkzdq4wuM+mUX0vjMO71dcjDeCD4IOI3N4PumYOSwtMTX3A/4lc8nHAxORB/YlB6irDK2puIJOLhQZQIEY9GA28HIArCQ0TwOPCMmiujqlT5qW4q503wvbqZFWAXyuCb56enpxg01ZVTlfMzXUqoWpTrq2tElRptbSnN0jeY2kDq2jRzWViFOexCG+dTCPxCGcTvCtV9efL+nPjggRB8PB1CWsusDMR4HAexiHkSU0Edm7XRqVIZVLn1kRxIMQalVkjJi7zxcCDwl+zzxkNf4C+5EuEkjiZR8pw3HnMRjrlIOOdYQN1ukneQcP8gifBdqxuT0tIxVY4c4hpYf0tm5s9WPUI3BXunhUqdQebySmEFzNZ035QslY1VGZutGBUAsmAZ2HQhTa4YVEyCYQ12iGFHx0xWGTs5Zre6cIiLybouIJUt5VhpjSDgfkcqIsM3m65yvJGNw+1AMA9eDreKuuEiwPW5LKFY4d0ZLMFJKlL91VAxuDYHYx19PJ9DAV2udv+Mbgt7WF9solPOVM6aQhoKmW5Yerx5HOzynj3J+4cspV3spZZZBpRPFv95/qsn+X+WTn+z1O+eUi5Xcinv/q/KP6rs26V+uunvl83sK7N+Qzpbzlo1C0c0vdsxbQMtFX2Ba6Q1baP763kXoSAIndZsVMurF9IqEjpd3OLI7s9rqaRtjCpRL207rG6hcH7Va7OP823n06FtZmw0HbJc2t6YeovNOK6UpHvURqrhEyoQUrRFdY76jAsdcexYV+sSma7Y5RriyRbiG3qBXaLOs3eaRcnhW4/2aEtF9ELd7xFmLdtALQVY8XyTpFSINmNzbVimHNaFKs1O/QtmIUc8SIO1OgVSanYHbrHPmiUaan2HEoeCJk17rPakazTqk0LDYuUSvkjLCHMhNezDqqzZGeQL9vtaNk+rvK15973oZ6hlU7wQ77mAH+uSOJlhk7oVvr9lcPSU0IMXCL38XOcwPWcffhxRN7DGEp3P+67Bw5VhZ+ULh10mi5WFrt2A2m53KDCniX60GtSIDI/hbr4oA1QWR6a9Q/p/Ov/wOuX/sA+/THimwSc8xrXHJHG99Rs9AumseuYORiIQsTiMkn8TR+zHEXFweIBnvEfaoFCWHNkHiaJRrUqapePLo5MLf0yCUMmWC3IkLO5qe33OjK4RDqhuH452e2CJ7BPoJADb5gInwQANxpsu2VtMVej1KT7xfjBgZ7JSA/ZrkQUDdtSgrZIohGTZ9o2Ud7nzRpTp66NF4rSBHHpbT+pcQLVsRfXjb79QzzhXT6bD6fC+LjRZQ4lf5AEopQJtcvR7qrgPp8NIjKLpcBwK1D/OO+MX1Nn8e2mqhqT7u60Z3BjRtSlsKpJRmANawN3DndG9bc8GoOUM26TvlSaeBTyFpMHJ9dOFSpdAHUpmUdXawiuuUiSDaDDe95Qi8Xnk8/EVTyYResrwuaeMD8c8jg9F2HlKmyIjuEzH0cZOPqB7g7I9wvYoJNI6Gnv8ZTptSC2mw46g6dB7pNjNrLcpnf3uLYC1zUvFVU1R3Nz0/xTYnond4bEtIJy/DsTn3btRxZrvhw7ZJ+wqwvH4+DfmlfIxPw0AAA==
-  recorded_at: Fri, 02 Oct 2026 08:32:03 GMT
+      string: '{"status":"ok","message-type":"work","message-version":"1.0.0","message":{"indexed":{"date-parts":[[2024,10,30]],"date-time":"2024-10-30T02:01:51Z","timestamp":1730253711466,"version":"3.28.0"},"reference-count":6,"publisher":"IEEE","content-domain":{"domain":[],"crossmark-restriction":false},"short-container-title":[],"DOI":"10.1109\/icpadm.1994.414074","type":"proceedings-article","created":{"date-parts":[[2002,12,17]],"date-time":"2002-12-17T12:43:37Z","timestamp":1040129017000},"page":"570-573","source":"Crossref","is-referenced-by-count":6,"title":["Electromagnetic
+        spectrum caused by partial discharge in air under AC and DC voltage application"],"prefix":"10.1109","volume":"2","author":[{"given":"M.","family":"Hikita","sequence":"first","affiliation":[],"role":[{"role":"author","vocabulary":"crossref"}]},{"given":"H.","family":"Yamashita","sequence":"additional","affiliation":[],"role":[{"role":"author","vocabulary":"crossref"}]},{"given":"T.","family":"Kato","sequence":"additional","affiliation":[],"role":[{"role":"author","vocabulary":"crossref"}]},{"given":"N.","family":"Hayakawa","sequence":"additional","affiliation":[],"role":[{"role":"author","vocabulary":"crossref"}]},{"given":"T.","family":"Ueda","sequence":"additional","affiliation":[],"role":[{"role":"author","vocabulary":"crossref"}]},{"given":"H.","family":"Okubo","sequence":"additional","affiliation":[],"role":[{"role":"author","vocabulary":"crossref"}]}],"member":"263","reference":[{"key":"ref4","first-page":"121","article-title":"phase-resolved
+        partial discharge measurements and their electromagnetic spectrum in sf\/sub
+        6\/ gas","author":"hikita","year":"1993","journal-title":"International Conference
+        on Partial Discharge (Conf Publ No 378)"},{"key":"ref3","article-title":"On
+        spatial phase difference method for detecting E-M signals associated with
+        partial discharges in power apparatus","volume":"66","author":"kawasaki","year":"1993","journal-title":"6th
+        Int Symp High Voltage Eng"},{"year":"1991","author":"paul","journal-title":"Electromagnetic
+        Compatibility","key":"ref6"},{"key":"ref5","article-title":"Partial discharge
+        measurement of SF6 gas using phase-resolved pulse height analysis and its
+        application to assess the condition of insulation in GIS","volume":"66","author":"hikita","year":"1993","journal-title":"6th
+        Int Symp High Voltage Eng"},{"doi-asserted-by":"publisher","key":"ref2","DOI":"10.1109\/61.141837"},{"doi-asserted-by":"publisher","key":"ref1","DOI":"10.1109\/14.85104"}],"event":{"acronym":"ICPADM-94","name":"1994
+        4th International Conference on Properties and Applications of Dielectric
+        Materials (ICPADM)","location":"Brisbane, Qld., Australia"},"container-title":["Proceedings
+        of 1994 4th International Conference on Properties and Applications of Dielectric
+        Materials (ICPADM)"],"original-title":[],"link":[{"URL":"http:\/\/xplorestaging.ieee.org\/ielx2\/3163\/9216\/00414074.pdf?arnumber=414074","content-type":"unspecified","content-version":"vor","intended-application":"similarity-checking"}],"deposited":{"date-parts":[[2017,3,9]],"date-time":"2017-03-09T07:33:32Z","timestamp":1489044812000},"score":1,"resource":{"primary":{"URL":"http:\/\/ieeexplore.ieee.org\/document\/414074\/"}},"subtitle":[],"short-title":[],"issued":{"date-parts":[[null]]},"references-count":6,"URL":"https:\/\/doi.org\/10.1109\/icpadm.1994.414074","relation":{},"subject":[]}}'
+  recorded_at: Fri, 25 Dec 2026 03:01:00 GMT
 - request:
     method: get
-    uri: https://api.crossref.org/works?filter=type:book-chapter,type:book-part,type:book-section,type:book-track&query=Electromagnetic%2Bspectrum%2Bcaused%2Bby%2Bpartial%2Bdischarge%2Bin%2Bair%2Bunder%2BAC%2Band%2BDC%2Bvoltage%2Bapplication%2B2002%2BIEEE
+    uri: https://api.crossref.org/works?filter=type:book-chapter,type:book-part,type:book-section,type:book-track&query=Electromagnetic%20spectrum%20caused%20by%20partial%20discharge%20in%20air%20under%20AC%20and%20DC%20voltage%20application%202002%20IEEE&select=publisher-location,container-title
     body:
       encoding: US-ASCII
       string: ''
     headers:
       Accept-Encoding:
-      - gzip,deflate,identity
+      - gzip;q=1.0,deflate;q=0.6,identity;q=0.3
       Accept:
       - "*/*"
       User-Agent:
       - Relaton::Doi (https://www.relaton.org/guides/doi/; mailto:open.source@ribose.com)
-      Accept-Language:
-      - en-us,en;q=0.5
       Host:
       - api.crossref.org
+  response:
+    status:
+      code: 429
+      message: Too Many Requests
+    headers:
+      Date:
+      - Fri, 25 Dec 2026 03:01:07 GMT
+      Content-Length:
+      - '0'
       Connection:
       - keep-alive
-      Keep-Alive:
-      - '300'
+    body:
+      encoding: UTF-8
+      string: ''
+  recorded_at: Fri, 25 Dec 2026 03:01:00 GMT
+- request:
+    method: get
+    uri: https://api.crossref.org/works?filter=type:book-chapter,type:book-part,type:book-section,type:book-track&query=Electromagnetic%20spectrum%20caused%20by%20partial%20discharge%20in%20air%20under%20AC%20and%20DC%20voltage%20application%202002%20IEEE&select=publisher-location,container-title
+    body:
+      encoding: US-ASCII
+      string: ''
+    headers:
+      Accept-Encoding:
+      - gzip;q=1.0,deflate;q=0.6,identity;q=0.3
+      Accept:
+      - "*/*"
+      User-Agent:
+      - Relaton::Doi (https://www.relaton.org/guides/doi/; mailto:open.source@ribose.com)
+      Host:
+      - api.crossref.org
   response:
     status:
       code: 200
       message: OK
     headers:
       Date:
-      - Fri, 02 Oct 2026 08:32:08 GMT
+      - Fri, 25 Dec 2026 03:01:14 GMT
       Content-Type:
       - application/json
       Content-Length:
-      - '9587'
+      - '2517'
       Connection:
       - keep-alive
       Access-Control-Expose-Headers:
@@ -105,8 +137,6 @@ http_interactions:
       - "*"
       Vary:
       - Accept-Encoding
-      Content-Encoding:
-      - gzip
       Server:
       - Jetty(9.4.40.v20210413)
       X-Rate-Limit-Limit:
@@ -119,43 +149,65 @@ http_interactions:
       - polite-array
       Permissions-Policy:
       - interest-cohort=()
+      Strict-Transport-Security:
+      - max-age=31536000;
     body:
       encoding: ASCII-8BIT
-      string: !binary |-
-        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
-  recorded_at: Fri, 02 Oct 2026 08:32:04 GMT
+      string: '{"status":"ok","message-type":"work-list","message-version":"1.0.0","message":{"facets":{},"total-results":16329,"items":[{"container-title":["Partial
+        Discharge and Breakdown of Solid Dielectrics under AC, DC, and Combined AD\/DC
+        High Voltage Stresses"]},{"container-title":["Partial Discharge and Breakdown
+        of Solid Dielectrics under AC, DC, and Combined AD\/DC High Voltage Stresses"]},{"container-title":["Partial
+        Discharge and Breakdown of Solid Dielectrics under AC, DC, and Combined AD\/DC
+        High Voltage Stresses"]},{"container-title":["Partial Discharge and Breakdown
+        of Solid Dielectrics under AC, DC, and Combined AD\/DC High Voltage Stresses"]},{"container-title":["Partial
+        Discharge and Breakdown of Solid Dielectrics under AC, DC, and Combined AD\/DC
+        High Voltage Stresses"]},{"container-title":["Partial Discharge and Breakdown
+        of Solid Dielectrics under AC, DC, and Combined AD\/DC High Voltage Stresses"]},{"container-title":["Partial
+        Discharge and Breakdown of Solid Dielectrics under AC, DC, and Combined AD\/DC
+        High Voltage Stresses"]},{"container-title":["Partial Discharge and Breakdown
+        of Solid Dielectrics under AC, DC, and Combined AD\/DC High Voltage Stresses"]},{"container-title":["Ultra-High
+        Voltage Ac\/dc Grids"]},{"publisher-location":"Cham","container-title":["Lecture
+        Notes in Electrical Engineering","Proceedings of the 21st International Symposium
+        on High Voltage Engineering"]},{"publisher-location":"Singapore","container-title":["Springer
+        Proceedings in Physics","Proceedings of the 4th International Symposium on
+        Plasma and Energy Conversion"]},{"publisher-location":"Cham","container-title":["Lecture
+        Notes in Electrical Engineering","Proceedings of the 21st International Symposium
+        on High Voltage Engineering"]},{"container-title":["Ultra-High Voltage Ac\/dc
+        Grids"]},{"publisher-location":"London","container-title":["Integrated Technologies
+        in Electrical, Electronics and Biotechnology Engineering"]},{"container-title":["Ultra-High
+        Voltage Ac\/dc Grids"]},{"container-title":["Studies in Applied Electromagnetics
+        and Mechanics","Electromagnetic Nondestructive Evaluation (XX)"]},{"container-title":["Ultra-High
+        Voltage Ac\/dc Grids"]},{"container-title":["Ultra-High Voltage Ac\/dc Grids"]},{"container-title":["Ultra-High
+        Voltage Ac\/dc Grids"]},{"container-title":["Ultra-High Voltage Ac\/dc Grids"]}],"items-per-page":20,"query":{"start-index":0,"search-terms":"Electromagnetic
+        spectrum caused by partial discharge in air under AC and DC voltage application
+        2002 IEEE"}}}'
+  recorded_at: Fri, 25 Dec 2026 03:01:07 GMT
 - request:
     method: get
-    uri: https://api.crossref.org/works?filter=type:book,type:book-set,type:edited-book,type:monograph,type:reference-book&query=Proceedings%20of%201994%204th%20International%20Conference%20on%20Properties%20and%20Applications%20of%20Dielectric%20Materials%20(ICPADM)%2B2002
+    uri: https://api.crossref.org/works?filter=type:book,type:book-set,type:edited-book,type:monograph,type:reference-book&query=Proceedings%20of%201994%204th%20International%20Conference%20on%20Properties%20and%20Applications%20of%20Dielectric%20Materials%20(ICPADM)%202002&select=title,author,editor
     body:
       encoding: US-ASCII
       string: ''
     headers:
       Accept-Encoding:
-      - gzip,deflate,identity
+      - gzip;q=1.0,deflate;q=0.6,identity;q=0.3
       Accept:
       - "*/*"
       User-Agent:
       - Relaton::Doi (https://www.relaton.org/guides/doi/; mailto:open.source@ribose.com)
-      Accept-Language:
-      - en-us,en;q=0.5
       Host:
       - api.crossref.org
-      Connection:
-      - keep-alive
-      Keep-Alive:
-      - '300'
   response:
     status:
       code: 200
       message: OK
     headers:
       Date:
-      - Fri, 02 Oct 2026 08:32:10 GMT
+      - Fri, 25 Dec 2026 03:01:23 GMT
       Content-Type:
       - application/json
       Content-Length:
-      - '6165'
+      - '7930'
       Connection:
       - keep-alive
       Access-Control-Expose-Headers:
@@ -167,8 +219,6 @@ http_interactions:
       - "*"
       Vary:
       - Accept-Encoding
-      Content-Encoding:
-      - gzip
       Server:
       - Jetty(9.4.40.v20210413)
       X-Rate-Limit-Limit:
@@ -181,9 +231,48 @@ http_interactions:
       - polite-array
       Permissions-Policy:
       - interest-cohort=()
+      Strict-Transport-Security:
+      - max-age=31536000;
     body:
       encoding: ASCII-8BIT
-      string: !binary |-
-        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
-  recorded_at: Fri, 02 Oct 2026 08:32:05 GMT
-recorded_with: VCR 6.4.0
+      string: '{"status":"ok","message-type":"work-list","message-version":"1.0.0","message":{"facets":{},"total-results":27801,"items":[{"title":["Dielectric
+        Properties of Agricultural Materials and their Applications"]},{"title":["Building
+        Materials, Materials Design and Applications"],"author":[{"given":"Hongqi","family":"Sun","sequence":"first","affiliation":[],"role":[{"role":"author","vocabulary":"crossref"}]},{"given":"Takashige","family":"Omatsu","sequence":"additional","affiliation":[],"role":[{"role":"author","vocabulary":"crossref"}]},{"given":"Tracy","family":"Yang","sequence":"additional","affiliation":[],"role":[{"role":"author","vocabulary":"crossref"}]}]},{"title":["Functional
+        Materials and Advanced Technologies"],"author":[{"given":"Marina","family":"Polyakova","sequence":"first","affiliation":[],"role":[{"role":"author","vocabulary":"crossref"}]}]},{"title":["Insulation
+        Materials: Testing and Applications: 4th Volume"],"author":[{"given":"AO","family":"Desjarlais","sequence":"first","affiliation":[{"name":"Oak
+        Ridge National Laboratory 1 \u2008 Oak Ridge, TN"}],"role":[{"vocabulary":"crossref","role":"author"}]},{"given":"RR","family":"Zarr","sequence":"additional","affiliation":[{"name":"National
+        Institute of Standards and Technology 2 \u2008 Gaithersburg, MD"}],"role":[{"vocabulary":"crossref","role":"author"}]}]},{"title":["8th
+        Intern. Conference on Materials Design and Applications (ICMDA) &amp; 4th
+        Intern. Conference on Advanced Nanomaterials and Nanodevices (ICANN)"],"author":[{"given":"Takashige","family":"Omatsu","sequence":"first","affiliation":[{"name":"Chiba
+        University"}],"role":[{"role":"author","vocabulary":"crossref"}]}]},{"title":["Functional
+        Properties of Modern Materials II"],"author":[{"given":"Darminto","family":"Darminto","sequence":"first","affiliation":[],"role":[{"role":"author","vocabulary":"crossref"}]},{"ORCID":"https:\/\/orcid.org\/0000-0002-9203-7438","authenticated-orcid":false,"given":"Budhy","family":"Kurniawan","sequence":"additional","affiliation":[],"role":[{"role":"author","vocabulary":"crossref"}]},{"ORCID":"https:\/\/orcid.org\/0000-0002-9746-165X","authenticated-orcid":false,"given":"Risdiana","family":"Risdiana","sequence":"additional","affiliation":[],"role":[{"role":"author","vocabulary":"crossref"}]},{"given":"Isao","family":"Watanabe","sequence":"additional","affiliation":[],"role":[{"role":"author","vocabulary":"crossref"}]}]},{"title":["Materials
+        Science: Properties and Technologies II"],"author":[{"given":"Jong Wan","family":"Hu","sequence":"first","affiliation":[],"role":[{"role":"author","vocabulary":"crossref"}]}]},{"title":["Nano
+        Engineering and Materials Technologies IV"],"author":[{"given":"Hao","family":"Gong","sequence":"first","affiliation":[],"role":[{"role":"author","vocabulary":"crossref"}]},{"given":"Kazuo","family":"Umemura","sequence":"additional","affiliation":[],"role":[{"role":"author","vocabulary":"crossref"}]}]},{"title":["Proceedings
+        of the 4th International Conference on Materials and Applications for Sensors
+        and Transducers"],"author":[{"given":"J.","family":"Gutierez","sequence":"first","affiliation":[],"role":[{"role":"author","vocabulary":"crossref"}]},{"given":"J.M.","family":"Barandiar\u00e1n","sequence":"additional","affiliation":[],"role":[{"role":"author","vocabulary":"crossref"}]},{"given":"Evangelos","family":"Hristoforou","sequence":"additional","affiliation":[],"role":[{"role":"author","vocabulary":"crossref"}]},{"given":"Dimitrios
+        S.","family":"Vlachos","sequence":"additional","affiliation":[],"role":[{"role":"author","vocabulary":"crossref"}]}]},{"title":["Materials
+        and Technologies in Engineering II"],"author":[{"given":"Jes\u00fas","family":"Toribio","sequence":"first","affiliation":[],"role":[{"role":"author","vocabulary":"crossref"}]},{"given":"Sergei","family":"Alexandrov","sequence":"additional","affiliation":[],"role":[{"role":"author","vocabulary":"crossref"}]}]},{"title":["Applied
+        Engineering, Materials and Mechanics III"],"author":[{"given":"Jong Wan","family":"Hu","sequence":"first","affiliation":[],"role":[{"role":"author","vocabulary":"crossref"}]}]},{"title":["Photovoltaic
+        and Photoactive Materials \u2014 Properties, Technology and Applications"],"editor":[{"given":"J.
+        M.","family":"Marshall","sequence":"first","affiliation":[],"role":[{"vocabulary":"crossref","role":"editor"}]},{"given":"D.","family":"Dimova-Malinovska","sequence":"additional","affiliation":[],"role":[{"vocabulary":"crossref","role":"editor"}]}]},{"title":["Biomedical
+        Applications of Smart Technologies"],"author":[{"given":"Pietro","family":"Vincenzini","sequence":"first","affiliation":[],"role":[{"vocabulary":"crossref","role":"author"}]},{"given":"Enzo
+        Pasquale","family":"Scilingo","sequence":"additional","affiliation":[],"role":[{"vocabulary":"crossref","role":"author"}]}]},{"title":["Frontiers
+        of Composite Materials IV"],"author":[{"given":"Darren","family":"Martin","sequence":"first","affiliation":[],"role":[{"role":"author","vocabulary":"crossref"}]},{"given":"Tatiana
+        S.","family":"Perova","sequence":"additional","affiliation":[],"role":[{"role":"author","vocabulary":"crossref"}]}]},{"title":["Handbook
+        of Advanced Dielectric, Piezoelectric and Ferroelectric Materials"],"editor":[{"given":"Zuo-Guang","family":"Ye","sequence":"first","affiliation":[],"role":[{"vocabulary":"crossref","role":"editor"}]},{"given":"Zuo-Guang","family":"Ye","sequence":"additional","affiliation":[],"role":[{"vocabulary":"crossref","role":"editor"}]}]},{"title":["Wearable\/Wireless
+        Body Sensor Networks for Healthcare Applications"],"author":[{"given":"Pietro","family":"Vincenzini","sequence":"first","affiliation":[],"role":[{"vocabulary":"crossref","role":"author"}]},{"ORCID":"https:\/\/orcid.org\/0000-0003-2944-4839","authenticated-orcid":false,"given":"Dermot","family":"Diamond","sequence":"additional","affiliation":[],"role":[{"vocabulary":"crossref","role":"author"}]}]},{"title":["13th
+        International Conference on Processing and Manufacturing of Advanced Materials
+        Processing, Fabrication, Properties, Applications (THERMEC)"],"author":[{"given":"Caroline","family":"Richard","sequence":"first","affiliation":[{"name":"University
+        of Tours"}],"role":[{"role":"author","vocabulary":"crossref"}]},{"given":"Raj","family":"Shabadi","sequence":"additional","affiliation":[{"name":"University
+        of Lille"}],"role":[{"role":"author","vocabulary":"crossref"}]},{"ORCID":"https:\/\/orcid.org\/0000-0002-6854-4851","authenticated-orcid":false,"given":"Christof","family":"Sommitsch","sequence":"additional","affiliation":[{"name":"Graz
+        University of Technology"}],"role":[{"role":"author","vocabulary":"crossref"}]},{"given":"Mihail","family":"Ionescu","sequence":"additional","affiliation":[{"name":"Australian
+        Nuclear Science and Technology Organisation"}],"role":[{"role":"author","vocabulary":"crossref"}]}]},{"title":["Material
+        Engineering and Application II"],"author":[{"given":"Mosbeh","family":"Kaloop","sequence":"first","affiliation":[],"role":[{"role":"author","vocabulary":"crossref"}]}]},{"title":["Nanocrystalline
+        Metals and Oxides"],"editor":[{"given":"Philippe","family":"Knauth","sequence":"first","affiliation":[],"role":[{"vocabulary":"crossref","role":"editor"}]},{"given":"Joop","family":"Schoonman","sequence":"additional","affiliation":[],"role":[{"vocabulary":"crossref","role":"editor"}]}]},{"title":["Material
+        Engineering and Manufacturing IV"],"author":[{"given":"Akira","family":"Toriumi","sequence":"first","affiliation":[{"name":"University
+        of Tokyo"}],"role":[{"role":"author","vocabulary":"crossref"}]},{"given":"Takashige","family":"Omatsu","sequence":"additional","affiliation":[{"name":"Chiba
+        University"}],"role":[{"role":"author","vocabulary":"crossref"}]}]}],"items-per-page":20,"query":{"start-index":0,"search-terms":"Proceedings
+        of 1994 4th International Conference on Properties and Applications of Dielectric
+        Materials (ICPADM) 2002"}}}'
+  recorded_at: Fri, 25 Dec 2026 03:01:16 GMT
+recorded_with: VCR 6.4.1

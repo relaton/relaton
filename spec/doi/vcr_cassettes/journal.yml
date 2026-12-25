@@ -8,30 +8,24 @@ http_interactions:
       string: ''
     headers:
       Accept-Encoding:
-      - gzip,deflate,identity
+      - gzip;q=1.0,deflate;q=0.6,identity;q=0.3
       Accept:
       - "*/*"
       User-Agent:
       - Relaton::Doi (https://www.relaton.org/guides/doi/; mailto:open.source@ribose.com)
-      Accept-Language:
-      - en-us,en;q=0.5
       Host:
       - api.crossref.org
-      Connection:
-      - keep-alive
-      Keep-Alive:
-      - '300'
   response:
     status:
       code: 200
       message: OK
     headers:
       Date:
-      - Fri, 02 Oct 2026 08:31:58 GMT
+      - Fri, 25 Dec 2026 03:00:01 GMT
       Content-Type:
       - application/json
       Content-Length:
-      - '513'
+      - '1009'
       Connection:
       - keep-alive
       Access-Control-Expose-Headers:
@@ -43,8 +37,6 @@ http_interactions:
       - "*"
       Vary:
       - Accept-Encoding
-      Content-Encoding:
-      - gzip
       Server:
       - Jetty(9.4.40.v20210413)
       X-Rate-Limit-Limit:
@@ -57,43 +49,41 @@ http_interactions:
       - polite-single
       Permissions-Policy:
       - interest-cohort=()
+      Strict-Transport-Security:
+      - max-age=31536000;
     body:
       encoding: ASCII-8BIT
-      string: !binary |-
-        H4sIAAAAAAAA/7WTQXObMBCF/4pHZ4QFCIK5ddJD7XTSmcY5tMYHGRRbNkiMJOJ4GP/3rjBxmNTX3DQr9u17n5YOGctsa1CG1AF5qObGsC3H9tRwqB2VHldfuTZCSbgIfOKTjxuUdUjIkr/x0h1LZjlumLagu1qFJAw96kXrtXe5saJ24q6OCcUkWpIgo3dZQP+CpLsFU3WDsiCh6SwmNKI0Dc8e0vyFay4LjgvVSosy4qGm3VTC7LgGxcXz43zy8OPPtyXoFEpaLi0uVc2E7G0NpxUYKbQypmb6gDVM06KwfbAXVhkOk8xOaYudBHRwDZZtxS+d33/NHQDi0yQO03y6d4QGXnvVaskqN11ziHqbBvESL75Bg2CSYBIvg1lGkiyKPtOIZ0GURrNZRAhxHmFY4VrvXRZgA58Lg6+QSrw5jUC9R0CLVorJw+7E7GQx+AUvDfSJt1Gy/nXrTQ82jFMaDEz/A6K02ApQGddK3igjvhpAoTR0Bm4x3mF0EETAu57c8fn3TxDeWdtk+TSfHo9Hfw/hDy67X6g6n6Kz02k3I+uXp79By1ESxrS3Qsm2qtbr8YqaEfoPH6Y3UirhK73Np5+2SPOKXfawA6n509OjcxCGdymmSRQOBuTwd6469Mqqtmd3/eS6ioABpp/Xfbw9L6xLdz7/A/v/vL/xAwAA
-  recorded_at: Fri, 02 Oct 2026 08:31:54 GMT
+      string: '{"status":"ok","message-type":"work","message-version":"1.0.0","message":{"indexed":{"date-parts":[[2022,4,3]],"date-time":"2022-04-03T01:47:14Z","timestamp":1648950434482},"reference-count":0,"publisher":"JUNI
+        KHYAT","content-domain":{"domain":[],"crossmark-restriction":false},"short-container-title":[],"DOI":"10.46528\/jk","type":"journal","created":{"date-parts":[[2020,6,5]],"date-time":"2020-06-05T19:06:33Z","timestamp":1591383993000},"source":"Crossref","is-referenced-by-count":0,"title":["Juni
+        Khyat Journal"],"prefix":"10.46528","member":"25841","container-title":[],"original-title":[],"deposited":{"date-parts":[[2020,6,5]],"date-time":"2020-06-05T19:06:33Z","timestamp":1591383993000},"score":1,"resource":{"primary":{"URL":"http:\/\/www.junikhyat.com\/"}},"subtitle":[],"short-title":["Juni
+        Khyat"],"issued":{"date-parts":[[null]]},"references-count":0,"URL":"https:\/\/doi.org\/10.46528\/jk","relation":{},"ISSN":["2278-4632"],"issn-type":[{"value":"2278-4632","type":"print"}],"subject":[]}}'
+  recorded_at: Fri, 25 Dec 2026 02:59:54 GMT
 - request:
     method: get
-    uri: https://api.crossref.org/works?filter=type:book-chapter,type:book-part,type:book-section,type:book-track&query=Juni%2BKhyat%2BJournal%2B2020%2BJUNI%2BKHYAT
+    uri: https://api.crossref.org/works?filter=type:book-chapter,type:book-part,type:book-section,type:book-track&query=Juni%20Khyat%20Journal%202020%20JUNI%20KHYAT&select=publisher-location,container-title
     body:
       encoding: US-ASCII
       string: ''
     headers:
       Accept-Encoding:
-      - gzip,deflate,identity
+      - gzip;q=1.0,deflate;q=0.6,identity;q=0.3
       Accept:
       - "*/*"
       User-Agent:
       - Relaton::Doi (https://www.relaton.org/guides/doi/; mailto:open.source@ribose.com)
-      Accept-Language:
-      - en-us,en;q=0.5
       Host:
       - api.crossref.org
-      Connection:
-      - keep-alive
-      Keep-Alive:
-      - '300'
   response:
     status:
       code: 200
       message: OK
     headers:
       Date:
-      - Fri, 02 Oct 2026 08:32:00 GMT
+      - Fri, 25 Dec 2026 03:00:06 GMT
       Content-Type:
       - application/json
       Content-Length:
-      - '3194'
+      - '1476'
       Connection:
       - keep-alive
       Access-Control-Expose-Headers:
@@ -105,8 +95,6 @@ http_interactions:
       - "*"
       Vary:
       - Accept-Encoding
-      Content-Encoding:
-      - gzip
       Server:
       - Jetty(9.4.40.v20210413)
       X-Rate-Limit-Limit:
@@ -119,9 +107,25 @@ http_interactions:
       - polite-array
       Permissions-Policy:
       - interest-cohort=()
+      Strict-Transport-Security:
+      - max-age=31536000;
     body:
       encoding: ASCII-8BIT
-      string: !binary |-
-        H4sIAAAAAAAA/+1dbW/bRhL+K4S+RpT3lbsUcDi0zbWX9JICrXvFXeQPtLSyiVCkSlJO3MD//WZJvZIriSL1xlyAALFFaTWc3XmemXmW6y+dJPXSWdLpd6KPnW5nopLEe1B2+jxV8NqnKP5oB36Srl16UnHiRyFcxT3UQ6srnf6XztgbqhRG+/LS7aRR6gV2rJJZoF/ClAgpebfjp2oCv3/40vHDkfqsRvqDIy9V9tSL9Ts/fCCIOF3WxezurptfSv2JNkhfsBGzMbvFos9ln7P/ggX6KtzIZApfI4SDpcspczDpdlbW0h5HPdwBw2I1VrEKh8oeRrMw7fRRtzOd3cN9PqoY3vlaWT/Fs+cUfgFrk/tw7g6w+MkLZtoOV0iKOEKSY+5qA3J/qUAN0zgK/WHnBSwfRmGqwtQeRRPPD7PbnP/0QV+NoySZeOBh8FEa+8M0M3TsBYl6WVk0sqexr600OAl14R4pvruD97/+5Y2eE7hHsGlws2GhjRBeWXkfRR/t4aM3ze9wGCsY1zwLqEuz8UuzgGxEbYr1LDDax7I4C1xyRzjclQghfTPZ+uhgWxB4YxLN4qH+/QftApiOzM/2cl5G9v3z2tykfhpo93fezkLfwtJBHTBoCm/3P69uOVuIk/tsBqlgndz94G0V28sRfvbiwHrnxZ+twY31Y+yrEfj90fpH+KCCpG99D6+MP6nhY6KCrrX8OuveT6zX6q9seP0K1gYEfvgxWxS///ov+M7HNJ0m/cHN4ObTp0+9kXrIl1BvGE0GN0+++jS40Y4vzMzgZvuM9T5Pgs5qFc1nL1Wf08HNY7pxbbXMn6Js1eqXR+BIbzoN/KGXL63ss/bED/3wAQJhj+X3sR8EufmjaDibwPfon/xdJg9ujDavWVF8x/VYPh2Ny5bPwmSqhv4YVsrhRif+xA+82E9hNT+q4cfMeB1Lahol/raYq4J8CPcpNSKfg1yax1wyjGL4JCU9zogUQgPfIvK+QPj4gD3P+scT+DJbni8vOqyT2VZsWYHXm9++f6/jcxNX79awOlkDBC8Aw0Lw8pOy/ZH+3E7YM1/UoxfvHO6rF8UPu+6ts4bMe25Lr9MjUBwzT7TLCeWMfqO4xdwQeg0UJwi1JUbfWK4ayxHaOpYjtK0spy1vGcuRUtjNWU7KEssReN05F8tpX14Ly2XId0SWy8Y7M8tRdwvLYRe57BvLLeaG8mtgOQyxZmPCxBF4Dv8/8BzlreM5ytvKc9rytvGc2MZzosRzyGGCnYvntC+vhecy7Dsiz2XjnZvnzAkN8JxEjvzGc4u5wVdRzTFJbI7xN5arxnK4fdUcbm01h1tYzVVnOSqRS89WzeErqubwkas5fMxqjnedLuGGieY2cmzCbzHuM9THuDTRXNvjYIydgizHcA9VYbl3CphqGgXWv1UceA87qU4wYFTJ0VqxlJPSeVhuk9+4EDiflaVZdj05ror3MXjfMXmfuRI7BTkOM7cBt93CMPcz4CJvllgjNbF+elRpGllPUWj94QehN6cjl2FrMCOwEq3vwGuBfoUW+VB7aYMPJcFmQmz8tbuxrKKTOdniZE42sQz3qANXDoKyMJpEia0C/z6GdwGyDW6yqOxNH6d/h4j/29ZlpQFMjfwUMF4HxQPgjQ6zP6JAz+rYA3SHb4Wkwk+y5ZaoP2d6juG1sR9nSr83HvuBPycEHRJxFOQhlv+wGB/COBp697Mgu5E8cPTiebnTUbYLRUv4uYrXbfi5C/a2Bdge0KsAdwR4zURrRNMaYreE9onbJ6VNCA5zMcQW/OfICtD2SzBS4T0sjgdYwEmiwgTwYJwmTwukOy1kYReJ3Yk5k46gWkW0EarVgMJuV3SJwZUYGErYJM8QCCQJpcTcoa4UguBN6MLUJlnGXBe8eC+DidppOe1lKbbTW6AN+BBmD6KtYZ699HWB0jfm4MJ59v7kasPa60lUMQQ0MdWHWEc0yepDDiuxxKAOTDARkjib4I56LuOM18tTD/bi3hS1EMkHI+n2iN+BpRtf2hRRkaPzR1oiV4BSxBmjgAPia0NUchWICnUab4CnpM14SlqFp6R9eMq34Skv4qmUlNJz4Cm5GJ6SI+Kp7ry42xovyL3FEorxPjeoq1xwSbHrFOvxI3edMUauwwG6L9R1xq7LdkPx0sK6ya3un6AuEca2M0aQqGa0Bv/KhQKiQmKC2AYWUyFsLptkt4sKmNXG47xktq2NkZrg8NLNhcjYcH87+scbJreqf1yw/FpoZC+KiT7BfWbQzgDFOEWyyCIOo/iwlktDT1agkg0cWu9+rCCyZve4iGDmi9W7x8XxdpLV2m01JSuYY0qMKgEXAlEmKEDtyclKEpdeiKwIQlXISltoI9yErOhWsqK3GObAgSgykBXj3HXRBlkRl9n0CBqpS0ltslqMgIGwflPghFz1nA/ZmLW0v00hspiHFrHWwuT2sdbK8rawFkF9hqHeNsGZI4go1T6cuvzEW3sKrqwgeqKdtJWBZRPaWsMy88UDaWttvJ39f1SdtnTPylTj5j0rqHEBLKHGKuMlg2IWCYwQdtrQs8J0f8+KEaZvGjk1e1Zu1zG3rOCfc4tcvU2AGVpWQjiII1xgHmETVzZpWrkNu1aE520rIpd9K/Ci9cNghtDYCULLm1i/Pir/KF2szPeGvsJyTlrRxVpaez1Avr+LJfvYhQre2MVy9Q6WIpITXvOBu4OdWKHy2Ajshk2sdQDYWResfWlTUQAAlrkmUYa5SD8eALXKVyezimsQBYiA5S+ayAI/xspPvYeuBa63RJs1AtEKdF1a2yZ0zTWCUndnoRGUujucUFw3Tz7YjRcSCcQRRQJAYtwlhhmgNoZJILea3JhBJXBc6XJGoOSXrVBdD8lga20wP3YGi20s6YHwStYTWOcryl8vvXv8sNTrirZfV81fy/LTPH9lRYRl1HFozQb6wW68UAa7Z1/0QRlshc42AYA1t4I0yCKGzyHDyrW9JueWYfdg89LChjLs8Trb1HVt7jTpLyzE09Ju59oyLD2SDCuJWfPJ3d+ihvbC5PY1tFeWXwuPVGhoUygeyzvfNYo5gpAyjTDOTnvyUMGVVXRYuluHlaShDruEMPPFg3XY5Xi7ddijspXWYQ1n6+U6LDDoaY9kaJUOW6+SOIEOazd6mmepobZThb149XC4AIfa9expwfIWkZZWYY1gplXYcu1DAHLPJcJWqn/OJMKi0pOnzUTYfRXWgSIs7RLTPBP9ZD/JSyxq6Lw4THIJZS5mnLahh3WISFBXhT2BSNBkt+rrKAQigW95sHKhwGmzUNAOGXZp7fUgeVWhoLQ/cCEUiBKUQ1osTyrErrnxQkLBXiH2iE8T6MKA9pHhRNKsMNCGiZMXBky64lJPE1QrDDILr6kwcJofSOoS2bQwIBIKg/fR06IuIO4x6oLM2YYkZDkJ7akLlia3ri5Ys/xa2KRaXVAOonldsAii45BJPVc2LQxypGxQGKwDmfniYYXB+njH3J1pOq4j3zzEtfbFTH8oQp/RIKEmYECkbagLDtG2657RcExtG/AdyrImJ4QuROmvQ92+tKhymCx7RapEVXXb/IwxBHlpnz3lLqsrSxzsxgup23v1goPUbdEl0sylwiZSzwCXpge3JCcOx0g4tCgY8GqnflWvC4RgyN0ub8MyBMzOPwnmxeaju0iXG5MGIBOukwaE+tm/0lLjRB9PgeZJQzkuNuNmpALv2fZDe+Q9J8YJznAamBlW2yQKk3yy5/eQAPQ82+HQTrzBDdN+PEPds3DN1qon9z+sPFmr6tnredGnEOfl2h88LzHkFYWjzZwmu1ZzshC8/t9gWI6gjyAjmFjvNOkoFv+lXz3gMM7qmeNqAtpWPqxbfi2sUwXz9FP95S09GvMggzWwDhHo5PXDui+rHGm5CutC9TDH0/rVwwYgmC8eVD1sjLf7bLfFTR2p32XctqX7XVy6pz89ozX9LsxqIf/R+11c2kQ0/9ME8/5U6zpemLWu44VZ2yhr3fLroaxKHa/y2bzzjhcuMRZUCadXwtc8eS0NrwzJjtjwysY7mxKu62Fkfh4ZaItxhOlX9zRH3TP0jtrxgrywidBCmp5JelX9rnacqbe09npgvGq/q6TCLvpdtIzjhJ6l3VXtTL1TtLv2nqm33u66m/8VansK0ZMHrz5Y6M+Zyj2S9YfsDIMzcxLlxcNHG9yh/3J1lty9+vnx2UtfvQWHhl7wSierr97+/v7Nq5//+Z/vbsEBL/8DcvOjQlx7AAA=
-  recorded_at: Fri, 02 Oct 2026 08:31:55 GMT
-recorded_with: VCR 6.4.0
+      string: '{"status":"ok","message-type":"work-list","message-version":"1.0.0","message":{"facets":{},"total-results":1318574,"items":[{"container-title":["Karl
+        Marx \/ Friedrich Engels: Briefwechsel, Juni 1860 bis Dezember 1861"]},{"container-title":["Karl
+        Marx \/ Friedrich Engels: Briefwechsel, Juni 1860 bis Dezember 1861"]},{"container-title":["Karl
+        Marx \/ Friedrich Engels: Briefwechsel, Juni 1860 bis Dezember 1861"]},{"container-title":["Karl
+        Marx \/ Friedrich Engels: Briefwechsel, Juni 1860 bis Dezember 1861"]},{"container-title":["Tagebuch
+        aus dem Ghetto von Wilna Juni 1941 \u2013 April 1943"]},{"container-title":["April
+        - Juni 1944"]},{"container-title":["April - Juni 1943"]},{"container-title":["Juni
+        1928 - November 1929"]},{"container-title":["Juni 1931 - September 1932"]},{"container-title":["Juni
+        1750 \u2212 M\u00e4rz 1751"]},{"container-title":["Juni 1931 - September 1932"]},{"container-title":["3.
+        bis 6. Juni 1907, Wien"]},{"container-title":["April - Juni 1942"]},{"container-title":["3.
+        bis 6. Juni 1907, Wien"]},{"container-title":["Juni 1928 - November 1929"]},{"container-title":["25.
+        bis 28. Juni 1913, C\u00f6ln am Rhein"]},{"container-title":["3. bis 6. Juni
+        1907, Wien"]},{"container-title":["3. bis 6. Juni 1907, Wien"]},{"container-title":["25.
+        bis 28. Juni 1913, C\u00f6ln am Rhein"]},{"container-title":["vom 13. Juni
+        bis 17. Juni in Mulhouse"]}],"items-per-page":20,"query":{"start-index":0,"search-terms":"Juni
+        Khyat Journal 2020 JUNI KHYAT"}}}'
+  recorded_at: Fri, 25 Dec 2026 02:59:59 GMT
+recorded_with: VCR 6.4.1
