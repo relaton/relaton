@@ -8,30 +8,24 @@ http_interactions:
       string: ''
     headers:
       Accept-Encoding:
-      - gzip,deflate,identity
+      - gzip;q=1.0,deflate;q=0.6,identity;q=0.3
       Accept:
       - "*/*"
       User-Agent:
       - Relaton::Doi (https://www.relaton.org/guides/doi/; mailto:open.source@ribose.com)
-      Accept-Language:
-      - en-us,en;q=0.5
       Host:
       - api.crossref.org
-      Connection:
-      - keep-alive
-      Keep-Alive:
-      - '300'
   response:
     status:
       code: 200
       message: OK
     headers:
       Date:
-      - Fri, 02 Oct 2026 08:31:29 GMT
+      - Fri, 25 Dec 2026 03:09:08 GMT
       Content-Type:
       - application/json
       Content-Length:
-      - '889'
+      - '3044'
       Connection:
       - keep-alive
       Access-Control-Expose-Headers:
@@ -43,8 +37,6 @@ http_interactions:
       - "*"
       Vary:
       - Accept-Encoding
-      Content-Encoding:
-      - gzip
       Server:
       - Jetty(9.4.40.v20210413)
       X-Rate-Limit-Limit:
@@ -57,43 +49,71 @@ http_interactions:
       - polite-single
       Permissions-Policy:
       - interest-cohort=()
+      Strict-Transport-Security:
+      - max-age=31536000;
     body:
       encoding: ASCII-8BIT
-      string: !binary |-
-        H4sIAAAAAAAA/61VbW/bNhD+KwY/izapN1v6tqVAUaBbgSZFgcX+QEuUw0USNZKyYxj+77uj7Fh1nHUDFgiIfMc7Pvfcc6cDsU643pKc6GcSkEZaKzaSun0nwbbTZmzdSmOVbsHBp2zKLh6SH4hqS/kiS3wthZO0E8ZB3sfHkIVxkAXpahUMHqcaTI52yjLK0ge+yGOeJ/M/ICV6AVTTkZzPwySNFxz+z8NjQLp+XSv7JA2tdSHcAOWzbkt4CYiRlTSyLSQtdN86krNRBBy874xqN9JMXiOUXbenUh8P5FQznnLg3Iq6x9/ZfBElMZunYRwxcgxeD8paFs7oVhU/nuZxPOc8mS9ScoSSa1XI1g5XQF3GvWWIZ9ki4AG/ZgjtlHF4HhjL/XPF0GIRpTxcMPwDggrdOtm6UaNc2UBEKWuxp6qlpdhbT8y3r5/B++Rcly9ny9lut5vaEz/TQjfLGQYi/HPKUjdCtR776e0RvUZb2wjzTA1AMqoYmlKJ2krAY5+0cRRTQAS0zSlXyyHy3JmSDoTfJGW1giQfvnxCLtiUMzZfzoBhyilyTJFkmiIjQ0fW2ou4MBIy3VQiB5bDIGJvtcghXUgj9sCSPElyFl5rMQqTMIwTFg5UW92bAkPvkALQntcTfRVhSdf7sxDDDFMNpZPvqpSTXwDi5DtMV1Xr3eQ30cIQNUAzQWYgh3q5lAyJRe+ASS+hjdpKbOxHaXRdgq8Sjar3YPmqZNN1YLHyrx4hgK1SxqKYRVWpWp1GBumH4EGSw8v5BhAyTNa6r4XBlMW5tuMKtdDIZu1HKcwQ1du+kjvddL2DGbvvuw56L8vJndadNHD1VvqKsURt1Ea1oh4Lolbts0d0JU20X2nzpMnlrCur5ex9ZUzBTy4SPqlEdB3MpOfCZyC35mbryVBoLqGXoxgcKvniaKNagOQXwv+H+C3avrWdLFSlZPnfgVoF2hBGOZDikyyePWCUvuy0Ve/NSBbEQXJjQmBVw8JOHsIohydJryckSWA80jRKTxNSaAORHDfzeVoOuF4bL65/Q9s/EHXEG/r1SEDDshkZlLX9rRJfN8un+19/R9X+uOKDqyW+Gn1a7OjbcoFvPf5Sq6k2m5+018AqHrpz8AjuPQIeR3AmzvxtgPvnn6VLBDYUmPgTvkZXq/Xd0o/HvwG2CGmX+QcAAA==
-  recorded_at: Fri, 02 Oct 2026 08:31:24 GMT
+      string: '{"status":"ok","message-type":"work","message-version":"1.0.0","message":{"indexed":{"date-parts":[[2026,11,11]],"date-time":"2026-11-11T17:10:16Z","timestamp":1794417016546,"version":"4.9.1"},"publisher-location":"London","reference-count":0,"publisher":"Springer
+        London","isbn-type":[{"value":"9783540762430","type":"print"},{"value":"9781447115786","type":"electronic"}],"license":[{"start":{"date-parts":[[1998,1,1]],"date-time":"1998-01-01T00:00:00Z","timestamp":883612800000},"content-version":"tdm","delay-in-days":0,"URL":"http:\/\/www.springer.com\/tdm"}],"content-domain":{"domain":[],"crossmark-restriction":false},"short-container-title":[],"published-print":{"date-parts":[[1998]]},"DOI":"10.1007\/978-1-4471-1578-6","type":"book","created":{"date-parts":[[2011,12,30]],"date-time":"2011-12-30T05:55:02Z","timestamp":1325224502000},"source":"Crossref","is-referenced-by-count":30,"title":["Wide
+        Area Workflow Management"],"prefix":"10.1007","author":[{"given":"Gerold","family":"Riempp","sequence":"first","affiliation":[],"role":[{"vocabulary":"crossref","role":"author"}]}],"member":"297","container-title":["Computer
+        Supported Cooperative Work"],"original-title":[],"link":[{"URL":"http:\/\/link.springer.com\/content\/pdf\/10.1007\/978-1-4471-1578-6.pdf","content-type":"application\/pdf","content-version":"vor","intended-application":"text-mining"},{"URL":"http:\/\/link.springer.com\/content\/pdf\/10.1007\/978-1-4471-1578-6","content-type":"unspecified","content-version":"vor","intended-application":"similarity-checking"}],"deposited":{"date-parts":[[2019,4,5]],"date-time":"2019-04-05T23:23:56Z","timestamp":1554506636000},"score":1,"resource":{"primary":{"URL":"http:\/\/link.springer.com\/10.1007\/978-1-4471-1578-6"}},"subtitle":[],"short-title":[],"issued":{"date-parts":[[1998]]},"ISBN":["9783540762430","9781447115786"],"references-count":0,"URL":"https:\/\/doi.org\/10.1007\/978-1-4471-1578-6","relation":{"has-part":[{"id-type":"doi","id":"https:\/\/doi.org\/10.1007\/978-1-4471-1578-6_9","asserted-by":"subject"},{"id-type":"doi","id":"https:\/\/doi.org\/10.1007\/978-1-4471-1578-6_6","asserted-by":"subject"},{"id-type":"doi","id":"https:\/\/doi.org\/10.1007\/978-1-4471-1578-6_8","asserted-by":"subject"},{"id-type":"doi","id":"https:\/\/doi.org\/10.1007\/978-1-4471-1578-6_2","asserted-by":"subject"},{"id-type":"doi","id":"https:\/\/doi.org\/10.1007\/978-1-4471-1578-6_5","asserted-by":"subject"},{"id-type":"doi","id":"https:\/\/doi.org\/10.1007\/978-1-4471-1578-6_4","asserted-by":"subject"},{"id-type":"doi","id":"https:\/\/doi.org\/10.1007\/978-1-4471-1578-6_10","asserted-by":"subject"},{"id-type":"doi","id":"https:\/\/doi.org\/10.1007\/978-1-4471-1578-6_1","asserted-by":"subject"},{"id-type":"doi","id":"https:\/\/doi.org\/10.1007\/978-1-4471-1578-6_7","asserted-by":"subject"},{"id-type":"doi","id":"https:\/\/doi.org\/10.1007\/978-1-4471-1578-6_3","asserted-by":"subject"}]},"ISSN":["1431-1496"],"issn-type":[{"value":"1431-1496","type":"print"}],"subject":[],"published":{"date-parts":[[1998]]}}}'
+  recorded_at: Fri, 25 Dec 2026 03:09:02 GMT
 - request:
     method: get
-    uri: https://api.crossref.org/works?filter=type:book,type:book-set,type:edited-book,type:monograph,type:reference-book&query=Computer%20Supported%20Cooperative%20Work%2B1998
+    uri: https://api.crossref.org/works?filter=type:book,type:book-set,type:edited-book,type:monograph,type:reference-book&query=Computer%20Supported%20Cooperative%20Work%201998&select=title,author,editor
     body:
       encoding: US-ASCII
       string: ''
     headers:
       Accept-Encoding:
-      - gzip,deflate,identity
+      - gzip;q=1.0,deflate;q=0.6,identity;q=0.3
       Accept:
       - "*/*"
       User-Agent:
       - Relaton::Doi (https://www.relaton.org/guides/doi/; mailto:open.source@ribose.com)
-      Accept-Language:
-      - en-us,en;q=0.5
       Host:
       - api.crossref.org
+  response:
+    status:
+      code: 429
+      message: Too Many Requests
+    headers:
+      Date:
+      - Fri, 25 Dec 2026 03:09:09 GMT
+      Content-Length:
+      - '0'
       Connection:
       - keep-alive
-      Keep-Alive:
-      - '300'
+    body:
+      encoding: UTF-8
+      string: ''
+  recorded_at: Fri, 25 Dec 2026 03:09:02 GMT
+- request:
+    method: get
+    uri: https://api.crossref.org/works?filter=type:book,type:book-set,type:edited-book,type:monograph,type:reference-book&query=Computer%20Supported%20Cooperative%20Work%201998&select=title,author,editor
+    body:
+      encoding: US-ASCII
+      string: ''
+    headers:
+      Accept-Encoding:
+      - gzip;q=1.0,deflate;q=0.6,identity;q=0.3
+      Accept:
+      - "*/*"
+      User-Agent:
+      - Relaton::Doi (https://www.relaton.org/guides/doi/; mailto:open.source@ribose.com)
+      Host:
+      - api.crossref.org
   response:
     status:
       code: 200
       message: OK
     headers:
       Date:
-      - Fri, 02 Oct 2026 08:31:31 GMT
+      - Fri, 25 Dec 2026 03:09:15 GMT
       Content-Type:
       - application/json
       Content-Length:
-      - '5286'
+      - '5406'
       Connection:
       - keep-alive
       Access-Control-Expose-Headers:
@@ -105,8 +125,6 @@ http_interactions:
       - "*"
       Vary:
       - Accept-Encoding
-      Content-Encoding:
-      - gzip
       Server:
       - Jetty(9.4.40.v20210413)
       X-Rate-Limit-Limit:
@@ -119,9 +137,97 @@ http_interactions:
       - polite-array
       Permissions-Policy:
       - interest-cohort=()
+      Strict-Transport-Security:
+      - max-age=31536000;
     body:
       encoding: ASCII-8BIT
-      string: !binary |-
-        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
-  recorded_at: Fri, 02 Oct 2026 08:31:27 GMT
-recorded_with: VCR 6.4.0
+      string: '{"status":"ok","message-type":"work-list","message-version":"1.0.0","message":{"facets":{},"total-results":60890,"items":[{"title":["Wide
+        Area Workflow Management"],"author":[{"given":"Gerold","family":"Riempp","sequence":"first","affiliation":[],"role":[{"vocabulary":"crossref","role":"author"}]}]},{"title":["Cooperative
+        Work and Coordinative Practices"],"author":[{"given":"Kjeld","family":"Schmidt","sequence":"first","affiliation":[],"role":[{"vocabulary":"crossref","role":"author"}]}]},{"title":["The
+        Digital University"],"editor":[{"given":"Reza","family":"Hazemi","sequence":"first","affiliation":[],"role":[{"vocabulary":"crossref","role":"editor"}]},{"given":"Stephen","family":"Hailes","sequence":"additional","affiliation":[],"role":[{"vocabulary":"crossref","role":"editor"}]},{"given":"Steve","family":"Wilbur","sequence":"additional","affiliation":[],"role":[{"vocabulary":"crossref","role":"editor"}]}]},{"title":["Doing
+        Business Electronically"],"editor":[{"given":"Celia T.","family":"Romm","sequence":"first","affiliation":[],"role":[{"vocabulary":"crossref","role":"editor"}]},{"given":"Fay","family":"Sudweeks","sequence":"additional","affiliation":[],"role":[{"vocabulary":"crossref","role":"editor"}]}]},{"title":["Computer
+        Supported Collaborative Writing"],"editor":[{"given":"Mike","family":"Sharples","sequence":"first","affiliation":[],"role":[{"vocabulary":"crossref","role":"editor"}]}]},{"title":["Designing
+        Collaborative Systems"]},{"title":["Cooperative Knowledge Processing"],"editor":[{"given":"Stefan","family":"Kirn","sequence":"first","affiliation":[],"role":[{"vocabulary":"crossref","role":"editor"}]},{"given":"Gregory","family":"O\u2019Hare","sequence":"additional","affiliation":[],"role":[{"vocabulary":"crossref","role":"editor"}]}]},{"title":["Resources,
+        Co-Evolution and Artifacts"]},{"title":["Avatars at Work and Play"],"editor":[{"given":"Ralph","family":"Schroeder","sequence":"first","affiliation":[],"role":[{"vocabulary":"crossref","role":"editor"}]},{"given":"Ann-Sofie","family":"Axelsson","sequence":"additional","affiliation":[],"role":[{"vocabulary":"crossref","role":"editor"}]}]},{"title":["Computer-Supported
+        Cooperative Work"],"editor":[{"given":"Stephen A.R.","family":"Scrivener","sequence":"first","affiliation":[],"role":[{"vocabulary":"crossref","role":"editor"}]}]},{"title":["Computer-Supported
+        Cooperative Work"],"author":[{"given":"Uwe M.","family":"Borghoff","sequence":"first","affiliation":[],"role":[{"vocabulary":"crossref","role":"author"}]},{"given":"Johann
+        H.","family":"Schlichter","sequence":"additional","affiliation":[],"role":[{"vocabulary":"crossref","role":"author"}]}]},{"title":["Consuming
+        Music Together"],"editor":[{"given":"Kenton","family":"O\u2019Hara","sequence":"first","affiliation":[],"role":[{"vocabulary":"crossref","role":"editor"}]},{"given":"Barry","family":"Brown","sequence":"additional","affiliation":[],"role":[{"vocabulary":"crossref","role":"editor"}]}]},{"title":["CSCW:
+        Cooperation or Conflict?"],"editor":[{"given":"Steve","family":"Easterbrook","sequence":"first","affiliation":[],"role":[{"vocabulary":"crossref","role":"editor"}]}]},{"title":["Computer-Supported
+        Cooperative Work"],"author":[{"given":"Tom","family":"Gross","sequence":"first","affiliation":[{"name":"Prof.
+        Dr. Tom Gross ist seit 2003 Professor an der Bauhaus Universit\u00e4t Weimar."}],"role":[{"vocabulary":"crossref","role":"author"}]},{"given":"Michael","family":"Koch","sequence":"additional","affiliation":[{"name":"PD.
+        Dr. Michael Koch ist Privatdozent an der Technischen Universit\u00e4t M\u00fcnchen
+        und leitet dort die Fachgruppe CSCW."}],"role":[{"vocabulary":"crossref","role":"author"}]}],"editor":[{"given":"Michael","family":"Herczeg","sequence":"additional","affiliation":[{"name":"Prof.
+        Dr. Michael Herczeg ist Leiter des Instituts f\u00fcr Multimediale und Interaktive
+        Systeme der Universit\u00e4t L\u00fcbeck."}],"role":[{"vocabulary":"crossref","role":"editor"}]}]},{"title":["CSCW
+        Requirements and Evaluation"],"editor":[{"given":"Peter J.","family":"Thomas","sequence":"first","affiliation":[],"role":[{"vocabulary":"crossref","role":"editor"}]}]},{"title":["The
+        Social Life of Avatars"],"editor":[{"given":"Ralph","family":"Schroeder","sequence":"first","affiliation":[],"role":[{"vocabulary":"crossref","role":"editor"}]}]},{"title":["Informing
+        Digital Futures"],"author":[{"given":"Leela","family":"Damodaran","sequence":"first","affiliation":[],"role":[{"vocabulary":"crossref","role":"author"}]},{"given":"Wendy","family":"Olphert","sequence":"additional","affiliation":[],"role":[{"vocabulary":"crossref","role":"author"}]}]},{"title":["Working
+        with Groupware"],"author":[{"given":"J. H. Erik","family":"Andriessen","sequence":"first","affiliation":[],"role":[{"vocabulary":"crossref","role":"author"}]}]},{"title":["Social
+        Media on the Road"],"author":[{"given":"Oskar","family":"Juhlin","sequence":"first","affiliation":[],"role":[{"vocabulary":"crossref","role":"author"}]}]},{"title":["Design
+        Issues in CSCW"],"editor":[{"given":"Duska","family":"Rosenberg","sequence":"first","affiliation":[],"role":[{"vocabulary":"crossref","role":"editor"}]},{"given":"Christopher","family":"Hutchison","sequence":"additional","affiliation":[],"role":[{"vocabulary":"crossref","role":"editor"}]}]}],"items-per-page":20,"query":{"start-index":0,"search-terms":"Computer
+        Supported Cooperative Work 1998"}}}'
+  recorded_at: Fri, 25 Dec 2026 03:09:08 GMT
+- request:
+    method: get
+    uri: https://api.crossref.org/works?filter=doi:10.1007/978-1-4471-1578-6_9,doi:10.1007/978-1-4471-1578-6_6,doi:10.1007/978-1-4471-1578-6_8,doi:10.1007/978-1-4471-1578-6_2,doi:10.1007/978-1-4471-1578-6_5,doi:10.1007/978-1-4471-1578-6_4,doi:10.1007/978-1-4471-1578-6_10,doi:10.1007/978-1-4471-1578-6_1,doi:10.1007/978-1-4471-1578-6_7,doi:10.1007/978-1-4471-1578-6_3&query=&rows=10&select=DOI,title
+    body:
+      encoding: US-ASCII
+      string: ''
+    headers:
+      Accept-Encoding:
+      - gzip;q=1.0,deflate;q=0.6,identity;q=0.3
+      Accept:
+      - "*/*"
+      User-Agent:
+      - Relaton::Doi (https://www.relaton.org/guides/doi/; mailto:open.source@ribose.com)
+      Host:
+      - api.crossref.org
+  response:
+    status:
+      code: 200
+      message: OK
+    headers:
+      Date:
+      - Fri, 25 Dec 2026 03:09:25 GMT
+      Content-Type:
+      - application/json
+      Content-Length:
+      - '1053'
+      Connection:
+      - keep-alive
+      Access-Control-Expose-Headers:
+      - Link
+      Access-Control-Allow-Headers:
+      - X-Requested-With, Accept, Accept-Encoding, Accept-Charset, Accept-Language,
+        Accept-Ranges, Cache-Control
+      Access-Control-Allow-Origin:
+      - "*"
+      Vary:
+      - Accept-Encoding
+      Server:
+      - Jetty(9.4.40.v20210413)
+      X-Rate-Limit-Limit:
+      - '3'
+      X-Rate-Limit-Interval:
+      - 1s
+      X-Concurrency-Limit:
+      - '3'
+      X-Api-Pool:
+      - polite-array
+      Permissions-Policy:
+      - interest-cohort=()
+      Strict-Transport-Security:
+      - max-age=31536000;
+    body:
+      encoding: ASCII-8BIT
+      string: '{"status":"ok","message-type":"work-list","message-version":"1.0.0","message":{"facets":{},"total-results":10,"items":[{"DOI":"10.1007\/978-1-4471-1578-6_3","title":["Foundations
+        of computer-aided interaction among widely dispersed office workers"]},{"DOI":"10.1007\/978-1-4471-1578-6_2","title":["Case
+        studies"]},{"DOI":"10.1007\/978-1-4471-1578-6_7","title":["Wide Area Workflow
+        Management in practical application"]},{"DOI":"10.1007\/978-1-4471-1578-6_4","title":["Workflow
+        management related approaches under aspects of distribution"]},{"DOI":"10.1007\/978-1-4471-1578-6_8","title":["Conclusions
+        and outlook"]},{"DOI":"10.1007\/978-1-4471-1578-6_10","title":["References"]},{"DOI":"10.1007\/978-1-4471-1578-6_1","title":["Introduction"]},{"DOI":"10.1007\/978-1-4471-1578-6_9","title":["Summary"]},{"DOI":"10.1007\/978-1-4471-1578-6_5","title":["Concepts
+        for Wide Area Workflow Management (WAWM)"]},{"DOI":"10.1007\/978-1-4471-1578-6_6","title":["Wide
+        Area GroupFlow System (WAGS)"]}],"items-per-page":10,"query":{"start-index":0,"search-terms":""}}}'
+  recorded_at: Fri, 25 Dec 2026 03:09:18 GMT
+recorded_with: VCR 6.4.1

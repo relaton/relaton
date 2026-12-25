@@ -8,30 +8,24 @@ http_interactions:
       string: ''
     headers:
       Accept-Encoding:
-      - gzip,deflate,identity
+      - gzip;q=1.0,deflate;q=0.6,identity;q=0.3
       Accept:
       - "*/*"
       User-Agent:
       - Relaton::Doi (https://www.relaton.org/guides/doi/; mailto:open.source@ribose.com)
-      Accept-Language:
-      - en-us,en;q=0.5
       Host:
       - api.crossref.org
-      Connection:
-      - keep-alive
-      Keep-Alive:
-      - '300'
   response:
     status:
       code: 200
       message: OK
     headers:
       Date:
-      - Fri, 02 Oct 2026 08:31:40 GMT
+      - Fri, 25 Dec 2026 02:57:22 GMT
       Content-Type:
       - application/json
       Content-Length:
-      - '680'
+      - '2487'
       Connection:
       - keep-alive
       Access-Control-Expose-Headers:
@@ -43,8 +37,6 @@ http_interactions:
       - "*"
       Vary:
       - Accept-Encoding
-      Content-Encoding:
-      - gzip
       Server:
       - Jetty(9.4.40.v20210413)
       X-Rate-Limit-Limit:
@@ -57,43 +49,40 @@ http_interactions:
       - polite-single
       Permissions-Policy:
       - interest-cohort=()
+      Strict-Transport-Security:
+      - max-age=31536000;
     body:
       encoding: ASCII-8BIT
-      string: !binary |-
-        H4sIAAAAAAAA/5VTS3ObMBD+K4zOyJYA8zqmuWQmk3Ra51LbBwHCVgMSlUQaj8f/vSuwa+IknenF49lF3+732AMyltneoBypZ+SjlhvDthzbfceh9lvpafWFayOUhAadkRm5dFB+QEJW/JVX7m/FLMcd0xZwV6uABLGf+TTbbPyxZUXr0F0DkwzTbElpHpE8Sn4ApuvCVm2HcpqkWUpTEiUZjX10mR/BfIqOPtK85prLkuNS9dKinPio64tGmB3X8OHja6105T1JMTy2e++rhp1hjDCFPPFcHdALa3q3U5akhGZZnNI4iNwyoxCdFgB+BAKlkpZLiyvVMiEHtqd/K9fVypiW6WcMU6wWpR32rVljOGxrdkpb7CDgBdcghG34+PK8dIXHWR/ISEOQMYg3G0C6fbxzNoAKJAvXc1Z2WtW5Mmo9f0NhRgh4BT8XLq2SaqtZt0NuXw5DPjSNRj71g+S9aTTChOIgWdIwX0Q5ia5NCzOShiSNIpjrSKtel+7pFycOGDaIj/86V+Fif3YvXDioURS03HHvAdKpucdk5T1qsRXSU7V3z+S2d7FzugGOeL1oAeCst6DzYOsWbHd5ueVSONNr1opmD4Ub1Zc7piuoGf6rd3tAtRbaWIdQ16IRbDTPuaNVc8qJKlnRN0w7kPJCaPzgPPq4cVFpeVsMIQzSGI3JeWe7GkixZlqreKcgqp/cUuCnfvDBKQWYpJgEyyDMwywPw2tX4kUWpeEiCU+ulErDS+pO6OzQweW8Hbgd0NO3ewDeWduZfD13EWMVb0U5U303K1W7nhdKPa/nKaUBOjrEvpiQGKM+KQhj+k+SNsn13febB+f92zvcTA7dTC79esdKiZnS2/X8/w5D8+bk9WHk8ZOX9uos/7348fgHG0WFfUoFAAA=
-  recorded_at: Fri, 02 Oct 2026 08:31:35 GMT
+      string: '{"status":"ok","message-type":"work","message-version":"1.0.0","message":{"indexed":{"date-parts":[[2026,11,12]],"date-time":"2026-11-12T15:45:52Z","timestamp":1794498352077,"version":"4.9.1"},"reference-count":0,"publisher":"Oxford
+        University Press","isbn-type":[{"value":"9780199681624","type":"print"}],"content-domain":{"domain":[],"crossmark-restriction":false},"short-container-title":[],"published-print":{"date-parts":[[2013,9,26]]},"DOI":"10.1093\/acprof:oso\/9780199681624.001.0001","type":"monograph","created":{"date-parts":[[2014,1,27]],"date-time":"2014-01-27T13:54:04Z","timestamp":1390830844000},"source":"Crossref","is-referenced-by-count":35,"title":["The
+        Nature and Origin of Language"],"prefix":"10.1093","author":[{"given":"Denis","family":"Bouchard","sequence":"first","affiliation":[],"role":[{"vocabulary":"crossref","role":"author"}]}],"member":"286","container-title":[],"original-title":[],"deposited":{"date-parts":[[2022,8,2]],"date-time":"2022-08-02T23:39:33Z","timestamp":1659483573000},"score":1,"resource":{"primary":{"URL":"https:\/\/academic.oup.com\/book\/8112"}},"subtitle":[],"short-title":[],"issued":{"date-parts":[[2013,9,26]]},"ISBN":["9780199681624"],"references-count":0,"URL":"https:\/\/doi.org\/10.1093\/acprof:oso\/9780199681624.001.0001","relation":{"has-part":[{"id-type":"doi","id":"https:\/\/doi.org\/10.1093\/acprof:oso\/9780199681624.003.0008","asserted-by":"subject"},{"id-type":"doi","id":"https:\/\/doi.org\/10.1093\/acprof:oso\/9780199681624.003.0002","asserted-by":"subject"},{"id-type":"doi","id":"https:\/\/doi.org\/10.1093\/acprof:oso\/9780199681624.003.0006","asserted-by":"subject"},{"id-type":"doi","id":"https:\/\/doi.org\/10.1093\/acprof:oso\/9780199681624.003.0009","asserted-by":"subject"},{"id-type":"doi","id":"https:\/\/doi.org\/10.1093\/acprof:oso\/9780199681624.003.0004","asserted-by":"subject"},{"id-type":"doi","id":"https:\/\/doi.org\/10.1093\/acprof:oso\/9780199681624.003.0005","asserted-by":"subject"},{"id-type":"doi","id":"https:\/\/doi.org\/10.1093\/acprof:oso\/9780199681624.003.0010","asserted-by":"subject"},{"id-type":"doi","id":"https:\/\/doi.org\/10.1093\/acprof:oso\/9780199681624.003.0003","asserted-by":"subject"},{"id-type":"doi","id":"https:\/\/doi.org\/10.1093\/acprof:oso\/9780199681624.003.0007","asserted-by":"subject"},{"id-type":"doi","id":"https:\/\/doi.org\/10.1093\/acprof:oso\/9780199681624.003.0001","asserted-by":"subject"}]},"subject":[],"published":{"date-parts":[[2013,9,26]]}}}'
+  recorded_at: Fri, 25 Dec 2026 02:57:15 GMT
 - request:
     method: get
-    uri: https://api.crossref.org/works?filter=type:book-chapter,type:book-part,type:book-section,type:book-track&query=The%2BNature%2Band%2BOrigin%2Bof%2BLanguage%2B2013%2BOxford%2BUniversity%2BPress
+    uri: https://api.crossref.org/works?filter=type:book-chapter,type:book-part,type:book-section,type:book-track&query=The%20Nature%20and%20Origin%20of%20Language%202013%20Oxford%20University%20Press&select=publisher-location,container-title
     body:
       encoding: US-ASCII
       string: ''
     headers:
       Accept-Encoding:
-      - gzip,deflate,identity
+      - gzip;q=1.0,deflate;q=0.6,identity;q=0.3
       Accept:
       - "*/*"
       User-Agent:
       - Relaton::Doi (https://www.relaton.org/guides/doi/; mailto:open.source@ribose.com)
-      Accept-Language:
-      - en-us,en;q=0.5
       Host:
       - api.crossref.org
-      Connection:
-      - keep-alive
-      Keep-Alive:
-      - '300'
   response:
     status:
       code: 200
       message: OK
     headers:
       Date:
-      - Fri, 02 Oct 2026 08:31:40 GMT
+      - Fri, 25 Dec 2026 02:57:26 GMT
       Content-Type:
       - application/json
       Content-Length:
-      - '4053'
+      - '1554'
       Connection:
       - keep-alive
       Access-Control-Expose-Headers:
@@ -105,8 +94,6 @@ http_interactions:
       - "*"
       Vary:
       - Accept-Encoding
-      Content-Encoding:
-      - gzip
       Server:
       - Jetty(9.4.40.v20210413)
       X-Rate-Limit-Limit:
@@ -119,9 +106,92 @@ http_interactions:
       - polite-array
       Permissions-Policy:
       - interest-cohort=()
+      Strict-Transport-Security:
+      - max-age=31536000;
     body:
       encoding: ASCII-8BIT
-      string: !binary |-
-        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
-  recorded_at: Fri, 02 Oct 2026 08:31:36 GMT
-recorded_with: VCR 6.4.0
+      string: '{"status":"ok","message-type":"work-list","message-version":"1.0.0","message":{"facets":{},"total-results":1825750,"items":[{"container-title":["The
+        Life and Growth of Language"]},{"container-title":["The Nature and Origin
+        of Language"]},{"container-title":["The Nature and Origin of Language"]},{"container-title":["The
+        Nature and Origin of Language"]},{"container-title":["The History of Oxford
+        University Press: Volume III"]},{"container-title":["The History of Oxford
+        University Press: Volume III"]},{"container-title":["The Nature and Origin
+        of Language"]},{"container-title":["The Nature and Origin of Language"]},{"container-title":["The
+        Nature and Origin of Language"]},{"container-title":["The Nature and Origin
+        of Language"]},{"container-title":["The History of Oxford University Press:
+        Volume III"]},{"container-title":["The Nature and Origin of Language"]},{"container-title":["The
+        Nature and Origin of Language"]},{"container-title":["The History of Oxford
+        University Press: Volume II"]},{"container-title":["The Nature and Origin
+        of Language"]},{"container-title":["The History of Oxford University Press:
+        Volume II"]},{"container-title":["The History of Oxford University Press:
+        Volume I"]},{"container-title":["The History of Oxford University Press: Volume
+        I"]},{"container-title":["The History of Oxford University Press: Volume I"]},{"container-title":["The
+        History of Oxford University Press: Volume II"]}],"items-per-page":20,"query":{"start-index":0,"search-terms":"The
+        Nature and Origin of Language 2013 Oxford University Press"}}}'
+  recorded_at: Fri, 25 Dec 2026 02:57:20 GMT
+- request:
+    method: get
+    uri: https://api.crossref.org/works?filter=doi:10.1093/acprof:oso/9780199681624.003.0008,doi:10.1093/acprof:oso/9780199681624.003.0002,doi:10.1093/acprof:oso/9780199681624.003.0006,doi:10.1093/acprof:oso/9780199681624.003.0009,doi:10.1093/acprof:oso/9780199681624.003.0004,doi:10.1093/acprof:oso/9780199681624.003.0005,doi:10.1093/acprof:oso/9780199681624.003.0010,doi:10.1093/acprof:oso/9780199681624.003.0003,doi:10.1093/acprof:oso/9780199681624.003.0007,doi:10.1093/acprof:oso/9780199681624.003.0001&query=&rows=10&select=DOI,title
+    body:
+      encoding: US-ASCII
+      string: ''
+    headers:
+      Accept-Encoding:
+      - gzip;q=1.0,deflate;q=0.6,identity;q=0.3
+      Accept:
+      - "*/*"
+      User-Agent:
+      - Relaton::Doi (https://www.relaton.org/guides/doi/; mailto:open.source@ribose.com)
+      Host:
+      - api.crossref.org
+  response:
+    status:
+      code: 200
+      message: OK
+    headers:
+      Date:
+      - Fri, 25 Dec 2026 02:57:31 GMT
+      Content-Type:
+      - application/json
+      Content-Length:
+      - '1235'
+      Connection:
+      - keep-alive
+      Access-Control-Expose-Headers:
+      - Link
+      Access-Control-Allow-Headers:
+      - X-Requested-With, Accept, Accept-Encoding, Accept-Charset, Accept-Language,
+        Accept-Ranges, Cache-Control
+      Access-Control-Allow-Origin:
+      - "*"
+      Vary:
+      - Accept-Encoding
+      Server:
+      - Jetty(9.4.40.v20210413)
+      X-Rate-Limit-Limit:
+      - '3'
+      X-Rate-Limit-Interval:
+      - 1s
+      X-Concurrency-Limit:
+      - '3'
+      X-Api-Pool:
+      - polite-array
+      Permissions-Policy:
+      - interest-cohort=()
+      Strict-Transport-Security:
+      - max-age=31536000;
+    body:
+      encoding: ASCII-8BIT
+      string: '{"status":"ok","message-type":"work-list","message-version":"1.0.0","message":{"facets":{},"total-results":10,"items":[{"DOI":"10.1093\/acprof:oso\/9780199681624.003.0002","title":["Language:
+        facts and theory"]},{"DOI":"10.1093\/acprof:oso\/9780199681624.003.0007","title":["The
+        protolanguage hypothesis"]},{"DOI":"10.1093\/acprof:oso\/9780199681624.003.0008","title":["Combinatorial
+        signs and Universal Grammar"]},{"DOI":"10.1093\/acprof:oso\/9780199681624.003.0009","title":["How
+        signs account for some complex properties of language"]},{"DOI":"10.1093\/acprof:oso\/9780199681624.003.0006","title":["Self-organizing
+        constraints due to building materials"]},{"DOI":"10.1093\/acprof:oso\/9780199681624.003.0004","title":["The
+        neurogenetic factors: Offline Brain Systems"]},{"DOI":"10.1093\/acprof:oso\/9780199681624.003.0003","title":["The
+        Sign Theory of Language"]},{"DOI":"10.1093\/acprof:oso\/9780199681624.003.0010","title":["In
+        the beginning was the sign"]},{"DOI":"10.1093\/acprof:oso\/9780199681624.003.0001","title":["Scenarios
+        for the emergence of language"]},{"DOI":"10.1093\/acprof:oso\/9780199681624.003.0005","title":["The
+        emergence of linguistic signs"]}],"items-per-page":10,"query":{"start-index":0,"search-terms":""}}}'
+  recorded_at: Fri, 25 Dec 2026 02:57:24 GMT
+recorded_with: VCR 6.4.1

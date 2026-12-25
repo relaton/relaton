@@ -8,30 +8,24 @@ http_interactions:
       string: ''
     headers:
       Accept-Encoding:
-      - gzip,deflate,identity
+      - gzip;q=1.0,deflate;q=0.6,identity;q=0.3
       Accept:
       - "*/*"
       User-Agent:
       - Relaton::Doi (https://www.relaton.org/guides/doi/; mailto:open.source@ribose.com)
-      Accept-Language:
-      - en-us,en;q=0.5
       Host:
       - api.crossref.org
-      Connection:
-      - keep-alive
-      Keep-Alive:
-      - '300'
   response:
     status:
       code: 200
       message: OK
     headers:
       Date:
-      - Fri, 02 Oct 2026 08:31:27 GMT
+      - Fri, 25 Dec 2026 02:54:59 GMT
       Content-Type:
       - application/json
       Content-Length:
-      - '926'
+      - '2214'
       Connection:
       - keep-alive
       Access-Control-Expose-Headers:
@@ -43,8 +37,6 @@ http_interactions:
       - "*"
       Vary:
       - Accept-Encoding
-      Content-Encoding:
-      - gzip
       Server:
       - Jetty(9.4.40.v20210413)
       X-Rate-Limit-Limit:
@@ -57,43 +49,41 @@ http_interactions:
       - polite-single
       Permissions-Policy:
       - interest-cohort=()
+      Strict-Transport-Security:
+      - max-age=31536000;
     body:
       encoding: ASCII-8BIT
-      string: !binary |-
-        H4sIAAAAAAAA/7VVy67iOBD9lcjrGOy8INn1Y9PS7enWDKOR5sLCJA5x48QZ22EaIf69y0mAwL13NItuhESosutx6tTJCRnLbGdQhtQe+ajmxrAdx/bYcrD9q/TUeuDaCNWAg87IjNw8KDsh0RT8Oy/cY8Esxy3TFuI+PwckSPzUD6LNxh9cVtQuunNgkuIgWpFFFtCMLP6GmM4LVdUtyugiJUEYRckipomPbvmjGVSAzj5qu60UpuIaS5UzO3j/YqYSzc7CHx9pXnLNm5zjXHWNRRmZ3ILD72quRc4a76s55pWSagf/pPfOGJWLIaKPhNk2IyjPJ3RgsnMN0CgMl0G6XCau7AGyVgtIcvYfToUkXC7/61S6WF7D/a+DLmL64iBAnKvG8sbiQtVMNP08xqdn59XKmJrpPdaAMnQ+YFYyaTjgaSqlLXYh4AagaoWVfLh5Aa3AQ65XBk3TzQaCfPzyyfVNZpSEi/WcwIcGBBM6wWmr1B7nFWstTMGVxSHWq+yhS58GfvKSPXSJaYBJsqJRBt+YPLInjiJK4iR1BTiu9ExFYRTjMHbQGdXp3Jk+OFCAKP2k8ZUxBd4eL6yBKtAFDPShk6Jh+ui5KjNvxSQA7rGm8GzFhfYKfuBStTVYZ8hBByHF9xsmkId1FqDu6bQTB+5o+8Q6SGvBWbJayKMjp+7pZ/g/nSsILKXQxh1hZSnkyM9+PFrJkZ2wCNtOQnlwPL91Nhy4JD5vHKkuqT8zPRD9mvm9slxKdp+cFYVwGZn86RWsVFFM8z91WwD316bfOAGrt70M0BgNq3PPe3RVhaOnSq8Su8pruS6VrhkUlXkfh1GD3HhVBzavVW77BEgILInyht3DpuW5KEXu2Z4rPSuUFjugkZwumWTNrht4yt08gGf7vqk/f38CW2Vtm63n63kLZTXczljLZkrv1nO3T2Y9pwlJE1g5mszaokQ3NRjXrmvGSngxcd6E9aDcNgpnLoD/rG2luOqqETAcYIqFrah4voeme8UpeKuMeGN9g8gP/CB8RfwjTAIchCuaZiQGrX8h/mS5oDGF3359Ta403KRO0i+be3K6V/eTnkJkeozG7l7HqFejswvbbSf4D/o3MQhjujd0aRC7T3+8/80R5e5lcKf5j9J+r+CbySvKTN5RTIIyNgD9gWNRuAy94sVpFEWjlE4NhLhIjxAUSgytvyHGmstxuKcBim88tw9y/2bv5/MPDOX/Qz8IAAA=
-  recorded_at: Fri, 02 Oct 2026 08:31:23 GMT
+      string: '{"status":"ok","message-type":"work","message-version":"1.0.0","message":{"indexed":{"date-parts":[[2026,11,13]],"date-time":"2026-11-13T15:28:47Z","timestamp":1794583727198,"version":"4.9.1"},"publisher-location":"Washington","reference-count":0,"publisher":"American
+        Psychological Association","isbn-type":[{"value":"1433829886","type":"print"},{"value":"1433830388","type":"print"},{"value":"9781433829888","type":"print"},{"value":"9781433830389","type":"print"}],"content-domain":{"domain":[],"crossmark-restriction":false},"short-container-title":[],"published-print":{"date-parts":[[2019]]},"DOI":"10.1037\/0000120-016","type":"book-chapter","created":{"date-parts":[[2018,12,6]],"date-time":"2018-12-06T09:14:50Z","timestamp":1544087690000},"page":"345-359","source":"Crossref","is-referenced-by-count":18,"title":["Culinary
+        arts: Talent and their development."],"prefix":"10.1037","author":[{"given":"Laurent","family":"Aron","sequence":"first","affiliation":[],"role":[{"vocabulary":"crossref","role":"author"}]},{"given":"Marion","family":"Botella","sequence":"additional","affiliation":[],"role":[{"vocabulary":"crossref","role":"author"}]},{"given":"Todd","family":"Lubart","sequence":"additional","affiliation":[],"role":[{"vocabulary":"crossref","role":"author"}]}],"member":"15","container-title":["Psychology
+        of high performance: Developing human potential into domain-specific talent."],"original-title":[],"language":"en","link":[{"URL":"http:\/\/psycnet.apa.org\/books\/16096\/016.pdf","content-type":"unspecified","content-version":"vor","intended-application":"similarity-checking"}],"deposited":{"date-parts":[[2024,2,23]],"date-time":"2024-02-23T14:05:17Z","timestamp":1708697117000},"score":1,"resource":{"primary":{"URL":"https:\/\/content.apa.org\/books\/16096-016"}},"subtitle":[],"short-title":[],"issued":{"date-parts":[[2019]]},"ISBN":["1433829886","1433830388","9781433829888","9781433830389"],"references-count":0,"alternative-id":["2018-59444-016","2018-59444-000"],"URL":"https:\/\/doi.org\/10.1037\/0000120-016","relation":{"is-part-of":[{"id-type":"doi","id":"https:\/\/doi.org\/10.1037\/0000120-000","asserted-by":"object"}]},"subject":[],"published":{"date-parts":[[2019]]}}}'
+  recorded_at: Fri, 25 Dec 2026 02:54:53 GMT
 - request:
     method: get
-    uri: https://api.crossref.org/works?filter=type:book,type:book-set,type:edited-book,type:monograph,type:reference-book&query=Psychology%20of%20high%20performance:%20Developing%20human%20potential%20into%20domain-specific%20talent.%2B2019
+    uri: https://api.crossref.org/works?filter=type:book,type:book-set,type:edited-book,type:monograph,type:reference-book&query=Psychology%20of%20high%20performance:%20Developing%20human%20potential%20into%20domain-specific%20talent.%202019&select=title,author,editor
     body:
       encoding: US-ASCII
       string: ''
     headers:
       Accept-Encoding:
-      - gzip,deflate,identity
+      - gzip;q=1.0,deflate;q=0.6,identity;q=0.3
       Accept:
       - "*/*"
       User-Agent:
       - Relaton::Doi (https://www.relaton.org/guides/doi/; mailto:open.source@ribose.com)
-      Accept-Language:
-      - en-us,en;q=0.5
       Host:
       - api.crossref.org
-      Connection:
-      - keep-alive
-      Keep-Alive:
-      - '300'
   response:
     status:
       code: 200
       message: OK
     headers:
       Date:
-      - Fri, 02 Oct 2026 08:31:29 GMT
+      - Fri, 25 Dec 2026 02:55:06 GMT
       Content-Type:
       - application/json
       Content-Length:
-      - '6912'
+      - '4897'
       Connection:
       - keep-alive
       Access-Control-Expose-Headers:
@@ -105,8 +95,6 @@ http_interactions:
       - "*"
       Vary:
       - Accept-Encoding
-      Content-Encoding:
-      - gzip
       Server:
       - Jetty(9.4.40.v20210413)
       X-Rate-Limit-Limit:
@@ -119,9 +107,92 @@ http_interactions:
       - polite-array
       Permissions-Policy:
       - interest-cohort=()
+      Strict-Transport-Security:
+      - max-age=31536000;
     body:
       encoding: ASCII-8BIT
-      string: !binary |-
-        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
-  recorded_at: Fri, 02 Oct 2026 08:31:24 GMT
-recorded_with: VCR 6.4.0
+      string: '{"status":"ok","message-type":"work-list","message-version":"1.0.0","message":{"facets":{},"total-results":4903,"items":[{"title":["Psychology
+        of high performance: Developing human potential into domain-specific talent."],"editor":[{"given":"Rena
+        F.","family":"Subotnik","sequence":"first","affiliation":[],"role":[{"vocabulary":"crossref","role":"editor"}]},{"given":"Paula","family":"Olszewski-Kubilius","sequence":"additional","affiliation":[],"role":[{"vocabulary":"crossref","role":"editor"}]},{"given":"Frank
+        C.","family":"Worrell","sequence":"additional","affiliation":[],"role":[{"vocabulary":"crossref","role":"editor"}]}]},{"title":["Talent
+        Development for English Language Learners"],"author":[{"given":"Michael S.","family":"Matthews","sequence":"first","affiliation":[],"role":[{"vocabulary":"crossref","role":"author"}]},{"given":"Jaime
+        A.","family":"Castellano","sequence":"additional","affiliation":[],"role":[{"vocabulary":"crossref","role":"author"}]}]},{"title":["Domain
+        Specific High-Level Synthesis for Cryptographic Workloads"],"author":[{"given":"Ayesha","family":"Khalid","sequence":"first","affiliation":[],"role":[{"vocabulary":"crossref","role":"author"}]},{"given":"Goutam","family":"Paul","sequence":"additional","affiliation":[],"role":[{"vocabulary":"crossref","role":"author"}]},{"given":"Anupam","family":"Chattopadhyay","sequence":"additional","affiliation":[],"role":[{"vocabulary":"crossref","role":"author"}]}]},{"title":["Improving
+        Managerial Talent"],"author":[{"given":"Hugh","family":"McCredie","sequence":"first","affiliation":[],"role":[{"vocabulary":"crossref","role":"author"}]}]},{"title":["Motivational
+        Psychology of Human Development - Developing Motivation and Motivating Development"]},{"title":["Securing
+        Talent"],"author":[{"given":"Kevin Lynn","family":"McLaughlin","sequence":"first","affiliation":[],"role":[{"vocabulary":"crossref","role":"author"}]}]},{"title":["Developing
+        High Performance Teams CMIOLP"],"author":[{"given":"Kate","family":"Williams","sequence":"first","affiliation":[],"role":[{"vocabulary":"crossref","role":"author"}]}]},{"title":["Developing
+        High Performance Leaders"],"author":[{"given":"Philip Robert","family":"Harris","sequence":"first","affiliation":[],"role":[{"role":"author","vocabulary":"crossref"}]}]},{"title":["Applied
+        Psychology in Talent Management"],"author":[{"given":"Wayne F.","family":"Cascio","sequence":"first","affiliation":[],"role":[{"vocabulary":"crossref","role":"author"}]},{"given":"Herman","family":"Aguinis","sequence":"additional","affiliation":[],"role":[{"vocabulary":"crossref","role":"author"}]}]},{"title":["Military
+        Compensation to Support Retention, Performance, and Talent Management"],"author":[{"given":"Beth","family":"Asch","sequence":"first","affiliation":[],"role":[{"role":"author","vocabulary":"crossref"}]}]},{"title":["Kindling
+        the Spark"],"author":[{"given":"Joanne","family":"Haroutounian","sequence":"first","affiliation":[],"role":[{"vocabulary":"crossref","role":"author"}]}]},{"title":["Domain-Specific
+        Knowledge Graph Construction"],"author":[{"given":"Mayank","family":"Kejriwal","sequence":"first","affiliation":[],"role":[{"vocabulary":"crossref","role":"author"}]}]},{"title":["Professional
+        Issues in Clinical Psychology"],"editor":[{"given":"Will","family":"Curvis","sequence":"first","affiliation":[],"role":[{"vocabulary":"crossref","role":"editor"}]}]},{"title":["Frequency-Domain
+        Control Design for High-Performance Systems"],"author":[{"given":"J.","family":"O''Brien","sequence":"first","affiliation":[],"role":[{"vocabulary":"crossref","role":"author"}]}]},{"title":["Architectures
+        and Frameworks for Developing and Applying Blockchain Technology"],"editor":[{"given":"Nansi","family":"Shi","sequence":"first","affiliation":[{"name":"Logic
+        International Consultants, Singapore"}],"role":[{"vocabulary":"crossref","role":"editor"}]}]},{"title":["The
+        Oxford Encyclopedia of Sport, Exercise, and Performance Psychology"],"editor":[{"given":"Edmund
+        O.","family":"Acevedo","sequence":"first","affiliation":[],"role":[{"role":"editor","vocabulary":"crossref"}]}]},{"title":["Building
+        a Body of Knowledge in Project Management in Developing Countries"],"author":[{"given":"George","family":"Ofori","sequence":"first","affiliation":[{"name":"London
+        South Bank UniversityUK"}],"role":[{"vocabulary":"crossref","role":"author"}]}]},{"title":["THE
+        INNOVATIVE POTENTIAL OF PSYCHOLOGY IN THE DEVELOPMENT OF THE MODERN MAN"]},{"title":["Developing
+        a computer science agenda for high-performance computing"],"editor":[{"given":"Uzi","family":"Vishkin","sequence":"first","affiliation":[],"role":[{"vocabulary":"crossref","role":"editor"}]}]},{"title":["Developing
+        Employee Talent to Perform: People Power"]}],"items-per-page":20,"query":{"start-index":0,"search-terms":"Psychology
+        of high performance: Developing human potential into domain-specific talent.
+        2019"}}}'
+  recorded_at: Fri, 25 Dec 2026 02:54:59 GMT
+- request:
+    method: get
+    uri: https://api.crossref.org/works?filter=doi:10.1037/0000120-000&query=&rows=1&select=DOI,title
+    body:
+      encoding: US-ASCII
+      string: ''
+    headers:
+      Accept-Encoding:
+      - gzip;q=1.0,deflate;q=0.6,identity;q=0.3
+      Accept:
+      - "*/*"
+      User-Agent:
+      - Relaton::Doi (https://www.relaton.org/guides/doi/; mailto:open.source@ribose.com)
+      Host:
+      - api.crossref.org
+  response:
+    status:
+      code: 200
+      message: OK
+    headers:
+      Date:
+      - Fri, 25 Dec 2026 02:55:11 GMT
+      Content-Type:
+      - application/json
+      Transfer-Encoding:
+      - chunked
+      Connection:
+      - keep-alive
+      Access-Control-Expose-Headers:
+      - Link
+      Access-Control-Allow-Headers:
+      - X-Requested-With, Accept, Accept-Encoding, Accept-Charset, Accept-Language,
+        Accept-Ranges, Cache-Control
+      Access-Control-Allow-Origin:
+      - "*"
+      Server:
+      - Jetty(9.4.40.v20210413)
+      X-Rate-Limit-Limit:
+      - '3'
+      X-Rate-Limit-Interval:
+      - 1s
+      X-Concurrency-Limit:
+      - '3'
+      X-Api-Pool:
+      - polite-array
+      Permissions-Policy:
+      - interest-cohort=()
+      Strict-Transport-Security:
+      - max-age=31536000;
+    body:
+      encoding: UTF-8
+      string: '{"status":"ok","message-type":"work-list","message-version":"1.0.0","message":{"facets":{},"total-results":1,"items":[{"DOI":"10.1037\/0000120-000","title":["Psychology
+        of high performance: Developing human potential into domain-specific talent."]}],"items-per-page":1,"query":{"start-index":0,"search-terms":""}}}'
+  recorded_at: Fri, 25 Dec 2026 02:55:04 GMT
+recorded_with: VCR 6.4.1

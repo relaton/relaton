@@ -8,30 +8,24 @@ http_interactions:
       string: ''
     headers:
       Accept-Encoding:
-      - gzip,deflate,identity
+      - gzip;q=1.0,deflate;q=0.6,identity;q=0.3
       Accept:
       - "*/*"
       User-Agent:
       - Relaton::Doi (https://www.relaton.org/guides/doi/; mailto:open.source@ribose.com)
-      Accept-Language:
-      - en-us,en;q=0.5
       Host:
       - api.crossref.org
-      Connection:
-      - keep-alive
-      Keep-Alive:
-      - '300'
   response:
     status:
       code: 200
       message: OK
     headers:
       Date:
-      - Fri, 02 Oct 2026 08:31:52 GMT
+      - Fri, 25 Dec 2026 02:59:09 GMT
       Content-Type:
       - application/json
       Content-Length:
-      - '1671'
+      - '4109'
       Connection:
       - keep-alive
       Access-Control-Expose-Headers:
@@ -43,8 +37,6 @@ http_interactions:
       - "*"
       Vary:
       - Accept-Encoding
-      Content-Encoding:
-      - gzip
       Server:
       - Jetty(9.4.40.v20210413)
       X-Rate-Limit-Limit:
@@ -57,43 +49,57 @@ http_interactions:
       - polite-single
       Permissions-Policy:
       - interest-cohort=()
+      Strict-Transport-Security:
+      - max-age=31536000;
     body:
       encoding: ASCII-8BIT
-      string: !binary |-
-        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
-  recorded_at: Fri, 02 Oct 2026 08:31:47 GMT
+      string: '{"status":"ok","message-type":"work","message-version":"1.0.0","message":{"indexed":{"date-parts":[[2026,12,17]],"date-time":"2026-12-17T00:10:21Z","timestamp":1797466221789,"version":"4.11.3"},"reference-count":6,"publisher":"Association
+        for Computing Machinery (ACM)","issue":"3","license":[{"start":{"date-parts":[[1984,1,1]],"date-time":"1984-01-01T00:00:00Z","timestamp":441763200000},"content-version":"vor","delay-in-days":0,"URL":"https:\/\/www.acm.org\/publications\/policies\/copyright_policy#Background"}],"content-domain":{"domain":["dl.acm.org"],"crossmark-restriction":true},"short-container-title":["SIGGRAPH
+        Comput. Graph."],"published-print":{"date-parts":[[1984,7]]},"abstract":"<jats:p>\n            <jats:italic>Most
+        computer graphics pictures have been computed all at once, so that the rendering
+        program takes care of all computations relating to the overlap of objects.
+        There are several applications, however, where elements must be rendered separately,
+        relying on compositing techniques for the anti-aliased accumulation of the
+        full image. This paper presents the case for four-channel pictures, demonstrating
+        that a matte component can be computed similarly to the color channels. The
+        paper discusses guidelines for the generation of elements and the arithmetic
+        for their arbitrary compositing<\/jats:italic>\n            .\n          <\/jats:p>","DOI":"10.1145\/964965.808606","type":"journal-article","created":{"date-parts":[[2005,11,16]],"date-time":"2005-11-16T15:10:29Z","timestamp":1132153829000},"page":"253-259","update-policy":"https:\/\/doi.org\/10.1145\/crossmark-policy","source":"Crossref","is-referenced-by-count":666,"title":["Compositing
+        digital images"],"prefix":"10.1145","volume":"18","author":[{"given":"Thomas","family":"Porter","sequence":"first","affiliation":[{"name":"Computer
+        Graphics Project, Lucasfilm Ltd."}],"role":[{"vocabulary":"crossref","role":"author"}]},{"given":"Tom","family":"Duff","sequence":"additional","affiliation":[{"name":"AT&amp;T
+        Bell Laboratories, Murray Hill, NJ"}],"role":[{"vocabulary":"crossref","role":"author"}]}],"member":"320","published-online":{"date-parts":[[1984,1]]},"reference":[{"key":"e_1_2_1_1_2","volume-title":"No.
+        3","author":"Cook R.","year":"1983","unstructured":"Cook , R. Road to Point
+        Reyes. Computer Graphics Vol 17 , No. 3 ( 1983 ), Title Page Picture. Cook,
+        R. Road to Point Reyes. Computer Graphics Vol 17, No. 3 (1983), Title Page
+        Picture."},{"key":"e_1_2_1_2_2","doi-asserted-by":"publisher","DOI":"10.1145\/965145.801253"},{"key":"e_1_2_1_3_2","doi-asserted-by":"publisher","DOI":"10.1145\/800193.569954"},{"key":"e_1_2_1_4_2","doi-asserted-by":"publisher","DOI":"10.1145\/965161.806813"},{"key":"e_1_2_1_5_2","doi-asserted-by":"publisher","DOI":"10.1145\/965145.801297"},{"key":"e_1_2_1_6_2","doi-asserted-by":"publisher","DOI":"10.1145\/965161.806815"}],"container-title":["ACM
+        SIGGRAPH Computer Graphics"],"original-title":[],"language":"en","link":[{"URL":"https:\/\/dl.acm.org\/doi\/10.1145\/964965.808606","content-type":"unspecified","content-version":"vor","intended-application":"text-mining"},{"URL":"https:\/\/dl.acm.org\/doi\/pdf\/10.1145\/964965.808606","content-type":"unspecified","content-version":"vor","intended-application":"similarity-checking"}],"deposited":{"date-parts":[[2025,6,18]],"date-time":"2025-06-18T21:41:01Z","timestamp":1750282861000},"score":1,"resource":{"primary":{"URL":"https:\/\/dl.acm.org\/doi\/10.1145\/964965.808606"}},"subtitle":[],"short-title":[],"issued":{"date-parts":[[1984,1]]},"references-count":6,"journal-issue":{"issue":"3","published-print":{"date-parts":[[1984,7]]}},"alternative-id":["10.1145\/964965.808606"],"URL":"https:\/\/doi.org\/10.1145\/964965.808606","relation":{"is-identical-to":[{"id-type":"doi","id":"10.1145\/800031.808606","asserted-by":"subject"}]},"ISSN":["0097-8930"],"issn-type":[{"value":"0097-8930","type":"print"}],"subject":[],"published":{"date-parts":[[1984,1]]},"assertion":[{"value":"1984-01-01","order":2,"name":"published","label":"Published","group":{"name":"publication_history","label":"Publication
+        History"}}]}}'
+  recorded_at: Fri, 25 Dec 2026 02:59:02 GMT
 - request:
     method: get
-    uri: https://api.crossref.org/works?filter=type:book-chapter,type:book-part,type:book-section,type:book-track&query=Compositing%2Bdigital%2Bimages%2B1984%2BAssociation%2Bfor%2BComputing%2BMachinery%2B(ACM)
+    uri: https://api.crossref.org/works?filter=type:book-chapter,type:book-part,type:book-section,type:book-track&query=Compositing%20digital%20images%201984%20Association%20for%20Computing%20Machinery%20(ACM)&select=publisher-location,container-title
     body:
       encoding: US-ASCII
       string: ''
     headers:
       Accept-Encoding:
-      - gzip,deflate,identity
+      - gzip;q=1.0,deflate;q=0.6,identity;q=0.3
       Accept:
       - "*/*"
       User-Agent:
       - Relaton::Doi (https://www.relaton.org/guides/doi/; mailto:open.source@ribose.com)
-      Accept-Language:
-      - en-us,en;q=0.5
       Host:
       - api.crossref.org
-      Connection:
-      - keep-alive
-      Keep-Alive:
-      - '300'
   response:
     status:
       code: 200
       message: OK
     headers:
       Date:
-      - Fri, 02 Oct 2026 08:31:53 GMT
+      - Fri, 25 Dec 2026 02:59:19 GMT
       Content-Type:
       - application/json
       Content-Length:
-      - '5234'
+      - '1651'
       Connection:
       - keep-alive
       Access-Control-Expose-Headers:
@@ -105,8 +111,6 @@ http_interactions:
       - "*"
       Vary:
       - Accept-Encoding
-      Content-Encoding:
-      - gzip
       Server:
       - Jetty(9.4.40.v20210413)
       X-Rate-Limit-Limit:
@@ -119,43 +123,56 @@ http_interactions:
       - polite-array
       Permissions-Policy:
       - interest-cohort=()
+      Strict-Transport-Security:
+      - max-age=31536000;
     body:
       encoding: ASCII-8BIT
-      string: !binary |-
-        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
-  recorded_at: Fri, 02 Oct 2026 08:31:49 GMT
+      string: '{"status":"ok","message-type":"work-list","message-version":"1.0.0","message":{"facets":{},"total-results":784977,"items":[{"container-title":["Digital
+        Compositing for Film and Video"]},{"container-title":["Hybrid Images and the
+        Vanishing Point of Digital Visual Effects"]},{"container-title":["Compositing
+        Visual Effects"]},{"container-title":["Compositing Visual Effects"]},{"container-title":["Compositing
+        Visual Effects"]},{"publisher-location":"New York","container-title":["Digital
+        Media Production for Beginners"]},{"container-title":["Digital Compositing
+        for Film and Video"]},{"container-title":["Digital Compositing for Film and
+        Video"]},{"publisher-location":"New York","container-title":["Digital Compositing
+        for Film and Video"]},{"container-title":["Digital Compositing for Film and
+        Video"]},{"container-title":["Digital Compositing for Film and Video"]},{"container-title":["Compositing
+        Visual Effects"]},{"publisher-location":"Berkeley, CA","container-title":["Digital
+        Image Compositing Fundamentals"]},{"container-title":["Digital Compositing
+        for Film and Video"]},{"container-title":["Hybrid Images and the Vanishing
+        Point of Digital Visual Effects"]},{"publisher-location":"New York, NY, USA","container-title":["Seminal
+        graphics"]},{"container-title":["The Art and Science of Digital Compositing"]},{"container-title":["Digital
+        Compositing for Film and Video"]},{"container-title":["The Art and Science
+        of Digital Compositing"]},{"container-title":["Digital Compositing for Film
+        and Video"]}],"items-per-page":20,"query":{"start-index":0,"search-terms":"Compositing
+        digital images 1984 Association for Computing Machinery (ACM)"}}}'
+  recorded_at: Fri, 25 Dec 2026 02:59:12 GMT
 - request:
     method: get
-    uri: https://api.crossref.org/works/10.1145%2F800031.808606
+    uri: https://api.crossref.org/works?filter=doi:10.1145/800031.808606&query=&rows=1&select=DOI,title
     body:
       encoding: US-ASCII
       string: ''
     headers:
       Accept-Encoding:
-      - gzip,deflate,identity
+      - gzip;q=1.0,deflate;q=0.6,identity;q=0.3
       Accept:
       - "*/*"
       User-Agent:
       - Relaton::Doi (https://www.relaton.org/guides/doi/; mailto:open.source@ribose.com)
-      Accept-Language:
-      - en-us,en;q=0.5
       Host:
       - api.crossref.org
-      Connection:
-      - keep-alive
-      Keep-Alive:
-      - '300'
   response:
     status:
       code: 200
       message: OK
     headers:
       Date:
-      - Fri, 02 Oct 2026 08:31:53 GMT
+      - Fri, 25 Dec 2026 02:59:26 GMT
       Content-Type:
       - application/json
-      Content-Length:
-      - '1408'
+      Transfer-Encoding:
+      - chunked
       Connection:
       - keep-alive
       Access-Control-Expose-Headers:
@@ -165,25 +182,23 @@ http_interactions:
         Accept-Ranges, Cache-Control
       Access-Control-Allow-Origin:
       - "*"
-      Vary:
-      - Accept-Encoding
-      Content-Encoding:
-      - gzip
       Server:
       - Jetty(9.4.40.v20210413)
       X-Rate-Limit-Limit:
-      - '10'
+      - '3'
       X-Rate-Limit-Interval:
       - 1s
       X-Concurrency-Limit:
       - '3'
       X-Api-Pool:
-      - polite-single
+      - polite-array
       Permissions-Policy:
       - interest-cohort=()
+      Strict-Transport-Security:
+      - max-age=31536000;
     body:
-      encoding: ASCII-8BIT
-      string: !binary |-
-        H4sIAAAAAAAA/71Xa2/bNhT9K4QG7AFIjijLz31KW6DNkHRB6g7oEiOgJdrmLIkaSSU1gvz3nSvZsew43doCK4LG5uPwPs499+bBs064ynpjT68838ultWIhA7cuJdbutWmv3kljlS6wwTthJ9zteOMHTxWp/CxT+pgKJ4NSGAfc6+sojPo+D/1oOvWbLadyQqeNgIdBGE3C7rjbH0fDP4FJu7AqL70xH4zCEY/4cMi7oe/t3o87sMB79L2ymmXKLqUJMp0I1+y+l/fsE0z32ftPPvv44RSoRs6lkUUig0RXhfPG/dZl3Dl9fYFTmUpkYWHc9QNFxrjn7vDRMPa5zw+9ofUg5PiZhOG4/jnwJo75oN+NQvoH0xNdOFm4VlTvtMGNVGZiHagiSMUaL8Lvj1fn2F06V9rxzcnNyf39fUckeUebxc1J7UTjusU3jS9K4lOiy7VRi6W7rdfWP7wSyWph4HzqPU53z6c6F6qo/dx8uvbSbIvv0Umjrc2FWQUGrhiVNGF2ppJwwy61cQGh4TLy4JTLKIDTXXzToDSqeDGW0ylg3vx+RkEMO5zHvZuTIWLU5Z1hOOyHfQpjQ8jS6ETKVBULGwBEJXiKDJSAPUq9sEfU40e4F/aIexzcG42jeBwODrnHoxEPR2E8aNJV1jz3ol43iHojnK3K5rE6unv5SbVqcvPkzi6Em+OIm65MQoivaQ/0xJqywRNP02C23nK12++TbU1gvdc6L7VVDlFgqVooJzKmcphnKVslENTnXSwBKyqHJNWkXqg7SVSbLJFsi725yFVG5l8ijZL4Z+XfFRmAtbky1hHAfK4ytSkvoBSiDiIZUuESe2tEuVSJZZdG/yUT57PzKhEWl3J27tJOTTijs6aw7lCpsyoThp5Ndt43B7bWPoIVLXt13jb2TTWf75sq0lSRfSJ72d7TyY9I7a8T9kpmGTsXM22E0wbl4rOLyhixZu9UlkE2fvtGi6ckifmsVhRUuteuAV1kKJAvFsFT8utXV5Kek7f8tnsb4X9+GwHwTmdVLrdl5r3XHdZt5RhJ0St21cHSWgrTCBMdqArUbpW4ylClNMd8HGRXWqTMaXapUaPsSq6l7bDnqf1DZ4wPcKV+kf3MCJf94rMJWcIuwT92qWp8uq5XXw/+hE3Qx5E9IsVhYKI6MKi6QFgrQWOqHVKLJ31/pi+jfg+/oS8cBX0UtPv1oBAtPup2ev3RqBcfBY2/zdI+KWEfTfAoaO+73B8NjoL2v8/SXl1AEsVby/6mAD+cvX17dXr5jv00jMc7Giy2NBBFysATaQR6zJ1kTibLQqHGSakECq9Y5wcwpAIlWl+tb7sdtHP2oZSJgjaeESJkHXTTVcl0cYSA9PJZ6+VJ+2UCO7VWJ42ksLk2GwiS4AuRLKnzrb3ppqvvN0Lvcte0mJ4zt5SMc7fEm0UF83BjU/V7pv2XoCDEkK+Fguq1+y50ZlUryOHgsOvrdZNqNajDfrudDjZ9F+JBwZwraMfLkwtZiSkwDURZbmcSbDr52QW5KhCAmmr/alWZzv8n06xCQxFGObTapUxWtYk0Ksi6w74wzvZ8DLTDI+NsLwgx0Q4nfDCO+TiMn42zPYy8w7gfNyOFTbTBTU7Cvx0HHtDA0cyp03x7/h4JvJq1KNFMaa0FZW11zL1j3ci2ZmaRgYmFICYGKiV6v5iogw1i6zOHnk1KhyAG03CTrAcaj1SK7CJ/4LuuKa7SLRGARYlO9yUphirt0Pa1TM9oWKk5+WWYCACcd6IhD6PBizDTJur1l/3594thbsC2o8qdyKr9Pyc8KvKURorI3wrpDhnVLmYyowGutUZzftkS3tYfCbdLZTH0rA9vNrsYgJrdR7jz+A8FZFq7Hw4AAA==
-  recorded_at: Fri, 02 Oct 2026 08:31:49 GMT
-recorded_with: VCR 6.4.0
+      encoding: UTF-8
+      string: '{"status":"ok","message-type":"work-list","message-version":"1.0.0","message":{"facets":{},"total-results":1,"items":[{"DOI":"10.1145\/800031.808606","title":["Compositing
+        digital images"]}],"items-per-page":1,"query":{"start-index":0,"search-terms":""}}}'
+  recorded_at: Fri, 25 Dec 2026 02:59:19 GMT
+recorded_with: VCR 6.4.1

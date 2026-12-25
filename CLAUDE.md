@@ -637,11 +637,17 @@ then `spec:cli` and `spec:render`; plain `rake spec` stays flavors-only.
   automatically a dead recording:** the client now treats a Crossref `429` as a
   throttle and retries, so the cassette holds `200 → 429 → 200` and the example
   still passes. Read the *whole* `grep 'code:'` output — an unanswered `429` is
-  the broken one. One `spec/doi` cassette keeps such a recording **committed on
-  purpose**: it is the throttle-retry path's coverage. Which one is not fixed —
+  the broken one. A `spec/doi` cassette keeps such a recording **committed on
+  purpose**: it is the throttle-retry path's coverage. Which ones is not fixed —
   the `429` lands wherever Crossref happens to throttle during a refresh, so it
   migrates. It sat in `book-section.yml` until the 2026-09-01 refresh moved it to
-  `book-chapter.yml`. Locate it with `grep -l 'code: 429' spec/doi/vcr_cassettes/*.yml`
+  `book-chapter.yml`, and since `5f444c72e` it is the **norm**, not the exception:
+  the enrichment lookups (publisher-location, parent item, batched relation
+  titles) are issued back-to-back with the record fetch, in the same second, and
+  Crossref's anonymous limit answers the follow-up with a bare `429` (only
+  Date/Content-Length/Connection) — the 2026-12-25 refresh left **11** cassettes
+  holding an answered one. Locate them with
+  `grep -l 'code: 429' spec/doi/vcr_cassettes/*.yml`
   rather than trusting a filename, and if a refresh ever leaves **no** cassette
   with an answered `429`, that path has lost its coverage.
 - **A process-global client cache makes a cassette order-dependent.** A flavor

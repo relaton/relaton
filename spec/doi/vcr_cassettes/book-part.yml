@@ -8,30 +8,24 @@ http_interactions:
       string: ''
     headers:
       Accept-Encoding:
-      - gzip,deflate,identity
+      - gzip;q=1.0,deflate;q=0.6,identity;q=0.3
       Accept:
       - "*/*"
       User-Agent:
       - Relaton::Doi (https://www.relaton.org/guides/doi/; mailto:open.source@ribose.com)
-      Accept-Language:
-      - en-us,en;q=0.5
       Host:
       - api.crossref.org
-      Connection:
-      - keep-alive
-      Keep-Alive:
-      - '300'
   response:
     status:
       code: 200
       message: OK
     headers:
       Date:
-      - Fri, 02 Oct 2026 08:31:33 GMT
+      - Fri, 25 Dec 2026 02:56:00 GMT
       Content-Type:
       - application/json
       Content-Length:
-      - '633'
+      - '1377'
       Connection:
       - keep-alive
       Access-Control-Expose-Headers:
@@ -43,8 +37,6 @@ http_interactions:
       - "*"
       Vary:
       - Accept-Encoding
-      Content-Encoding:
-      - gzip
       Server:
       - Jetty(9.4.40.v20210413)
       X-Rate-Limit-Limit:
@@ -57,43 +49,41 @@ http_interactions:
       - polite-single
       Permissions-Policy:
       - interest-cohort=()
+      Strict-Transport-Security:
+      - max-age=31536000;
     body:
       encoding: ASCII-8BIT
-      string: !binary |-
-        H4sIAAAAAAAA/31Ty27bMBD8FYOnFhAtUo9Q0rHNoQGKpkiTSy0faGljs5ZFgaTSGob/vUsprpXUycn0rjicnZk9EOuk6y0piN6SgOzAWrkG6vYdYO23NtPqExirdIsNPmdzdu6Q4kBUW8MfqP2xlg5oJ41D3MUiYlESpAHny2UwtpzaeXTfoCylnN9zXiRXRcp/IqbvIqtdRwoueJpEGeM8TtgxIAYewUBbAa103zpSsIB0/apRdgMGEa/7LcweWjUQdfvZd4P8EFLZVfs80+JAnmTT+/dzkfFEZIyJK5b7h8ehoYHKGd2qihyRcaVbB62jtd5J1Q7jPZ8Wvmu0tTtpthSfckZVbhDoUTYWkLDdaOOoh8AbYHBy18B488S7pp1RfpYLurHlEkGub2+85GzOI56W4QvalCXiTH2l9XYAIJ4ZINxlP1iQB5xd8INRhOTsnosCLWHxaz/SPBepyK5ixrwf3eA94UJQLryEVvem8qXPXhe0axCf/vOtpqv9xLuTHOS2qvpOQT37IpVTsw88x0n7iPGY53HykXi9EET9OQsxpG+3GnwXMRmNeqkyud/AM+IdyBo/RRxt1Fq1spl60ch23Y+zQItQNXQaA/SeepfSPKqHaU6LJCuS/9KM6mVxHkd8VM9W2uBN7nN9Eu6AcyrM094fH+6+IvDGua4owzJEQ+t5jRHvO5/rOdR9GXrL7fhThpHgrAyrjewcGPzLWJb4ykleOohBvbpeV3L0LPrVRIkxsJOCsrZ/S4chnTc/Pn3zWr/cpuVkWe3E8fNIdpip1mquzboM3423gUaOi3UYGf/CFX21Rm9SPB7/AiOKnH7mBAAA
-  recorded_at: Fri, 02 Oct 2026 08:31:28 GMT
+      string: '{"status":"ok","message-type":"work","message-version":"1.0.0","message":{"indexed":{"date-parts":[[2026,11,14]],"date-time":"2026-11-14T07:57:54Z","timestamp":1794643074090,"version":"4.9.1"},"reference-count":0,"publisher":"Duke
+        University Press","isbn-type":[{"value":"9781478007609","type":"electronic"}],"content-domain":{"domain":[],"crossmark-restriction":false},"short-container-title":[],"published-print":{"date-parts":[[2020]]},"DOI":"10.1215\/9781478007609-047","type":"book-part","created":{"date-parts":[[2020,9,10]],"date-time":"2020-09-10T13:11:03Z","timestamp":1599743463000},"page":"177-179","source":"Crossref","is-referenced-by-count":0,"title":["Occupied
+        Haiti (1915\u20131934)"],"prefix":"10.1215","member":"73","container-title":["The
+        Haiti Reader"],"original-title":[],"language":"en","deposited":{"date-parts":[[2020,9,11]],"date-time":"2020-09-11T11:48:41Z","timestamp":1599824921000},"score":1,"resource":{"primary":{"URL":"http:\/\/read.dukeupress.edu\/books\/book\/2710\/chapter\/2008410\/Occupied-Haiti-19151934"}},"subtitle":[],"short-title":[],"issued":{"date-parts":[[2020]]},"ISBN":["9781478007609"],"references-count":0,"URL":"https:\/\/doi.org\/10.1215\/9781478007609-047","relation":{"is-part-of":[{"id-type":"doi","id":"https:\/\/doi.org\/10.1215\/9781478007609","asserted-by":"object"}]},"subject":[],"published":{"date-parts":[[2020]]}}}'
+  recorded_at: Fri, 25 Dec 2026 02:55:53 GMT
 - request:
     method: get
-    uri: https://api.crossref.org/works?filter=type:book,type:book-set,type:edited-book,type:monograph,type:reference-book&query=The%20Haiti%20Reader%2B2020
+    uri: https://api.crossref.org/works?filter=type:book,type:book-set,type:edited-book,type:monograph,type:reference-book&query=The%20Haiti%20Reader%202020&select=title,author,editor
     body:
       encoding: US-ASCII
       string: ''
     headers:
       Accept-Encoding:
-      - gzip,deflate,identity
+      - gzip;q=1.0,deflate;q=0.6,identity;q=0.3
       Accept:
       - "*/*"
       User-Agent:
       - Relaton::Doi (https://www.relaton.org/guides/doi/; mailto:open.source@ribose.com)
-      Accept-Language:
-      - en-us,en;q=0.5
       Host:
       - api.crossref.org
-      Connection:
-      - keep-alive
-      Keep-Alive:
-      - '300'
   response:
     status:
       code: 200
       message: OK
     headers:
       Date:
-      - Fri, 02 Oct 2026 08:31:33 GMT
+      - Fri, 25 Dec 2026 02:56:09 GMT
       Content-Type:
       - application/json
       Content-Length:
-      - '7744'
+      - '4218'
       Connection:
       - keep-alive
       Access-Control-Expose-Headers:
@@ -105,8 +95,6 @@ http_interactions:
       - "*"
       Vary:
       - Accept-Encoding
-      Content-Encoding:
-      - gzip
       Server:
       - Jetty(9.4.40.v20210413)
       X-Rate-Limit-Limit:
@@ -119,43 +107,64 @@ http_interactions:
       - polite-array
       Permissions-Policy:
       - interest-cohort=()
+      Strict-Transport-Security:
+      - max-age=31536000;
     body:
       encoding: ASCII-8BIT
-      string: !binary |-
-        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
-  recorded_at: Fri, 02 Oct 2026 08:31:29 GMT
+      string: '{"status":"ok","message-type":"work-list","message-version":"1.0.0","message":{"facets":{},"total-results":108980,"items":[{"title":["The
+        Haiti Reader"],"editor":[{"given":"Laurent","family":"Dubois","sequence":"first","affiliation":[],"role":[{"vocabulary":"crossref","role":"editor"}]},{"given":"Kaiama
+        L.","family":"Glover","sequence":"additional","affiliation":[],"role":[{"vocabulary":"crossref","role":"editor"}]},{"given":"Nad\u00e8ve","family":"M\u00e9nard","sequence":"additional","affiliation":[],"role":[{"vocabulary":"crossref","role":"editor"}]},{"given":"Millery","family":"Polyn\u00e9","sequence":"additional","affiliation":[],"role":[{"vocabulary":"crossref","role":"editor"}]},{"given":"Chantalle
+        F.","family":"Verna","sequence":"additional","affiliation":[],"role":[{"vocabulary":"crossref","role":"editor"}]}]},{"title":["Haiti
+        | Revised humanitarian response (May\u2013December 2020)"]},{"title":["After
+        the Dance, the Drums Are Heavy"],"author":[{"given":"Rebecca","family":"Dirksen","sequence":"first","affiliation":[],"role":[{"vocabulary":"crossref","role":"author"}]}]},{"title":["Political
+        Economy in Haiti"],"author":[{"given":"Simon M.","family":"Fass","sequence":"first","affiliation":[],"role":[{"vocabulary":"crossref","role":"author"}]}]},{"title":["The
+        Black Republic"],"author":[{"given":"Brandon R.","family":"Byrd","sequence":"first","affiliation":[],"role":[{"vocabulary":"crossref","role":"author"}]}]},{"title":["Racialized
+        Visions"],"editor":[{"given":"VANESSA K.","family":"VALD\u00c9S","sequence":"additional","affiliation":[],"role":[{"vocabulary":"crossref","role":"editor"}]}]},{"title":["Racialized
+        Visions"],"editor":[{"given":"Vanessa K.","family":"Vald\u00e9S","sequence":"first","affiliation":[],"role":[{"vocabulary":"crossref","role":"editor"}]}]},{"title":["Haiti
+        (opera)"]},{"title":["Street Sovereigns"],"author":[{"given":"Chelsey L.","family":"Kivland","sequence":"first","affiliation":[],"role":[{"vocabulary":"crossref","role":"author"}]}]},{"title":["Tamburlaine"],"editor":[{"given":"David","family":"McInnis","sequence":"first","affiliation":[],"role":[{"vocabulary":"crossref","role":"editor"}]}]},{"title":["Racism
+        in America"]},{"title":["My Soul Is in Haiti"],"author":[{"given":"Bertin
+        M. Louis,","family":"Jr.","sequence":"first","affiliation":[],"role":[{"vocabulary":"crossref","role":"author"}]}]},{"title":["O
+        HAITI COMO LOCUS FICCIONAL DA IDENTIDADE CARIBENHA: olhares transnacionais
+        em Carpentier, C\u00e9saire e Glissant"],"author":[{"given":"Maria Helena
+        Valentim Duca","family":"OYAMA","sequence":"first","affiliation":[],"role":[{"role":"author","vocabulary":"crossref"}]}]},{"title":["The
+        Bilingualism Reader"],"editor":[{"given":"Li","family":"Wei","sequence":"first","affiliation":[],"role":[{"vocabulary":"crossref","role":"editor"}]}]},{"title":["The
+        Early Haitian State and the Question of Political Legitimacy"],"author":[{"given":"James","family":"Forde","sequence":"first","affiliation":[],"role":[{"vocabulary":"crossref","role":"author"}]}]},{"title":["History,
+        Metaphors, Fables"],"author":[{"given":"Hans","family":"Blumenberg","sequence":"first","affiliation":[],"role":[{"vocabulary":"crossref","role":"author"}]}]},{"title":["The
+        Cry of Verti\u00e8res"],"author":[{"given":"Jean-Pierre","family":"Le Glaunec","sequence":"first","affiliation":[{"name":"Jean-Pierre
+        Le Glaunec, professor of history at the Universit\u00e9 de Sherbrooke, is
+        the co-director of the digital project Marronnage in the Atlantic World: Sources
+        and Life Trajectories."}],"role":[{"vocabulary":"crossref","role":"author"}]}]},{"title":["The
+        Material Culture Reader"],"editor":[{"given":"Victor","family":"Buchli","sequence":"first","affiliation":[],"role":[{"vocabulary":"crossref","role":"editor"}]}]},{"title":["Poetry
+        Reader for Russian Learners"],"editor":[{"given":"Julia","family":"Titus","sequence":"first","affiliation":[],"role":[{"vocabulary":"crossref","role":"editor"}]}]},{"title":["The
+        Children''s Culture Reader"],"editor":[{"given":"Henry","family":"Jenkins","sequence":"first","affiliation":[],"role":[{"vocabulary":"crossref","role":"editor"}]}]}],"items-per-page":20,"query":{"start-index":0,"search-terms":"The
+        Haiti Reader 2020"}}}'
+  recorded_at: Fri, 25 Dec 2026 02:56:02 GMT
 - request:
     method: get
-    uri: https://api.crossref.org/works?filter=type:book-chapter,type:book-part,type:book-section,type:book-track&query=Occupied%2BHaiti%2B(1915%E2%80%931934)%2B2020%2BDuke%2BUniversity%2BPress
+    uri: https://api.crossref.org/works?filter=type:book-chapter,type:book-part,type:book-section,type:book-track&query=Occupied%20Haiti%20(1915%E2%80%931934)%202020%20Duke%20University%20Press&select=publisher-location,container-title
     body:
       encoding: US-ASCII
       string: ''
     headers:
       Accept-Encoding:
-      - gzip,deflate,identity
+      - gzip;q=1.0,deflate;q=0.6,identity;q=0.3
       Accept:
       - "*/*"
       User-Agent:
       - Relaton::Doi (https://www.relaton.org/guides/doi/; mailto:open.source@ribose.com)
-      Accept-Language:
-      - en-us,en;q=0.5
       Host:
       - api.crossref.org
-      Connection:
-      - keep-alive
-      Keep-Alive:
-      - '300'
   response:
     status:
       code: 200
       message: OK
     headers:
       Date:
-      - Fri, 02 Oct 2026 08:31:34 GMT
+      - Fri, 25 Dec 2026 02:56:17 GMT
       Content-Type:
       - application/json
       Content-Length:
-      - '5487'
+      - '1363'
       Connection:
       - keep-alive
       Access-Control-Expose-Headers:
@@ -167,8 +176,6 @@ http_interactions:
       - "*"
       Vary:
       - Accept-Encoding
-      Content-Encoding:
-      - gzip
       Server:
       - Jetty(9.4.40.v20210413)
       X-Rate-Limit-Limit:
@@ -181,9 +188,77 @@ http_interactions:
       - polite-array
       Permissions-Policy:
       - interest-cohort=()
+      Strict-Transport-Security:
+      - max-age=31536000;
     body:
       encoding: ASCII-8BIT
-      string: !binary |-
-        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
-  recorded_at: Fri, 02 Oct 2026 08:31:29 GMT
-recorded_with: VCR 6.4.0
+      string: '{"status":"ok","message-type":"work-list","message-version":"1.0.0","message":{"facets":{},"total-results":1481321,"items":[{"container-title":["The
+        Haiti Reader"]},{"container-title":["The Haiti Reader"]},{"container-title":["Biplanes
+        at War"]},{"container-title":["Biplanes at War"]},{"container-title":["Haiti
+        in the British Imagination"]},{"container-title":["Haiti in the British Imagination"]},{"container-title":["Race
+        and U.S. Foreign Policy from 1900 through World War II"]},{"publisher-location":"New
+        York","container-title":["Paradise Lost"]},{"container-title":["The Haiti
+        Reader"]},{"container-title":["Haiti in the British Imagination"]},{"container-title":["Haiti
+        in the British Imagination"]},{"container-title":["Haiti in the British Imagination"]},{"container-title":["Haiti
+        in the British Imagination"]},{"container-title":["Haiti in the British Imagination"]},{"container-title":["Haiti
+        in the British Imagination"]},{"container-title":["Haiti in the British Imagination"]},{"container-title":["Haiti
+        in the British Imagination"]},{"container-title":["Haiti in the British Imagination"]},{"container-title":["New
+        Perspectives on the Black Intellectual Tradition"]},{"container-title":["Haiti
+        and the Uses of America"]}],"items-per-page":20,"query":{"start-index":0,"search-terms":"Occupied
+        Haiti (1915\u20131934) 2020 Duke University Press"}}}'
+  recorded_at: Fri, 25 Dec 2026 02:56:10 GMT
+- request:
+    method: get
+    uri: https://api.crossref.org/works?filter=doi:10.1215/9781478007609&query=&rows=1&select=DOI,title
+    body:
+      encoding: US-ASCII
+      string: ''
+    headers:
+      Accept-Encoding:
+      - gzip;q=1.0,deflate;q=0.6,identity;q=0.3
+      Accept:
+      - "*/*"
+      User-Agent:
+      - Relaton::Doi (https://www.relaton.org/guides/doi/; mailto:open.source@ribose.com)
+      Host:
+      - api.crossref.org
+  response:
+    status:
+      code: 200
+      message: OK
+    headers:
+      Date:
+      - Fri, 25 Dec 2026 02:56:25 GMT
+      Content-Type:
+      - application/json
+      Transfer-Encoding:
+      - chunked
+      Connection:
+      - keep-alive
+      Access-Control-Expose-Headers:
+      - Link
+      Access-Control-Allow-Headers:
+      - X-Requested-With, Accept, Accept-Encoding, Accept-Charset, Accept-Language,
+        Accept-Ranges, Cache-Control
+      Access-Control-Allow-Origin:
+      - "*"
+      Server:
+      - Jetty(9.4.40.v20210413)
+      X-Rate-Limit-Limit:
+      - '3'
+      X-Rate-Limit-Interval:
+      - 1s
+      X-Concurrency-Limit:
+      - '3'
+      X-Api-Pool:
+      - polite-array
+      Permissions-Policy:
+      - interest-cohort=()
+      Strict-Transport-Security:
+      - max-age=31536000;
+    body:
+      encoding: UTF-8
+      string: '{"status":"ok","message-type":"work-list","message-version":"1.0.0","message":{"facets":{},"total-results":1,"items":[{"DOI":"10.1215\/9781478007609","title":["The
+        Haiti Reader"]}],"items-per-page":1,"query":{"start-index":0,"search-terms":""}}}'
+  recorded_at: Fri, 25 Dec 2026 02:56:18 GMT
+recorded_with: VCR 6.4.1

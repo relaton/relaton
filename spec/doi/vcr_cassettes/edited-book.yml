@@ -8,30 +8,24 @@ http_interactions:
       string: ''
     headers:
       Accept-Encoding:
-      - gzip,deflate,identity
+      - gzip;q=1.0,deflate;q=0.6,identity;q=0.3
       Accept:
       - "*/*"
       User-Agent:
       - Relaton::Doi (https://www.relaton.org/guides/doi/; mailto:open.source@ribose.com)
-      Accept-Language:
-      - en-us,en;q=0.5
       Host:
       - api.crossref.org
-      Connection:
-      - keep-alive
-      Keep-Alive:
-      - '300'
   response:
     status:
       code: 200
       message: OK
     headers:
       Date:
-      - Fri, 02 Oct 2026 08:31:48 GMT
+      - Fri, 25 Dec 2026 02:58:36 GMT
       Content-Type:
       - application/json
       Content-Length:
-      - '737'
+      - '5075'
       Connection:
       - keep-alive
       Access-Control-Expose-Headers:
@@ -43,8 +37,6 @@ http_interactions:
       - "*"
       Vary:
       - Accept-Encoding
-      Content-Encoding:
-      - gzip
       Server:
       - Jetty(9.4.40.v20210413)
       X-Rate-Limit-Limit:
@@ -57,43 +49,71 @@ http_interactions:
       - polite-single
       Permissions-Policy:
       - interest-cohort=()
+      Strict-Transport-Security:
+      - max-age=31536000;
     body:
       encoding: ASCII-8BIT
-      string: !binary |-
-        H4sIAAAAAAAA/6VUwXLaMBT8FY/OtpFtMDXHtjNtZpo00ySXAgdZEqBElqgkhzAM/973bEhIC710hoPQs1b7dt9qR3xgofVkQuwTiUkjvWdLmYTtWsLexrrT3WfpvLIGCllKU/pWIZMdUUbIFylwKViQyZq5ALjTaU7zMq7ivJrP474UVIPoWEholeTVfU4nWTkZFj8BE6vAqlmTSTau6DgrKC1oMYrJ2/3DFBiQfUycXEgnDZcJt60JZEJjsm5rrfxKOvjw1ikoBmuiB6O682Eb3TqgDTcpX5tDq9MdeWa6RVrV+AMtqyzPqyGtkE+vhdSSB2eN4mQPjXBrgjQhEbZhynRdH1ZTrDrrfcPcUwJXBad46HgvmPYSWPuVdSFBCDghHQgStOxPHsmLZA3Uw1k58zjL4yKbzwHq8/cr9IOm2SgbzQaXyAsVALK2ncvcSYA8bxVgZ3E+PONVnmRZkg/vwSj8/eVVWVYFLUdjsItij7Z1HI9+Qi3Ap07w5NUwYLM9mjYaIlSvAblfyehGbqIbGEzHdPRV+WDdNrKL6JoJtmSeM0dQKsBSL2/dd/PY1J3vxXhITsW0RoPSFzqG4ey0PGuIdWqpDNOne0KurVf/LWF5ScLyICG3Dk5mOOZHOXfQtoLJ2uLy4cc3AF6FsPaT2WA22Gw2qZBL126DdCm3zWwgLG8bGFRcqdng/KDMBqvQaLLHO9v6pFGcG+u6eCwhPhi9uyBhEV2nwH3BGqWBCflirWiYgS0vf7VoL2wulPMBtthiobRifQQQ1Vl9iJzlrG51102fmX5O+g+Ot+/nGLg+MyfclPftRQeOll7dfbzBoXqfi/nJw+FPXg6mQTcDTJ9logSeuxAsAPhTe5A3tW55SWLsSuqDCDtMghJgi+I4WbZTQ4njuwtYmBbRz3Ze0PFs8Jjy8Jw/+TLUNYrqvXRdplE7cO0RnieUKn798/49+adQ+/1vJb70cAoGAAA=
-  recorded_at: Fri, 02 Oct 2026 08:31:44 GMT
+      string: '{"status":"ok","message-type":"work","message-version":"1.0.0","message":{"indexed":{"date-parts":[[2026,12,22]],"date-time":"2026-12-22T17:26:19Z","timestamp":1797960379959,"version":"4.11.3"},"reference-count":0,"publisher":"Princeton
+        University Press","isbn-type":[{"value":"9780691229409","type":"electronic"}],"content-domain":{"domain":[],"crossmark-restriction":false},"short-container-title":[],"published-print":{"date-parts":[[2022,12,31]]},"DOI":"10.1515\/9780691229409","type":"edited-book","created":{"date-parts":[[2022,11,24]],"date-time":"2022-11-24T16:16:13Z","timestamp":1669306573000},"source":"Crossref","is-referenced-by-count":60,"title":["The
+        New Natural History of Madagascar"],"prefix":"10.1515","member":"374","published-online":{"date-parts":[[2022,9,2]]},"container-title":[],"original-title":[],"deposited":{"date-parts":[[2022,11,24]],"date-time":"2022-11-24T16:16:16Z","timestamp":1669306576000},"score":1,"resource":{"primary":{"URL":"https:\/\/www.degruyter.com\/document\/doi\/10.1515\/9780691229409\/html"}},"subtitle":[],"editor":[{"given":"Steven
+        M.","family":"Goodman","sequence":"first","affiliation":[],"role":[{"vocabulary":"crossref","role":"editor"}]}],"short-title":[],"issued":{"date-parts":[[2022,9,2]]},"ISBN":["9780691229409"],"references-count":0,"alternative-id":["10.1515\/9780691229409"],"URL":"https:\/\/doi.org\/10.1515\/9780691229409","relation":{"is-identical-to":[{"id-type":"doi","id":"10.2307\/j.ctv2ks6tbb","asserted-by":"subject"}],"has-part":[{"id-type":"doi","id":"https:\/\/doi.org\/10.1515\/9780691229409-018","asserted-by":"subject"},{"id-type":"doi","id":"https:\/\/doi.org\/10.1515\/9780691229409-016","asserted-by":"subject"},{"id-type":"doi","id":"https:\/\/doi.org\/10.1515\/9780691229409-033","asserted-by":"subject"},{"id-type":"doi","id":"https:\/\/doi.org\/10.1515\/9780691229409-003","asserted-by":"subject"},{"id-type":"doi","id":"https:\/\/doi.org\/10.1515\/9780691229409-006","asserted-by":"subject"},{"id-type":"doi","id":"https:\/\/doi.org\/10.1515\/9780691229409-012","asserted-by":"subject"},{"id-type":"doi","id":"https:\/\/doi.org\/10.1515\/9780691229409-029","asserted-by":"subject"},{"id-type":"doi","id":"https:\/\/doi.org\/10.1515\/9780691229409-028","asserted-by":"subject"},{"id-type":"doi","id":"https:\/\/doi.org\/10.1515\/9780691229409-020","asserted-by":"subject"},{"id-type":"doi","id":"https:\/\/doi.org\/10.1515\/9780691229409-023","asserted-by":"subject"},{"id-type":"doi","id":"https:\/\/doi.org\/10.1515\/9780691229409-026","asserted-by":"subject"},{"id-type":"doi","id":"https:\/\/doi.org\/10.1515\/9780691229409-005","asserted-by":"subject"},{"id-type":"doi","id":"https:\/\/doi.org\/10.1515\/9780691229409-031","asserted-by":"subject"},{"id-type":"doi","id":"https:\/\/doi.org\/10.1515\/9780691229409-001","asserted-by":"subject"},{"id-type":"doi","id":"https:\/\/doi.org\/10.1515\/9780691229409-fm","asserted-by":"subject"},{"id-type":"doi","id":"https:\/\/doi.org\/10.1515\/9780691229409-027","asserted-by":"subject"},{"id-type":"doi","id":"https:\/\/doi.org\/10.1515\/9780691229409-007","asserted-by":"subject"},{"id-type":"doi","id":"https:\/\/doi.org\/10.1515\/9780691229409-019","asserted-by":"subject"},{"id-type":"doi","id":"https:\/\/doi.org\/10.1515\/9780691229409-030","asserted-by":"subject"},{"id-type":"doi","id":"https:\/\/doi.org\/10.1515\/9780691229409-024","asserted-by":"subject"},{"id-type":"doi","id":"https:\/\/doi.org\/10.1515\/9780691229409-035","asserted-by":"subject"},{"id-type":"doi","id":"https:\/\/doi.org\/10.1515\/9780691229409-011","asserted-by":"subject"},{"id-type":"doi","id":"https:\/\/doi.org\/10.1515\/9780691229409-008","asserted-by":"subject"},{"id-type":"doi","id":"https:\/\/doi.org\/10.1515\/9780691229409-009","asserted-by":"subject"},{"id-type":"doi","id":"https:\/\/doi.org\/10.1515\/9780691229409-022","asserted-by":"subject"},{"id-type":"doi","id":"https:\/\/doi.org\/10.1515\/9780691229409-013","asserted-by":"subject"},{"id-type":"doi","id":"https:\/\/doi.org\/10.1515\/9780691229409-032","asserted-by":"subject"},{"id-type":"doi","id":"https:\/\/doi.org\/10.1515\/9780691229409-034","asserted-by":"subject"},{"id-type":"doi","id":"https:\/\/doi.org\/10.1515\/9780691229409-025","asserted-by":"subject"},{"id-type":"doi","id":"https:\/\/doi.org\/10.1515\/9780691229409-021","asserted-by":"subject"},{"id-type":"doi","id":"https:\/\/doi.org\/10.1515\/9780691229409-010","asserted-by":"subject"},{"id-type":"doi","id":"https:\/\/doi.org\/10.1515\/9780691229409-004","asserted-by":"subject"},{"id-type":"doi","id":"https:\/\/doi.org\/10.1515\/9780691229409-002","asserted-by":"subject"},{"id-type":"doi","id":"https:\/\/doi.org\/10.1515\/9780691229409-015","asserted-by":"subject"},{"id-type":"doi","id":"https:\/\/doi.org\/10.1515\/9780691229409-017","asserted-by":"subject"},{"id-type":"doi","id":"https:\/\/doi.org\/10.1515\/9780691229409-toc","asserted-by":"subject"},{"id-type":"doi","id":"https:\/\/doi.org\/10.1515\/9780691229409-014","asserted-by":"subject"}]},"subject":[],"published":{"date-parts":[[2022,9,2]]}}}'
+  recorded_at: Fri, 25 Dec 2026 02:58:29 GMT
 - request:
     method: get
-    uri: https://api.crossref.org/works?filter=type:book-chapter,type:book-part,type:book-section,type:book-track&query=The%2BNew%2BNatural%2BHistory%2Bof%2BMadagascar%2B2022%2BPrinceton%2BUniversity%2BPress
+    uri: https://api.crossref.org/works?filter=type:book-chapter,type:book-part,type:book-section,type:book-track&query=The%20New%20Natural%20History%20of%20Madagascar%202022%20Princeton%20University%20Press&select=publisher-location,container-title
     body:
       encoding: US-ASCII
       string: ''
     headers:
       Accept-Encoding:
-      - gzip,deflate,identity
+      - gzip;q=1.0,deflate;q=0.6,identity;q=0.3
       Accept:
       - "*/*"
       User-Agent:
       - Relaton::Doi (https://www.relaton.org/guides/doi/; mailto:open.source@ribose.com)
-      Accept-Language:
-      - en-us,en;q=0.5
       Host:
       - api.crossref.org
+  response:
+    status:
+      code: 429
+      message: Too Many Requests
+    headers:
+      Date:
+      - Fri, 25 Dec 2026 02:58:37 GMT
+      Content-Length:
+      - '0'
       Connection:
       - keep-alive
-      Keep-Alive:
-      - '300'
+    body:
+      encoding: UTF-8
+      string: ''
+  recorded_at: Fri, 25 Dec 2026 02:58:30 GMT
+- request:
+    method: get
+    uri: https://api.crossref.org/works?filter=type:book-chapter,type:book-part,type:book-section,type:book-track&query=The%20New%20Natural%20History%20of%20Madagascar%202022%20Princeton%20University%20Press&select=publisher-location,container-title
+    body:
+      encoding: US-ASCII
+      string: ''
+    headers:
+      Accept-Encoding:
+      - gzip;q=1.0,deflate;q=0.6,identity;q=0.3
+      Accept:
+      - "*/*"
+      User-Agent:
+      - Relaton::Doi (https://www.relaton.org/guides/doi/; mailto:open.source@ribose.com)
+      Host:
+      - api.crossref.org
   response:
     status:
       code: 200
       message: OK
     headers:
       Date:
-      - Fri, 02 Oct 2026 08:31:49 GMT
+      - Fri, 25 Dec 2026 02:58:44 GMT
       Content-Type:
       - application/json
       Content-Length:
-      - '12607'
+      - '1497'
       Connection:
       - keep-alive
       Access-Control-Expose-Headers:
@@ -105,8 +125,6 @@ http_interactions:
       - "*"
       Vary:
       - Accept-Encoding
-      Content-Encoding:
-      - gzip
       Server:
       - Jetty(9.4.40.v20210413)
       X-Rate-Limit-Limit:
@@ -119,43 +137,53 @@ http_interactions:
       - polite-array
       Permissions-Policy:
       - interest-cohort=()
+      Strict-Transport-Security:
+      - max-age=31536000;
     body:
       encoding: ASCII-8BIT
-      string: !binary |-
-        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
-  recorded_at: Fri, 02 Oct 2026 08:31:45 GMT
+      string: '{"status":"ok","message-type":"work-list","message-version":"1.0.0","message":{"facets":{},"total-results":2625092,"items":[{"container-title":["The
+        New Natural History of Madagascar"]},{"container-title":["The New Natural
+        History of Madagascar"]},{"container-title":["The New Natural History of Madagascar"]},{"container-title":["The
+        New Natural History of Madagascar"]},{"container-title":["The New Natural
+        History of Madagascar"]},{"container-title":["The New Natural History of Madagascar"]},{"container-title":["The
+        New Natural History of Madagascar"]},{"container-title":["The New Natural
+        History of Madagascar"]},{"container-title":["The New Natural History of Madagascar"]},{"container-title":["The
+        New Natural History of Madagascar"]},{"container-title":["The New Natural
+        History of Madagascar"]},{"container-title":["Faith and the Philosophy of
+        History"]},{"container-title":["The New Natural History of Madagascar"]},{"container-title":["The
+        New Natural History of Madagascar"]},{"container-title":["The New Natural
+        History of Madagascar"]},{"container-title":["The New Natural History of Madagascar"]},{"container-title":["The
+        New Natural History of Madagascar"]},{"container-title":["The New Natural
+        History of Madagascar"]},{"container-title":["The New Natural History of Madagascar"]},{"container-title":["The
+        New Natural History of Madagascar"]}],"items-per-page":20,"query":{"start-index":0,"search-terms":"The
+        New Natural History of Madagascar 2022 Princeton University Press"}}}'
+  recorded_at: Fri, 25 Dec 2026 02:58:37 GMT
 - request:
     method: get
-    uri: https://api.crossref.org/works/10.2307%2Fj.ctv2ks6tbb
+    uri: https://api.crossref.org/works?filter=doi:10.2307/j.ctv2ks6tbb,doi:10.1515/9780691229409-018,doi:10.1515/9780691229409-016,doi:10.1515/9780691229409-033,doi:10.1515/9780691229409-003,doi:10.1515/9780691229409-006,doi:10.1515/9780691229409-012,doi:10.1515/9780691229409-029,doi:10.1515/9780691229409-028,doi:10.1515/9780691229409-020,doi:10.1515/9780691229409-023,doi:10.1515/9780691229409-026,doi:10.1515/9780691229409-005,doi:10.1515/9780691229409-031,doi:10.1515/9780691229409-001,doi:10.1515/9780691229409-fm,doi:10.1515/9780691229409-027,doi:10.1515/9780691229409-007,doi:10.1515/9780691229409-019,doi:10.1515/9780691229409-030,doi:10.1515/9780691229409-024,doi:10.1515/9780691229409-035,doi:10.1515/9780691229409-011,doi:10.1515/9780691229409-008,doi:10.1515/9780691229409-009,doi:10.1515/9780691229409-022,doi:10.1515/9780691229409-013,doi:10.1515/9780691229409-032,doi:10.1515/9780691229409-034,doi:10.1515/9780691229409-025,doi:10.1515/9780691229409-021,doi:10.1515/9780691229409-010,doi:10.1515/9780691229409-004,doi:10.1515/9780691229409-002,doi:10.1515/9780691229409-015,doi:10.1515/9780691229409-017,doi:10.1515/9780691229409-toc,doi:10.1515/9780691229409-014&query=&rows=38&select=DOI,title
     body:
       encoding: US-ASCII
       string: ''
     headers:
       Accept-Encoding:
-      - gzip,deflate,identity
+      - gzip;q=1.0,deflate;q=0.6,identity;q=0.3
       Accept:
       - "*/*"
       User-Agent:
       - Relaton::Doi (https://www.relaton.org/guides/doi/; mailto:open.source@ribose.com)
-      Accept-Language:
-      - en-us,en;q=0.5
       Host:
       - api.crossref.org
-      Connection:
-      - keep-alive
-      Keep-Alive:
-      - '300'
   response:
     status:
       code: 200
       message: OK
     headers:
       Date:
-      - Fri, 02 Oct 2026 08:31:49 GMT
+      - Fri, 25 Dec 2026 02:58:52 GMT
       Content-Type:
       - application/json
       Content-Length:
-      - '1059'
+      - '2905'
       Connection:
       - keep-alive
       Access-Control-Expose-Headers:
@@ -167,23 +195,47 @@ http_interactions:
       - "*"
       Vary:
       - Accept-Encoding
-      Content-Encoding:
-      - gzip
       Server:
       - Jetty(9.4.40.v20210413)
       X-Rate-Limit-Limit:
-      - '10'
+      - '3'
       X-Rate-Limit-Interval:
       - 1s
       X-Concurrency-Limit:
       - '3'
       X-Api-Pool:
-      - polite-single
+      - polite-array
       Permissions-Policy:
       - interest-cohort=()
+      Strict-Transport-Security:
+      - max-age=31536000;
     body:
       encoding: ASCII-8BIT
-      string: !binary |-
-        H4sIAAAAAAAA/72XTXPiOBCG/4rLZxssxTixb+xkamaygVCBTKo2cJBtAQq2xEoyDEvx37dlQ7AZZue0rlwcfbQedb8tuve20kQXyo5ssbIdO6dKkQV19W5NYWwrZH10Q6VigsME6ngd7zxjR3ub8ZT+oKn5TImm7ppIDXbf3rCHAyd0sD+bOdWUZrmxbiZcL3SxP0EoQkGEe3+BTTMLVPnajtBt6GH/rnfXC3u+Y5/P9ztAYB8cW9I5lZQn1E1EwbUdeY69LuKMqSWVsHAkGUxqwa0Xzsr9emeNJGDDSUzF/HjVt729IVlhsMLbOy8IEcah74WGp/IFzWiipeAsgXPPqz+WBr9d+mEYBxifV68BUdsHcE4iuKZcu6nICeOlJ49fb2ZWCqVyIlcu4GvJEl36Yk4yRcETaimkdo0J2EElOFlntNp5ckjqVmddCxF2EHJQbzYDU/dP30yMvQ6+8W6n3fdOojd4pQIdx2fsXHCxkGS9tA0aBXvXY18axvhK8LGLkIvxBOHIR5EXXgY/MM7y7oLQ8zxzQVHIxGz9ZBwBgS8j6H4oIHXj3UkFgbFU3d+eLKk1pFtrCEKXJLO+MqWF3Flibg1IShZEJUTaxk1giv0437zUdx6XOkIII7uK0E/uFZItGCdZfSylawFa+4VPfOfGwcEVl/iud+PiYIL8yOuB/H/KB4T8AIXo9uiSREjYiUwenNyzN4ICmezM58vzIxhear2Opt1pd7vddt7N7TtCLqZdsBpndNq9HumDOaCIa5eiKYO9ZbIsIJlMIo4nn79/HlqDDoDOSc4yONb+8vR0P+gPYUjRvwsTGxgkKewGxZIMxsl8zjJGKgUb01JkxywUCYmLrOSvJF9FulpwQjjMTGKdIPoSQspSWmfo81Qywgn4ginSHkpOeEqsrw1/9GWuzHuwaA8Dbk+3dYZPQqxoa+cPCKgdvmoA99R6Zbo1godp4XnzQC6sl6Y2Cf8HXkreGsgjKeB50k2GQjN4VtpCGGsKH5dJKkQKYm0vIAXYskYd60sD40FwqlqDeGUZGMutxyZDwRdQGrRGcU82LLVeGwx/SlKo9hL0KWObSoIfBI+Ew+85T1tjGEHBQqU1ovoCRGzBTGsUpMisfiMWzySh7QH0kyWokkJqNBkUzeB3nMNfayjPAvLAemiAjOEIIdtTxYNYcmvcRIDaadVeeg5oRjij8EhcukIzohRvU5txJuoEE0gZ0WI5M2CLgmZ1gu/m0P85FrNTN1OrPZlSxX91GMfW5dv4j6Ep+i+buEab1mzEZrUuUtXayHPtrMriORWsKpt/1RhJ0E117b1pTKAg5Zolpi8Q5f1ZeuqrwZRpXtKq10A91Jt2L4lBaRTeR9PVmO48foeesoyOKcrLf5q93W9cczj8C7HShTfsDwAA
-  recorded_at: Fri, 02 Oct 2026 08:31:45 GMT
-recorded_with: VCR 6.4.0
+      string: '{"status":"ok","message-type":"work-list","message-version":"1.0.0","message":{"facets":{},"total-results":38,"items":[{"DOI":"10.1515\/9780691229409-025","title":["CHAPTER
+        10 FRESHWATER FISHES"]},{"DOI":"10.2307\/j.ctv2ks6tbb","title":["The New Natural
+        History of Madagascar"]},{"DOI":"10.1515\/9780691229409-012","title":["CHAPTER
+        6 ZOONOTIC PATHOGENS AND OTHER INFECTIOUS MICROBES: DIVERSITY, EVOLUTIONARY
+        HISTORY, AND TRANSMISSION"]},{"DOI":"10.1515\/9780691229409-007","title":["CHAPTER
+        1 HISTORY OF SCIENTIFIC EXPLORATION"]},{"DOI":"10.1515\/9780691229409-034","title":["INDEX
+        OF SCIENTIFIC NAMES"]},{"DOI":"10.1515\/9780691229409-015","title":["Plants
+        part 2"]},{"DOI":"10.1515\/9780691229409-032","title":["CHAPTER 15 CONSERVATION"]},{"DOI":"10.1515\/9780691229409-035","title":["INDEX
+        OF MALAGASY LOCALITIES"]},{"DOI":"10.1515\/9780691229409-002","title":["FOREWORD"]},{"DOI":"10.1515\/9780691229409-010","title":["CHAPTER
+        4 FOREST AND GRASSLAND ECOLOGY"]},{"DOI":"10.1515\/9780691229409-028","title":["CHAPTER
+        13 BIRDS"]},{"DOI":"10.1515\/9780691229409-031","title":["Mammals part 3"]},{"DOI":"10.1515\/9780691229409-017","title":["Plants
+        part 4"]},{"DOI":"10.1515\/9780691229409-003","title":["PREFACE"]},{"DOI":"10.1515\/9780691229409-011","title":["CHAPTER
+        5 HUMAN ECOLOGY"]},{"DOI":"10.1515\/9780691229409-024","title":["FORMAT AND
+        PRESENTATION"]},{"DOI":"10.1515\/9780691229409-toc","title":["CONTENTS"]},{"DOI":"10.1515\/9780691229409-020","title":["Invertebrates
+        part 3"]},{"DOI":"10.1515\/9780691229409-023","title":["ABBREVIATIONS AND
+        ACRONYMS"]},{"DOI":"10.1515\/9780691229409-019","title":["Invertebrates part
+        2"]},{"DOI":"10.1515\/9780691229409-005","title":["ABBREVIATIONS AND ACRONYMS"]},{"DOI":"10.1515\/9780691229409-001","title":["FOREWORD"]},{"DOI":"10.1515\/9780691229409-004","title":["ACKNOWLEDGMENTS"]},{"DOI":"10.1515\/9780691229409-027","title":["CHAPTER
+        12 REPTILES"]},{"DOI":"10.1515\/9780691229409-029","title":["Mammals part
+        1"]},{"DOI":"10.1515\/9780691229409-fm","title":["Frontmatter"]},{"DOI":"10.1515\/9780691229409-018","title":["Invertebrates
+        part 1"]},{"DOI":"10.1515\/9780691229409-009","title":["CHAPTER 3 CLIMATE"]},{"DOI":"10.1515\/9780691229409-006","title":["FORMAT
+        AND PRESENTATION"]},{"DOI":"10.1515\/9780691229409-030","title":["Mammals
+        part 2"]},{"DOI":"10.1515\/9780691229409-026","title":["CHAPTER 11 AMPHIBIANS"]},{"DOI":"10.1515\/9780691229409-014","title":["Plants
+        part 1"]},{"DOI":"10.1515\/9780691229409-013","title":["CHAPTER 7 MARINE AND
+        COASTAL ECOSYSTEMS"]},{"DOI":"10.1515\/9780691229409-008","title":["CHAPTER
+        2 GEOLOGY"]},{"DOI":"10.1515\/9780691229409-016","title":["Plants part 3"]},{"DOI":"10.1515\/9780691229409-022","title":["CONTENTS"]},{"DOI":"10.1515\/9780691229409-033","title":["CONTRIBUTORS"]},{"DOI":"10.1515\/9780691229409-021","title":["Front
+        matter 2"]}],"items-per-page":38,"query":{"start-index":0,"search-terms":""}}}'
+  recorded_at: Fri, 25 Dec 2026 02:58:45 GMT
+recorded_with: VCR 6.4.1

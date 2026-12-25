@@ -8,30 +8,24 @@ http_interactions:
       string: ''
     headers:
       Accept-Encoding:
-      - gzip,deflate,identity
+      - gzip;q=1.0,deflate;q=0.6,identity;q=0.3
       Accept:
       - "*/*"
       User-Agent:
       - Relaton::Doi (https://www.relaton.org/guides/doi/; mailto:open.source@ribose.com)
-      Accept-Language:
-      - en-us,en;q=0.5
       Host:
       - api.crossref.org
-      Connection:
-      - keep-alive
-      Keep-Alive:
-      - '300'
   response:
     status:
       code: 200
       message: OK
     headers:
       Date:
-      - Fri, 02 Oct 2026 08:32:16 GMT
+      - Fri, 25 Dec 2026 03:02:03 GMT
       Content-Type:
       - application/json
       Content-Length:
-      - '697'
+      - '2342'
       Connection:
       - keep-alive
       Access-Control-Expose-Headers:
@@ -43,8 +37,6 @@ http_interactions:
       - "*"
       Vary:
       - Accept-Encoding
-      Content-Encoding:
-      - gzip
       Server:
       - Jetty(9.4.40.v20210413)
       X-Rate-Limit-Limit:
@@ -57,43 +49,70 @@ http_interactions:
       - polite-single
       Permissions-Policy:
       - interest-cohort=()
+      Strict-Transport-Security:
+      - max-age=31536000;
     body:
       encoding: ASCII-8BIT
-      string: !binary |-
-        H4sIAAAAAAAA/61UTXPaMBD9K4zOFkiOTYxvSTrTYdJpM2l6KXCQ7YWokSUqySEpw3/vyobwEdJTb2LXu/ve27esifPCN47kxDyRiNTgnFgA9a9LwNjK2MPoM1gnjcYE77M+22dIviZSV/ACVXhWwgNdCuux72QSsziJRhFns1nUpbysQ/eQoGxEOXtgWX6R5PHwJ/YMWURVL0nOL+N0lF7Gw+EwG24iApX0CIDqpi7AYouAwcIcLOgSaGka7UnOIrJsCiXdY/vNVe+2dwcesU8HN/c3vTuLoLFOukJviU7WZMsYFJTeGi1L/OJZqCYER5cZTy5G2TDJ0phskEZptAftaWVqIXXLefuahKw1ztXCPlEc5a0sfavaXCgHyMI9GutpaIEVYFEOr6Cr/PRtHNRlfR4zPh0cD452IPeMC9OurbSAup7VnmdRHMXpe+15RllM4/SBpznjeRKfap9ylJ6NWMwYC6hNY8tQehPYIYRWQvqGpaLF68EGdqTIVVNJ07vSUFbGg+uNxwSxLLFOvuy5tl7aLvWi/blbYUWNVqjTOXIsQVtFfDbbdCt5p6exciG1UIcxJfSiaU1LQOOgCpbGyQ/ki3mEM/gZ63LKEsr5A2PBujw5lW/IM854nCZb+UpjsZIHv+6kXKMMEn3yGp4/7r9g40fvly6fDqaD1WrV9+JVGTu3QpfS9UtTTwdh4+7UGZswoCkOSIZLMbZ19kI+Q7jZ25btXNRS4UDy2QJoKERTY9TB7yYsEeNzaZ3HkJjPpZKis25oaY3qTqV77EbgmZhSFI1qeXTeD+7Y4FL2w++NPh5/LewfUMejRdXdt1D/Z/5sd2sHwkjnmvOrPjTT+Pv112DeY5lnB3827sDrp6urjOwbu5gOPjxkC2rLbN2t7hf+7XQA33z/b4ybzV8Yn7QivAUAAA==
-  recorded_at: Fri, 02 Oct 2026 08:32:11 GMT
+      string: '{"status":"ok","message-type":"work","message-version":"1.0.0","message":{"indexed":{"date-parts":[[2026,11,14]],"date-time":"2026-11-14T15:02:06Z","timestamp":1794668526426,"version":"4.9.1"},"edition-number":"0","reference-count":0,"publisher":"A
+        K Peters\/CRC Press","isbn-type":[{"value":"9781439864852","type":"electronic"}],"content-domain":{"domain":[],"crossmark-restriction":false},"short-container-title":[],"DOI":"10.1201\/9781439864852","type":"reference-book","created":{"date-parts":[[2018,2,25]],"date-time":"2018-02-25T15:01:42Z","timestamp":1519570902000},"source":"Crossref","is-referenced-by-count":0,"title":["Audio
+        Anecdotes II"],"prefix":"10.1201","member":"301","published-online":{"date-parts":[[2004,10,1]]},"container-title":[],"original-title":[],"language":"en","deposited":{"date-parts":[[2021,4,11]],"date-time":"2021-04-11T00:34:14Z","timestamp":1618101254000},"score":1,"resource":{"primary":{"URL":"https:\/\/www.taylorfrancis.com\/books\/9781439864852"}},"subtitle":[],"editor":[{"given":"Ken","family":"Greenebaum","sequence":"first","affiliation":[],"role":[{"vocabulary":"crossref","role":"editor"}]},{"given":"Ronen","family":"Barzel","sequence":"additional","affiliation":[],"role":[{"vocabulary":"crossref","role":"editor"}]}],"short-title":[],"issued":{"date-parts":[[2004,10,1]]},"ISBN":["9781439864852"],"references-count":0,"URL":"https:\/\/doi.org\/10.1201\/9781439864852","relation":{"has-part":[{"id-type":"doi","id":"https:\/\/doi.org\/10.1201\/9781439864852-13","asserted-by":"subject"},{"id-type":"doi","id":"https:\/\/doi.org\/10.1201\/9781439864852-10","asserted-by":"subject"},{"id-type":"doi","id":"https:\/\/doi.org\/10.1201\/9781439864852-14","asserted-by":"subject"},{"id-type":"doi","id":"https:\/\/doi.org\/10.1201\/9781439864852-8","asserted-by":"subject"},{"id-type":"doi","id":"https:\/\/doi.org\/10.1201\/9781439864852-9","asserted-by":"subject"},{"id-type":"doi","id":"https:\/\/doi.org\/10.1201\/9781439864852-7","asserted-by":"subject"},{"id-type":"doi","id":"https:\/\/doi.org\/10.1201\/9781439864852-11","asserted-by":"subject"},{"id-type":"doi","id":"https:\/\/doi.org\/10.1201\/9781439864852-15","asserted-by":"subject"},{"id-type":"doi","id":"https:\/\/doi.org\/10.1201\/9781439864852-12","asserted-by":"subject"}]},"subject":[],"published":{"date-parts":[[2004,10,1]]}}}'
+  recorded_at: Fri, 25 Dec 2026 03:01:56 GMT
 - request:
     method: get
-    uri: https://api.crossref.org/works?filter=type:book-chapter,type:book-part,type:book-section,type:book-track&query=Audio%2BAnecdotes%2BII%2B2004%2BA%2BK%2BPeters/CRC%2BPress
+    uri: https://api.crossref.org/works?filter=type:book-chapter,type:book-part,type:book-section,type:book-track&query=Audio%20Anecdotes%20II%202004%20A%20K%20Peters/CRC%20Press&select=publisher-location,container-title
     body:
       encoding: US-ASCII
       string: ''
     headers:
       Accept-Encoding:
-      - gzip,deflate,identity
+      - gzip;q=1.0,deflate;q=0.6,identity;q=0.3
       Accept:
       - "*/*"
       User-Agent:
       - Relaton::Doi (https://www.relaton.org/guides/doi/; mailto:open.source@ribose.com)
-      Accept-Language:
-      - en-us,en;q=0.5
       Host:
       - api.crossref.org
+  response:
+    status:
+      code: 429
+      message: Too Many Requests
+    headers:
+      Date:
+      - Fri, 25 Dec 2026 03:02:04 GMT
+      Content-Length:
+      - '0'
       Connection:
       - keep-alive
-      Keep-Alive:
-      - '300'
+    body:
+      encoding: UTF-8
+      string: ''
+  recorded_at: Fri, 25 Dec 2026 03:01:57 GMT
+- request:
+    method: get
+    uri: https://api.crossref.org/works?filter=type:book-chapter,type:book-part,type:book-section,type:book-track&query=Audio%20Anecdotes%20II%202004%20A%20K%20Peters/CRC%20Press&select=publisher-location,container-title
+    body:
+      encoding: US-ASCII
+      string: ''
+    headers:
+      Accept-Encoding:
+      - gzip;q=1.0,deflate;q=0.6,identity;q=0.3
+      Accept:
+      - "*/*"
+      User-Agent:
+      - Relaton::Doi (https://www.relaton.org/guides/doi/; mailto:open.source@ribose.com)
+      Host:
+      - api.crossref.org
   response:
     status:
       code: 200
       message: OK
     headers:
       Date:
-      - Fri, 02 Oct 2026 08:32:17 GMT
+      - Fri, 25 Dec 2026 03:02:11 GMT
       Content-Type:
       - application/json
       Content-Length:
-      - '2631'
+      - '1121'
       Connection:
       - keep-alive
       Access-Control-Expose-Headers:
@@ -105,8 +124,6 @@ http_interactions:
       - "*"
       Vary:
       - Accept-Encoding
-      Content-Encoding:
-      - gzip
       Server:
       - Jetty(9.4.40.v20210413)
       X-Rate-Limit-Limit:
@@ -119,9 +136,79 @@ http_interactions:
       - polite-array
       Permissions-Policy:
       - interest-cohort=()
+      Strict-Transport-Security:
+      - max-age=31536000;
     body:
       encoding: ASCII-8BIT
-      string: !binary |-
-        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
-  recorded_at: Fri, 02 Oct 2026 08:32:13 GMT
-recorded_with: VCR 6.4.0
+      string: '{"status":"ok","message-type":"work-list","message-version":"1.0.0","message":{"facets":{},"total-results":838992,"items":[{"container-title":["Audio
+        Anecdotes II"]},{"container-title":["Audio Anecdotes II"]},{"container-title":["Audio
+        Anecdotes II"]},{"container-title":["Audio Anecdotes II"]},{"container-title":["Audio
+        Anecdotes II"]},{"container-title":["Audio Anecdotes II"]},{"container-title":["Audio
+        Anecdotes II"]},{"container-title":["Audio Anecdotes II"]},{"container-title":["Audio
+        Anecdotes II"]},{"container-title":["Audio Anecdotes"]},{"container-title":["Audio
+        Anecdotes"]},{"container-title":["Audio Anecdotes"]},{"container-title":["Audio
+        Anecdotes"]},{"container-title":["Audio Anecdotes"]},{"container-title":["Audio
+        Anecdotes"]},{"container-title":["Audio Anecdotes"]},{"container-title":["Audio
+        Anecdotes"]},{"container-title":["Audio Anecdotes III"]},{"container-title":["Midrash
+        and Legend: Historical Anecdotes in the Tannaitic Midrashim"]},{"container-title":["Audio
+        Anecdotes III"]}],"items-per-page":20,"query":{"start-index":0,"search-terms":"Audio
+        Anecdotes II 2004 A K Peters\/CRC Press"}}}'
+  recorded_at: Fri, 25 Dec 2026 03:02:04 GMT
+- request:
+    method: get
+    uri: https://api.crossref.org/works?filter=doi:10.1201/9781439864852-13,doi:10.1201/9781439864852-10,doi:10.1201/9781439864852-14,doi:10.1201/9781439864852-8,doi:10.1201/9781439864852-9,doi:10.1201/9781439864852-7,doi:10.1201/9781439864852-11,doi:10.1201/9781439864852-15,doi:10.1201/9781439864852-12&query=&rows=9&select=DOI,title
+    body:
+      encoding: US-ASCII
+      string: ''
+    headers:
+      Accept-Encoding:
+      - gzip;q=1.0,deflate;q=0.6,identity;q=0.3
+      Accept:
+      - "*/*"
+      User-Agent:
+      - Relaton::Doi (https://www.relaton.org/guides/doi/; mailto:open.source@ribose.com)
+      Host:
+      - api.crossref.org
+  response:
+    status:
+      code: 200
+      message: OK
+    headers:
+      Date:
+      - Fri, 25 Dec 2026 03:02:24 GMT
+      Content-Type:
+      - application/json
+      Transfer-Encoding:
+      - chunked
+      Connection:
+      - keep-alive
+      Access-Control-Expose-Headers:
+      - Link
+      Access-Control-Allow-Headers:
+      - X-Requested-With, Accept, Accept-Encoding, Accept-Charset, Accept-Language,
+        Accept-Ranges, Cache-Control
+      Access-Control-Allow-Origin:
+      - "*"
+      Server:
+      - Jetty(9.4.40.v20210413)
+      X-Rate-Limit-Limit:
+      - '3'
+      X-Rate-Limit-Interval:
+      - 1s
+      X-Concurrency-Limit:
+      - '3'
+      X-Api-Pool:
+      - polite-array
+      Permissions-Policy:
+      - interest-cohort=()
+      Strict-Transport-Security:
+      - max-age=31536000;
+    body:
+      encoding: UTF-8
+      string: '{"status":"ok","message-type":"work-list","message-version":"1.0.0","message":{"facets":{},"total-results":9,"items":[{"DOI":"10.1201\/9781439864852-14","title":["Sound
+        Design"]},{"DOI":"10.1201\/9781439864852-15","title":["Nature"]},{"DOI":"10.1201\/9781439864852-12","title":["Computer
+        Tools"]},{"DOI":"10.1201\/9781439864852-11","title":["Computer Techniques"]},{"DOI":"10.1201\/9781439864852-10","title":["Spatialization"]},{"DOI":"10.1201\/9781439864852-13","title":["Music
+        Theory"]},{"DOI":"10.1201\/9781439864852-8","title":["Synthesis"]},{"DOI":"10.1201\/9781439864852-9","title":["Signal
+        Processing"]},{"DOI":"10.1201\/9781439864852-7","title":["Field Recording"]}],"items-per-page":9,"query":{"start-index":0,"search-terms":""}}}'
+  recorded_at: Fri, 25 Dec 2026 03:02:17 GMT
+recorded_with: VCR 6.4.1

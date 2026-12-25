@@ -8,30 +8,24 @@ http_interactions:
       string: ''
     headers:
       Accept-Encoding:
-      - gzip,deflate,identity
+      - gzip;q=1.0,deflate;q=0.6,identity;q=0.3
       Accept:
       - "*/*"
       User-Agent:
       - Relaton::Doi (https://www.relaton.org/guides/doi/; mailto:open.source@ribose.com)
-      Accept-Language:
-      - en-us,en;q=0.5
       Host:
       - api.crossref.org
-      Connection:
-      - keep-alive
-      Keep-Alive:
-      - '300'
   response:
     status:
       code: 200
       message: OK
     headers:
       Date:
-      - Fri, 02 Oct 2026 08:32:10 GMT
+      - Fri, 25 Dec 2026 03:01:24 GMT
       Content-Type:
       - application/json
       Content-Length:
-      - '896'
+      - '1857'
       Connection:
       - keep-alive
       Access-Control-Expose-Headers:
@@ -43,8 +37,6 @@ http_interactions:
       - "*"
       Vary:
       - Accept-Encoding
-      Content-Encoding:
-      - gzip
       Server:
       - Jetty(9.4.40.v20210413)
       X-Rate-Limit-Limit:
@@ -57,43 +49,44 @@ http_interactions:
       - polite-single
       Permissions-Policy:
       - interest-cohort=()
+      Strict-Transport-Security:
+      - max-age=31536000;
     body:
       encoding: ASCII-8BIT
-      string: !binary |-
-        H4sIAAAAAAAA/61VTW/bOBD9KwQPPYkKKdmSrWJRFGmQdbHbBk32A018oCha5pYStSSVJjD833co2bGatNhLL4lCct68efNmssPOc987XGDzBUe4kc7xWhL/2Ek4+2rs9PReWqdMCxcspjE93eBih1VbyQdZhc+Ke0k6bj3g3t4mNMmiPErpeh2NV141AT1cEJqTlN6weTHPiyT/DJjhFlg1HS5YvpjPkpzO8uViHuFT/jSeZ0BgH2ErN9LKVkgiTN96XNAId32pldtKCy+vr1YXACpM62XrSWUartqB5OHrFlgJa5xruP1CLKS2SvghzYZrJyGH2xrrSYCACGmBv9dyjDymqkhnVUj/snpKI5ZECVuvAerdx1WQj8aMsfzujCXxjNF8EbQ8aN5ZI6SsVFs7AiBKQKrAUALsd9WlacRYxJYv5aUpYYyw5Q1dFiwp5tlzeWm2TNKU5RmQBHLd0EpgN4e4FN4601sRjs6DQCA1nClHnjSvSPl41D0L0KMu+JX2r4c/XtX+9Q2kQ57bWnq0MRZVcqNaKA81UCVHNW96j0oAqbhV0oXYu7OnaBxEhoTq4aQbsLg3uh+qnKU0iMd7D02C3Dtcq3sZPHK1VRq9j+FywxulH+Ho0kq4grrkv33gD0cbZZ0PAJuN0oqPjQ+dtWaoZQepBC97zW1AECchxgfHzPv1fh3moSkH27HFEp5IYDJ4ouUD2aut8aZVwqG/gijQIYYIutBSeBvO0arhNUgDoRqyjmTwNW/Re+NkhM7fBsu/NOLgcnR1cg4AnBsNYh8AC/RO3isYkhVMaSfhR+vR8CIaf6Ffua2E6R4jxNsKXVrebYHPW3AZ+nMVmmCsAiSup+4HLOPUD3zJ0gicOXtpS5aS4MxZsGXKCpo8t2Wapck8nWXJaEsnjIVIFob96MgdmEI1Q092+I9PvwHw1vuuuDu7O5tMUOw6BV+18lxrVVoIiI2tp29i7rqHN4dJU9UvS5ou8hTvQ+K+nBQLr/0zi32SoQ1Th104sS252P5kkx1yg8miU/ZLXsLAaHT5jcd/51b036bnFYRDTq5/Dof1cSVO1FHO9T/YT9P997Q63GRfn/rnhgZWRo1d+u6etFIf2O8AcHV9/SFMAE3ynOSL7G88kmkP/8NCXVz3oYDTk8myDUt7KKgv/4ExfLbV/6ee/f4/xJZbPUEHAAA=
-  recorded_at: Fri, 02 Oct 2026 08:32:06 GMT
+      string: '{"status":"ok","message-type":"work","message-version":"1.0.0","message":{"indexed":{"date-parts":[[2026,7,30]],"date-time":"2026-07-30T15:57:27Z","timestamp":1785427047985,"version":"3.56.0"},"reference-count":0,"publisher":"SPIE","content-domain":{"domain":[],"crossmark-restriction":false},"short-container-title":[],"published-print":{"date-parts":[[2000,12,21]]},"DOI":"10.1117\/12.410780","type":"proceedings-article","created":{"date-parts":[[2003,11,19]],"date-time":"2003-11-19T09:12:56Z","timestamp":1069233176000},"page":"105-113","source":"Crossref","is-referenced-by-count":6,"title":["&lt;title&gt;Test
+        target for defining media gamut boundaries&lt;\/title&gt;"],"prefix":"10.1117","volume":"4300","author":[{"given":"Phil
+        J.","family":"Green","sequence":"first","affiliation":[],"role":[{"vocabulary":"crossref","role":"author"}]}],"member":"189","event":{"name":"Photonics
+        West 2001 - Electronic Imaging","location":"San Jose, CA"},"container-title":["SPIE
+        Proceedings","Color Imaging: Device-Independent Color, Color Hardcopy, and
+        Graphic Arts VI"],"original-title":[],"deposited":{"date-parts":[[2013,3,14]],"date-time":"2013-03-14T09:31:02Z","timestamp":1363253462000},"score":1,"resource":{"primary":{"URL":"http:\/\/proceedings.spiedigitallibrary.org\/proceeding.aspx?articleid=903873"}},"subtitle":[],"editor":[{"given":"Reiner","family":"Eschbach","sequence":"first","affiliation":[],"role":[{"vocabulary":"crossref","role":"editor"}]},{"given":"Gabriel
+        G.","family":"Marcu","sequence":"additional","affiliation":[],"role":[{"vocabulary":"crossref","role":"editor"}]}],"short-title":[],"issued":{"date-parts":[[2000,12,21]]},"references-count":0,"URL":"https:\/\/doi.org\/10.1117\/12.410780","relation":{},"ISSN":["0277-786X"],"issn-type":[{"value":"0277-786X","type":"print"}],"subject":[],"published":{"date-parts":[[2000,12,21]]}}}'
+  recorded_at: Fri, 25 Dec 2026 03:01:17 GMT
 - request:
     method: get
-    uri: https://api.crossref.org/works?filter=type:book-chapter,type:book-part,type:book-section,type:book-track&query=Test%2Btarget%2Bfor%2Bdefining%2Bmedia%2Bgamut%2Bboundaries%2B2000%2BSPIE
+    uri: https://api.crossref.org/works?filter=type:book-chapter,type:book-part,type:book-section,type:book-track&query=Test%20target%20for%20defining%20media%20gamut%20boundaries%202000%20SPIE&select=publisher-location,container-title
     body:
       encoding: US-ASCII
       string: ''
     headers:
       Accept-Encoding:
-      - gzip,deflate,identity
+      - gzip;q=1.0,deflate;q=0.6,identity;q=0.3
       Accept:
       - "*/*"
       User-Agent:
       - Relaton::Doi (https://www.relaton.org/guides/doi/; mailto:open.source@ribose.com)
-      Accept-Language:
-      - en-us,en;q=0.5
       Host:
       - api.crossref.org
-      Connection:
-      - keep-alive
-      Keep-Alive:
-      - '300'
   response:
     status:
       code: 200
       message: OK
     headers:
       Date:
-      - Fri, 02 Oct 2026 08:32:11 GMT
+      - Fri, 25 Dec 2026 03:01:31 GMT
       Content-Type:
       - application/json
       Content-Length:
-      - '5857'
+      - '1925'
       Connection:
       - keep-alive
       Access-Control-Expose-Headers:
@@ -105,8 +98,6 @@ http_interactions:
       - "*"
       Vary:
       - Accept-Encoding
-      Content-Encoding:
-      - gzip
       Server:
       - Jetty(9.4.40.v20210413)
       X-Rate-Limit-Limit:
@@ -119,43 +110,58 @@ http_interactions:
       - polite-array
       Permissions-Policy:
       - interest-cohort=()
+      Strict-Transport-Security:
+      - max-age=31536000;
     body:
       encoding: ASCII-8BIT
-      string: !binary |-
-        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
-  recorded_at: Fri, 02 Oct 2026 08:32:07 GMT
+      string: '{"status":"ok","message-type":"work-list","message-version":"1.0.0","message":{"facets":{},"total-results":569460,"items":[{"publisher-location":"Boca
+        Raton : Taylor & Francis, a CRC title, part of the Taylor & Francis imprint,
+        a member of the Taylor & Francis Group, the academic division of T&F Informa,
+        plc, [2017]","container-title":["Applying Color Theory to Digital Media and
+        Visualization"]},{"publisher-location":"Boca Raton","container-title":["Applying
+        Color Theory to Digital Media and Visualization"]},{"publisher-location":"London","container-title":["Social
+        Media Risk and the Law"]},{"container-title":["The Moral Media"]},{"container-title":["Click
+        and Kin"]},{"container-title":["Degrees of Freedom"]},{"container-title":["Defining
+        collocation for lexicographic purposes"]},{"publisher-location":"Ithaca, NY","container-title":["Defining
+        Boundaries in al-Andalus"]},{"container-title":["Defining Work"]},{"container-title":["Legalism"]},{"container-title":["Defining
+        Boundaries in al-Andalus"]},{"publisher-location":"Milton Park, Abingdon,
+        Oxon ; New York, NY : Routledge, 2021. | Series: Routledge advances in disability
+        studies","container-title":["Defining the Boundaries of Disability"]},{"container-title":["Baltic
+        Piling"]},{"container-title":["Stewardship Across Boundaries"]},{"container-title":["Borders
+        and Boundaries in and around Dutch Jewish History"]},{"container-title":["India\u2013China
+        Boundary Problem 1846\u20131947"]},{"container-title":["Frontiers in Dusty
+        Plasmas"]},{"publisher-location":"Tokyo","container-title":["Groundwater Updates"]},{"container-title":["Geographic
+        Objects with Indeterminate Boundaries"]},{"publisher-location":"Bielefeld,
+        Germany","container-title":["Bild und Bit. Studien zur digitalen Medienkultur","Narratives
+        Crossing Boundaries"]}],"items-per-page":20,"query":{"start-index":0,"search-terms":"Test
+        target for defining media gamut boundaries 2000 SPIE"}}}'
+  recorded_at: Fri, 25 Dec 2026 03:01:24 GMT
 - request:
     method: get
-    uri: https://api.crossref.org/works?filter=type:book,type:book-set,type:edited-book,type:monograph,type:reference-book&query=SPIE%20Proceedings%2B2000
+    uri: https://api.crossref.org/works?filter=type:book,type:book-set,type:edited-book,type:monograph,type:reference-book&query=SPIE%20Proceedings%202000&select=title,author,editor
     body:
       encoding: US-ASCII
       string: ''
     headers:
       Accept-Encoding:
-      - gzip,deflate,identity
+      - gzip;q=1.0,deflate;q=0.6,identity;q=0.3
       Accept:
       - "*/*"
       User-Agent:
       - Relaton::Doi (https://www.relaton.org/guides/doi/; mailto:open.source@ribose.com)
-      Accept-Language:
-      - en-us,en;q=0.5
       Host:
       - api.crossref.org
-      Connection:
-      - keep-alive
-      Keep-Alive:
-      - '300'
   response:
     status:
       code: 200
       message: OK
     headers:
       Date:
-      - Fri, 02 Oct 2026 08:32:12 GMT
+      - Fri, 25 Dec 2026 03:01:36 GMT
       Content-Type:
       - application/json
       Content-Length:
-      - '4175'
+      - '1487'
       Connection:
       - keep-alive
       Access-Control-Expose-Headers:
@@ -167,8 +173,6 @@ http_interactions:
       - "*"
       Vary:
       - Accept-Encoding
-      Content-Encoding:
-      - gzip
       Server:
       - Jetty(9.4.40.v20210413)
       X-Rate-Limit-Limit:
@@ -181,43 +185,52 @@ http_interactions:
       - polite-array
       Permissions-Policy:
       - interest-cohort=()
+      Strict-Transport-Security:
+      - max-age=31536000;
     body:
       encoding: ASCII-8BIT
-      string: !binary |-
-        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
-  recorded_at: Fri, 02 Oct 2026 08:32:08 GMT
+      string: '{"status":"ok","message-type":"work-list","message-version":"1.0.0","message":{"facets":{},"total-results":28936,"items":[{"title":["2000
+        Miracle Yearbook"]},{"title":["EFA 2000 afghanistan"]},{"title":["2000"]},{"title":["\u0645\u062d\u0627\u0641\u0638\u06cc\u0646
+        3 \u062c\u0646\u0648\u0631\u06cc 2000"]},{"title":["L''opinion europ\u00e9enne
+        2000"]},{"title":["Windows 2000 Configuration Wizards"]},{"title":["afghanistan
+        news bulletin April 2000"]},{"title":["afghansitan news bulletin Feb 2000"]},{"title":["afhganistan
+        news bulletin Jen 2000"]},{"title":["afghanistan news bulletin March 2000"]},{"title":["Dams
+        2000"],"editor":[{"given":"Paul","family":"Tedd","sequence":"first","affiliation":[],"role":[{"vocabulary":"crossref","role":"editor"}]}]},{"title":["World
+        Resources 2000-2001"]},{"title":["International Financial Statistics February
+        2000"]},{"title":["Statistiques financi\u00e8res internationales, mars 2000"]},{"title":["Troubleshooting
+        Windows 2000 TCP\/IP"]},{"title":["Statistiques financi\u00e8res internationales,
+        d\u00e9cembre 2000"]},{"title":["afghan NGOs, coordination bureau update 2000"]},{"title":["International
+        Financial Statistics May 2000"]},{"title":["Government Finance Statistics
+        Yearbook, 2000"]},{"title":["Nepal : 2000 Economic Update"],"author":[{"name":"World
+        Bank","sequence":"first","affiliation":[],"role":[{"role":"author","vocabulary":"crossref"}]}]}],"items-per-page":20,"query":{"start-index":0,"search-terms":"SPIE
+        Proceedings 2000"}}}'
+  recorded_at: Fri, 25 Dec 2026 03:01:29 GMT
 - request:
     method: get
-    uri: https://api.crossref.org/works?filter=type:book,type:book-set,type:edited-book,type:monograph,type:reference-book&query=SPIE%20Proceedings%2B2000
+    uri: https://api.crossref.org/works?filter=type:book,type:book-set,type:edited-book,type:monograph,type:reference-book&query=SPIE%20Proceedings%202000&select=title,author,editor
     body:
       encoding: US-ASCII
       string: ''
     headers:
       Accept-Encoding:
-      - gzip,deflate,identity
+      - gzip;q=1.0,deflate;q=0.6,identity;q=0.3
       Accept:
       - "*/*"
       User-Agent:
       - Relaton::Doi (https://www.relaton.org/guides/doi/; mailto:open.source@ribose.com)
-      Accept-Language:
-      - en-us,en;q=0.5
       Host:
       - api.crossref.org
-      Connection:
-      - keep-alive
-      Keep-Alive:
-      - '300'
   response:
     status:
       code: 200
       message: OK
     headers:
       Date:
-      - Fri, 02 Oct 2026 08:32:14 GMT
+      - Fri, 25 Dec 2026 03:01:51 GMT
       Content-Type:
       - application/json
       Content-Length:
-      - '4183'
+      - '1487'
       Connection:
       - keep-alive
       Access-Control-Expose-Headers:
@@ -229,8 +242,6 @@ http_interactions:
       - "*"
       Vary:
       - Accept-Encoding
-      Content-Encoding:
-      - gzip
       Server:
       - Jetty(9.4.40.v20210413)
       X-Rate-Limit-Limit:
@@ -243,9 +254,24 @@ http_interactions:
       - polite-array
       Permissions-Policy:
       - interest-cohort=()
+      Strict-Transport-Security:
+      - max-age=31536000;
     body:
       encoding: ASCII-8BIT
-      string: !binary |-
-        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
-  recorded_at: Fri, 02 Oct 2026 08:32:10 GMT
-recorded_with: VCR 6.4.0
+      string: '{"status":"ok","message-type":"work-list","message-version":"1.0.0","message":{"facets":{},"total-results":28936,"items":[{"title":["2000
+        Miracle Yearbook"]},{"title":["EFA 2000 afghanistan"]},{"title":["2000"]},{"title":["\u0645\u062d\u0627\u0641\u0638\u06cc\u0646
+        3 \u062c\u0646\u0648\u0631\u06cc 2000"]},{"title":["L''opinion europ\u00e9enne
+        2000"]},{"title":["Windows 2000 Configuration Wizards"]},{"title":["afghanistan
+        news bulletin April 2000"]},{"title":["afghansitan news bulletin Feb 2000"]},{"title":["afhganistan
+        news bulletin Jen 2000"]},{"title":["afghanistan news bulletin March 2000"]},{"title":["Dams
+        2000"],"editor":[{"given":"Paul","family":"Tedd","sequence":"first","affiliation":[],"role":[{"vocabulary":"crossref","role":"editor"}]}]},{"title":["World
+        Resources 2000-2001"]},{"title":["International Financial Statistics February
+        2000"]},{"title":["Statistiques financi\u00e8res internationales, mars 2000"]},{"title":["Troubleshooting
+        Windows 2000 TCP\/IP"]},{"title":["Statistiques financi\u00e8res internationales,
+        d\u00e9cembre 2000"]},{"title":["afghan NGOs, coordination bureau update 2000"]},{"title":["International
+        Financial Statistics May 2000"]},{"title":["Government Finance Statistics
+        Yearbook, 2000"]},{"title":["Nepal : 2000 Economic Update"],"author":[{"name":"World
+        Bank","sequence":"first","affiliation":[],"role":[{"role":"author","vocabulary":"crossref"}]}]}],"items-per-page":20,"query":{"start-index":0,"search-terms":"SPIE
+        Proceedings 2000"}}}'
+  recorded_at: Fri, 25 Dec 2026 03:01:44 GMT
+recorded_with: VCR 6.4.1

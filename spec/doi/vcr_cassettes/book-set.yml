@@ -8,30 +8,24 @@ http_interactions:
       string: ''
     headers:
       Accept-Encoding:
-      - gzip,deflate,identity
+      - gzip;q=1.0,deflate;q=0.6,identity;q=0.3
       Accept:
       - "*/*"
       User-Agent:
       - Relaton::Doi (https://www.relaton.org/guides/doi/; mailto:open.source@ribose.com)
-      Accept-Language:
-      - en-us,en;q=0.5
       Host:
       - api.crossref.org
-      Connection:
-      - keep-alive
-      Keep-Alive:
-      - '300'
   response:
     status:
       code: 200
       message: OK
     headers:
       Date:
-      - Fri, 02 Oct 2026 08:31:37 GMT
+      - Fri, 25 Dec 2026 02:56:53 GMT
       Content-Type:
       - application/json
       Content-Length:
-      - '778'
+      - '2543'
       Connection:
       - keep-alive
       Access-Control-Expose-Headers:
@@ -43,8 +37,6 @@ http_interactions:
       - "*"
       Vary:
       - Accept-Encoding
-      Content-Encoding:
-      - gzip
       Server:
       - Jetty(9.4.40.v20210413)
       X-Rate-Limit-Limit:
@@ -57,43 +49,71 @@ http_interactions:
       - polite-single
       Permissions-Policy:
       - interest-cohort=()
+      Strict-Transport-Security:
+      - max-age=31536000;
     body:
       encoding: ASCII-8BIT
-      string: !binary |-
-        H4sIAAAAAAAA/71Wy3LaMBT9FUZrCywDJvYuj06bdyahmwIL2RZYRZZcSU5CGf69VzZpTJKZbhrvNHrcc+65R7raImOprQyKkVojDxXMGLpi2G5KBnNPSrdnH5k2XElYIH2/77+uoHiLuMzYM8vcMKOW4ZJqC3Fns8APAm/kDRcLr1mxvHDB3Tz2R9gfTn0Sj0hMhj8gpFsFUkWJYhKOjqKx70+GQxLuPMQybgEfy6pImIYQIezXbMk0kynDqaqkRbHvobJKBDd5vef4dnrcu9NAFDZzk8h9crMteqSickyiyREZh5Hvj6Ng4ig02TPBUquV5CnaAfdUScukxZkqKJd1nvvRzK1qZUxB9RoDlNU8tbVSSyoMA+omV9piFwJOMA0aWMGak2e3505Rvz8hw2g+CHwy6QMjTHDNCQMp3GKVKLXGhlnkMBno+aHkJPJI4JHovegkwiTAJJr6UTwexcH4rejjSTgZRUEIwvuOuap06o6eugxB7VpG/Ff2DCebF+mJi9Qkhm7TtCqpU4GK3hRqQctN75pKsIv2eqHNe18yBOxKiMSfXxWoXbWvb9DU40PZlOYrDrHbcxkrleGfL0mqNKuzhVrv5dlCIhzqv3HD7/dXEDi3tjTxfDAfCJ5oWOpTZWlf6dV80FYH79XBe3VwiHYOpUpaqTnvK13bdsUfmbuElxQKAEyXtOACcNEFTVXibG7Yr8rVBuaWXBvnFbpccsFp40oXUCvR3IJm8ALgoUeV0qQSdSqNrV3Rd4ud9wp9UcHuvI19B9ZnuncJN+SQAM2aW0vFf2dxLMAmts3iVJVKcCFUZxzuFVSsTeE8Y/D08M4IPOT06cAFdzkvS9MdPtX0wAnX6SWXUsnOGJwpKemhC+DidgZ/Q21ODyrwjenfncF/rTaH6p8qXdB03RmBK8baBE40lVl3b8C7R/CsyrLN58IvXvp5633mxlQf9R1ZCbEAxuj84eTG9cXDz8ai9YExrR/M2w6SKd40jn//EzQT++y2TRf5Cd8YR3K3+wMBeJwK7wkAAA==
-  recorded_at: Fri, 02 Oct 2026 08:31:32 GMT
+      string: '{"status":"ok","message-type":"work","message-version":"1.0.0","message":{"indexed":{"date-parts":[[2022,4,3]],"date-time":"2022-04-03T01:41:13Z","timestamp":1648950073316},"edition-number":"6","reference-count":0,"publisher":"AOTA
+        Press","isbn-type":[{"value":"9781569005927","type":"electronic"}],"content-domain":{"domain":[],"crossmark-restriction":false},"short-container-title":[],"DOI":"10.7139\/2017.978-1-56900-592-7","type":"book-set","created":{"date-parts":[[2019,12,19]],"date-time":"2019-12-19T09:54:25Z","timestamp":1576749265000},"source":"Crossref","is-referenced-by-count":1,"title":["Occupational
+        Therapy Manager, 6th Ed"],"prefix":"10.7139","member":"2927","container-title":[],"original-title":[],"deposited":{"date-parts":[[2019,12,19]],"date-time":"2019-12-19T09:54:25Z","timestamp":1576749265000},"score":1,"resource":{"primary":{"URL":"https:\/\/library.aota.org\/Occupational-Therapy-Manager-6"}},"subtitle":[],"editor":[{"given":"Karen","family":"Jacobs","sequence":"first","affiliation":[],"role":[{"role":"editor","vocabulary":"crossref"}]},{"given":"Judith","family":"Parker
+        Kent","sequence":"additional","affiliation":[],"role":[{"role":"editor","vocabulary":"crossref"}]},{"given":"Albert","family":"Copolillo","sequence":"additional","affiliation":[],"role":[{"role":"editor","vocabulary":"crossref"}]},{"given":"Roger","family":"Ideishi","sequence":"additional","affiliation":[],"role":[{"role":"editor","vocabulary":"crossref"}]},{"given":"Shawn","family":"Phipps","sequence":"additional","affiliation":[],"role":[{"role":"editor","vocabulary":"crossref"}]},{"given":"Sarah","family":"McKinnon","sequence":"additional","affiliation":[],"role":[{"role":"editor","vocabulary":"crossref"}]},{"given":"Donna","family":"Costa","sequence":"additional","affiliation":[],"role":[{"role":"editor","vocabulary":"crossref"}]},{"given":"Nathan","family":"Herz","sequence":"additional","affiliation":[],"role":[{"role":"editor","vocabulary":"crossref"}]},{"given":"Guy","family":"McCormack","sequence":"additional","affiliation":[],"role":[{"role":"editor","vocabulary":"crossref"}]},{"given":"Lee","family":"Brandt","sequence":"additional","affiliation":[],"role":[{"role":"editor","vocabulary":"crossref"}]},{"given":"Karen","family":"Duddy","sequence":"additional","affiliation":[],"role":[{"role":"editor","vocabulary":"crossref"}]}],"short-title":[],"issued":{"date-parts":[[null]]},"ISBN":["9781569005927"],"references-count":0,"URL":"https:\/\/doi.org\/10.7139\/2017.978-1-56900-592-7","relation":{},"subject":[]}}'
+  recorded_at: Fri, 25 Dec 2026 02:56:46 GMT
 - request:
     method: get
-    uri: https://api.crossref.org/works?filter=type:book-chapter,type:book-part,type:book-section,type:book-track&query=Occupational%2BTherapy%2BManager,%2B6th%2BEd%2B2019%2BAOTA%2BPress
+    uri: https://api.crossref.org/works?filter=type:book-chapter,type:book-part,type:book-section,type:book-track&query=Occupational%20Therapy%20Manager,%206th%20Ed%202019%20AOTA%20Press&select=publisher-location,container-title
     body:
       encoding: US-ASCII
       string: ''
     headers:
       Accept-Encoding:
-      - gzip,deflate,identity
+      - gzip;q=1.0,deflate;q=0.6,identity;q=0.3
       Accept:
       - "*/*"
       User-Agent:
       - Relaton::Doi (https://www.relaton.org/guides/doi/; mailto:open.source@ribose.com)
-      Accept-Language:
-      - en-us,en;q=0.5
       Host:
       - api.crossref.org
+  response:
+    status:
+      code: 429
+      message: Too Many Requests
+    headers:
+      Date:
+      - Fri, 25 Dec 2026 02:56:53 GMT
+      Content-Length:
+      - '0'
       Connection:
       - keep-alive
-      Keep-Alive:
-      - '300'
+    body:
+      encoding: UTF-8
+      string: ''
+  recorded_at: Fri, 25 Dec 2026 02:56:46 GMT
+- request:
+    method: get
+    uri: https://api.crossref.org/works?filter=type:book-chapter,type:book-part,type:book-section,type:book-track&query=Occupational%20Therapy%20Manager,%206th%20Ed%202019%20AOTA%20Press&select=publisher-location,container-title
+    body:
+      encoding: US-ASCII
+      string: ''
+    headers:
+      Accept-Encoding:
+      - gzip;q=1.0,deflate;q=0.6,identity;q=0.3
+      Accept:
+      - "*/*"
+      User-Agent:
+      - Relaton::Doi (https://www.relaton.org/guides/doi/; mailto:open.source@ribose.com)
+      Host:
+      - api.crossref.org
   response:
     status:
       code: 200
       message: OK
     headers:
       Date:
-      - Fri, 02 Oct 2026 08:31:37 GMT
+      - Fri, 25 Dec 2026 02:56:59 GMT
       Content-Type:
       - application/json
       Content-Length:
-      - '9536'
+      - '1495'
       Connection:
       - keep-alive
       Access-Control-Expose-Headers:
@@ -105,8 +125,6 @@ http_interactions:
       - "*"
       Vary:
       - Accept-Encoding
-      Content-Encoding:
-      - gzip
       Server:
       - Jetty(9.4.40.v20210413)
       X-Rate-Limit-Limit:
@@ -119,9 +137,23 @@ http_interactions:
       - polite-array
       Permissions-Policy:
       - interest-cohort=()
+      Strict-Transport-Security:
+      - max-age=31536000;
     body:
       encoding: ASCII-8BIT
-      string: !binary |-
-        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
-  recorded_at: Fri, 02 Oct 2026 08:31:33 GMT
-recorded_with: VCR 6.4.0
+      string: '{"status":"ok","message-type":"work-list","message-version":"1.0.0","message":{"facets":{},"total-results":1415664,"items":[{"container-title":["Occupational
+        Therapy with Elders"]},{"container-title":["Occupational Therapy and Spirituality"]},{"container-title":["Occupational
+        Therapy with Elders"]},{"container-title":["Occupational Therapy and Spirituality"]},{"container-title":["Occupational
+        Therapy with Elders"]},{"container-title":["Occupational Therapy with Elders"]},{"container-title":["Occupational
+        Therapy with Elders"]},{"container-title":["Occupational Therapy with Elders"]},{"container-title":["Occupational
+        Therapy with Elders"]},{"container-title":["Security Management for Occupational
+        Safety"]},{"container-title":["Security Management for Occupational Safety"]},{"container-title":["Occupational
+        Therapy with Elders"]},{"container-title":["Occupational Therapy with Elders"]},{"container-title":["Autism
+        Across the Lifespan: A Comprehensive Occupational Therapy Approach, 4th Ed."]},{"container-title":["Occupational
+        Therapy with Elders"]},{"container-title":["Handbook on Animal-Assisted Therapy"]},{"container-title":["Occupational
+        Therapy with Elders"]},{"container-title":["Management as Consultancy"]},{"container-title":["Occupational
+        Therapy and Spirituality"]},{"publisher-location":"Washington","container-title":["Narrative
+        therapy (2nd ed.)."]}],"items-per-page":20,"query":{"start-index":0,"search-terms":"Occupational
+        Therapy Manager, 6th Ed 2019 AOTA Press"}}}'
+  recorded_at: Fri, 25 Dec 2026 02:56:52 GMT
+recorded_with: VCR 6.4.1

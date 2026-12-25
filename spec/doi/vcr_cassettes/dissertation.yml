@@ -8,30 +8,24 @@ http_interactions:
       string: ''
     headers:
       Accept-Encoding:
-      - gzip,deflate,identity
+      - gzip;q=1.0,deflate;q=0.6,identity;q=0.3
       Accept:
       - "*/*"
       User-Agent:
       - Relaton::Doi (https://www.relaton.org/guides/doi/; mailto:open.source@ribose.com)
-      Accept-Language:
-      - en-us,en;q=0.5
       Host:
       - api.crossref.org
-      Connection:
-      - keep-alive
-      Keep-Alive:
-      - '300'
   response:
     status:
       code: 200
       message: OK
     headers:
       Date:
-      - Fri, 02 Oct 2026 08:31:47 GMT
+      - Fri, 25 Dec 2026 03:10:28 GMT
       Content-Type:
       - application/json
       Content-Length:
-      - '956'
+      - '2105'
       Connection:
       - keep-alive
       Access-Control-Expose-Headers:
@@ -43,8 +37,6 @@ http_interactions:
       - "*"
       Vary:
       - Accept-Encoding
-      Content-Encoding:
-      - gzip
       Server:
       - Jetty(9.4.40.v20210413)
       X-Rate-Limit-Limit:
@@ -57,43 +49,75 @@ http_interactions:
       - polite-single
       Permissions-Policy:
       - interest-cohort=()
+      Strict-Transport-Security:
+      - max-age=31536000;
     body:
       encoding: ASCII-8BIT
-      string: !binary |-
-        H4sIAAAAAAAA/81V247bOAz9FcHPtmPHiePxW3cGRRdodxe9PWwSFIpNZ7hji15JnguC/HspOdMYM1O0xb4sYNiRKFLk4eHJITBW2sEEZUA3QRh0YIzcQ2QfeuC9O9LT3VvQBkmxIY2TODlbgvIQoDIW7WD9gfUhULJzIT4p9G61rEHw82EzJAlkJP6SQ0scom9lxQfXwRPLNgxq6KW2HSjr7K9lNbSPYV5jS4YalKF4C1ZLI0Bcoo8gVYW8fjN0UkkTbI8cCVUN91C7PGtpIXJxuej1ep7M8zAP03zr7nMmiz5vZ4iSPErzj2lWLpdldvE3Z+usDFnXB2W6KtI8LdLsYjVfhcEZnCxeLuJlcAwDDQ1oUBVEFQ2uioTrHXYtmmvQPwQnFq/254qc/TdkX7JQjfVSC96+cu9mCUZc4R6tRMOZVqQsIxfV1ElUvvLTrzWXWmkyppP6JtJcj8Zq7FsjWwOcuLkmbSMXgj1AMyi2hdHz6s/fHQGSOE3zJN/MbFzE8yRdxbaGKCmSpVtEaZIsFnMH2MikGo0BzVxz17jrgbF+sR9pES7CNHnej7SIkgUH/pjm5XxRzrOn/VjOs2y1WuRZkiRcg+x7TbffuWQVLsNiu3Wl0qAdAYNLBwl3jKOiib61ro52D5P2PSIR/OFBz4yw0JERip1J1KgBLYl/BxC+NReCRMWFUykM7hU2WMmaj9fcwXaw/O5JCw0M9TVU6LhOgl8aREXdoDw1+DiJz7IF932PO0DNvH8+Lz0njfeT7nApcrDcSz+Reyab4+cb6kCTeEfazV8jO2wfePsdw8NDzFsGOH/lQWlQG+vCNA22KE/TzXdp8jAcgluq5G5opXYxqjOG44HH+49+DDvodp74i2KVnTj6jGCkmcRKttO9FtWNv+3T+7fsfm1tX25mm9nd3V1swYCJB9PHO810dKvNjPnWk5su5EXBT5ot2PicopuZH8iKNjO3+2UEx2FzwuPL50vSOu7rZjJUJ1YzxdjVo7KZUWXBRjxMILvJ0bMu3DIOTop4u2ZaTZzZaOHeRh0qVHtWjv9boYMyPdOzQR6nXy7NIDNMarQ8R0zyG1/iKO9k8Dsy8FOynORlWrwoy0v+jDJgKtLsmbr79hr87F7RYEnzIAroxCueNuqppT2L7AdiqW3dMLEunpThwIOFnSf4tC/GN+a/NiU4uhyH3YTso/hONlg7h5dQUkPbeg37JlZmolRPM60JY9L7zeyntVtDe+rhYUzyH6jcX/H2ePwKN4bxcDkIAAA=
-  recorded_at: Fri, 02 Oct 2026 08:31:42 GMT
+      string: '{"status":"ok","message-type":"work","message-version":"1.0.0","message":{"institution":[{"name":"Universidade
+        de S\u00e3o Paulo","place":["S\u00e3o Paulo"],"department":["Faculdade de
+        Filosofia, Letras e Ci\u00eancias Humanas"]}],"indexed":{"date-parts":[[2026,6,16]],"date-time":"2026-06-16T13:55:39Z","timestamp":1781618139727,"version":"3.54.5"},"reference-count":0,"publisher":"Universidade
+        de S\u00e3o Paulo. Ag\u00eancia de Bibliotecas e Cole\u00e7\u00f5es Digitais","content-domain":{"domain":[],"crossmark-restriction":false},"short-container-title":[],"DOI":"10.11606\/t.8.2017.tde-08052017-100442","type":"dissertation","created":{"date-parts":[[2018,4,10]],"date-time":"2018-04-10T16:24:23Z","timestamp":1523377463000},"approved":{"date-parts":[[2017,5,8]]},"source":"Crossref","is-referenced-by-count":0,"title":["N\u00f3s
+        temos nosso direito que \u00e9 o certo: significados das lutas por reconhecimento
+        entre comunidades do Vale do Ribeira, S\u00e3o Paulo"],"prefix":"10.11606","author":[{"given":"Homero
+        Moro","family":"Martins","sequence":"first","affiliation":[],"role":[{"vocabulary":"crossref","role":"author"}]}],"member":"4873","container-title":[],"original-title":[],"link":[{"URL":"http:\/\/www.teses.usp.br\/teses\/disponiveis\/8\/8134\/tde-08052017-100442\/publico\/2017_HomeroMoroMartins_VCorr.pdf","content-type":"application\/octet-stream","content-version":"vor","intended-application":"text-mining"},{"URL":"http:\/\/www.teses.usp.br\/teses\/disponiveis\/8\/8134\/tde-08052017-100442\/publico\/2017_HomeroMoroMartins_VCorr.pdf","content-type":"unspecified","content-version":"vor","intended-application":"similarity-checking"}],"deposited":{"date-parts":[[2026,6,16]],"date-time":"2026-06-16T13:06:18Z","timestamp":1781615178000},"score":1,"degree":["Doutorado
+        em Antropologia Social"],"resource":{"primary":{"URL":"https:\/\/teses.usp.br\/teses\/disponiveis\/8\/8134\/tde-08052017-100442\/"}},"subtitle":[],"short-title":[],"issued":{"date-parts":[[null]]},"references-count":0,"URL":"https:\/\/doi.org\/10.11606\/t.8.2017.tde-08052017-100442","relation":{},"subject":[]}}'
+  recorded_at: Fri, 25 Dec 2026 03:10:21 GMT
 - request:
     method: get
-    uri: https://api.crossref.org/works?filter=type:book-chapter,type:book-part,type:book-section,type:book-track&query=N%C3%B3s%2Btemos%2Bnosso%2Bdireito%2Bque%2B%C3%A9%2Bo%2Bcerto:%2Bsignificados%2Bdas%2Blutas%2Bpor%2Breconhecimento%2Bentre%2Bcomunidades%2Bdo%2BVale%2Bdo%2BRibeira,%2BS%C3%A3o%2BPaulo%2B2017%2BUniversidade%2Bde%2BS%C3%A3o%2BPaulo.%2BAg%C3%AAncia%2Bde%2BBibliotecas%2Be%2BCole%C3%A7%C3%B5es%2BDigitais
+    uri: https://api.crossref.org/works?filter=type:book-chapter,type:book-part,type:book-section,type:book-track&query=N%C3%B3s%20temos%20nosso%20direito%20que%20%C3%A9%20o%20certo:%20significados%20das%20lutas%20por%20reconhecimento%20entre%20comunidades%20do%20Vale%20do%20Ribeira,%20S%C3%A3o%20Paulo%202017%20Universidade%20de%20S%C3%A3o%20Paulo.%20Ag%C3%AAncia%20de%20Bibliotecas%20e%20Cole%C3%A7%C3%B5es%20Digitais&select=publisher-location,container-title
     body:
       encoding: US-ASCII
       string: ''
     headers:
       Accept-Encoding:
-      - gzip,deflate,identity
+      - gzip;q=1.0,deflate;q=0.6,identity;q=0.3
       Accept:
       - "*/*"
       User-Agent:
       - Relaton::Doi (https://www.relaton.org/guides/doi/; mailto:open.source@ribose.com)
-      Accept-Language:
-      - en-us,en;q=0.5
       Host:
       - api.crossref.org
+  response:
+    status:
+      code: 429
+      message: Too Many Requests
+    headers:
+      Date:
+      - Fri, 25 Dec 2026 03:10:28 GMT
+      Content-Length:
+      - '0'
       Connection:
       - keep-alive
-      Keep-Alive:
-      - '300'
+    body:
+      encoding: UTF-8
+      string: ''
+  recorded_at: Fri, 25 Dec 2026 03:10:21 GMT
+- request:
+    method: get
+    uri: https://api.crossref.org/works?filter=type:book-chapter,type:book-part,type:book-section,type:book-track&query=N%C3%B3s%20temos%20nosso%20direito%20que%20%C3%A9%20o%20certo:%20significados%20das%20lutas%20por%20reconhecimento%20entre%20comunidades%20do%20Vale%20do%20Ribeira,%20S%C3%A3o%20Paulo%202017%20Universidade%20de%20S%C3%A3o%20Paulo.%20Ag%C3%AAncia%20de%20Bibliotecas%20e%20Cole%C3%A7%C3%B5es%20Digitais&select=publisher-location,container-title
+    body:
+      encoding: US-ASCII
+      string: ''
+    headers:
+      Accept-Encoding:
+      - gzip;q=1.0,deflate;q=0.6,identity;q=0.3
+      Accept:
+      - "*/*"
+      User-Agent:
+      - Relaton::Doi (https://www.relaton.org/guides/doi/; mailto:open.source@ribose.com)
+      Host:
+      - api.crossref.org
   response:
     status:
       code: 200
       message: OK
     headers:
       Date:
-      - Fri, 02 Oct 2026 08:31:48 GMT
+      - Fri, 25 Dec 2026 03:10:35 GMT
       Content-Type:
       - application/json
       Content-Length:
-      - '11372'
+      - '2901'
       Connection:
       - keep-alive
       Access-Control-Expose-Headers:
@@ -105,8 +129,6 @@ http_interactions:
       - "*"
       Vary:
       - Accept-Encoding
-      Content-Encoding:
-      - gzip
       Server:
       - Jetty(9.4.40.v20210413)
       X-Rate-Limit-Limit:
@@ -119,9 +141,41 @@ http_interactions:
       - polite-array
       Permissions-Policy:
       - interest-cohort=()
+      Strict-Transport-Security:
+      - max-age=31536000;
     body:
       encoding: ASCII-8BIT
-      string: !binary |-
-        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
-  recorded_at: Fri, 02 Oct 2026 08:31:44 GMT
-recorded_with: VCR 6.4.0
+      string: '{"status":"ok","message-type":"work-list","message-version":"1.0.0","message":{"facets":{},"total-results":43007,"items":[{"container-title":["Advances
+        in Applied Mechanics","Error Control, Adaptive Discretizations, and Applications,
+        Part 2"]},{"container-title":["Agr\u00e1rias: Pesquisa e Inova\u00e7\u00e3o
+        nas Ci\u00eancias que Alimentam o Mundo VII"]},{"container-title":["Tecnologia
+        &amp; Discrimina\u00e7\u00e3o - Tomo II"]},{"container-title":["Agr\u00e1rias:
+        Pesquisa e Inova\u00e7\u00e3o nas Ci\u00eancias que Alimentam o Mundo III"]},{"container-title":["Multidisciplinaridade,
+        Inova\u00e7\u00f5es e Gest\u00e3o em Sa\u00fade: Colet\u00e2nea de Artigos
+        do I CONMEDSA"]},{"container-title":["Avalia\u00e7\u00e3o de Desempenho de
+        Tecnologias Construtivas Inovadoras: Conforto Ambiental, Durabilidade e P\u00f3s-Ocupa\u00e7\u00e3o"]},{"container-title":["Livro
+        da IV Mostra dos Trabalhos de Conclus\u00e3o de Curso da Especializa\u00e7\u00e3o
+        em Vigil\u00e2ncia Laboratorial em Sa\u00fade P\u00fablica"]},{"container-title":["VI
+        semin\u00e1rio nacional tutelas \u00e0 efetiva\u00e7\u00e3o dos direitos indispon\u00edveis:
+        os desafios das novas tecnologias"]},{"container-title":["Impactos das Tecnologias
+        nas Ci\u00eancias Agr\u00e1rias 3"]},{"container-title":["Computer Aided Chemical
+        Engineering","29th European Symposium on Computer Aided Process Engineering"]},{"container-title":["Estudos
+        contempor\u00e2neos em ci\u00eancias jur\u00eddicas e sociais"]},{"container-title":["Sociolog\u00eda
+        de las migraciones. Perspectiva iberoamericana"]},{"container-title":["Cadernos
+        do V Encontro de P\u00f3s-Graduandos em Estudos Lingu\u00edsticos e Liter\u00e1rios
+        em Ingl\u00eas da Universidade de S\u00e3o Paulo"]},{"container-title":["Cadernos
+        do V Encontro de P\u00f3s-Graduandos em Estudos Lingu\u00edsticos e Liter\u00e1rios
+        em Ingl\u00eas da Universidade de S\u00e3o Paulo"]},{"container-title":["8\u00b0
+        Workshop do Mestrado Profissional Instituto de Qu\u00edmica Universidade de
+        S\u00e3o Paulo"]},{"container-title":["Avalia\u00e7\u00e3o de Desempenho de
+        Tecnologias Construtivas Inovadoras: Conforto Ambiental, Durabilidade e P\u00f3s-Ocupa\u00e7\u00e3o"]},{"publisher-location":"Curitiba","container-title":["Tecnologias
+        e Inova\u00e7\u00f5es Educacionais"]},{"container-title":["Avalia\u00e7\u00e3o
+        de Desempenho de Tecnologias Construtivas Inovadoras: Conforto Ambiental,
+        Durabilidade e P\u00f3s-Ocupa\u00e7\u00e3o"]},{"container-title":["Optimum-Path
+        Forest"]},{"container-title":["Direito e desafios contempor\u00e2neos: Entre
+        justi\u00e7a e transforma\u00e7\u00e3o social 5"]}],"items-per-page":20,"query":{"start-index":0,"search-terms":"N\u00f3s
+        temos nosso direito que \u00e9 o certo: significados das lutas por reconhecimento
+        entre comunidades do Vale do Ribeira, S\u00e3o Paulo 2017 Universidade de
+        S\u00e3o Paulo. Ag\u00eancia de Bibliotecas e Cole\u00e7\u00f5es Digitais"}}}'
+  recorded_at: Fri, 25 Dec 2026 03:10:29 GMT
+recorded_with: VCR 6.4.1
