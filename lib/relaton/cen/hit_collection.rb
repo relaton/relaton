@@ -37,8 +37,8 @@ module Relaton
       # The all-parts document of the hits an all-parts query selected
       # (relaton-cen#12), as Relaton::Iec builds it: the record of the lowest
       # part stands for the series (`Bib::ItemData#to_all_parts` strips its
-      # title part and dates), and every other part becomes a `partOf`
-      # relation.
+      # title part, drops the abstract and makes it an `instanceOf` relation),
+      # and every other part becomes a `partOf` relation.
       #
       # A hit whose part the selection does not carry (the part-less document
       # itself, a supplement) is not a part: a selection with no part at all
