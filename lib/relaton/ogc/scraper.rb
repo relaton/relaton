@@ -5,6 +5,13 @@ require_relative "../shareable"
 module Relaton
   module Ogc
     class Scraper
+      # The register's document types (`type` in `docs.json`), and what each
+      # one says about the document. A `D-` prefix is the register's own draft
+      # marker for the type it prefixes (`D-IS`, `D-DP`, `D-BP`, …): the
+      # document keeps that type's doctype and is staged `draft`
+      # (relaton-ogc#25). `Retired` and `Legacy` are the register's
+      # deprecation types; they name no document type of their own, so the
+      # doctype stays `other` and only the stage tells the document's standing.
       TYPES = Relaton::Shareable.deep_freeze({
         "AS" => { type: "abstract-specification-topic" },
         "BP" => { type: "best-practice", subtype: "general" },
@@ -18,6 +25,7 @@ module Relaton
         "IS" => { type: "standard", subtype: "implementation" },
         "ISC" => { type: "standard", subtype: "implementation" },
         "ISx" => { type: "standard", subtype: "extension" },
+        "Legacy" => { type: "other", stage: "legacy" },
         "Notes" => { type: "other" },
         "ORM" => { type: "reference-model" },
         "PC" => { type: "standard", subtype: "profile" },
@@ -25,12 +33,16 @@ module Relaton
         "POL" => { type: "standard" },
         "Primer" => { type: "other" },
         "Profile" => { type: "standard", subtype: "profile" },
+        "Retired" => { type: "other", stage: "retired" },
         "RFC" => { type: "standard", stage: "draft" },
         "SAP" => { type: "standard", subtype: "profile" },
         "WhitePaper" => { type: "white-paper" },
         "ATB" => { type: "other" },
         "RP" => { type: "discussion-paper" },
       })
+
+      # The register's draft marker: a type it prefixes is that type's draft.
+      DRAFT_TYPE_PREFIX = "D-".freeze
 
       def self.parse_page(hit, errors = Hash.new(true))
         new(hit, errors).parse
@@ -142,7 +154,10 @@ module Relaton
       # @param type [String]
       # @return [Hash]
       def fetch_type(type)
-        TYPES[type.sub(/^D-/, "")] || { type: "other" }
+        fetched = TYPES[type.delete_prefix(DRAFT_TYPE_PREFIX)] || { type: "other" }
+        return fetched unless type.start_with?(DRAFT_TYPE_PREFIX)
+
+        fetched[:stage] ? fetched : fetched.merge(stage: "draft")
       end
 
       # @param stage [String, nil]

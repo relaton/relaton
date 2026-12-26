@@ -44,4 +44,23 @@ RSpec.describe Relaton::Gb::TScraper do
         to raise_error Relaton::RequestError
     end
   end
+
+  # relaton-gb#43: the group-standard portal is reached over HTTPS.
+  context "the portal URL" do
+    it "searches the portal over HTTPS" do
+      stub_request(:get, %r{\Ahttps://www\.ttbz\.org\.cn/Home/Standard\?})
+        .to_return(status: 404)
+      expect(described_class.scrape_page("T/CAAS 1-2018")).to be_nil
+      expect(WebMock).to have_requested(:get, %r{\Ahttps://www\.ttbz\.org\.cn/Home/Standard\?})
+    end
+
+    it "fetches a document page over HTTPS" do
+      stub_request(:get, "https://www.ttbz.org.cn/StandardManage/Detail/22746")
+        .to_return(status: 404)
+      hit = Relaton::Gb::Hit.new pid: "/StandardManage/Detail/22746",
+                                docref: "T/GZAEPI 001-2018", scraper: described_class
+      expect { described_class.scrape_doc(hit) }.to raise_error Relaton::RequestError
+      expect(WebMock).to have_requested(:get, "https://www.ttbz.org.cn/StandardManage/Detail/22746")
+    end
+  end
 end

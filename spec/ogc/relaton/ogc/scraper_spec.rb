@@ -105,6 +105,35 @@ describe Relaton::Ogc::Scraper do
     expect(type).to eq type: "standard", subtype: "general", stage: "draft"
   end
 
+  context "the register's document stages (relaton-ogc#25)" do
+    def parse(type)
+      described_class.parse_page(
+        "type" => type, "title" => "Title", "identifier" => "04-021r3",
+        "date" => "2004-08-02", "description" => "Abstract",
+      )
+    end
+
+    it "stages a `D-` typed document as a draft, keeping its type" do
+      item = parse "D-IS"
+      expect(item.status.stage.content).to eq "draft"
+      expect(item.ext.doctype.content).to eq "standard"
+    end
+
+    it "stages the register's Retired type as retired" do
+      expect(parse("Retired").status.stage.content).to eq "retired"
+    end
+
+    it "stages the Legacy type as legacy" do
+      expect(parse("Legacy").status.stage.content).to eq "legacy"
+    end
+
+    it "leaves a published type with no stage" do
+      item = parse "IS"
+      expect(item.status).to be_nil
+      expect(item.ext.doctype.content).to eq "standard"
+    end
+  end
+
   it "fetch_doctype" do
     doctype = scraper.send :fetch_doctype, "standard"
     expect(doctype).to be_instance_of Relaton::Ogc::Doctype

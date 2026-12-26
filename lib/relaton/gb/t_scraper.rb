@@ -14,12 +14,15 @@ module Relaton
     module TScraper
       extend Scraper
 
+      # The group-standard portal (relaton-gb#43: over HTTPS).
+      BASE_URL = "https://www.ttbz.org.cn"
+
       class << self
         # rubocop:disable Metrics/MethodLength, Metrics/AbcSize
         # @param text [String]
         # @return [Relaton::Gb::HitCollection]
         def scrape_page(text)
-          url = "http://www.ttbz.org.cn/Home/Standard?searchType=2&key=" \
+          url = "#{BASE_URL}/Home/Standard?searchType=2&key=" \
                 "#{Relaton::Core::Escape.escape(text.tr('-', [8212].pack('U')))}"
           doc = agent.get(url)
           table = '//table[contains(@class, "standard_list_table")]'
@@ -52,7 +55,7 @@ module Relaton
         # @param hit [RelatonGb::Hit] standard's page path
         # @return [RelatonGb::GbBibliographicItem]
         def scrape_doc(hit)
-          src = "http://www.ttbz.org.cn#{hit.pid}"
+          src = "#{BASE_URL}#{hit.pid}"
           doc = agent.get(src)
           ItemData.new(**scrapped_data(doc, src, hit))
         rescue Relaton::Core::HttpError, Timeout::Error, SocketError,
