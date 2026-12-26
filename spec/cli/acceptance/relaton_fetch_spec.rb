@@ -200,7 +200,7 @@ RSpec.describe "Relaton Fetch" do
       it "calls supported_type_message method" do
         io = double "IO"
         expect(io).to receive(:puts).with(
-          "Recognised types: 3GPP, ANSI, ASTM, Adobe, BIPM, BSH, BSI, CC, CCSDS, CEN, CIE, CN, DOI, " \
+          "Recognised types: 3GPP, ANSI, ASME, ASTM, Adobe, BIPM, BSH, BSI, CC, CCSDS, CEN, CIE, CN, DOI, " \
           "EASC, ECMA, ETSI, EU, EVS, GOST, IALA, IANA, IEC, IEEE, IETF, IHO, ISBN, ISO, ITU, JCGM, JIS, NEMA, NISO, NIST, OASIS, " \
           "OGC, OIML, OMG, PLATEAU, SAE, UN, W3C, WMO, XEP, arXiv"
         )
