@@ -105,9 +105,14 @@ gem "pubid", "~> 2.0.90" # 2.0.90: Ractor-safe (pubid#888, relaton#886) and the 
 # rebuilt per Ractor — without it a non-main Ractor reconstructs no attribute
 # descriptors and a generated setter crashes with `cast_value for nil` (the
 # pubid parse). It predates lutaml#1860 (Ruby 4.1 forbids a worker Ractor's
-# class_eval on a main-created class — lutaml#1853), so the pin rides main
-# at 5e4b72a7 until the next release carries it; revert to the release then.
-gem "lutaml", git: "https://github.com/lutaml/lutaml.git", ref: "5e4b72a70231bb171b10c552fc933c7e7e7c0531"
+# class_eval on a main-created class — lutaml#1853), so the pin rode main
+# at 5e4b72a7 until a release carried it: 0.12.48 does (the tag is 57
+# commits past that ref), and 0.12.51 is the first release whose Ruby 4.1
+# platform gems were cross-built on the rake-compiler-dock 1.13.0 (4.1.0
+# final). The pin also broke the dependent-gem legs of gems that floor
+# lutaml at 0.12.48 (pubid#931): a git ref reports the version its version.rb
+# carries (0.12.39), which no floor above it can resolve (pubid#943).
+gem "lutaml", "~> 0.12.51"
 
 # parsanol 1.3.114 (ruby#361) carries the numeric capture editions —
 # the canonical edition 2 header and the integer envelope field — and
