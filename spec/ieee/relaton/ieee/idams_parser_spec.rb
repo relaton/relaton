@@ -50,6 +50,42 @@ describe Relaton::Ieee::IdamsParser do
       end
     end
 
+    context "abstract HTML entities" do
+      let(:source_xml) { File.read "fixtures/examples/04140777.xml" }
+      let(:content) do
+        doc.volume.article.articleinfo.abstract.first.value = value
+        subject.send(:parse_abstract).first.content
+      end
+
+      context "with HTML entity names" do
+        let(:value) { "&ldquo;WiMAX&trade;&rdquo; and POSIX&reg;" }
+
+        it "decodes them to characters" do
+          expect(content).to eq "\u201CWiMAX\u2122\u201D and POSIX\u00AE"
+        end
+      end
+
+      context "with XML entities, numeric references and unknown names" do
+        let(:value) do
+          "R&amp;D &lt; 5 &gt; 1 &quot;q&quot; &apos;a&apos; " \
+            "&#8482; &#x2122; &bogus; AT&T"
+        end
+
+        it "keeps them as written" do
+          expect(content).to eq value
+        end
+      end
+
+      context "with both" do
+        let(:value) { "&ldquo;A&trade;&rdquo; &amp; B &lt; C &#8482; &bogus;" }
+
+        it "decodes only the HTML entity names" do
+          expect(content)
+            .to eq "\u201CA\u2122\u201D &amp; B &lt; C &#8482; &bogus;"
+        end
+      end
+    end
+
     # A record with no real IEEE designation (a book/whitepaper cited by
     # title) whose `publicationsubtype` isn't one `DataFetcher` recognizes as
     # non-standard, so `RawbibIdParser` still runs and a generic fallback
