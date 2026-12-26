@@ -186,6 +186,13 @@ RSpec.describe Relaton::Db::Registry do
         .to be_instance_of Relaton::Astm::Processor
     end
 
+    it "AAMI" do
+      expect(Relaton::Db::Registry.instance.by_type("AAMI"))
+        .to be_instance_of Relaton::Aami::Processor
+      expect(Relaton::Db::Registry.instance.processor_by_ref("AAMI TIR97:2019"))
+        .to be_instance_of Relaton::Aami::Processor
+    end
+
     it "ASME" do
       expect(Relaton::Db::Registry.instance.by_type("ASME"))
         .to be_instance_of Relaton::Asme::Processor

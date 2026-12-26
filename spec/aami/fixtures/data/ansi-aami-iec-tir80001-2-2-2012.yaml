@@ -1,0 +1,58 @@
+---
+id: ANSIAAMIIECTIR80001222012
+schema_version: v1.5.6
+type: standard
+title:
+- script: Latn
+  content: 'ANSI/AAMI/IEC TIR80001-2-2:2012; Application of risk management for IT-networks
+    incorporating medical devices ─ Part 2-2: Guidance for the disclosure and communication
+    of medical device security needs, risks and controls'
+  type: main
+source:
+- type: DOI
+  content: https://doi.org/10.2345/9781570204616
+- type: src
+  content: http://array.aami.org/doi/book/10.2345/9781570204616
+docidentifier:
+- content: ANSI/AAMI/IEC TIR80001-2-2:2012
+  type: AAMI
+  primary: true
+- content: 10.2345/9781570204616
+  type: DOI
+- content: '9781570204616'
+  type: ISBN
+date:
+- type: issued
+  at: '2012-08-20'
+- type: published
+  at: '2012-08-20'
+contributor:
+- role:
+  - type: publisher
+  organization:
+    name:
+    - language: en
+      script: Latn
+      content: Association for the Advancement of Medical Instrumentation
+    abbreviation:
+      content: AAMI
+    identifier:
+    - type: uri
+      content: https://www.aami.org/
+edition:
+  content: '2012'
+language:
+- en
+script:
+- Latn
+status:
+  stage:
+    content: published
+place:
+- city: Arlington
+  region:
+  - content: VA
+ext:
+  doctype:
+    content: technical-information-report
+  flavor: aami

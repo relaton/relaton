@@ -34,6 +34,7 @@ module Relaton
   autoload :Niso, "relaton/niso"
   autoload :Astm, "relaton/astm"
   autoload :Asme, "relaton/asme"
+  autoload :Aami, "relaton/aami"
   autoload :Nema, "relaton/nema"
   autoload :Arxiv, "relaton/arxiv"
   autoload :Bipm, "relaton/bipm"
