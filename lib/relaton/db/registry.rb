@@ -10,7 +10,7 @@ module Relaton
         relaton/omg relaton/un relaton/w3c relaton/nema relaton/ieee
         relaton/ansi
         relaton/niso relaton/iho relaton/bipm relaton/ecma relaton/cie
-        relaton/astm
+        relaton/astm relaton/asme
         relaton/bsi relaton/cen relaton/iana relaton/3gpp
         relaton/oasis relaton/doi relaton/jis relaton/xsf
         relaton/ccsds relaton/etsi relaton/isbn relaton/plateau
