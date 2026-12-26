@@ -1,4 +1,5 @@
 require "time"
+require "yeptris/psych"
 require_relative "../core"
 require_relative "../eu"
 
@@ -13,7 +14,9 @@ module Relaton
     # - `eu-cellar`, the full crawl: CELLAR is read one year at a time
     #   (`Cellar#each_row`), from the first year of the Official Journal to
     #   this year, into an empty index. Run it with `prune: true`, so an act
-    #   CELLAR dropped loses its file.
+    #   CELLAR dropped loses its file. Before the prune, the run asks CELLAR
+    #   again for each act it did not write (`Cellar#each_celex_row`),
+    #   because an incomplete replica can hide an act from the year reads.
     # - `eu-cellar-updates`: only the works CELLAR changed since the last
     #   run (`Cellar#each_modified_row`), written over the existing data and
     #   added to the existing index. It cannot see a work CELLAR deleted, nor
@@ -80,6 +83,63 @@ module Relaton
         (FIRST_YEAR..Date.today.year).each do |year|
           cellar.each_row(year) { |row| parse_row row }
         end
+        recover_unwritten if prune
+      end
+
+      #
+      # Look up the acts of the files that the prune would delete, and write
+      # and index each act that CELLAR still gives. Nothing is looked up when
+      # the run wrote too few files for a prune, because no file is deleted
+      # then.
+      #
+      # @return [void]
+      # @raise [Relaton::RequestError] when a lookup request fails
+      #
+      def recover_unwritten
+        return unless @format == "yaml"
+
+        existing = output_files
+        return unless enough_written?(existing, MIN_WRITTEN_RATIO)
+
+        celexes = unwritten_celexes(existing)
+        return if celexes.empty?
+
+        cellar.each_celex_row(celexes) { |row| parse_row row }
+        report_lookup celexes & @keys.values, celexes - @keys.values
+      end
+
+      # @param files [Array<String>] the existing data files
+      # @return [Array<String>] the CELEX numbers of the files this run did
+      #   not write, without those of the acts it wrote to another file
+      def unwritten_celexes(files)
+        stale = files.reject { |file| @written.include?(file) }
+        stale.filter_map { |file| read_celex file }.uniq - @keys.values
+      end
+
+      # @param file [String] path of a YAML data file
+      # @return [String, nil] its CELEX number, nil when the file has none
+      def read_celex(file)
+        document = Yeptris::Psych.safe_load File.read(file, encoding: "UTF-8"),
+                                            permitted_classes: [Date, Time]
+        return unless document.is_a?(Hash)
+
+        docids = Array(document["docidentifier"]).grep(Hash)
+        docid = docids.find { |id| id["type"] == "CELEX" }
+        docid && docid["content"].to_s[/\ACELEX (#{Cellar::CELEX})\z/o, 1]
+      rescue Yeptris::Psych::Error, ArgumentError
+        nil
+      end
+
+      def report_lookup(recovered, missing)
+        if recovered.any?
+          Util.warn "The CELEX lookup found #{recovered.size} act(s) that " \
+                    "the year reads missed: #{recovered.join(', ')}"
+        end
+        return if missing.empty?
+
+        Util.warn "The CELEX lookup gave no act for #{missing.size} CELEX " \
+                  "number(s), the prune deletes their files: " \
+                  "#{missing.join(', ')}"
       end
 
       def fetch_updates

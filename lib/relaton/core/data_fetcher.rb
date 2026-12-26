@@ -296,6 +296,10 @@ module Relaton
         force_write reserve(digest_output_file(docid), docid), content
       end
 
+      # The part of the existing output files that a run must write before
+      # #prune_unwritten deletes the others.
+      MIN_WRITTEN_RATIO = 0.9
+
       # Delete output files this run did not write — the replacement for a
       # crawler's `rm -rf data` when the data tree is kept between runs. A
       # partial crawl must never wipe the dataset, so when the run wrote less
@@ -303,14 +307,13 @@ module Relaton
       #
       # @param min_ratio [Float]
       # @return [Array<String>] deleted paths
-      def prune_unwritten(min_ratio: 0.9)
-        existing = Dir.glob(File.join(@output, "**", "*.#{@ext}"))
+      def prune_unwritten(min_ratio: MIN_WRITTEN_RATIO)
+        existing = output_files
         return [] if existing.empty?
 
-        written = existing.count { |file| @written.include?(file) }
-        if written < existing.size * min_ratio
-          warn "prune skipped: #{written}/#{existing.size} written " \
-               "(threshold #{(existing.size * min_ratio).ceil})"
+        unless enough_written?(existing, min_ratio)
+          warn "prune skipped: #{written_count(existing)}/#{existing.size} " \
+               "written (threshold #{(existing.size * min_ratio).ceil})"
           return []
         end
 
@@ -344,6 +347,22 @@ module Relaton
       end
 
       private
+
+      # @return [Array<String>] the files of this format in the output tree
+      def output_files
+        Dir.glob(File.join(@output, "**", "*.#{@ext}"))
+      end
+
+      def written_count(files)
+        files.count { |file| @written.include?(file) }
+      end
+
+      # @param files [Array<String>] the existing output files
+      # @param min_ratio [Float]
+      # @return [Boolean] whether the run wrote enough of them for a prune
+      def enough_written?(files, min_ratio)
+        written_count(files) >= files.size * min_ratio
+      end
 
       def ledger_path
         File.join @output, LEDGER_FILE

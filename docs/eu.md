@@ -127,11 +127,50 @@ work that CELLAR deleted and that an old replica still gives. In all other
 cases the method raises `Relaton::RequestError`, and `cellar-since.txt` does
 not change.
 
-This check has a limit. A run that reads only old replicas gets a count and
-pages that agree, so it passes without the newest changes. The seven-day
-overlap repairs this: a later run reads the same days again. If a replica is
-more than seven days old, an update run can lose changes until the next full
-crawl.
+This check has a limit. If the count and the pages come from old or incomplete
+replicas, they agree and the check passes. In an update run, the newest changes
+are then missing. The seven-day overlap repairs this: a later run reads the
+same days again. If a replica is more than seven days old, an update run can
+lose changes until a full crawl reads them.
+
+**A full crawl looks up each act before it prunes the file.** In a full crawl,
+the same limit hides acts that are in force. On 2026-12-26 a full crawl deleted
+three valid acts (`32021D1075`, `32021D0512`, `32023R1629`). For the year 2021,
+6 of 10 counts were 2,585 and 4 of 10 were 2,587.
+
+Thus, with `prune: true`, `DataFetcher#recover_unwritten` does these steps after
+it reads all years and before it saves the index:
+
+1. It finds the YAML files that the run did not write, and reads the CELEX
+   number of each file.
+2. `Cellar#each_celex_row` asks CELLAR for these numbers, 50 in one request
+   (`Cellar::LOOKUP_SIZE`). It asks again for the numbers that it did not find,
+   a maximum of 20 times (`Cellar::LOOKUP_ATTEMPTS`).
+3. The fetcher writes and indexes each act that the lookup finds. It logs a
+   warning with the CELEX numbers.
+4. The prune deletes the files of the other acts. A second warning lists their
+   CELEX numbers.
+
+If a replica with missing works gives 6 of 10 answers, all 20 answers miss a
+work about 4 times in 100,000. The lookup does not find an act that has no file
+in `data/`: a new act that a full crawl misses stays absent until a later run
+reads it.
+
+The fetcher sends no lookup in these cases:
+
+- The run wrote less than 90 % of the files (`MIN_WRITTEN_RATIO`). The prune
+  then deletes nothing. But the index does not have the rows of the acts that
+  the run missed.
+- The output format is not YAML. The prune then deletes each unwritten file.
+- The file has no CELEX number that the fetcher can read. The prune deletes
+  this file.
+
+A lookup request that fails raises `Relaton::RequestError`. The run then saves
+no index, writes no `cellar-since.txt` and deletes no file.
+
+**Give the CELEX numbers as typed strings.** The lookup uses
+`VALUES ?celex { "32021D1075"^^xsd:string }`, which answers in about one second.
+A `FILTER(STR(?celex) …)` times out.
 
 **Write a property name with a hyphen as a full IRI.** Virtuoso misreads
 `cdm:resource_legal_date_entry-into-force` as a prefixed name: it answers,
@@ -183,7 +222,8 @@ The SAE shape (`docs/sae.md`):
 - **Producer** — `DataFetcher` (`relaton fetch-data eu-cellar`) reads every
   year from 1952 to this year and writes one file per act, named after the
   act identifier (`data/eu-regulation-1227-2011.yaml`). Two works with one
-  act identifier keep the first, with a warning. A page that keeps failing
+  act identifier keep the first, with a warning. Before a prune, it looks up
+  the acts that the run did not write. A page or a lookup that keeps failing
   raises before `index.save`, so a `prune: true` run publishes nothing.
 - **Index** — `INDEXFILE = "index-v2"`, rows keyed by
   `pubid_class: ::Pubid::Eu::Identifier`, read through `PAGES_URL`.
