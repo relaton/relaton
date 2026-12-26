@@ -75,7 +75,6 @@ Gem::Specification.new do |spec|
   # bundled yeptris engine for YAML/JSON by default (no folding of long
   # strings); the YAML fixtures are written in that form (relaton#523).
   spec.add_dependency "lutaml", "~> 0.12.23"
-  spec.add_dependency "htmlentities"
   spec.add_dependency "liquid", "~> 5"
   spec.add_dependency "thor"
   spec.add_dependency "thor-hollaback"
@@ -83,7 +82,6 @@ Gem::Specification.new do |spec|
   spec.add_dependency "uri"
   spec.add_dependency "singleton"
 
-  spec.add_dependency "mini_portile2", "~> 2.8.0"
   spec.add_dependency "niso-jats", "~> 0.3.4"
   spec.add_dependency "moxml", "~> 0.6.55"
   spec.add_dependency "leptris", "~> 1.10.1"

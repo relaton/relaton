@@ -204,6 +204,23 @@ RSpec.describe "Ractor safety",
     expect(tables).to all(satisfy { |table| Ractor.shareable?(table) })
   end
 
+  # bibtex-ruby keeps its parser and lexer defaults in class instance variables
+  # that are not deep-frozen (a Hash holding an Array, a Hash of Regexps), which
+  # a worker cannot read: `BibTeX.parse` raised, and with it the CSL/BibTeX
+  # converters could not run in a worker at all. They are made shareable at load
+  # (lib/relaton/bib.rb).
+  it "parses BibTeX in a non-main Ractor (relaton#932)" do
+    ractor = Ractor.new { BibTeX.parse("@misc{x, title={A}}").class.name }
+
+    expect(ractor_result(ractor)).to eq "BibTeX::Bibliography"
+  end
+
+  it "keeps the bibtex parser and lexer tables shareable (relaton#932)" do
+    tables = [BibTeX::Parser.defaults, BibTeX::Lexer.defaults, BibTeX::Lexer.patterns]
+
+    expect(tables).to all(satisfy { |table| Ractor.shareable?(table) })
+  end
+
   it "runs several Ractors concurrently with the same answers" do
     reference = Ractor.new do
       registry = Relaton::Db::Registry.instance
