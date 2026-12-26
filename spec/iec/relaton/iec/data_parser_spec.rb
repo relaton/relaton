@@ -243,32 +243,38 @@ describe Relaton::Iec::DataParser do
 
       it "IS" do
         expect(doctype.content).to eq "international-standard"
+        expect(doctype.abbreviation).to eq "IS"
       end
 
       it "TR" do
         subject.instance_variable_get(:@pub)["stdType"] = "TR"
         expect(doctype).to be_instance_of Relaton::Iec::Doctype
         expect(doctype.content).to eq "technical-report"
+        expect(doctype.abbreviation).to eq "TR"
       end
 
       it "TS" do
         subject.instance_variable_get(:@pub)["stdType"] = "TS"
         expect(doctype.content).to eq "technical-specification"
+        expect(doctype.abbreviation).to eq "TS"
       end
 
       it "PAS" do
         subject.instance_variable_get(:@pub)["stdType"] = "PAS"
         expect(doctype.content).to eq "publicly-available-specification"
+        expect(doctype.abbreviation).to eq "PAS"
       end
 
       it "SRD" do
         subject.instance_variable_get(:@pub)["stdType"] = "SRD"
         expect(doctype.content).to eq "system-reference-deliverable"
+        expect(doctype.abbreviation).to eq "SRD"
       end
 
       it "other" do
         subject.instance_variable_get(:@pub)["stdType"] = "GUIDE"
         expect(doctype.content).to eq "guide"
+        expect(doctype.abbreviation).to eq "GUIDE"
       end
     end
 
