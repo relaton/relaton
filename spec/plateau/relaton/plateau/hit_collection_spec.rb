@@ -155,6 +155,16 @@ RSpec.describe Relaton::Plateau::HitCollection, "against the index fixture" do
     expect(ids("PLATEAU Handbook #03 第3.0版")).to eq ["PLATEAU Handbook #03 第3.0版"]
   end
 
+  # relaton#939: `#fetch_doc` reads the FIRST row of an edition-less search, so
+  # the order the index stores same-key rows in is load-bearing — the cutover
+  # to relaton-fetch flipped `#00` from 6.0 to 1.0 when a rebuild reshuffled
+  # them. The fixture stores the newest edition first; the read path keeps it.
+  it "answers an edition-less reference in the stored order, newest first" do
+    files = described_class.new("PLATEAU Handbook #00").find.map { |hit| hit.hit[:file] }
+
+    expect(files.first).to eq "data/plateau-handbook-00-60.yaml"
+  end
+
   # pubid declares `volume` strict for PLATEAU: a reference without a volume
   # means "no volume" to `===`. An edition-less reference asks for every
   # edition, so it must reach every volume too.

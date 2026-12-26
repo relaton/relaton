@@ -65,6 +65,63 @@ describe Relaton::Index::FileIO do
       end
     end
 
+    # relaton#939: row order is load-bearing — a first-match consumer takes the
+    # first row — and `sort_by` is not stable. Two rows sharing a root number
+    # (two editions of one document) could come out in either order on two
+    # loads of the same file, flipping the edition the consumer picks.
+    context "row order (relaton#939)" do
+      let(:pubid_class) { TestIdentifier }
+      let(:rows) do
+        [
+          { id: { publisher: "ISO", number: 2, edition: "6.0" }, file: "f-6.0" },
+          { id: { publisher: "ISO", number: 1 }, file: "f1" },
+          { id: { publisher: "ISO", number: 2, edition: "1.0" }, file: "f-1.0" },
+        ]
+      end
+
+      it "loads rows sharing a root number in the published order" do
+        file_io = described_class.new("iso", filename: "index.yaml", pubid_class: TestIdentifier)
+
+        expect(file_io.deserialize_pubid(rows).map { |r| r[:file] })
+          .to eq %w[f1 f-6.0 f-1.0]
+      end
+
+      it "saves published rows in that same order" do
+        file_io = described_class.new("iso", filename: "index.yaml", pubid_class: TestIdentifier)
+        parsed = rows.map { |r| { id: TestIdentifier.create(**r[:id]), file: r[:file] } }
+
+        expect(file_io.sort_structured_index(parsed).map { |r| r[:file] })
+          .to eq %w[f1 f-6.0 f-1.0]
+      end
+
+      it "keeps the order through a save and a load" do
+        dir = Dir.mktmpdir("relaton-index-order")
+        path = File.join(dir, "index.yaml")
+        file_io = described_class.new("iso", filename: path, pubid_class: TestIdentifier)
+        parsed = rows.map { |r| { id: TestIdentifier.create(**r[:id]), file: r[:file] } }
+
+        file_io.save(parsed)
+
+        expect(file_io.read_file.map { |r| r[:file] }).to eq %w[f1 f-6.0 f-1.0]
+      ensure
+        FileUtils.remove_entry(dir) if dir
+      end
+
+      it "keeps the order of raw rows sharing a key through save_raw" do
+        dir = Dir.mktmpdir("relaton-index-order")
+        path = File.join(dir, "index.yaml")
+        file_io = described_class.new("iso", filename: path, pubid_class: TestIdentifier)
+        keys = rows.map { |r| r[:id][:number].to_s }
+
+        file_io.save_raw(keys, rows)
+        loaded = Yeptris::Psych.safe_load(File.read(path), permitted_classes: [Symbol])
+
+        expect(loaded.map { |r| r[:file] }).to eq %w[f1 f-6.0 f-1.0]
+      ensure
+        FileUtils.remove_entry(dir) if dir
+      end
+    end
+
     context "#read" do
       it "without url" do
         fio = described_class.new("iso", filename: "index.yaml")

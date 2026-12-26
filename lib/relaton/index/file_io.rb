@@ -175,7 +175,7 @@ module Relaton
       # total order. The published index is only approximately sorted (generated
       # under pubid 1.x base semantics); merely detecting sortedness left bsearch
       # disabled and every search a full O(n) scan. Sorting here is one-time per
-      # load.
+      # load, and stable: equal keys keep the published order (relaton#939).
       def deserialize_pubid(index)
         return index unless @pubid_class
 
@@ -183,7 +183,7 @@ module Relaton
           { id: deserialize_id(r[:id]), file: r[:file] }
         end
         warn_unless_sorted(deserialized)
-        deserialized.sort_by! { |r| r[:id].root.number.to_s }
+        deserialized = sort_by_narrowing_key(deserialized) { |r| r[:id].root.number.to_s }
         @sorted = true
         deserialized
       end
@@ -296,7 +296,7 @@ module Relaton
 
       def sort_structured_index(index)
         if @pubid_class && index.first&.dig(:id).is_a?(@pubid_class)
-          index.sort_by { |item| item[:id].root.number.to_s }
+          sort_by_narrowing_key(index) { |item| item[:id].root.number.to_s }
         else
           index
         end
@@ -487,14 +487,17 @@ module Relaton
       end
 
       # Save raw rows (possibly alongside the keys they were loaded with);
-      # sorts by the same root-number key the object path sorts by.
+      # sorts by the same root-number key the object path sorts by, stably.
       #
       # @param [Array<String>] keys sort keys, parallel to rows
       # @param [Array<Hash>] rows raw rows
       # @return [void]
       def save_raw(keys, rows)
-        ordered = @pubid_class ? keys.zip(rows).sort_by { |k, _| k.to_s }
-                                     .map { |_, r| r } : rows
+        ordered = if @pubid_class
+                    sort_by_narrowing_key(keys.zip(rows)) { |key, _row| key.to_s }.map(&:last)
+                  else
+                    rows
+                  end
         yaml = ordered.map do |item|
           { id: item[:id], file: item[:file] }
         end.to_yaml
@@ -503,6 +506,23 @@ module Relaton
       end
 
       private
+
+      # Rows in narrowing-key order — the key `Type#search` bsearches on, the
+      # base document's number — **stably**: rows that share a key keep the
+      # order they arrived in, which is the published order (newest first, as
+      # the producer writes them). `sort_by` is not stable, so two rows sharing
+      # a root number (two editions of one document) could come out in either
+      # order on two loads of the same file, and a first-match consumer
+      # (`Plateau::HitCollection#fetch_doc`) would flip editions (relaton#939).
+      # The arrival position is the only tie-breaker: nothing else about a row
+      # may decide which edition comes first.
+      #
+      # @param rows [Array] rows to order
+      # @yield [row] the row's narrowing key
+      # @return [Array] the rows in key order, equal keys in arrival order
+      def sort_by_narrowing_key(rows)
+        rows.each_with_index.sort_by { |row, position| [yield(row), position] }.map(&:first)
+      end
 
       def sidecar_file
         "#{file}.ms"

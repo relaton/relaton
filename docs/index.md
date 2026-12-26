@@ -115,6 +115,39 @@ bsearch silently returns the wrong slice:
 | `file_io.rb` | `warn_unless_sorted` | sortedness check |
 | `file_io.rb` | `sort_structured_index` / `save_raw` | save-time sort |
 
+### The order contract — narrowing key, then published order
+
+Row order is part of the index's contract, not an implementation detail:
+a first-match consumer (`Plateau::HitCollection#fetch_doc`, which takes the
+first row of a search) reads it, so an unstable order flips which edition that
+consumer sees (relaton#939 — plateau `#00` answered 6.0 before the
+relaton-fetch cutover and 1.0 after it).
+
+- Rows are ordered by the **narrowing key** — the base document's number,
+  `id.root.number.to_s`.
+- Rows **sharing a key keep the published order**: the order the producer wrote
+  them, newest edition first. The arrival position is the only tie-breaker;
+  nothing else about a row may decide which edition comes first.
+- The order is **stable on read**: `deserialize_pubid`, `sort_structured_index`
+  and `save_raw` all order through one stable sort (`FileIO#sort_by_narrowing_key`),
+  and the SQLite bucket answers in `rowid` order, which is the order the build
+  wrote the rows (the published order). `sort_by` alone is not stable and is not
+  used for index rows.
+- The producer side (`relaton-fetch`'s `IndexBuilder`) writes the same order,
+  so a save → load → bucket round trip preserves it.
+
+`spec/index/relaton/file_io_spec.rb` and `sqlite_backend_spec.rb` pin it with
+two rows sharing a root number.
+
+**First-match consumers** (the relaton#939 audit): `Plateau::HitCollection#fetch_doc`
+builds the family item from the first row of an edition-less search;
+`Adobe::Bibliography.search` and `Bsh::Bibliography.search` take
+`index.search(...).first`. They read the order, so the stable contract above is
+what protects them. `CalConnect::HitCollection` re-sorts its own rows explicitly
+(`recency_key`, then file) — the pattern to copy when a consumer needs an order
+of its own. `spec/plateau/relaton/plateau/hit_collection_spec.rb` pins the
+plateau one against its index fixture.
+
 ### Raw rows and the sidecar (relaton#242 stopgap)
 
 `FileIO#read_raw` returns `[keys, rows]`: the rows as plain `to_hash` hashes —

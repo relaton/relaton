@@ -55,4 +55,17 @@ describe Relaton::Index::SqliteBackend do
     expect(subject.bucket("1").first[:id])
       .to eq("publisher" => "ISO", "number" => "1\x0B2")
   end
+
+  # relaton#939: the bucket answers in the order the rows were written (rowid
+  # order, which is the published order). A first-match consumer takes the
+  # first row, so the bucket must not re-sort it by a tie-breaker that could
+  # flip editions.
+  it "answers a bucket in the order the rows were written" do
+    subject.build([
+      ["2", "2", { publisher: "ISO", number: 2, edition: "6.0" }, "f-6.0"],
+      ["2", "2", { publisher: "ISO", number: 2, edition: "1.0" }, "f-1.0"],
+    ].each)
+
+    expect(subject.bucket("2").map { |r| r[:file] }).to eq %w[f-6.0 f-1.0]
+  end
 end
