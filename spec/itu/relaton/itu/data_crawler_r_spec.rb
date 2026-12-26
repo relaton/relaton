@@ -24,7 +24,8 @@ describe Relaton::Itu::DataCrawlerR do
   end
 
   it "walks the BO recommendation series end to end",
-     :aggregate_failures, vcr: { cassette_name: "itu_r_rec_bo" } do
+     :aggregate_failures,
+     vcr: { cassette_name: "itu_r_rec_bo", allow_playback_repeats: true } do
     docs = subject.documents "BO"
     expect(docs.size).to eq 54
     expect(docs.first[:id]).to eq "R-REC-BO.566"
@@ -60,7 +61,8 @@ describe Relaton::Itu::DataCrawlerR do
     expect(subject.edition("R-REC-BO.1130-0-199408-S")).to eq(date: "1994-08-15", pdf: nil)
 
     # ITU served R-REC-BO.1130-4-200104-S as a 200 with an empty body when the
-    # cassette was recorded — a degraded deep crawl must not look clean.
+    # cassette was recorded — a degraded deep crawl must not look clean. The
+    # harvest asks for it twice, hence the playback repeats.
     items = nil
     expect { items = subject.harvest("BO", only: %w[R-REC-BO.1130 R-REC-BO.1212]) }
       .to output(%r{No date on .*BO\.1130-4}).to_stderr_from_any_process
@@ -448,6 +450,196 @@ describe Relaton::Itu::DataCrawlerR do
 
         expect { subject.edition "R-REC-BO.1130-4-200104-S" }
           .to raise_error Relaton::RequestError, /Refused/
+      end
+    end
+
+    [1, 4].each do |concurrency|
+      context "when concurrency #{concurrency} meets empty edition pages" do
+        subject(:crawler) do
+          described_class.new delay: 0, governor: governor,
+                              concurrency: concurrency
+        end
+
+        let(:limit) { described_class::EMPTY_EDITIONS_LIMIT }
+        let(:requests) { Queue.new }
+        let(:full_data) { ["2001-04-09", 1] }
+        let(:id_data) { ["2001-04", 0] }
+
+        def edition_ids(count)
+          Array.new(count) { |n| "R-REC-BO.1130-#{n}-200104-S" }
+        end
+
+        def edition_page(id)
+          answer(<<~HTML, "https://www.itu.int/rec/#{id}/en")
+            <html><body><p>Approved in 2001-04-09</p>
+            <a href="/rec/R-REC-BO.1130/en">Up</a>
+            <a href="/dms_pubrec/itu-r/rec/bo/#{id}!!PDF-E.pdf">PDF</a>
+            </body></html>
+          HTML
+        end
+
+        def serve_editions(ids, &empty)
+          allow(crawler).to receive_messages(
+            documents: [{ id: "R-REC-BO.1130", title: "Systems" }],
+            editions: ids.map { |id| edition_row(id) },
+          )
+          serve_pages { |url| edition_answer(url, &empty) }
+        end
+
+        def serve_pages(&answer)
+          agent = instance_double(Relaton::Core::HttpAgent)
+          allow(agent).to receive(:get, &answer)
+          allow(described_class).to receive(:agent).and_return(agent)
+        end
+
+        def edition_row(id)
+          { id: id, code: "#{id[/BO\.\d+-\d+/]} (04/2001)", title: "Systems" }
+        end
+
+        def edition_answer(url)
+          id = url[%r{/rec/(.+)/en\z}, 1]
+          requests << id
+          yield(id) ? answer("", url) : edition_page(id)
+        end
+
+        def requested
+          Array.new(requests.size) { requests.pop }
+        end
+
+        def numbers(items)
+          items.map { |i| i.docidentifier.first.content[/\d+\z/].to_i }
+        end
+
+        def data(items)
+          items.map { |i| [i.date.first.at.to_s, i.source.size] }
+        end
+
+        it "fetches an isolated empty edition once more and uses that answer",
+           :aggregate_failures do
+          ids = edition_ids 3
+          seen = Queue.new
+          serve_editions(ids) { |id| id == ids[1] && (seen << id).size == 1 }
+
+          items = nil
+          expect { items = crawler.harvest "BO" }
+            .not_to output(/No date on/).to_stderr_from_any_process
+          expect(numbers(items)).to eq [0, 1, 2]
+          expect(data(items)).to all(eq(full_data))
+          expect(requested.tally).to eq ids[0] => 1, ids[1] => 2, ids[2] => 1
+          expect(governor.throttle_count).to eq 0
+        end
+
+        it "accepts an edition that is empty twice and warns about it once",
+           :aggregate_failures do
+          ids = edition_ids 3
+          serve_editions(ids) { |id| id == ids[1] }
+          one_warning = satisfy do |log|
+            log.scan(/No date on .*BO\.1130-1/).size == 1
+          end
+
+          items = nil
+          expect { items = crawler.harvest "BO" }
+            .to output(one_warning).to_stderr_from_any_process
+          expect(numbers(items)).to eq [0, 1, 2]
+          expect(data(items)).to eq [full_data, id_data, full_data]
+          expect(requested.tally[ids[1]]).to eq 2
+          expect(governor.throttle_count).to eq 0
+        end
+
+        it "keeps a recovered edition out of the error tally" do
+          seen = Queue.new
+          serve_editions(edition_ids(2)) { (seen << 1).size <= 2 }
+          errors = Hash.new(true)
+
+          crawler.harvest "BO", errors: errors
+
+          expect(errors).to include date: false, source: false
+        end
+
+        it "tallies the missing source of editions that stay empty" do
+          serve_editions(edition_ids(2)) { true }
+          errors = Hash.new(true)
+
+          crawler.harvest "BO", errors: errors
+
+          expect(errors).to include date: false
+          expect(errors[:source]).to be true
+        end
+
+        it "throttles a run of empty editions and recovers all of them",
+           :aggregate_failures do
+          serve_editions(edition_ids(12)) { governor.throttle_count.zero? }
+
+          items = crawler.harvest "BO"
+
+          expect(numbers(items)).to eq (0..11).to_a
+          expect(data(items)).to all(eq(full_data))
+          expect(governor.throttle_count).to be_between 1, concurrency
+          expect(governor.throttle_rounds).to eq 0
+        end
+
+        it "raises when the editions stay empty" do
+          serve_editions(edition_ids(12)) { true }
+
+          expect { crawler.harvest "BO" }
+            .to raise_error Relaton::RequestError,
+                            /Could not access .*empty page/
+        end
+
+        it "accepts many scattered empty editions without throttling",
+           :aggregate_failures do
+          ids = edition_ids((limit + 3) * 5)
+          empty = ids.each_slice(5).map(&:first)
+          serve_editions(ids) { |id| empty.include? id }
+
+          items = crawler.harvest "BO"
+
+          expect(data(items).count(id_data)).to eq limit + 3
+          expect(requested.tally.values_at(*empty)).to all(eq(2))
+          expect(governor.throttle_count).to eq 0
+        end
+      end
+    end
+
+    context "when edition pages arrive empty one after another" do
+      let(:id) { "R-REC-BO.1130-4-200104-S" }
+      let(:url) { "https://www.itu.int/rec/#{id}/en" }
+      let(:empty) { answer("", url) }
+      let(:tolerated) { described_class::EMPTY_EDITIONS_LIMIT - 1 }
+
+      it "keeps the cooldown another worker opened" do
+        serve empty
+        governor.throttled!
+
+        subject.edition id
+
+        expect(governor.throttle_rounds).to eq 1
+      end
+
+      it "throttles every retry until a good page arrives" do
+        serve(*Array.new(tolerated + 3, empty), page(url))
+
+        (tolerated + 1).times { subject.edition id }
+
+        expect(governor.throttle_count).to eq 3
+      end
+
+      it "starts counting again after a good page" do
+        run = Array.new(tolerated, empty)
+        serve(*run, page(url), *run)
+
+        ((tolerated * 2) + 1).times { subject.edition id }
+
+        expect(governor.throttle_count).to eq 0
+      end
+
+      it "does not count the empty pages of a recheck" do
+        serve empty
+
+        (tolerated * 2).times { subject.edition id, on_empty: :accept }
+        tolerated.times { subject.edition id }
+
+        expect(governor.throttle_count).to eq 0
       end
     end
 
