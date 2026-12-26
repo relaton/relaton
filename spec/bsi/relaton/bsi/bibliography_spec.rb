@@ -110,5 +110,39 @@ describe Relaton::Bsi::Bibliography do
       expect(same?("BS 7273-4:2015+A1", "BS 7273-4:2015+A2:2020", drop_amd: true))
         .to be false
     end
+
+    # pubid 2.0.97 (pubid#912) parses the `(Rnn)` reaffirmation face and models
+    # the reaffirmation year as an attribute of the base document, identity-
+    # bearing in `matches?`, so a plain query stopped matching the reaffirmed
+    # catalogue row (relaton#938). The gemspec floor is older, so these examples
+    # run only when the resolved pubid models the attribute.
+    context "with a reaffirmed catalogue row" do
+      let(:reaffirmation_modelled) do
+        described_class.parse("BS 381C SET:1996 (R2002)")
+                       .base_document.to_hash.key?("reaffirmation_year")
+      rescue StandardError
+        false
+      end
+
+      it "matches a plain query against its reaffirmed row" do
+        skip "pubid does not parse the (Rnn) reaffirmation face" unless reaffirmation_modelled
+
+        expect(same?("BS 381C SET:1996", "BS 381C SET:1996 (R2002)")).to be true
+      end
+
+      it "matches the same reaffirmation year" do
+        skip "pubid does not parse the (Rnn) reaffirmation face" unless reaffirmation_modelled
+
+        expect(same?("BS 381C SET:1996 (R2002)", "BS 381C SET:1996 (R2002)"))
+          .to be true
+      end
+
+      it "keeps the reaffirmation year when the query names one" do
+        skip "pubid does not parse the (Rnn) reaffirmation face" unless reaffirmation_modelled
+
+        expect(same?("BS 381C SET:1996 (R2002)", "BS 381C SET:1996 (R2012)"))
+          .to be false
+      end
+    end
   end
 end
