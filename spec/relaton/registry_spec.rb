@@ -193,6 +193,13 @@ RSpec.describe Relaton::Db::Registry do
         .to be_instance_of Relaton::Aami::Processor
     end
 
+    it "API" do
+      expect(Relaton::Db::Registry.instance.by_type("API"))
+        .to be_instance_of Relaton::Api::Processor
+      expect(Relaton::Db::Registry.instance.processor_by_ref("API SPEC 5L"))
+        .to be_instance_of Relaton::Api::Processor
+    end
+
     it "ASME" do
       expect(Relaton::Db::Registry.instance.by_type("ASME"))
         .to be_instance_of Relaton::Asme::Processor
