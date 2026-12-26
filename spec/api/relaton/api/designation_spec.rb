@@ -17,11 +17,14 @@ describe Relaton::Api::Designation do
     expect(described_class.parse("API TR 1142").doctype).to eq "technical-report"
   end
 
+  # `API Publ 4704` — the store's mixed-case PUBL spelling — used to be this
+  # suite's "cannot read" example; pubid's API wave (pubid#912) reads it, so
+  # the unreadable example is a type the grammar has no rule for.
   it "keeps a designation the grammar cannot read as data" do
-    des = described_class.parse "API Publ 4704"
+    des = described_class.parse "API Document 4704"
     expect(des.pubid).to be_nil
     expect(des.doctype).to eq "standard"
-    expect(des.to_s).to eq "API Publ 4704"
+    expect(des.to_s).to eq "API Document 4704"
   end
 
   it "prints the designation as its docidentifier type" do

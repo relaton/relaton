@@ -49,8 +49,11 @@ describe Relaton::Asme::Designation do
     expect(described_class.primary_of({ "FullDesignator" => [] })).to be_nil
   end
 
+  # `STP-NU-098` used to be this suite's "cannot read" example; pubid's ASME
+  # wave (pubid#916) reads it, so the unreadable example is the A17
+  # interpretations sheet, which has no grammar rule.
   it "keeps a designation the grammar cannot read as data" do
-    des = described_class.for("STP-NU-098", "2020")
+    des = described_class.for("A17 INTERPS", "1989")
     expect(des.pubid).to be_nil
     expect(des.canonical).to eq des.printed
   end
