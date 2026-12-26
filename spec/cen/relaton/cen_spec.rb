@@ -81,6 +81,48 @@ RSpec.describe Relaton::Cen do
     end
   end
 
+  # `all parts` (relaton-cen#12): the family record, with every other part of
+  # the family related to it.
+  context "get all parts" do
+    it "by reference" do
+      VCR.use_cassette "en_1090_all_parts" do
+        bib = Relaton::Cen::Bibliography.get "EN 1090 (all parts)"
+        expect(bib.docidentifier[0].content).to eq "EN 1090"
+        expect(bib.docidentifier[0].pubid.all_parts?).to be true
+        parts = bib.relation.select { |r| r.type == "partOf" }.map { |r| r.bibitem.docidentifier[0].content }
+        expect(parts).to include "EN 1090-2:2018", "EN 1090-5:2026"
+        instance = bib.relation.detect { |r| r.type == "instanceOf" }
+        expect(instance.bibitem.docidentifier[0].content).to eq "EN 1090-1:2009"
+      end
+    end
+
+    it "by a reference that names one part", vcr: "en_1090_all_parts" do
+      bib = Relaton::Cen::Bibliography.get "EN 1090-1 (all parts)"
+      expect(bib.docidentifier[0].content).to eq "EN 1090"
+    end
+
+    it "by option, leaving the caller's options alone", vcr: "en_1090_all_parts" do
+      opts = { all_parts: true }
+      bib = Relaton::Cen::Bibliography.get "EN 1090", nil, opts
+      expect(bib.docidentifier[0].content).to eq "EN 1090"
+      expect(opts).to eq(all_parts: true)
+    end
+
+    it "by a parsed pubid (relaton#205)", vcr: "en_1090_all_parts" do
+      pubid = Pubid::CenCenelec::Identifier.parse "EN 1090 (all parts)"
+      hash = pubid.to_hash
+      bib = Relaton::Cen::Bibliography.get pubid
+      expect(bib.docidentifier[0].content).to eq "EN 1090"
+      expect(pubid.to_hash).to eq hash
+    end
+
+    it "logs the reference it was asked for", vcr: "en_1090_all_parts" do
+      expect do
+        Relaton::Cen::Bibliography.get "EN 1090 (all parts)"
+      end.to output(/\(EN 1090 \(all parts\)\) Found: `EN 1090`/).to_stderr_from_any_process
+    end
+  end
+
   context "get document by year" do
     it "in code" do
       VCR.use_cassette "cen_iso_ts_21003_7" do

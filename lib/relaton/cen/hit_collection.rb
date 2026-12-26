@@ -33,6 +33,34 @@ module Relaton
         self
       end
 
+      #
+      # The all-parts document of the hits an all-parts query selected
+      # (relaton-cen#12), as Relaton::Iec builds it: the record of the lowest
+      # part stands for the series (`Bib::ItemData#to_all_parts` strips its
+      # title part and dates), and every other part becomes a `partOf`
+      # relation.
+      #
+      # A hit whose part the selection does not carry (the part-less document
+      # itself, a supplement) is not a part: a selection with no part at all
+      # answers nil, so the caller reports "not found" instead of a series
+      # record that lists no part.
+      #
+      # @param year [String, nil] keep the parts published in that year
+      # @return [Relaton::Cen::ItemData, nil]
+      #
+      def to_all_parts(year = nil)
+        parts = @array.select { |h| h.pubid&.root&.part }
+        parts = parts.select { |h| h.pubid.root.year.to_s == year.to_s } if year
+        hit = parts.min_by { |h| part_segments h.pubid.root }
+        return unless hit
+
+        all_parts_item = hit.item.to_all_parts
+        parts.reject { |h| h.pubid == hit.pubid }
+             .sort_by { |h| part_segments h.pubid.root }
+             .each { |hi| all_parts_item.relation << part_relation(hi.pubid) }
+        all_parts_item
+      end
+
       private
 
       # The portal is an Oracle APEX page: its search form (`wwvFlowForm`)
@@ -134,6 +162,20 @@ module Relaton
         return ["", "", ""] unless sup
 
         [sup.supplement_type.to_s, sup.number.to_s, sup.year.to_s]
+      end
+
+      # One part of the series, as an all-parts record relates it: the part's
+      # own reference is all a relation carries.
+      #
+      # @param pubid [Pubid::CenCenelec::Identifier] the part's identifier
+      # @return [Relaton::Bib::Relation]
+      def part_relation(pubid)
+        code = pubid.to_s
+        bib = ItemData.new(
+          formattedref: Bib::Formattedref.new(content: code),
+          docidentifier: [Docidentifier.new(content: code, type: "CEN", primary: true)],
+        )
+        Bib::Relation.new(type: "partOf", bibitem: bib)
       end
 
       # A consolidated identifier (`EN 285:2015+A1:2021`) holds its base

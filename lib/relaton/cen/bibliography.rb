@@ -47,9 +47,13 @@ module Relaton
           return if ref.nil? || (ref.is_a?(String) && ref.strip.empty?)
 
           query = ref.is_a?(String) ? parse(ref) : ref
+          # The pubid says whether all parts are asked for (relaton-cen#12):
+          # the option folds into it, as Relaton::Iec's and Core::Processor's
+          # cache key do. The caller's pubid is not mutated.
+          query = query.to_all_parts if opts[:all_parts] && !query.all_parts?
           year ||= publication_year query
 
-          bib_get ref.to_s, year, opts, query
+          bib_get query.to_s, year, opts, query
         end
 
         private
@@ -135,6 +139,8 @@ module Relaton
         def bib_get(ref, year, opts, query) # rubocop:disable Metrics/MethodLength
           key = year && absent?(query, :year) ? "#{ref}:#{year}" : ref
           Util.info "Fetching from standards.cencenelec.eu ...", key: key
+          return all_parts_get(query, year, key) if query.all_parts?
+
           result = search_filter(ref, query)
           ret = isobib_results_filter(result, year)
           if ret[:ret]
@@ -145,6 +151,38 @@ module Relaton
             Util.info "Not found.", key: key
             fetch_ref_err(ref, year, ret[:years])
           end
+        end
+
+        #
+        # All parts of the document family (relaton-cen#12), as Relaton::Iec
+        # answers it: the portal is searched on the family text (part, subpart
+        # and year dropped), the all-parts query selects every part of it (a
+        # part, subpart or year the query omits is a wildcard for pubid's `===`)
+        # and the collection builds the series record.
+        #
+        # @param query [Pubid::AllPartsIdentifier] the all-parts query
+        # @param year [String, nil] the year the query names
+        # @param key [String] the log key
+        # @return [Relaton::Cen::ItemData, nil]
+        def all_parts_get(query, year, key)
+          result = search_filter all_parts_search_ref(query), query
+          bib = result.to_all_parts year
+          if bib
+            Util.info "Found: `#{bib.docidentifier.first&.content}`", key: key
+            bib
+          else
+            Util.info "Not found.", key: key
+            fetch_ref_err query.to_s, year, []
+          end
+        end
+
+        # The text the portal search form takes for an all-parts query: the
+        # family without its part, subpart or year, e.g. `EN 1090`.
+        #
+        # @param query [Pubid::AllPartsIdentifier]
+        # @return [String]
+        def all_parts_search_ref(query)
+          query.root.exclude(:part, :subpart, :year).to_s
         end
       end
     end
