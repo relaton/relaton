@@ -12,6 +12,7 @@ require "relaton/render/iso690/i18n"
 require "relaton/un/token_generator"
 require "relaton/w3c/safe_realize"
 require "relaton/bsi"
+require "relaton/bibcollection"
 
 # Ruby's Windows Ractor support is experimental and its scheduler hangs
 # on the parallel path; gate these specs to non-Windows.
@@ -403,5 +404,18 @@ RSpec.describe "Ractor safety",
     expect(endpoint).to start_with "https://shop-bsi.myshopify.com"
     expect(frozen).to be true
     expect(document).to be true
+  end
+
+  # lutaml-model adds these accessors to the class a model delegates to
+  # (`model ItemData`) on first use, with a class_eval; Ruby 4.1 refuses that
+  # from a worker Ractor on a class the main Ractor created (relaton#940).
+  # Declared at load, lutaml-model finds them defined and adds nothing.
+  it "declares the lutaml accessors on the delegated model classes (relaton#940)" do
+    %i[lutaml_register lutaml_register= lutaml_parent lutaml_parent=
+       lutaml_root lutaml_root=].each do |method_name|
+      expect(Relaton::Bib::ItemData.method_defined?(method_name)).to be true
+      expect(Relaton::Bibcollection.method_defined?(method_name)).to be true
+      expect(Class.new(Relaton::Bib::ItemData).method_defined?(method_name)).to be true
+    end
   end
 end
