@@ -62,6 +62,28 @@ module Relaton::Bsi
       }
     GRAPHQL
 
+    # graphql-client names a definition after the Ruby constant that holds it
+    # (`GraphQL::Client::Definition#definition_name`) and `Client#parse`
+    # returns an anonymous module, whose definitions carry the temporary name
+    # `#<Module:0x...>::GetProducts` — not valid GraphQL, so the storefront
+    # answered every query with a syntax error and every document fetch raised
+    # on a nil result (relaton-bsi#22). A surface therefore hands its parsed
+    # definitions to this named namespace, which is what names them; the
+    # definitions themselves stay the surface's own.
+    module Document
+      class << self
+        # @param parsed [Module] the module `Client#parse` returned
+        # @return [void]
+        def adopt(parsed)
+          parsed.constants.each do |name|
+            remove_const(name) if const_defined?(name, false)
+
+            const_set(name, parsed.const_get(name))
+          end
+        end
+      end
+    end
+
     # This Ractor's GraphQL surface.
     Surface = Struct.new(:http, :client, :document, keyword_init: true)
 
@@ -76,8 +98,9 @@ module Relaton::Bsi
           end
           schema = GraphQL::Client.load_schema(SCHEMA_PATH)
           client = GraphQL::Client.new(schema: schema, execute: http)
-          Surface.new(http: http, client: client,
-                      document: client.parse(DOCUMENT))
+          parsed = client.parse(DOCUMENT)
+          Document.adopt parsed
+          Surface.new(http: http, client: client, document: parsed)
         end
       end
 

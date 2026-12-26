@@ -194,6 +194,16 @@ RSpec.describe Relaton::Bsi do
       bib = Relaton::Bsi::Bibliography.get "BS EN ISO 13485 ExComm"
       expect(bib.docidentifier[0].content).to eq "BS EN ISO 13485 Expert Commentary"
     end
+
+    # relaton-bsi#22: BSI prints this Expert Commentary's code without a year,
+    # so a dated query cannot match it — the message names what was found.
+    it "names the undated match for a dated query", vcr: { cassette_name: "excomm_short" } do
+      expect do
+        expect(Relaton::Bsi::Bibliography.get("BS EN ISO 13485:2016 ExComm")).to be_nil
+      end.to output(
+        /There was no match for `2016`, though there were matches found for `BS EN ISO 13485 Expert Commentary`/,
+      ).to_stderr_from_any_process
+    end
   end
 
   it "could not access site" do

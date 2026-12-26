@@ -207,7 +207,10 @@ module Relaton::Bsi
           pyear = year_of r.pubid
           return { ret: r.item } if (!year || year == pyear) && r.item
 
-          missed_years << pyear
+          # A catalogue code can carry no year at all (BSI prints
+          # `BS EN ISO 13485 Expert Commentary` without one, relaton-bsi#22):
+          # the reference is what the reader can look up, not an empty year.
+          missed_years << (pyear || r.hit[:code])
         end
         { years: missed_years }
       end
