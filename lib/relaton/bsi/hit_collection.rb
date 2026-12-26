@@ -8,6 +8,17 @@ module Relaton::Bsi
   class HitCollection < Relaton::Core::HitCollection
     DOMAIN = "https://shop.bsigroup.com"
 
+    # The storefront decorates a shop publication's product code with an `SPC-`
+    # prefix (`SPC-BS EN ISO 13485 Expert Commentary`, since December 2026). It
+    # is not part of the designation and pubid cannot read it, so the hit's
+    # code must lose it or the filter drops the document (relaton-bsi#22).
+    PRODUCT_CODE_PREFIX = /\ASPC\s?-\s?/.freeze
+
+    # The designator suffixes the catalogue prints and that are not part of the
+    # designation either: LOOSELEAF, the A5 LAMINATED binding, the technical-
+    # change marker.
+    DESIGNATOR_SUFFIX = /\s?(?:LOOSELEAF|\(A5 LAMINATED\)|-\s?TC$)/.freeze
+
     #
     # Initialize a new HitCollection object and perform search.
     #
@@ -76,7 +87,8 @@ module Relaton::Bsi
 
         code = h[:meta][:global][:primaryDesignator]
         code = code.is_a?(Array) ? code.first : code
-        code.sub!(/\s?(?:LOOSELEAF|\(A5 LAMINATED\)|-\s?TC$)/, "")
+        code.sub!(PRODUCT_CODE_PREFIX, "")
+        code.sub!(DESIGNATOR_SUFFIX, "")
         obj << Hit.new(
           {
             code: code,
