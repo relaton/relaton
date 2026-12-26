@@ -421,9 +421,16 @@ module Relaton
       #
       # @return [Relaton::Iec::Doctype] document type
       #
+      # The API's `stdType` code is the abbreviation of the document type
+      # (relaton-iec#61): `IS` is an `international-standard`, `TS` a
+      # `technical-specification`. The content is the long name the relaton
+      # doctype taxonomy uses; the code goes in the `abbreviation` attribute
+      # Bib::Doctype carries for exactly this.
+      #
       def doctype
-        type = DOCTYPES[@pub["stdType"]] || @pub["stdType"].downcase
-        result = Doctype.new content: type
+        code = @pub["stdType"]
+        type = DOCTYPES[code] || code.downcase
+        result = Doctype.new content: type, abbreviation: code
         @errors[:doctype] &&= result.nil?
         result
       end
