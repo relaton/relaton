@@ -57,6 +57,11 @@ describe Relaton::Asme::Bibliography do
     expect(code("NISO RP-30-2020")).to be_nil
   end
 
+  it "reads the data repo on its main branch" do
+    expect(Relaton::Asme::ENDPOINT)
+      .to eq "https://raw.githubusercontent.com/relaton/relaton-data-asme/main/"
+  end
+
   it "raises Relaton::RequestError when the data repo cannot be reached" do
     stub_request(:get, %r{\A#{Regexp.escape Relaton::Asme::ENDPOINT}}o).to_raise SocketError
     expect { code("ASME B18.3-2012") }.to raise_error Relaton::RequestError

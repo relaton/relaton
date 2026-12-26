@@ -37,6 +37,11 @@ describe Relaton::Aami::Bibliography do
     expect(described_class.get("AAMI TIR97:2019").fetched).to eq Date.today.to_s
   end
 
+  it "reads the data repo on its main branch" do
+    expect(Relaton::Aami::ENDPOINT)
+      .to eq "https://raw.githubusercontent.com/relaton/relaton-data-aami/main/"
+  end
+
   it "raises Relaton::RequestError when the data repo cannot be reached" do
     skip "Pubid::Aami has not landed yet (relaton/relaton#951)" unless defined?(::Pubid::Aami)
 
