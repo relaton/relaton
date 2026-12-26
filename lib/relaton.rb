@@ -32,6 +32,7 @@ module Relaton
   autoload :Adobe, "relaton/adobe"
   autoload :Ansi, "relaton/ansi"
   autoload :Niso, "relaton/niso"
+  autoload :Astm, "relaton/astm"
   autoload :Nema, "relaton/nema"
   autoload :Arxiv, "relaton/arxiv"
   autoload :Bipm, "relaton/bipm"

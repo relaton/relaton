@@ -179,6 +179,13 @@ RSpec.describe Relaton::Db::Registry do
       expect(Relaton::Db::Registry.instance.by_type("NEMA")).to be_instance_of Relaton::Nema::Processor
     end
 
+    it "ASTM" do
+      expect(Relaton::Db::Registry.instance.by_type("ASTM"))
+        .to be_instance_of Relaton::Astm::Processor
+      expect(Relaton::Db::Registry.instance.processor_by_ref("ASTM F0136-11"))
+        .to be_instance_of Relaton::Astm::Processor
+    end
+
     it "EVS" do
       expect(Relaton::Db::Registry.instance.by_type("EVS")).to be_instance_of Relaton::Evs::Processor
       expect(Relaton::Db::Registry.instance.processor_by_ref("EVS-EN 18216:2026"))
@@ -288,10 +295,11 @@ RSpec.describe Relaton::Db::Registry do
       expect(registry.class_by_publisher("ISO")).to eq :relaton_iso
       expect(registry.class_by_publisher("IEC")).to eq :relaton_iec
       expect(registry.class_by_publisher("IEEE")).to eq :relaton_ieee
+      expect(registry.class_by_publisher("ASTM")).to eq :relaton_astm
     end
 
     it "is nil for a publisher no flavor serves" do
-      expect(registry.class_by_publisher("ASTM")).to be_nil
+      expect(registry.class_by_publisher("ASD-STAN")).to be_nil
     end
   end
 
