@@ -1,4 +1,5 @@
 require_relative "../core/escape"
+require_relative "../core/escape/html_entity_names"
 require "ieee-idams"
 
 require_relative "../shareable"
@@ -244,9 +245,10 @@ module Relaton
         result = @doc.volume.article.articleinfo.abstract.each_with_object([]) do |abs, acc|
           next unless abs.abstract_type == "Standard"
 
-          content = abs.value.gsub(CONTROL_PLACEHOLDER_RE, "").strip
-          next if content.empty?
+          markup = abs.value.gsub(CONTROL_PLACEHOLDER_RE, "").strip
+          next if markup.empty?
 
+          content = Relaton::Core::Escape.decode_html_entity_names(markup)
           acc << Bib::Abstract.new(content: content, language: "en", script: "Latn")
         end
         @errors[:abstract] &&= result.empty?

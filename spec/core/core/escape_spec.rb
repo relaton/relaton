@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
+require "open3"
 require "relaton/core/escape"
+require "relaton/core/escape/html_entity_names"
 
 RSpec.describe Relaton::Core::Escape do
   describe ".escape" do
@@ -71,6 +73,52 @@ RSpec.describe Relaton::Core::Escape do
     it "round-trips .escape_html" do
       text = %{<p class="a">&amp; 'x'</p>}
       expect(described_class.unescape_html(described_class.escape_html(text))).to eq text
+    end
+  end
+
+  describe ".decode_html_entity_names" do
+    it "decodes HTML entity names to characters" do
+      text = "&ldquo;WiMAX&trade;&rdquo; &reg; &Eacute;&frac12;"
+      expect(described_class.decode_html_entity_names(text))
+        .to eq "\u201CWiMAX\u2122\u201D \u00AE \u00C9\u00BD"
+    end
+
+    it "keeps the five XML predefined entities" do
+      text = "&amp; &lt; &gt; &quot; &apos;"
+      expect(described_class.decode_html_entity_names(text)).to eq text
+    end
+
+    it "keeps numeric character references" do
+      text = "&#8482; &#x2122; &#X2122;"
+      expect(described_class.decode_html_entity_names(text)).to eq text
+    end
+
+    it "keeps unknown names, a bare ampersand and an unterminated name" do
+      text = "&bogus; AT&T R & D &trade &TRADE; &;"
+      expect(described_class.decode_html_entity_names(text)).to eq text
+    end
+
+    it "does not decode a name behind an escaped ampersand" do
+      text = "&amp;trade;"
+      expect(described_class.decode_html_entity_names(text)).to eq text
+    end
+
+    it "treats nil as an empty string" do
+      expect(described_class.decode_html_entity_names(nil)).to eq ""
+    end
+
+    it "decodes in a non-main Ractor that is the first to use the table",
+       if: RUBY_ENGINE == "ruby" && defined?(Ractor) && !Gem.win_platform? do
+      script = <<~RUBY
+        $LOAD_PATH.replace(#{$LOAD_PATH.inspect})
+        require "relaton/core/escape/html_entity_names"
+        worker = Ractor.new do
+          Relaton::Core::Escape.decode_html_entity_names("&trade; &amp;")
+        end
+        print (worker.respond_to?(:value) ? worker.value : worker.take).dump
+      RUBY
+      out, = Open3.capture2e(RbConfig.ruby, "-e", script)
+      expect(out).to end_with '"\\u2122 &amp;"'
     end
   end
 end

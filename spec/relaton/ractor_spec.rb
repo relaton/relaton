@@ -3,6 +3,7 @@
 require "relaton/equivalence"
 require "relaton/core/hit_collection"
 require "relaton/gb/gb_scraper"
+require "relaton/ieee/data_fetcher"
 require "relaton/doi"
 require "relaton/nist"
 require "relaton/org/schemes"
@@ -417,5 +418,20 @@ RSpec.describe "Ractor safety",
       expect(Relaton::Bibcollection.method_defined?(method_name)).to be true
       expect(Class.new(Relaton::Bib::ItemData).method_defined?(method_name)).to be true
     end
+  end
+
+  it "decodes the HTML entity names of an IEEE abstract in a worker" do
+    ractor = Ractor.new do
+      abstract = Struct.new(:abstract_type, :value)
+        .new("Standard", "&ldquo;WiMAX&trade;&rdquo; &amp; &#8482;")
+      articleinfo = Struct.new(:abstract).new([abstract])
+      article = Struct.new(:articleinfo).new(articleinfo)
+      volume = Struct.new(:article).new(article)
+      doc = Struct.new(:volume).new(volume)
+      Relaton::Ieee::IdamsParser.new(doc, nil).parse_abstract.map(&:content)
+    end
+
+    expect(ractor_result(ractor))
+      .to eq ["\u201CWiMAX\u2122\u201D &amp; &#8482;"]
   end
 end

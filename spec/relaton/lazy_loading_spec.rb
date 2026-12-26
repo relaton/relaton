@@ -125,4 +125,15 @@ RSpec.describe "lazy flavor loading" do
     RUBY
     expect(out).to include(marker)
   end
+
+  it "loads relaton/core/escape without the HTML entity table" do
+    out = run_in_clean_process(<<~RUBY)
+      require "relaton/core/escape"
+      abort "FAIL: lutaml was eagerly loaded" if defined?(Lutaml)
+      if Relaton::Core::Escape.respond_to?(:decode_html_entity_names)
+        abort "FAIL: the HTML entity names were eagerly loaded"
+      end
+    RUBY
+    expect(out).to include(marker)
+  end
 end
