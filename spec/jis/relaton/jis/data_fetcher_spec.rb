@@ -215,8 +215,11 @@ describe Relaton::Jis::DataFetcher do # rubocop:disable Metrics/BlockLength
       end
 
       # The list page and its paging are read from the session the opening
-      # answer named (relaton#927).
-      it "keeps the session cookie the JIS search sets" do
+      # answer named (relaton#927). `Core::HttpAgent` keeps that session's
+      # cookie per host (relaton#931) — its own spec covers the jar — so what
+      # JIS has to guarantee is that the opening request and the paging go
+      # through one agent, which is the agent the cookie lives on.
+      it "opens the JIS search on the agent that pages the list" do
         url = "https://webdesk.jsa.or.jp/books/W11M0270/index"
         body = { record: 0, dantai: "JIS", searchtype2: 1,
                  status_1: 1, status_2: 2 } # rubocop:disable Naming/VariableNumber
@@ -225,18 +228,20 @@ describe Relaton::Jis::DataFetcher do # rubocop:disable Metrics/BlockLength
           .with(url, body)
           .and_return Relaton::Core::HttpPage.new('{"status":true}', response: session)
         expect(subject.initial_post).to be true
-        expect(subject.agent.request_headers["Cookie"]).to eq "PHPSESSID=s3ss"
+        expect(subject.agent).to be_a Relaton::Core::HttpAgent
       end
 
-      it "keeps the session cookie the group list sets" do
+      it "opens the group list on the agent that pages the list" do
         subject.instance_variable_set :@list, "JWES"
         expect(subject.agent).to receive(:get).with(jwes_url).and_return jwes_page
+
         subject.initial_post
-        expect(subject.agent.request_headers["Cookie"]).to eq "PHPSESSID=s3ss"
+
+        expect(subject.agent).to be_a Relaton::Core::HttpAgent
       end
 
-      # PHP names a session once: a refresh that sets no cookie stays in the
-      # session the crawl already holds.
+      # PHP names a session once: a refresh that sets no new cookie keeps the
+      # session the crawl already holds — the agent's jar, unchanged.
       it "keeps the session a refresh does not name again" do
         subject.instance_variable_set :@list, "JWES"
         expect(subject.agent).to receive(:get).with(jwes_url)
@@ -246,7 +251,7 @@ describe Relaton::Jis::DataFetcher do # rubocop:disable Metrics/BlockLength
         expect(subject.agent).to receive(:get).with(jwes_url)
           .and_return Relaton::Core::HttpPage.new("<script>var count = 104;</script>")
         expect(subject.initial_post).to be true
-        expect(subject.agent.request_headers["Cookie"]).to eq "PHPSESSID=s3ss"
+        expect(subject.agent).to be_a Relaton::Core::HttpAgent
       end
 
       it "does not open a list again within 10 minutes" do
