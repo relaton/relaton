@@ -128,7 +128,6 @@ module Relaton
         body = { record: 0, dantai: "JIS", searchtype2: 1,
                  status_1: 1, status_2: 2 } # rubocop:disable Naming/VariableNumber
         resp = agent.post "#{URL}W11M0270/index", body
-        keep_session resp
         Relaton::Json.parse_external(resp.body)["status"]
       end
 
@@ -137,29 +136,17 @@ module Relaton
       def open_group_list(dantai)
         page = agent.get "#{URL}W11S0260/getSearchAllListByLink" \
                          "?dantai_cd=#{dantai}&display=KOKUNAI"
-        keep_session page
         script = page.at_xpath('//script[contains(.,"var count =")]')
         script&.text.to_s[/var count = (\d+);/, 1].to_i.positive?
       end
 
+      # The open list lives in Webdesk's PHP session: the answer that opens a
+      # list sets a `PHPSESSID` cookie, and the list page and its paging are
+      # read from that session (relaton#927). `Core::HttpAgent` keeps the
+      # cookies an answer sets, per host (relaton#931), so this one agent
+      # carries the session through the whole crawl.
       def agent
         @agent ||= Relaton::Core::HttpAgent.new
-      end
-
-      # The open list lives in Webdesk's PHP session, which the answer that
-      # opened the list names in its `PHPSESSID` cookie. The agent keeps no
-      # cookie jar, so the session is carried by hand: a request that comes
-      # without it is a new session, which answers the list page empty
-      # (`var count = 0`, no documents) and pages `getAddList` through another
-      # list. A refresh that sets no new cookie keeps the session it has.
-      def keep_session(page)
-        set_cookie = page.response["set-cookie"]
-        return unless set_cookie
-
-        cookies = Array(set_cookie).map { |cookie| cookie.split(";").first }
-        agent.request_headers = agent.request_headers.merge(
-          "Cookie" => cookies.join("; "),
-        )
       end
 
       def parse_page(resp)

@@ -120,11 +120,17 @@ module Relaton
       attr_accessor :open_timeout, :read_timeout, :user_agent_alias
       attr_reader :request_headers
 
+      # A fresh agent carries no cookies (relaton#931). Mechanize kept a jar,
+      # so a request after an answer that set a session cookie stayed in that
+      # session; the Net::HTTP client that replaced it did not, and any flavor
+      # whose server keeps the list in a server-side session answered an empty
+      # one (JIS Webdesk, relaton#927).
       def initialize
         @request_headers = {}
         @open_timeout = nil
         @read_timeout = nil
         @user_agent = nil
+        @cookies = {}
         yield self if block_given?
       end
 
@@ -141,6 +147,15 @@ module Relaton
 
       def request_headers=(headers)
         @request_headers = headers || {}
+      end
+
+      # The cookies this agent holds, by host — a copy, so a reader cannot
+      # write into the jar. This is what the next request to a host carries in
+      # its `Cookie` header (relaton#931).
+      #
+      # @return [Hash{String => Hash{String => String}}] host => name => value
+      def cookies
+        @cookies.transform_values(&:dup)
       end
 
       # @param url [String, URI]
@@ -170,6 +185,7 @@ module Relaton
           response = perform(method, uri, body)
           code = response.code.to_i
           headers = response_headers(response)
+          store_cookies(uri, headers)
           if REDIRECT_CODES.include?(code)
             location = headers["location"]
             if location
@@ -214,19 +230,61 @@ module Relaton
 
       def build_request(method, uri, body)
         request = (method == :post ? Net::HTTP::Post : Net::HTTP::Get).new(uri)
-        request_headers_for(body).each { |name, value| request[name.to_s] = value.to_s }
+        request_headers_for(uri, body).each { |name, value| request[name.to_s] = value.to_s }
         request.body = body if body
         request
       end
 
-      def request_headers_for(body = nil)
+      def request_headers_for(uri, body = nil)
         headers = request_headers.dup
         ua = user_agent
         headers["User-Agent"] = ua if ua
+        # A caller's own `Cookie` header wins: the jar adds one only where none
+        # was spelled out.
+        cookie = cookie_header(uri)
+        headers["Cookie"] = cookie if cookie && headers.keys.none? { |k| k.to_s.casecmp?("cookie") }
         if body && headers.keys.none? { |k| k.to_s.casecmp?("content-type") }
           headers["Content-Type"] = "application/x-www-form-urlencoded"
         end
         headers
+      end
+
+      # The cookies this agent holds for the host it is about to talk to, as
+      # one `Cookie` header value.
+      #
+      # @param uri [URI::Generic]
+      # @return [String, nil] nil when the host set none
+      def cookie_header(uri)
+        jar = @cookies[uri.host.to_s.downcase]
+        return if jar.nil? || jar.empty?
+
+        jar.map { |name, value| "#{name}=#{value}" }.join("; ")
+      end
+
+      # Remember what an answer's `Set-Cookie` sets, per host, so the next
+      # request to that host stays in the session the server opened
+      # (relaton#931). **Host-only**: a cookie is keyed by the host that set
+      # it and is sent to no other, so nothing leaks across hosts. Only the
+      # name/value pair is read — `Path`, `Expires`, `Secure`, `SameSite` are
+      # not interpreted, because this jar holds one crawl's session and dies
+      # with the agent; an empty value clears its name, as browsers read a
+      # `Set-Cookie: name=; Max-Age=0`.
+      #
+      # @param uri [URI::Generic] the request's own URI
+      # @param headers [Hash] the answer's headers ({#response_headers})
+      # @return [void]
+      def store_cookies(uri, headers)
+        set_cookie = headers["set-cookie"]
+        return unless set_cookie
+
+        jar = (@cookies[uri.host.to_s.downcase] ||= {})
+        Array(set_cookie).each do |cookie|
+          pair = cookie.to_s.split(";", 2).first.to_s
+          name, value = pair.split("=", 2)
+          next if name.to_s.empty?
+
+          value.to_s.empty? ? jar.delete(name) : jar[name] = value
+        end
       end
 
       # The response headers the callers read: lower-case names, one value as

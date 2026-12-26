@@ -104,6 +104,91 @@ RSpec.describe Relaton::Core::HttpAgent do
       expect(WebMock).to have_requested(:get, "https://example.com/result")
     end
   end
+
+  # relaton#931: Mechanize kept a cookie jar, so a request after an answer
+  # that set a session cookie stayed in that session. Every flow whose server
+  # keeps the list in a server-side session (JIS Webdesk, relaton#927) relies
+  # on it; the jar is host-only and belongs to the agent.
+  describe "the cookie jar (relaton#931)" do
+    it "sends the cookie an answer set on the next request to that host" do
+      stub_request(:post, "https://webdesk.example.com/search")
+        .to_return(status: 200, body: "ok",
+                   headers: { "Set-Cookie" => "PHPSESSID=s3ss; path=/; HttpOnly" })
+      stub_request(:get, "https://webdesk.example.com/list")
+        .with(headers: { "Cookie" => "PHPSESSID=s3ss" })
+        .to_return(status: 200, body: "list")
+
+      agent.post("https://webdesk.example.com/search", "a=1")
+
+      expect(agent.get("https://webdesk.example.com/list").body).to eq "list"
+    end
+
+    it "keeps every cookie an answer sets, and every answer's cookies" do
+      stub_request(:get, "https://example.com/a")
+        .to_return(status: 200, body: "ok",
+                   headers: { "Set-Cookie" => ["a=1; path=/", "b=2; path=/"] })
+      stub_request(:get, "https://example.com/b")
+        .to_return(status: 200, body: "ok", headers: { "Set-Cookie" => "c=3; path=/" })
+      stub_request(:get, "https://example.com/c")
+        .with(headers: { "Cookie" => "a=1; b=2; c=3" })
+        .to_return(status: 200, body: "ok")
+
+      agent.get("https://example.com/a")
+      agent.get("https://example.com/b")
+
+      expect(agent.get("https://example.com/c").body).to eq "ok"
+    end
+
+    it "never sends a cookie to another host" do
+      stub_request(:get, "https://example.com/a")
+        .to_return(status: 200, body: "ok", headers: { "Set-Cookie" => "a=1; path=/" })
+      stub_request(:get, "https://other.example.org/b").to_return(status: 200, body: "ok")
+
+      agent.get("https://example.com/a")
+      agent.get("https://other.example.org/b")
+
+      expect(a_request(:get, "https://other.example.org/b")
+        .with(headers: { "Cookie" => "a=1" })).not_to have_been_made
+    end
+
+    it "keeps the jar per agent instance" do
+      stub_request(:get, "https://example.com/a")
+        .to_return(status: 200, body: "ok", headers: { "Set-Cookie" => "a=1; path=/" })
+      stub_request(:get, "https://example.com/b").to_return(status: 200, body: "ok")
+
+      agent.get("https://example.com/a")
+      described_class.new.get("https://example.com/b")
+
+      expect(agent.cookies).to eq("example.com" => { "a" => "1" })
+      expect(a_request(:get, "https://example.com/b")
+        .with(headers: { "Cookie" => "a=1" })).not_to have_been_made
+    end
+
+    it "lets a caller's own Cookie header win over the jar" do
+      stub_request(:get, "https://example.com/a")
+        .to_return(status: 200, body: "ok", headers: { "Set-Cookie" => "a=1; path=/" })
+      stub_request(:get, "https://example.com/b")
+        .with(headers: { "Cookie" => "mine=1" })
+        .to_return(status: 200, body: "ok")
+
+      agent.get("https://example.com/a")
+      agent.request_headers = { "Cookie" => "mine=1" }
+
+      expect(agent.get("https://example.com/b").body).to eq "ok"
+    end
+
+    it "clears a cookie an answer sets empty" do
+      stub_request(:get, "https://example.com/a")
+        .to_return(status: 200, body: "ok", headers: { "Set-Cookie" => "a=1; path=/" })
+      stub_request(:get, "https://example.com/out")
+        .to_return(status: 200, body: "ok", headers: { "Set-Cookie" => "a=; Max-Age=0" })
+
+      agent.get("https://example.com/a")
+      agent.get("https://example.com/out")
+
+      expect(agent.cookies).to eq("example.com" => {})
+    end
+  end
 end
 
 RSpec.describe Relaton::Core::HttpPage do
