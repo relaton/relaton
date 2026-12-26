@@ -30,10 +30,17 @@ describe Relaton::Astm::Designation do
     expect(described_class.from_doi(nil)).to be_nil
   end
 
+  # `ASTM D6973-14R24` — the reaffirmed deposit — used to be this suite's
+  # "cannot read" example; pubid's grammar reads the glued reaffirmation now
+  # (pubid#946), so every shape the six fixture deposits carry reads. The
+  # unreadable example is a real deposit whose designation is no designation
+  # shape at all: the joint DOI that leaked into the designation field of
+  # relaton-data-astm's Crossref crawl.
   it "keeps a designation the grammar cannot read as data, not as a failure" do
-    des = described_class.from_work work_for("10.1520/d6973-14r24")
+    des = described_class.from_doi("10.1520/10.1520/iec/astm62885.6-18")
     expect(des.pubid).to be_nil
-    expect(des.printed).to eq "ASTM D6973-14R24"
+    expect(des.printed).to eq "ASTM 10.1520/IEC/ASTM62885.6-18"
+    expect(des.to_s).to eq des.printed
   end
 
   it "parses the designation with Pubid::Astm where the grammar reads it" do
