@@ -1,7 +1,6 @@
 require_relative "logger"
 require_relative "context"
 require "forwardable"
-# require "htmlentities"
 require "bibtex"
 require "iso639"
 require "rfcxml"
@@ -34,6 +33,20 @@ if defined?(::Ractor)
      LanguagesByFrenchName LanguagesByName].each do |name|
     table = Iso639.const_get(name)
     ::Ractor.make_shareable table unless ::Ractor.shareable?(table)
+  end
+end
+
+# bibtex-ruby keeps its parser and lexer defaults in class instance variables
+# that are not deep-frozen (a Hash holding an Array, and a Hash of Regexps),
+# which a non-main Ractor cannot read: `BibTeX.parse` — the BibTeX converter —
+# raised `Ractor::IsolationError` on `@defaults from BibTeX::Parser`
+# (relaton#932), and with it the CSL/BibTeX converters could not run in a
+# worker at all. The tables are read-only by construction (the parser merges
+# them into per-parse options), so make them shareable once at load, the same
+# treatment the iso639 tables get above.
+if defined?(::Ractor)
+  [BibTeX::Parser.defaults, BibTeX::Lexer.defaults, BibTeX::Lexer.patterns].each do |table|
+    ::Ractor.make_shareable(table) unless ::Ractor.shareable?(table)
   end
 end
 
