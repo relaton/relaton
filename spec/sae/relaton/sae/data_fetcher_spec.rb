@@ -59,6 +59,32 @@ describe Relaton::Sae::DataFetcher, :no_index_fixture do
     end
   end
 
+  # The publisher is the flavor's own record, with the abbreviation and the URI
+  # a citation needs: the deposit names SAE alone. Crossref's own publisher
+  # contributor is dropped, so the publisher is stated once.
+  it "states the publisher once, with its abbreviation and URI" do
+    crawl do
+      item = Relaton::Sae::Item.from_yaml File.read("data/sae-j3016_202104.yaml")
+      publishers = item.contributor.select do |contrib|
+        contrib.role.any? { |role| role.type == "publisher" }
+      end
+      expect(publishers.size).to eq 1
+      expect(publishers.first.organization.abbreviation.content).to eq "SAE"
+      expect(publishers.first.organization.identifier.map { |i| [i.type, i.content] })
+        .to eq [["uri", "https://www.sae.org/"]]
+    end
+  end
+
+  # SAE's deposits carry no language: an English standard is stated as one,
+  # the way every other flavor in this gem states it.
+  it "states the language and the script of an English standard" do
+    crawl do
+      item = Relaton::Sae::Item.from_yaml File.read("data/sae-j3016_202104.yaml")
+      expect(item.language).to eq %w[en]
+      expect(item.script).to eq %w[Latn]
+    end
+  end
+
   # A daily crawl must leave an unchanged record byte for byte, or each run
   # commits the whole corpus (hand-off
   # relaton__relaton__sae-drop-fetched-from-crawl). The consumer sets

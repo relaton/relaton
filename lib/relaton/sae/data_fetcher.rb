@@ -20,6 +20,13 @@ module Relaton
     #
     class DataFetcher < Core::DataFetcher
       SOURCES = Relaton::Shareable.deep_freeze(%w[sae-crossref])
+
+      # The publisher, as a contributing organization with its URI.
+      PUBLISHER = Relaton::Shareable.deep_freeze({
+        "name" => "SAE International",
+        "abbreviation" => "SAE",
+        "uri" => "https://www.sae.org/",
+      }).freeze
       URL = "https://api.crossref.org/prefixes/10.4271/works".freeze
       ROWS = 1000
       # Crossref's public pool allows far more; one request a second is polite
@@ -172,9 +179,46 @@ module Relaton
             Bib::Docidentifier.new(type: d.type, content: d.content)
           end,
         ]
+        bib.contributor = contributors(bib)
+        bib.language = %w[en] if bib.language.empty?
+        bib.script = %w[Latn] if bib.script.empty?
         bib.ext = Bib::Ext.new(doctype: Bib::Doctype.new(content: "standard"),
                                flavor: "sae")
         Item.from_yaml Bib::Item.to_yaml(bib)
+      end
+
+      #
+      # The publisher is the flavor's own record: the deposit names SAE without
+      # the abbreviation or the URI a citation needs. Crossref's own publisher
+      # contributor is dropped so the publisher is stated once; every other
+      # contributor — an author, an editor — stays as the deposit has it.
+      #
+      # @param bib [Relaton::Bib::ItemData] the parsed deposit
+      # @return [Array<Bib::Contributor>]
+      #
+      def contributors(bib)
+        [*bib.contributor.reject { |contrib| publisher_role?(contrib) }, publisher]
+      end
+
+      def publisher_role?(contrib)
+        roles = contrib.role.to_a
+        !roles.empty? && roles.all? { |role| role.type == "publisher" }
+      end
+
+      # @return [Bib::Contributor]
+      def publisher
+        Bib::Contributor.new(
+          organization: Bib::Organization.new(
+            name: [Bib::TypedLocalizedString.new(
+              content: PUBLISHER["name"], language: "en", script: "Latn",
+            )],
+            abbreviation: Bib::LocalizedString.new(content: PUBLISHER["abbreviation"]),
+            identifier: [Bib::OrganizationType::Identifier.new(
+              type: "uri", content: PUBLISHER["uri"],
+            )],
+          ),
+          role: [Bib::Contributor::Role.new(type: "publisher")],
+        )
       end
 
       #
