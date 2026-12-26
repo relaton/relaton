@@ -37,9 +37,16 @@ therefore index-based, the ECMA/IALA shape:
   a partial crawl would publish a partial index). Each work goes through
   `Relaton::Doi::Parser`, then gets SAE's code as its **primary**
   docidentifier (type `SAE`), the DOI beside it, and `ext` doctype
-  `standard`, flavor `sae`. `fetched` is cleared: a data file carries no
-  fetch date, or every daily crawl would rewrite and commit all ~47,700
-  files. `Bibliography#fetch_doc` sets it when it reads a document.
+  `standard`, flavor `sae`. The publisher is the flavor's own record —
+  `SAE International`, abbreviation `SAE`, identifier `uri https://www.sae.org/`
+  — with Crossref's own publisher contributor dropped so the publisher is
+  stated once, and an English standard states its `language`/`script` (`en`,
+  `Latn`), which the deposits leave out. `fetched` is cleared: a data file
+  carries no fetch date, or every daily crawl would rewrite and commit all
+  ~47,700 files. `Bibliography#fetch_doc` sets it when it reads a document.
+
+  **A crawl after the publisher and language landed rewrites every record** —
+  the two fields are new, so all ~47,700 files change once and then settle.
 - **Consumer** — `Bibliography.get` reads the `relaton-data-sae` Pages index
   (`PAGES_URL`) and the document from `ENDPOINT` (raw GitHub).
 
