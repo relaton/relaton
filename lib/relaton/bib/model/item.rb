@@ -8,6 +8,7 @@ require "lutaml/xml"
 Lutaml::Model::Attribute.format_specific_warn_names.delete(:doctype)
 
 require_relative "localized_string_attrs"
+require_relative "inline_content"
 require_relative "localized_string"
 require_relative "formattedref"
 require_relative "abstract"
