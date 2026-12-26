@@ -15,6 +15,14 @@ module Relaton
     # Options of `#to_xml` that `CollectionXml` hands to the items.
     attr_accessor :item_options
 
+    # The bookkeeping accessors lutaml-model keeps on the class a model
+    # delegates to (`model Bibcollection` in `Relaton::CollectionXml`), the
+    # same three `Lutaml::Model::Serialize` declares for its own models.
+    # Declared here so lutaml-model does not add them to the class on first
+    # use with a class_eval: Ruby 4.1 refuses that from a non-main Ractor
+    # (relaton#940, and see `Relaton::Bib::ItemData`).
+    attr_accessor :lutaml_register, :lutaml_parent, :lutaml_root
+
     # @param options [Hash] the collection's attributes, with String or
     #   Symbol keys; an item is a Hash, a bibliographic item, a
     #   `Relaton::Bibdata` or a `Relaton::Bibcollection`

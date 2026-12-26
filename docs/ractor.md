@@ -99,6 +99,23 @@ the optional components a named call does not touch (`Sdo`, `Org`, `Cloud`,
 idempotent and returns the processors it prepared.
 `spec/relaton/prepare_spec.rb` guards it.
 
+It also publishes the lutaml-model state (`Relaton.publish_model_state`, the
+last step): every loaded model class has its compiled seed methods and XML
+rule records built in the main Ractor via lutaml-model's own
+`publish_ractor_state!`. Ruby 4.1 refuses the class modification a worker
+would otherwise do on first transform ("can not modify … because it is created
+by another Ractor", relaton#940), so a model first parsed in a worker raised.
+The two delegated classes lutaml-model does not publish (it adds their
+`lutaml_register` / `lutaml_parent` / `lutaml_root` accessors lazily, with a
+class_eval) declare those accessors themselves at load:
+`Relaton::Bib::ItemData` (inherited by every flavor's `ItemData`) and
+`Relaton::Bibcollection`.
+
+A consumer whose own seal force-loads `::Relaton` instead of calling
+`Relaton.prepare!` does not get the model-state publication: call
+`Relaton.prepare!` (or `Relaton.publish_model_state`) in the main Ractor
+before spawning workers.
+
 ## Tier 2 — Context (per Ractor, never implicitly shared)
 
 Everything mutable or with identity is owned by `Relaton::Context`

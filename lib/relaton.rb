@@ -178,7 +178,50 @@ module Relaton
 
     prepared.flat_map(&:runtime_requires).uniq.each { |path| require path }
     load_autoloads(names.empty? ? :all : prepared.map { |processor| processor.class.name.split("::")[1].to_sym })
+    publish_model_state
     prepared.map(&:short)
+  end
+
+  # Publish every loaded lutaml model's global read-only state from the main
+  # Ractor (docs/ractor.md). lutaml-model compiles that state — the state-seed
+  # and content-scanner methods, the XML transform's rule records — on the
+  # model class the first time it transforms; Ruby 4.1 refuses the class
+  # modification from a non-main Ractor ("can not modify ... because it is
+  # created by another Ractor", relaton#940), and a model first transformed
+  # in a worker therefore raised. `publish_ractor_state!` is lutaml-model's
+  # own entry point for compiling it in main; it is idempotent.
+  #
+  # Only loaded classes are published: a pending autoload belongs to a flavor
+  # the caller did not prepare, and forcing it here would be the load this
+  # method exists to keep out of workers. A model that no class in scope
+  # reaches is left to the worker's own context (Lutaml::Model::RactorContext).
+  #
+  # @return [Integer] the number of model classes published
+  def self.publish_model_state
+    return 0 unless defined?(::Lutaml::Model::Serialize)
+
+    seen = {}
+    published = 0
+    walk = lambda do |mod|
+      next if seen[mod.object_id]
+
+      seen[mod.object_id] = true
+      mod.constants(false).each do |name|
+        next if mod.autoload?(name)
+
+        value = mod.const_get(name, false)
+        next unless value.is_a?(Module) && value.name.to_s.start_with?("Relaton")
+
+        if value.is_a?(Class) && value.include?(::Lutaml::Model::Serialize)
+          value.publish_ractor_state!
+          published += 1
+        end
+
+        walk.call(value)
+      end
+    end
+    walk.call(Relaton)
+    published
   end
 
   # The shared components every fetch reads whichever flavor it routes to.

@@ -41,6 +41,22 @@ module Relaton
 
       attr_reader :id, :docidentifier
 
+      # The bookkeeping accessors lutaml-model keeps on the class a model
+      # delegates to (`model ItemData`): the register an instance was read
+      # through, and the parent and root of the document it belongs to.
+      # Lutaml::Model::Serialize declares the same three for its own models.
+      #
+      # They are declared here rather than left to lutaml-model, which adds
+      # them to a delegated class on first use
+      # (Lutaml::Model::Transform#register_accessor_methods_for and
+      # `Utils.add_accessor_if_not_defined`) with a class_eval / define_method.
+      # Ruby 4.1 refuses that from a non-main Ractor on a class the main Ractor
+      # created ("can not modify Relaton::Bib::ItemData because it is created
+      # by another Ractor", relaton#940), so the first `from_xml` in a worker
+      # raised. Declared at load they are already there, lutaml-model sees them
+      # defined and adds nothing, and every subclass inherits them.
+      attr_accessor :lutaml_register, :lutaml_parent, :lutaml_root
+
       def initialize(**args)
         ATTRIBUTES.each { |attr| instance_variable_set("@#{attr}", args[attr]) }
 

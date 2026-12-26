@@ -100,4 +100,37 @@ RSpec.describe "Relaton.prepare!" do
     expect(out).to match(/READ 6: [0-9a-f]{6}/)
     expect(out).to end_with(marker)
   end
+
+  # relaton#940: on Ruby 4.1 the first `from_xml` in a worker raised. The
+  # delegated classes had no `lutaml_register` accessors (lutaml-model adds
+  # them to the class on first use with a class_eval, refused from a worker)
+  # and the model classes' seed methods had not been compiled in the main
+  # Ractor (lutaml-model compiles them on the first transform). `prepare!`
+  # now publishes the model state from main, and the accessors are declared
+  # at load.
+  it "lets a worker parse a bibdata in a clean process (relaton#940)",
+     if: RUBY_ENGINE == "ruby" && defined?(Ractor) && !WINDOWS_RACTOR do
+    out = run_in_clean_process(<<~RUBY)
+      require "relaton"
+      Relaton.prepare!
+      puts "MODELS \#{Relaton.publish_model_state}"
+      xml = '<bibdata type="standard"><title type="main" format="text/plain">T</title>' \\
+        '<docidentifier type="ISO">ISO 9001</docidentifier><docnumber>9001</docnumber>' \\
+        '<version><draft>1</draft></version><language>en</language><script>Latn</script>' \\
+        '<status><stage>60</stage><substage>60</substage></status>' \\
+        '<copyright><from>2026</from><owner><organization><name>ISO</name>' \\
+        '</organization></owner></copyright></bibdata>'
+      worker = Ractor.new(xml) do |data|
+        "PARSED \#{Relaton::BibdataParser.parse(data).class.name}"
+      rescue StandardError => e
+        "FAIL \#{e.class}: \#{e.message}"
+      end
+      # Ruby 4.0 renamed Ractor#take to Ractor#value.
+      puts worker.respond_to?(:value) ? worker.value : worker.take
+    RUBY
+
+    expect(out).to match(/PARSED Relaton::Iso::ItemData/)
+    expect(out).to match(/MODELS [1-9]\d*/)
+    expect(out).to end_with(marker)
+  end
 end
