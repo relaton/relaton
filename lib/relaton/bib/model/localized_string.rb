@@ -58,6 +58,15 @@ module Relaton
         map "content", to: :content
         map "language", to: :language
       end
+
+      # The content as ordered mixed content — the text runs and the typed
+      # inline elements a model-only renderer reads (relaton#954); the
+      # markup string itself stays the storage.
+      #
+      # @return [Relaton::Bib::InlineContent]
+      def inline_content
+        InlineContent.from_markup(content)
+      end
     end
   end
 end
