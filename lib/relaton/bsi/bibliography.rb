@@ -100,8 +100,30 @@ module Relaton::Bsi
       # Same base document, ignoring the publication date. `:month` is excluded
       # alongside `:date` because Flex identifiers store the month separately, so
       # `exclude(:date)` alone leaves them unequal.
+      #
+      # The reaffirmation year is excluded too when the query names none: since
+      # pubid 2.0.97 (pubid#912) the `(R2002)` of `BS 381C SET:1996 (R2002)` is
+      # an attribute of the base document, identity-bearing in `matches?`, so a
+      # plain query for the document would find nothing in a catalogue that
+      # lists only the reaffirmed row (relaton#938). A query that names a
+      # reaffirmation keeps it in the comparison, so `(R2002)` does not match
+      # `(R2012)`. The exclusion is a no-op on a pubid that models no
+      # reaffirmation (`exclude` ignores a name the class does not have).
       def base_match?(query, hit)
-        query.base_document.matches?(hit.base_document, ignore: %i[date month])
+        ignore = %i[date month]
+        ignore << :reaffirmation_year unless reaffirmed?(query)
+        query.base_document.matches?(hit.base_document, ignore: ignore)
+      end
+
+      # Whether a reference carries a reaffirmation year. Read off the canonical
+      # `to_hash` (String keys) rather than the accessor, so this also runs on
+      # a pubid that models no reaffirmation at all (before 2.0.97 there is no
+      # such attribute to ask).
+      #
+      # @param [Pubid::Bsi::Identifier] id
+      # @return [Boolean]
+      def reaffirmed?(id)
+        id.base_document.to_hash.key?("reaffirmation_year")
       end
 
       # The `Amendment`/`Corrigendum` supplement of a reference, if any — peeling
