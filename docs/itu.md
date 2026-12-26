@@ -318,8 +318,8 @@ records.
   - **In deep mode the edition page is the authority.** An edition with no
     `!!PDF-E.pdf` (older ones are Word-only, e.g. `R-REC-BO.1130-0-199408-S`) is
     left **sourceless** rather than given a derived URL that 404s, and a page
-    that returns no approval date — ITU served an empty 200 for
-    `R-REC-BO.1130-4-200104-S` while the cassette was being recorded — is
+    that returns no approval date — ITU serves an empty 200 for
+    `R-REC-BO.1130-4-200104-S` — is
     **warned about** before falling back to the id's date, so a degraded deep
     crawl can't pass for a clean one — except for a family whose date lives in
     the id by design (`R-HDB`), where finding none on the page is the norm and
@@ -330,7 +330,7 @@ records.
     `/en/publications/pages/notfound.aspx`** — indistinguishable from "no such
     document" unless you look, and it once emptied all 14 report series while
     every level dutifully reported success. The third is a block page served
-    with **HTTP 200**: `#block_page?` recognizes it by what it lacks, a link to
+    with **HTTP 200**: `#get` recognizes it by what it lacks, a link to
     another ITU-R page, and the error quotes its text. An **empty** 200 is
     a block too on an index, group or document page, which always have content;
     only `#edition` tolerates one, because ITU does serve some edition pages
@@ -339,6 +339,18 @@ records.
     throttled series fails loudly; `#warn_if_empty` is the backstop that caught
     it in the first place. A ~1 s delay ran 13 of 14 report series clean where
     0.4 s did not.
+  - **An empty edition page is data, a run of them is a block.** On 2026-12-25
+    20 Recommendation editions were served empty for good, 8 of them in series
+    M, and no two were adjacent in crawl order. So `#edition` accepts an empty
+    page, but it does not end a cooldown, and the fifth in a row over the whole
+    pool (`EMPTY_EDITIONS_LIMIT`; any good page resets the count) is a
+    `SoftBlock`. After the level-3 pass `#harvest` asks once more for each
+    edition that came back empty, which repairs those accepted before the
+    limit. That second pass does not count empties, because the genuine ones
+    are adjacent there. An edition that is empty twice keeps the id's date and
+    no source. What this cannot catch is a block that starts within the last
+    four editions of a series and outlasts the second pass: those editions are
+    accepted, and the next index or document page raises instead.
   - **Two row/link shapes that look like data and are not.** ITU lists some
     editions **twice**: a `…-I` row coded `M.2083-0` and a `…-P` row whose
     displayed Number is the associated *Question* (`M.5/BL/22`) — so `#editions`

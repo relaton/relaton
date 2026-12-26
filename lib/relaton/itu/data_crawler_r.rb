@@ -131,6 +131,16 @@ module Relaton
       RETRIES = 3
       RETRY_BACKOFF = 5 # seconds, multiplied by the attempt number
 
+      # ITU serves 0 bytes for some editions for good (20 Recommendations on
+      # 2026-12-25, no two of them adjacent in crawl order), so one empty
+      # edition page is data. This many in a row, over the whole pool, is a
+      # block.
+      EMPTY_EDITIONS_LIMIT = 5
+
+      # What #edition returns for an empty page. #harvest recognizes it by
+      # identity: a page with content can lack a date and a PDF too.
+      EMPTY_EDITION = { date: nil, pdf: nil }.freeze
+
       # A block that arrives as a 200: the `/pub` 302 to notfound.aspx, which
       # the HTTP client follows, or a page without a link to another ITU-R page.
       # It stays a `Relaton::Core::HttpError` subclass so #get's rescue list is
@@ -175,6 +185,8 @@ module Relaton
         # counts toward it instead of being added on top.
         @pacer = pacer || Core::Pacer.new(gap: delay, mode: pace_mode)
         @governor = governor || Governor.new
+        @empty_editions = 0
+        @empty_editions_guard = Mutex.new
       end
 
       # This thread's agent: a pool worker's own, or the crawler's shared one for
@@ -297,9 +309,13 @@ module Relaton
       # a PDF href read off the page instead of derived from the id.
       #
       # @param edition_id [String] e.g. "R-REC-BO.1130-5-202602-I"
-      # @return [Hash] { date:, pdf: }
-      def edition(edition_id)
-        page = get(page_url(edition_id), allow_empty: true)
+      # @param on_empty [Symbol] see #get; :accept for a page that was empty
+      #   before
+      # @return [Hash] { date:, pdf: }, EMPTY_EDITION for an empty page
+      def edition(edition_id, on_empty: :count)
+        page = get(page_url(edition_id), on_empty: on_empty)
+        return EMPTY_EDITION if empty_page? page
+
         # Anchored on the edition id, which is what makes "no PDF ⇒ no source"
         # true. The link shape differs per family ("…!!PDF-E.pdf" for a rec,
         # "…-PDF-E.pdf" for a report) and every /pub page carries a QUICK LINKS
@@ -313,7 +329,7 @@ module Relaton
         # — it contains both the edition id and PDF-E, and feeding it to
         # URI#merge raises URI::InvalidURIError, which once killed a whole series.
         href = page.search("//a[contains(@href,'#{edition_id}') and contains(@href,'PDF-E')]")
-                   .map { |a| a[:href].to_s.strip }
+                   .map { |a| squish a[:href] }
                    .find { |h| h.end_with? ".pdf" }
         { date: page_date(page, edition_id), pdf: href && page.uri.merge(href).to_s }
       end
@@ -350,19 +366,15 @@ module Relaton
         # It also needs the complete level-2 set, which is why the two levels are
         # two phases with a barrier rather than one pool.
         editions = editions.reject { |ed| skip.call ed } if skip
-        # Level 3 — one request per edition, ~70% of a full crawl.
-        #
-        # Each parse gets its OWN errors hash, folded on this thread after the
-        # join. `errors[k] &&= v` from four workers is exactly the hazard
-        # DataParserT documents at data_parser_t.rb:33-36; folding afterwards
-        # makes the tally deterministic and needs no lock.
-        parsed = in_parallel(editions) do |ed|
-          own = Hash.new(true)
-          [DataParserR.parse(row(ed, deep: deep), own), own]
+        # Level 3 — one request per edition, ~70% of a full crawl. Only the
+        # fetches run on the pool; parsing on this thread needs no lock for the
+        # `errors[k] &&= v` tally, which so reflects the final answers only.
+        details = deep ? edition_details(editions) : []
+        editions.zip(details).filter_map do |ed, detail|
+          DataParserR.parse(row(ed, detail), errors)
         end
-        parsed.each { |_, own| own.each { |k, v| errors[k] &&= v } }
-        parsed.filter_map(&:first)
       end
+
       private
 
       # Map `items` through the block on the worker pool, results index-aligned
@@ -428,19 +440,39 @@ module Relaton
         @worker_agents ||= Array.new(@concurrency) { self.class.agent }
       end
 
+      # Level 3 for a whole series. An empty page is asked for once more after
+      # the pass: it is either genuine or the start of a block that #get had
+      # not recognized yet. Genuine empties become adjacent in that second
+      # pass, so they are not counted there.
+      #
+      # @param editions [Array<Hash>] level-2 rows
+      # @return [Array<Hash>] one #edition result per row, in input order
+      def edition_details(editions)
+        ids = editions.map { |ed| ed[:id] }
+        details = in_parallel(ids) { |id| edition(id) }
+        empty = ids.each_index.select { |i| details[i].equal? EMPTY_EDITION }
+        in_parallel(empty) do |i|
+          details[i] = edition(ids[i], on_empty: :accept)
+        end
+        details
+      end
+
       # In deep mode the edition page is the **authority**: an edition that
       # offers no `!!PDF-E.pdf` (older ones are Word-only) gets no source rather
-      # than a guessed URL that 404s, and a page that came back empty — ITU does
-      # serve truncated 200s — is logged instead of being silently backfilled
+      # than a guessed URL that 404s, and a page that came back empty twice — ITU
+      # does serve empty 200s — is logged instead of being silently backfilled
       # with shallow data, which would make a degraded deep crawl look like a
       # successful one. The derived values are the *shallow* mode's answer.
       #
       # @param ed [Hash] a level-2 row
+      # @param detail [Hash, nil] the #edition result, nil in shallow mode
       # @return [Hash] the normalized row DataParserR consumes
-      def row(ed, deep:)
-        return ed.merge(base_row(ed), date: id_date(ed[:id]), pdf: pdf_url(ed[:id])) unless deep
+      def row(ed, detail)
+        unless detail
+          return ed.merge(base_row(ed), date: id_date(ed[:id]),
+                                        pdf: pdf_url(ed[:id]))
+        end
 
-        detail = edition(ed[:id])
         # A family whose date lives in the id (Handbooks) is expected to find
         # none on the page; for the others a missing date means a degraded fetch.
         if detail[:date].nil? && config(family_of(ed[:id]))[:date] != :id
@@ -612,14 +644,16 @@ module Relaton
       # second form silently emptied all 14 report series of one run. So a
       # notfound landing is treated as a retryable failure like any 5xx, and
       # only a persistent one raises. So is a 200 page without a link to
-      # another ITU-R page, an empty one included.
+      # another ITU-R page, an empty one included unless `on_empty` tolerates
+      # it. A tolerated empty page is no proof that ITU lets the pool through,
+      # so it neither ends a cooldown nor resets the count of empty editions.
       #
       # @param url [String]
-      # @param allow_empty [Boolean] accept an empty 200, which ITU does serve
-      #   for some edition pages
+      # @param on_empty [Symbol] what an empty 200 is: :block, :count (accepted
+      #   until EMPTY_EDITIONS_LIMIT in a row) or :accept
       # @return [Relaton::Core::HttpPage]
       # @raise [Relaton::RequestError] after RETRIES attempts
-      def get(url, allow_empty: false)
+      def get(url, on_empty: :block)
         attempt = 0
         begin
           attempt += 1
@@ -632,12 +666,15 @@ module Relaton
           @pacer.wait    # the shared minimum gap between request starts
           page = agent.get url
           raise SoftBlock.new(page.status, page), "redirected to notfound" if notfound? page
-          if block_page? page, url, allow_empty: allow_empty
+          return page if empty_page?(page) && tolerate_empty?(on_empty)
+
+          unless links_other_itu_r_page? page, url
             raise SoftBlock.new(page.status, page),
                   "not an ITU-R page: #{PageExcerpt.of page.body}"
           end
 
           @governor.succeeded!
+          reset_empty_editions
           page
         rescue Relaton::Core::HttpError, SocketError, Timeout::Error, Errno::ECONNRESET,
                EOFError, Net::ProtocolError, OpenSSL::SSL::SSLError => e
@@ -665,10 +702,24 @@ module Relaton
         page.uri.to_s.include? NOTFOUND
       end
 
-      def block_page?(page, url, allow_empty:)
-        return !allow_empty if page.body.b.strip.empty?
+      def empty_page?(page)
+        page.body.b.strip.empty?
+      end
 
-        !links_other_itu_r_page?(page, url)
+      def tolerate_empty?(on_empty)
+        case on_empty
+        when :accept then true
+        when :count then count_empty_edition < EMPTY_EDITIONS_LIMIT
+        else false
+        end
+      end
+
+      def count_empty_edition
+        @empty_editions_guard.synchronize { @empty_editions += 1 }
+      end
+
+      def reset_empty_editions
+        @empty_editions_guard.synchronize { @empty_editions = 0 }
       end
 
       def links_other_itu_r_page?(page, url)
