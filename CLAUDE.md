@@ -274,7 +274,11 @@ CELEX or call `Pubid::Eu#to_celex` on a lookup path. `eu-cellar-updates`
 reads only the works changed since `cellar-since.txt` (`cmr:lastModificationDate`,
 seven days of overlap, because CELLAR's replicas differ in age) into the
 existing index and refuses `prune: true`; it
-cannot see a deleted work, so the full `eu-cellar` crawl must still run. In `Cellar::QUERY`,
+cannot see a deleted work, so the full `eu-cellar` crawl must still run. A
+`COUNT` that agrees with the rows does not prove that a year is complete (both
+can come from one incomplete replica), so before a prune the full crawl looks
+up the CELEX of each unwritten file (`Cellar#each_celex_row`, 20 attempts);
+do not remove that step. In `Cellar::QUERY`,
 keep the query text ASCII (Virtuoso turns a non-ASCII character into `?`;
 the titles of every language are joined with the ASCII `Cellar::TITLE_SEP`),
 and write a property with a hyphen as a full IRI: Virtuoso misreads

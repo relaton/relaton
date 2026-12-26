@@ -12,7 +12,8 @@ module Relaton
     # A page holds sector-3 regulations, directives and decisions (CELEX
     # types R, L and D) of one scope, one row a work, ordered by CELEX: one
     # year (`#each_row`), or the works CELLAR changed since a time
-    # (`#each_modified_row`, by `cmr:lastModificationDate`). A field with
+    # (`#each_modified_row`, by `cmr:lastModificationDate`), or the works of
+    # given CELEX numbers (`#each_celex_row`). A field with
     # many values (entry-into-force dates, authors, repealed and amended
     # acts) is one `GROUP_CONCAT` string.
     #
@@ -29,6 +30,16 @@ module Relaton
       GAP = 1
       ATTEMPTS = 5
       SCOPE_ATTEMPTS = 10
+      # The attempts of #each_celex_row. About 6 of 10 answers came from a
+      # replica with missing works (2026-12-26), so 20 answers all miss a
+      # work about 4 times in 100,000.
+      LOOKUP_ATTEMPTS = 20
+      # The CELEX numbers of one lookup request: a request is a GET, so a
+      # longer list makes the URL too long.
+      LOOKUP_SIZE = 50
+      # The characters of a CELEX number: `32011R1227`, `31959D0817(02)`,
+      # `31961D0410P0747`.
+      CELEX = %r{[0-9A-Z()/]+}
       # The wait before retry n (0-based) doubles from this: 15, 30, 60,
       # 120 s. CELLAR can answer 502/504 for a minute or more.
       FIRST_WAIT = 15
@@ -130,6 +141,33 @@ module Relaton
       end
 
       #
+      # Each row of the works with the given CELEX numbers.
+      #
+      # A COUNT cannot check these rows: an incomplete replica gives a count
+      # and rows that agree. So the numbers not found yet are asked for
+      # again, up to LOOKUP_ATTEMPTS times, and the rows of all attempts are
+      # kept. A number that no attempt finds gives no row. No row is yielded
+      # before the last request ends.
+      #
+      # @param celexes [Array<String>] CELEX numbers, such as `32011R1227`
+      # @yieldparam binding [Hash{String=>Hash}] one SPARQL result row
+      # @raise [ArgumentError] when a value is not a CELEX number
+      # @raise [Relaton::RequestError] when a request fails
+      #
+      def each_celex_row(celexes, &)
+        found = {}
+        LOOKUP_ATTEMPTS.times do
+          missing = celexes - found.keys
+          break if missing.empty?
+
+          missing.each_slice(LOOKUP_SIZE) do |slice|
+            found.merge! by_celex(page(celex_scope(slice), 0))
+          end
+        end
+        found.sort.to_h.each_value(&)
+      end
+
+      #
       # Each row of one scope, after every page of it is read.
       #
       # CELLAR answers from replicas of different ages, and Virtuoso can
@@ -184,6 +222,18 @@ module Relaton
                   "changes since #{stamp}", "changed since #{stamp}")
       end
 
+      # @param celexes [Array<String>]
+      # @return [Scope] the works with these CELEX numbers
+      # @raise [ArgumentError] when a value is not a CELEX number
+      def celex_scope(celexes)
+        invalid = celexes.grep_v(/\A#{CELEX}\z/o)
+        raise ArgumentError, "Not a CELEX number: #{invalid}" if invalid.any?
+
+        values = celexes.map { |celex| %("#{celex}"^^xsd:string) }.join(" ")
+        what = "#{celexes.size} CELEX numbers"
+        Scope.new("", "VALUES ?celex { #{values} }", what, "of #{what}")
+      end
+
       #
       # One request. A throttle, a server error or a transport error is
       # retried with a growing wait; any other answer, an answer Virtuoso
@@ -236,6 +286,10 @@ module Relaton
           rows.concat found
           break if found.size < ROWS
         end
+        by_celex rows
+      end
+
+      def by_celex(rows)
         rows.to_h { |row| [row.dig("celex", "value"), row] }
       end
 

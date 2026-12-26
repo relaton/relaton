@@ -127,6 +127,185 @@ describe Relaton::Eu::DataFetcher, :no_index_fixture do
     expect(File.exist?("data/eu-regulation-1227-2011.yaml")).to be false
   end
 
+  # On 2026-12-26 a full crawl read a count and pages from one incomplete
+  # replica: they agreed, and the prune deleted three acts in force.
+  context "when a year read from an incomplete replica misses an act" do
+    let(:celex) { "32016R0679" }
+    let(:file) { "data/eu-regulation-2016-679.yaml" }
+    let(:act) { CellarStub.rows("2016").find { |row| celex_of(row) == celex } }
+
+    def celex_of(row)
+      row.dig("celex", "value")
+    end
+
+    def rows_without(celexes)
+      lambda do |year|
+        CellarStub.rows(year).reject { |row| celexes.include? celex_of(row) }
+      end
+    end
+
+    def record_lookups(answers)
+      @lookups = []
+      lambda do |celexes|
+        @lookups << celexes
+        answers.size > 1 ? answers.shift : answers.first
+      end
+    end
+
+    def stub_replicas(*answers, missing: [celex])
+      served = { rows: rows_without(missing), lookup: record_lookups(answers) }
+      stub_request(:get, /#{Regexp.escape Relaton::Eu::Cellar::URL}/o)
+        .to_return { |req| CellarStub.response(req, **served) }
+    end
+
+    def with_docid(type, content)
+      { "docidentifier" => [{ "type" => type, "content" => content }] }.to_yaml
+    end
+
+    def crawl_xml(**opts)
+      described_class.fetch("eu-cellar", output: "xml", format: "xml", **opts)
+    end
+
+    def indexed_files
+      index_rows.map { |row| row[:file] }
+    end
+
+    before do
+      crawl
+      File.delete described_class::SINCE_FILE, "#{Relaton::Eu::INDEXFILE}.yaml"
+      Relaton::Index.pool.instance_variable_get(:@pool).delete(:EU)
+      allow(Relaton.logger_pool).to receive(:warn)
+    end
+
+    it "keeps the file and the index row of an act that a lookup finds" do
+      stub_replicas [act]
+      crawl prune: true
+      expect(@lookups).to eq [[celex]]
+      expect(File.exist?(file)).to be true
+      expect(indexed_files).to include file
+      expect(index_rows.size).to eq 10
+      expect(Relaton.logger_pool).to have_received(:warn).once
+        .with(/found 1 act.*: #{celex}\b/, any_args)
+    end
+
+    it "asks again until a replica gives the act" do
+      stub_replicas [], [], [act]
+      crawl prune: true
+      expect(@lookups.size).to eq 3
+      expect(File.exist?(file)).to be true
+      expect(indexed_files).to include file
+    end
+
+    it "prunes the file of an act that no attempt finds" do
+      stub_replicas []
+      crawl prune: true
+      expect(@lookups).to eq [[celex]] * 20
+      expect(File.exist?(file)).to be false
+      expect(indexed_files).not_to include file
+      expect(Relaton.logger_pool).to have_received(:warn).once
+        .with(/gave no act for 1 CELEX.*prune.*: #{celex}\b/, any_args)
+    end
+
+    it "keeps the found act and prunes the other" do
+      stub_const "Relaton::Core::DataFetcher::MIN_WRITTEN_RATIO", 0.5
+      stub_replicas [act], [], missing: [celex, "32016L0680"]
+      crawl prune: true
+      expect(@lookups.first).to contain_exactly(celex, "32016L0680")
+      expect(@lookups.drop(1)).to eq [["32016L0680"]] * 19
+      expect(File.exist?(file)).to be true
+      expect(File.exist?("data/eu-directive-2016-680.yaml")).to be false
+      expect(index_rows.size).to eq 9
+    end
+
+    it "prunes the file of a found work that has no ELI" do
+      stub_replicas [act.except("eli")]
+      crawl prune: true
+      expect(@lookups.size).to eq 1
+      expect(File.exist?(file)).to be false
+      expect(index_rows.size).to eq 9
+    end
+
+    it "does not look up an act that this run wrote to another file" do
+      FileUtils.cp file, "data/old-name.yaml"
+      stub_replicas [act], missing: []
+      crawl prune: true
+      expect(@lookups).to be_empty
+      expect(File.exist?("data/old-name.yaml")).to be false
+      expect(File.exist?(file)).to be true
+    end
+
+    it "sends no lookup without a prune" do
+      stub_replicas [act]
+      crawl
+      expect(@lookups).to be_empty
+      expect(File.exist?(file)).to be true
+    end
+
+    it "sends no lookup when the run wrote every file" do
+      stub_replicas [act], missing: []
+      crawl prune: true
+      expect(@lookups).to be_empty
+    end
+
+    it "sends no lookup when too few files were written for a prune" do
+      stub_replicas [act], missing: [celex, "32016L0680"]
+      crawl prune: true
+      expect(@lookups).to be_empty
+      expect(Dir["data/*.yaml"].size).to eq 10
+    end
+
+    it "sends no lookup for a format other than YAML" do
+      crawl_xml
+      Relaton::Index.pool.instance_variable_get(:@pool).delete(:EU)
+      stub_replicas [act]
+      crawl_xml prune: true
+      expect(@lookups).to be_empty
+      expect(Dir["xml/*.xml"].size).to eq 9
+    end
+
+    it "raises before the index and the prune when a lookup fails" do
+      stub_replicas [act]
+      good = CellarStub.method(:response)
+      allow(CellarStub).to receive(:response) do |req, **opts|
+        next { status: 400 } if req.uri.query.include?("VALUES")
+
+        good.call(req, **opts)
+      end
+      expect { crawl prune: true }
+        .to raise_error Relaton::RequestError, /HTTP 400 for 1 CELEX/
+      expect(File.exist?(file)).to be true
+      expect(File.exist?("#{Relaton::Eu::INDEXFILE}.yaml")).to be false
+      expect(File.exist?(described_class::SINCE_FILE)).to be false
+    end
+
+    [
+      ["is not YAML", "docidentifier: ["],
+      ["is not UTF-8", "docidentifier: \xFF"],
+      ["holds no document", "old"],
+      ["has no docidentifier", "title: []"],
+      ["has a malformed docidentifier", "docidentifier: [5, null]"],
+    ].each do |reason, content|
+      it "prunes a stale file that #{reason}, with no lookup" do
+        File.write file, content
+        stub_replicas [act]
+        crawl prune: true
+        expect(@lookups).to be_empty
+        expect(File.exist?(file)).to be false
+      end
+    end
+
+    [["EU", "EU Regulation 2016/679"],
+     ["CELEX", 'CELEX 32016R0679" } #']].each do |type, content|
+      it "prunes a file with only the #{type} id `#{content}`, no lookup" do
+        File.write file, with_docid(type, content)
+        stub_replicas [act]
+        crawl prune: true
+        expect(@lookups).to be_empty
+        expect(File.exist?(file)).to be false
+      end
+    end
+  end
+
   context "with the time of the last run" do
     let(:full_run) { Time.utc(2026, 11, 1, 6, 30) }
     let(:update_run) { Time.utc(2026, 11, 8, 6, 30) }

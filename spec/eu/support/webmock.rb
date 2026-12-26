@@ -51,10 +51,17 @@ module CellarStub
   #
   # @param rows [Proc] year -> bindings, to serve other rows than the fixture
   # @param modified [Proc] since (String) -> bindings
-  def self.response(request, rows: method(:rows), modified: ->(_since) { [] })
+  # @param lookup [Proc] CELEX numbers (Array<String>) -> bindings, for a
+  #   query of `Cellar#each_celex_row`
+  def self.response(request, rows: method(:rows), modified: ->(_since) { [] },
+                    lookup: ->(_celexes) { [] })
     query = URI.decode_www_form(request.uri.query).to_h.fetch("query")
     since = query[/\?modified >= "([^"]+)"/, 1]
-    all = since ? modified.call(since) : rows.call(query[/resource_legal_year "(\d{4})"/, 1])
+    celexes = celexes_of(query)
+    all = if since then modified.call(since)
+          elsif celexes then lookup.call(celexes)
+          else rows.call(query[/resource_legal_year "(\d{4})"/, 1])
+          end
     bindings = if query.include?("COUNT(DISTINCT ?celex)")
                  [{ "n" => { "type" => "literal", "value" => all.size.to_s } }]
                else
@@ -62,6 +69,12 @@ module CellarStub
                end
     { status: 200, body: body(bindings),
       headers: { "Content-Type" => "application/sparql-results+json" } }
+  end
+
+  # @return [Array<String>, nil] the CELEX numbers a lookup query asks for
+  def self.celexes_of(query)
+    values = query[/VALUES \?celex \{(.*?)\}/, 1]
+    values&.scan(/"([^"]+)"\^\^xsd:string/)&.flatten
   end
 
   def stub_cellar
