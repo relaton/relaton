@@ -1072,11 +1072,15 @@ RSpec.describe Relaton::Db do
       end.to output(/co-publisher `ISO` cannot read it/).to_stderr_from_any_process
     end
 
+    # HL7 co-publishes ISO standards (ISO/HL7 21731) and no relaton flavor
+    # serves it. ASTM was this example until pubid's astm grammar learned to
+    # read the jointly published designations (ISO/ASTM 52900) — ASTM has a
+    # flavor, so the reference now falls through to it instead.
     it "skips a co-publisher that has no flavor" do
       expect(Relaton::Iso::Bibliography).to receive(:get).and_return(nil)
       expect(Relaton::Iec::Bibliography).not_to receive(:get)
       expect(Relaton::Ieee::Bibliography).not_to receive(:get)
-      expect(subject.fetch("ISO/ASTM 52900")).to be_nil
+      expect(subject.fetch("ISO/HL7 21731")).to be_nil
     end
 
     it "skips a co-publisher whose flavor gives no pubid for the form" do

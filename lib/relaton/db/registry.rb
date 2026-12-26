@@ -234,7 +234,7 @@ module Relaton
       #
       # The flavor that serves a publisher's catalog: the processor whose own
       # prefix is the publisher (`IEC` → `:relaton_iec`). Nil for a publisher
-      # no flavor serves (`ASTM`). Used for a co-publisher (relaton#205).
+      # no flavor serves (`HL7`, `OECD`). Used for a co-publisher (relaton#205).
       #
       # @param publisher [String]
       # @return [Symbol, nil] the standard class
