@@ -38,7 +38,11 @@ describe Relaton::Aami::Processor do
   # The index half of the flavor waits for `Pubid::Aami`: a reference cannot be
   # parsed into the Db cache key, and `get` cannot search, until it lands.
   describe "before Pubid::Aami lands" do
-    skip "Pubid::Aami has landed; these examples document the gap it closed" if defined?(::Pubid::Aami)
+    # Decided per example: `Pubid` is not yet loaded when this file is read,
+    # so a describe-level `defined?` let these run once the grammar landed.
+    before(:each) do
+      skip "Pubid::Aami has landed; these examples document the gap it closed" if defined?(::Pubid::Aami)
+    end
 
     it "answers no cache key, so a reference is routed by its prefix" do
       expect(processor.cache_pubid("AAMI TIR97:2019")).to be_nil
