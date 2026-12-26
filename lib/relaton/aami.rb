@@ -25,7 +25,7 @@ module Relaton
     # The machine index on the data repo's Pages site (relaton#206).
     PAGES_URL = "https://relaton.github.io/relaton-data-aami/".freeze
     # Where the documents the index names are read from.
-    ENDPOINT = "https://raw.githubusercontent.com/relaton/relaton-data-aami/v2/".freeze
+    ENDPOINT = "https://raw.githubusercontent.com/relaton/relaton-data-aami/main/".freeze
 
     autoload :Util,         "relaton/aami/util"
     autoload :Designation,  "relaton/aami/designation"

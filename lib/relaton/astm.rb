@@ -23,7 +23,7 @@ module Relaton
     # The machine index on the data repo's Pages site (relaton#206).
     PAGES_URL = "https://relaton.github.io/relaton-data-astm/".freeze
     # Where the documents the index names are read from.
-    ENDPOINT = "https://raw.githubusercontent.com/relaton/relaton-data-astm/v2/".freeze
+    ENDPOINT = "https://raw.githubusercontent.com/relaton/relaton-data-astm/main/".freeze
 
     autoload :Util,         "relaton/astm/util"
     autoload :Designation,  "relaton/astm/designation"
