@@ -101,4 +101,39 @@ RSpec.describe Relaton::Cen::Bibliography do
       expect(selects?("CEN ISO/TS 21003-7", "EN ISO 21003-7:2019")).to be false
     end
   end
+
+  # `all parts` (relaton-cen#12): pubid's AllParts wrapper is the query, so a
+  # part, subpart or year it omits is a wildcard — every part of the family is
+  # selected, and nothing outside the family is.
+  describe "all parts" do
+    it "selects every part of the family" do
+      expect(selects?("EN 1090 (all parts)", "EN 1090-1:2009")).to be true
+      expect(selects?("EN 1090 (all parts)", "EN 1090-5:2017")).to be true
+    end
+
+    it "selects the part-less document too" do
+      expect(selects?("EN 1090 (all parts)", "EN 1090:2009")).to be true
+    end
+
+    it "selects nothing outside the family" do
+      expect(selects?("EN 1090 (all parts)", "EN 1091:2013")).to be false
+      expect(selects?("EN 1090 (all parts)", "CEN/TS 1090-1:2013")).to be false
+    end
+
+    it "does not select a part's supplement" do
+      expect(selects?("EN 1090 (all parts)", "EN 1090-1:2009+A1:2011")).to be false
+    end
+
+    it "reads the same query from a reference that names one part" do
+      expect(parse("EN 1090-1 (all parts)").to_s).to eq "EN 1090 (all parts)"
+      expect(selects?("EN 1090-1 (all parts)", "EN 1090-3:2019")).to be true
+    end
+
+    # The portal search form takes plain text, so an all-parts query is
+    # searched on its family; pubid's selection narrows the hits afterwards.
+    it "searches the portal on the family text" do
+      expect(described_class.send(:all_parts_search_ref, parse("EN 1090-1 (all parts)")))
+        .to eq "EN 1090"
+    end
+  end
 end
