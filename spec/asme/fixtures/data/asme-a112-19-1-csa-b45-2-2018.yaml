@@ -1,0 +1,58 @@
+---
+id: ASMEA112191CSAB4522018
+schema_version: v1.5.6
+type: standard
+title:
+- language: en
+  script: Latn
+  content: Enamelled Cast Iron and Enamelled Steel Plumbing Fixtures
+  type: title-main
+- language: en
+  script: Latn
+  content: Enamelled Cast Iron and Enamelled Steel Plumbing Fixtures
+  type: main
+source:
+- type: src
+  content: https://www.asme.org/codes-standards/find-codes-standards/enamelled-cast-iron-and-enamelled-steel-plumbing-fixtures?productKey=J0112Q
+- type: product_id
+  content: J0112Q
+docidentifier:
+- content: ASME A112.19.1/CSA B45.2-2018
+  type: ASME
+  primary: true
+- content: J0112Q
+  type: ASME-PRODUCT
+date:
+- type: published
+  at: '2018'
+contributor:
+- role:
+  - type: publisher
+  organization:
+    name:
+    - language: en
+      script: Latn
+      content: American Society of Mechanical Engineers
+    abbreviation:
+      content: ASME
+    identifier:
+    - type: uri
+      content: https://www.asme.org/
+edition:
+  content: '2018'
+language:
+- en
+script:
+- Latn
+status:
+  stage:
+    content: published
+relation:
+- type: hasSuccessor
+  bibitem:
+    formattedref:
+      content: ASME A112.19.1/CSA B45.2-2024
+ext:
+  doctype:
+    content: standard
+  flavor: asme

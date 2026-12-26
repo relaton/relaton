@@ -186,6 +186,13 @@ RSpec.describe Relaton::Db::Registry do
         .to be_instance_of Relaton::Astm::Processor
     end
 
+    it "ASME" do
+      expect(Relaton::Db::Registry.instance.by_type("ASME"))
+        .to be_instance_of Relaton::Asme::Processor
+      expect(Relaton::Db::Registry.instance.processor_by_ref("ASME B73.1-2026"))
+        .to be_instance_of Relaton::Asme::Processor
+    end
+
     it "EVS" do
       expect(Relaton::Db::Registry.instance.by_type("EVS")).to be_instance_of Relaton::Evs::Processor
       expect(Relaton::Db::Registry.instance.processor_by_ref("EVS-EN 18216:2026"))
