@@ -29,6 +29,7 @@ Use `Relaton::Cen::Bibliography.get(ref, year, options)` to get a standard by it
 - `year` is the year of the standard, e.g. `2019` (optional)
 - `options` is a hash of options:
   - `keep_year` - keep the year in ID if true (optional)
+  - `all_parts` - get all parts of the document (optional)
 
 [source,ruby]
 ----
@@ -51,6 +52,19 @@ Relaton::Cen::Bibliography.get "CEN/CLC Guide 6"
 > RelatonCen::CenBibliography.get "CEN/CLC Guide 6", nil, keep_year: true
 => #<Relaton::Cen::ItemData:0x000000012c629760
 ...
+
+# To cite every part of a document, use the `(all parts)` suffix or the
+# `all_parts` option. The answer is the series record: the lowest part, with
+# each other part related to it as `partOf`.
+Relaton::Cen::Bibliography.get "EN 1090 (all parts)"
+=> #<Relaton::Cen::ItemData:0x000000012c629768
+...
+
+item.docidentifier.first.content
+=> "EN 1090"
+
+item.relation.select { |r| r.type == "partOf" }.map { |r| r.bibitem.docidentifier.first.content }
+=> ["EN 1090-2:2018", "EN 1090-3:2019", ...]
 ----
 
 === XML serialization
