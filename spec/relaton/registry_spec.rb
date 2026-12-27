@@ -207,6 +207,41 @@ RSpec.describe Relaton::Db::Registry do
         .to be_instance_of Relaton::Asme::Processor
     end
 
+    it "ASD-STAN" do
+      expect(Relaton::Db::Registry.instance.by_type("ASD-STAN"))
+        .to be_instance_of Relaton::AsdStan::Processor
+      expect(Relaton::Db::Registry.instance.processor_by_ref("ASD-STAN EN 9100:2018"))
+        .to be_instance_of Relaton::AsdStan::Processor
+    end
+
+    it "AIA" do
+      expect(Relaton::Db::Registry.instance.by_type("AIA"))
+        .to be_instance_of Relaton::Aia::Processor
+      expect(Relaton::Db::Registry.instance.processor_by_ref("AIA/NAS 979"))
+        .to be_instance_of Relaton::Aia::Processor
+    end
+
+    it "AMCA" do
+      expect(Relaton::Db::Registry.instance.by_type("AMCA"))
+        .to be_instance_of Relaton::Amca::Processor
+      expect(Relaton::Db::Registry.instance.processor_by_ref("AMCA Standard 803-26"))
+        .to be_instance_of Relaton::Amca::Processor
+    end
+
+    it "ASHRAE" do
+      expect(Relaton::Db::Registry.instance.by_type("ASHRAE"))
+        .to be_instance_of Relaton::Ashrae::Processor
+      expect(Relaton::Db::Registry.instance.processor_by_ref("ASHRAE 62.1-2022"))
+        .to be_instance_of Relaton::Ashrae::Processor
+    end
+
+    it "CSA" do
+      expect(Relaton::Db::Registry.instance.by_type("CSA"))
+        .to be_instance_of Relaton::Csa::Processor
+      expect(Relaton::Db::Registry.instance.processor_by_ref("CSA A123.1:19"))
+        .to be_instance_of Relaton::Csa::Processor
+    end
+
     it "EVS" do
       expect(Relaton::Db::Registry.instance.by_type("EVS")).to be_instance_of Relaton::Evs::Processor
       expect(Relaton::Db::Registry.instance.processor_by_ref("EVS-EN 18216:2026"))
@@ -320,7 +355,7 @@ RSpec.describe Relaton::Db::Registry do
     end
 
     it "is nil for a publisher no flavor serves" do
-      expect(registry.class_by_publisher("ASD-STAN")).to be_nil
+      expect(registry.class_by_publisher("OECD")).to be_nil
     end
   end
 
@@ -407,6 +442,35 @@ RSpec.describe Relaton::Db::Registry do
       # No exact parse (the `Std` keyword): IEEE keeps the reference, as
       # before the ANSI flavour, for its substring scan.
       "ANSI/IEEE Std C63.4-2014" => :relaton_ieee,
+      # ASD-STAN (relaton#951): its programmes print their own tokens, which
+      # `Pubid::AsdStan` reads exactly — the Safety Management System standard
+      # with its issue after a space the printed form joins with a hyphen.
+      "S1000D" => :relaton_asd_stan,
+      "ASD-STE100" => :relaton_asd_stan,
+      "ASD-STAN prEN 9100:2018" => :relaton_asd_stan,
+      "SM-0001 Issue C" => :relaton_asd_stan,
+      # AIA (relaton#951): the NAS/NASM mailings' series tokens route to the
+      # flavour through `Pubid::Aia`, not through pubid's generic router (which
+      # read a bare `NAS 1149` as GB).
+      "NAS 1149 Rev 3" => :relaton_aia,
+      "MS 24665" => :relaton_aia,
+      "AIA/NAS 979" => :relaton_aia,
+      # AMCA (relaton#951): the `AMCA` token and the joint `ANSI/AMCA` form.
+      # The joint form keeps its ANSI lead, whose co-publisher fall-through
+      # asks AMCA.
+      "AMCA Standard 803-26" => :relaton_amca,
+      "AMCA 99-16" => :relaton_amca,
+      "ANSI/AMCA Standard 208-18" => :relaton_ansi,
+      # ASHRAE (relaton#951): a bare `ASHRAE 62.1-2022` routes by its prefix;
+      # the joint `ANSI/ASHRAE` form keeps its ANSI lead.
+      "ASHRAE 62.1-2022" => :relaton_ashrae,
+      "ASHRAE Guideline 36-2018" => :relaton_ashrae,
+      "ANSI/ASHRAE Standard 62.1-2022" => :relaton_ansi,
+      # CSA (relaton#951): the `CSA` token and the `CAN/CSA` adopted form. A
+      # joint `ASME …/CSA B45.2` designation is ASME's and keeps its ASME lead.
+      "CSA A123.1:19" => :relaton_csa,
+      "CAN/CSA-Z662" => :relaton_csa,
+      "ASME A112.19.1/CSA B45.2-2024" => :relaton_asme,
       "draft-abarth-cake-01" => :relaton_ietf,
     }.each do |ref, short|
       it "routes #{ref.inspect} to #{short}" do
