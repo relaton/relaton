@@ -1,0 +1,25 @@
+---
+- :id:
+    _type: pubid:csa:canadian-adopted
+    base:
+      _type: pubid:csa:standard
+      number: Z662
+      has_publisher: true
+      publisher_prefix: CSA-
+  :file: data/can-csa-z662.yaml
+- :id:
+    _type: pubid:csa:standard
+    number: A123.1
+    year: '2019'
+    year_format: colon
+    has_publisher: true
+    publisher_prefix: CSA
+  :file: data/csa-a123-1-19.yaml
+- :id:
+    _type: pubid:csa:standard
+    number: C22.1
+    year: '2021'
+    year_format: dash
+    has_publisher: true
+    publisher_prefix: CSA
+  :file: data/csa-c22-1-21.yaml

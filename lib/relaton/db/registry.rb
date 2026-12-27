@@ -11,6 +11,7 @@ module Relaton
         relaton/ansi
         relaton/niso relaton/iho relaton/bipm relaton/ecma relaton/cie
         relaton/astm relaton/asme relaton/aami relaton/api
+        relaton/asd_stan relaton/aia relaton/amca relaton/ashrae relaton/csa
         relaton/bsi relaton/cen relaton/iana relaton/3gpp
         relaton/oasis relaton/doi relaton/jis relaton/xsf
         relaton/ccsds relaton/etsi relaton/isbn relaton/plateau
@@ -337,9 +338,13 @@ module Relaton
         Object.const_get processor.class.name.split("::")[0..-2].join("::")
       end
 
+      # A gem path's module name: `relaton/asd_stan` is `Relaton::AsdStan`,
+      # `relaton/3gpp` is `Relaton::ThreeGpp`. A segment that is a word of its
+      # own is capitalized, and a snake_case segment capitalizes each word.
       def gem_to_module_path(gem_name)
         gem_name.split("/").map do |part|
-          part.capitalize.sub("3gpp", "ThreeGpp")
+          part.split("_").map { |word| word.capitalize.sub("3gpp", "ThreeGpp") }
+            .join
         end.join("::")
       end
     end
