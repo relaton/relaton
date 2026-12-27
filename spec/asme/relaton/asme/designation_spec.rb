@@ -49,11 +49,12 @@ describe Relaton::Asme::Designation do
     expect(described_class.primary_of({ "FullDesignator" => [] })).to be_nil
   end
 
-  # `STP-NU-098` used to be this suite's "cannot read" example; pubid's ASME
-  # wave (pubid#916) reads it, so the unreadable example is the A17
-  # interpretations sheet, which has no grammar rule.
+  # `STP-NU-098` used to be this suite's "cannot read" example until pubid's
+  # ASME wave (pubid#916) read it, and `A17 INTERPS` until the residual-faces
+  # wave (pubid#947) read the interpretations sheet. The unreadable example is
+  # now the special-notice product, which names no designation at all.
   it "keeps a designation the grammar cannot read as data" do
-    des = described_class.for("A17 INTERPS", "1989")
+    des = described_class.for("A18.1 Special Notice", "2005")
     expect(des.pubid).to be_nil
     expect(des.canonical).to eq des.printed
   end
