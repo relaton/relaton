@@ -9,12 +9,11 @@ module Relaton
         hasManifestation reproductionOf hasReproduction reprintOf hasReprint
         expressionOf hasExpression translatedFrom hasTranslation arrangementOf
         hasArrangement abridgementOf hasAbridgement annotationOf hasAnnotation
-        draftOf hasDraft predecessorDraftOf hasPredecessorDraft successorDraftOf
-        hasSuccessorDraft editionOf hasEdition updates updatedBy derivedFrom
+        draftOf hasDraft editionOf hasEdition updates updatedBy derivedFrom
         derives describes describedBy catalogues cataloguedBy hasSuccessor
         successorOf adaptedFrom hasAdaptation adoptedFrom adoptedAs reviewOf
         hasReview commentaryOf hasCommentary related hasComplement complementOf
-        obsoletes obsoletedBy cites isCitedIn
+        obsoletes obsoletedBy identical equivalent nonequivalent cites isCitedIn
       ]
       attribute :description, LocalizedMarkedUpString, singular_tolerance: :first
       attribute :bibitem, ItemBase
