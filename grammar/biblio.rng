@@ -231,10 +231,11 @@ Detailed in https://www.relaton.org/model/creator/</a:documentation>
           <value>sponsor</value>
           <value>performer</value>
           <value>publisher</value>
+          <value>printer</value>
           <value>adapter</value>
           <value>translator</value>
           <value>distributor</value>
-          <value>reader</value>
+          <value>realizer</value>
           <value>owner</value>
           <value>authorizer</value>
           <value>enabler</value>
@@ -1984,10 +1985,6 @@ Detailed in https://www.relaton.org/model/relations/</a:documentation>
       <value>hasAnnotation</value>
       <value>draftOf</value>
       <value>hasDraft</value>
-      <value>predecessorDraftOf</value>
-      <value>hasPredecessorDraft</value>
-      <value>successorDraftOf</value>
-      <value>hasSuccessorDraft</value>
       <value>editionOf</value>
       <value>hasEdition</value>
       <value>updates</value>
@@ -2013,6 +2010,9 @@ Detailed in https://www.relaton.org/model/relations/</a:documentation>
       <value>complementOf</value>
       <value>obsoletes</value>
       <value>obsoletedBy</value>
+      <value>identical</value>
+      <value>equivalent</value>
+      <value>nonequivalent</value>
       <value>cites</value>
       <value>isCitedIn</value>
     </choice>

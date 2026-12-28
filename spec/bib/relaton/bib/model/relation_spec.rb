@@ -4,21 +4,17 @@
 # document survive both serialization forms unchanged, for every relation type
 # the model declares.
 describe Relaton::Bib::Relation do
-  # Kept in step with the `values:` list on Relation#type. A type added there
-  # without a line here is still constrained by the model, but its round-trip
-  # is not exercised; add it with the model change.
   RELATION_TYPES = %w[
     includes includedIn hasPart partOf merges mergedInto splits splitInto
     instanceOf hasInstance exemplarOf hasExemplar manifestationOf
     hasManifestation reproductionOf hasReproduction reprintOf hasReprint
     expressionOf hasExpression translatedFrom hasTranslation arrangementOf
     hasArrangement abridgementOf hasAbridgement annotationOf hasAnnotation
-    draftOf hasDraft predecessorDraftOf hasPredecessorDraft successorDraftOf
-    hasSuccessorDraft editionOf hasEdition updates updatedBy derivedFrom
+    draftOf hasDraft editionOf hasEdition updates updatedBy derivedFrom
     derives describes describedBy catalogues cataloguedBy hasSuccessor
     successorOf adaptedFrom hasAdaptation adoptedFrom adoptedAs reviewOf
     hasReview commentaryOf hasCommentary related hasComplement complementOf
-    obsoletes obsoletedBy cites isCitedIn
+    obsoletes obsoletedBy identical equivalent nonequivalent cites isCitedIn
   ].freeze
 
   let(:target) do
@@ -27,6 +23,20 @@ describe Relaton::Bib::Relation do
                                       language: "en", script: "Latn")],
       docidentifier: [Relaton::Bib::Docidentifier.new(content: "ISO 1", type: "ISO")],
     )
+  end
+
+  it "accepts exactly the relation types this spec exercises" do
+    expect(described_class.attributes[:type].enum_values)
+      .to match_array(RELATION_TYPES)
+  end
+
+  it "agrees with the relation types of the RelaxNG grammar" do
+    grammar = Nokogiri::XML(File.read("../../grammar/biblio.rng"))
+    grammar_types = grammar.xpath(
+      '//xmlns:define[@name="DocRelationType"]//xmlns:value',
+      xmlns: "http://relaxng.org/ns/structure/1.0",
+    ).map(&:text)
+    expect(grammar_types).to match_array(RELATION_TYPES)
   end
 
   it "preserves every relation type and its target through YAML" do

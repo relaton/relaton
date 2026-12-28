@@ -17,15 +17,10 @@ module Relaton
           File.read(FUNCTIONS_PATH, encoding: "UTF-8"),
         ).fetch("values").keys.freeze
 
-        # The old wire spelling `reazer` is read as `reader`: the import
-        # transform carries the alias on the XML lane, and the RoleType cast
-        # carries it on the key-value lanes (JSON, YAML, the constructor),
-        # which assign through the setter without the transform. Only
-        # `reader` is ever serialized.
         attribute :type, RoleType,
                   values: FUNCTIONS,
                   transform: {
-                    import: ->(value) { value == "reazer" ? "reader" : value },
+                    import: ->(value) { RoleType::ALIASES.fetch(value, value) },
                   }
         attribute :description, LocalizedMarkedUpString,
                   collection: true, initialize_empty: true

@@ -3,7 +3,7 @@
 # beside the contributor roles the bibliographic item already carries
 # (Relaton::Bib::Contributor::Role). Per body, its own term for a function, as its file
 # records it (section 5 and section 8 of each file).
-version: 2
+version: 3
 values:
   author: the body that adopted the document
   responsible: the committee or working group responsible for the document (the 3GPP prime
@@ -23,10 +23,11 @@ values:
   sponsor: the society or committee that sponsors a standard (IEEE)
   performer: contributor role
   publisher: contributor role
+  printer: contributor role
   adapter: contributor role
   translator: contributor role
   distributor: contributor role
-  reader: contributor role
+  realizer: contributor role
   owner: contributor role
   authorizer: contributor role
   enabler: contributor role

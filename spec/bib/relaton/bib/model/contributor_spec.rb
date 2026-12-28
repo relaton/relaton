@@ -11,11 +11,16 @@ describe Relaton::Bib::Contributor::Role do
   end
 
   it "keeps the contributor roles the vocabulary lists beside the functions" do
-    expect(role_values).to include("author", "editor", "publisher", "reader")
+    expect(role_values).to include("author", "editor", "publisher", "realizer",
+                                   "printer")
   end
 
-  %w[proposer secretariat drafting-organization].each do |type|
-    it "loads and round-trips the document function #{type}" do
+  it "lists realizer without its old spellings" do
+    expect(role_values).not_to include("reader", "reazer")
+  end
+
+  %w[proposer secretariat drafting-organization printer].each do |type|
+    it "loads and round-trips the role #{type}" do
       role = described_class.from_xml(%(<role type="#{type}"/>))
       expect(role.type).to eq type
       expect(described_class.to_xml(role))
@@ -23,16 +28,21 @@ describe Relaton::Bib::Contributor::Role do
     end
   end
 
-  describe "a document that carries the old reazer spelling" do
-    it "loads as reader and serialises reader" do
-      role = described_class.from_xml('<role type="reazer"/>')
-      expect(role.type).to eq "reader"
-      expect(described_class.to_xml(role)).to include('type="reader"')
-    end
+  %w[reazer reader].each do |old_spelling|
+    describe "a document that carries the old #{old_spelling} spelling" do
+      it "loads as realizer and serialises realizer" do
+        role = described_class.from_xml(%(<role type="#{old_spelling}"/>))
+        expect(role.type).to eq "realizer"
+        expect(described_class.to_xml(role)).to include('type="realizer"')
+      end
 
-    it "reads the alias from JSON and YAML too" do
-      expect(described_class.from_json('{"type":"reazer"}').type).to eq "reader"
-      expect(described_class.from_yaml("type: reazer").type).to eq "reader"
+      it "reads the alias from JSON, YAML and the constructor too" do
+        json_role = described_class.from_json(%({"type":"#{old_spelling}"}))
+        yaml_role = described_class.from_yaml("type: #{old_spelling}")
+        built_role = described_class.new(type: old_spelling)
+        expect([json_role, yaml_role, built_role].map(&:type))
+          .to all(eq("realizer"))
+      end
     end
   end
 

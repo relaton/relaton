@@ -512,7 +512,7 @@ shape:Relation_type
     rdf:type sh:PropertyShape ;
     sh:datatype xsd:string ;
     sh:description "a shared value of the functions scheme; mirror-of for a mirror committee" ;
-    sh:in ( "author" "responsible" "other" "former" "drafter" "approver" "secretariat" "proposer" "authority" "issuer" "drafting-organization" "mirror-of" "rapporteur" "editor" "sponsor" "performer" "publisher" "adapter" "translator" "distributor" "reader" "owner" "authorizer" "enabler" "subject" ) ;
+    sh:in ( "author" "responsible" "other" "former" "drafter" "approver" "secretariat" "proposer" "authority" "issuer" "drafting-organization" "mirror-of" "rapporteur" "editor" "sponsor" "performer" "publisher" "printer" "adapter" "translator" "distributor" "realizer" "owner" "authorizer" "enabler" "subject" ) ;
     sh:maxCount 1 ;
     sh:minCount 1 ;
     sh:name "type" ;
