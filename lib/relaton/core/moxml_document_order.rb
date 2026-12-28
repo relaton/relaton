@@ -20,7 +20,8 @@ module Relaton
 
       def at_xpath(expression, namespaces = nil)
         result = xpath(expression, namespaces)
-        result.respond_to?(:first) ? result.first : result
+        # A root's parent is a document, whose #first returns the root again.
+        result.is_a?(Moxml::NodeSet) ? result.first : result
       end
     end
   end
