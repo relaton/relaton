@@ -32,7 +32,9 @@ module Relaton
             pref = "structuredidentifier"
             out = "#{pref}.docnumber:: #{si.docnumber}\n"
             out << "#{pref}.part:: #{si.part}\n" if si.part
+            out << "#{pref}.subpart:: #{si.subpart}\n" if si.subpart
             out << "#{pref}.appendix:: #{si.appendix}\n" if si.appendix
+            out << "#{pref}.annexid:: #{si.annexid}\n" if si.annexid
             out
           end
 
