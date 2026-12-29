@@ -104,8 +104,11 @@ Gem::Specification.new do |spec|
   spec.add_dependency "parsanol", "~> 1.7"
   # Precono is the shared diagnostics + logging-channel contract
   # (relaton#978, metanorma#2078): frozen, Ractor-shareable Diagnostic,
-  # Channel and LogEvent value objects.
-  spec.add_dependency "precono", "~> 0.1"
+  # Channel and LogEvent value objects. 0.1.2 carries the schema 0.2
+  # runtime (abstract Location, JSON-LD keywords, canonical JSON); the
+  # floor names it because relaton's profile targets schema 0.2
+  # (relaton#981).
+  spec.add_dependency "precono", "~> 0.1", ">= 0.1.2"
   # 2.0.4 carries the IHO series identity components (year/volume/issue,
   # pubid#635/#637) that the relaton-data-iho re-key (relaton#407) keys on;
   # a runtime older than the release rejects the components it does not

@@ -6,15 +6,16 @@ require_relative "shareable"
 module Relaton
   autoload :Log, "relaton/log"
 
-  # The Precono profile fragment for relaton (relaton#978, metanorma#2078):
-  # the source value, the relaton.* diagnostic codes, the relaton.flavor
-  # extension and the declared relaton.* channels. This is the frozen,
-  # Ractor-shareable view of precono-schema/profiles/relaton.json; the
-  # profile is kept valid by Precono.validate_profile in the spec.
+  # The Precono profile fragment for relaton (relaton#978, metanorma#2078,
+  # relaton#981): the source value, the relaton.* diagnostic codes, the
+  # relaton.flavor extension and its JSON-LD context fragment, and the
+  # declared relaton.* channels. This is the frozen, Ractor-shareable view
+  # of precono-schema/profiles/relaton.json; the profile is kept valid by
+  # Precono.validate_profile in the spec.
   module Profile
     FRAGMENT = Relaton::Shareable.deep_freeze(
       "profile" => "relaton",
-      "profile_version" => "0.1.0",
+      "profile_version" => "0.2.0",
       "schema_version" => Precono::SCHEMA_VERSION,
       "source" => "relaton",
       "description" => "Relaton — bibliographic references to technical " \
@@ -44,6 +45,12 @@ module Relaton
                            "event, e.g. iso, gb, iec.",
           "applies_to" => ["Diagnostic", "LogEvent"],
         },
+      },
+      # JSON-LD context fragment (schema 0.2): gives each namespaced
+      # extension attribute an IRI, merged into a message's @context
+      # alongside the core context (relaton#981).
+      "context" => {
+        "relaton.flavor" => "https://precono.org/ns/relaton#flavor",
       },
       "channels" => [
         {

@@ -76,6 +76,8 @@ module Relaton
       end
 
       # Build, record and dispatch a Precono::Diagnostic.
+      # @param location [Precono::Location, Hash, nil] schema 0.2 abstract
+      #   locator (artifact, range, pointer/pointer_scheme, symbol, context)
       # @return [Precono::Diagnostic]
       def emit(code:, severity:, message:, metadata: nil, notes: nil,
                location: nil, related: nil, correlation_id: nil)
