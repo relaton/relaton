@@ -24,6 +24,17 @@ module Relaton
         Bibliography.get(code, date, opts)
       end
 
+      # The Chinese all-parts citation form — `GB/T 15843（所有部分）` — is
+      # normalized to the pubid spelling before the parse (relaton#977), so
+      # the query has a cache key and the API tier is asked for it.
+      #
+      # @param ref [String]
+      # @return [Pubid::Gb::Identifier, nil]
+      def cache_pubid(ref)
+        require_relative "../gb"
+        super(Bibliography.normalize_ref(ref))
+      end
+
       # @param xml [String]
       # @return [Relaton::Gb::ItemData]
       def from_xml(xml)

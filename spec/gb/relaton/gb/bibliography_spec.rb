@@ -7,6 +7,19 @@ RSpec.describe Relaton::Gb::Bibliography do
     )
   end
 
+  describe ".normalize_ref" do
+    it "turns the Chinese all-parts citation form into the pubid spelling (relaton#977)" do
+      expect(described_class.normalize_ref("GB/T 15843（所有部分）")).to eq "GB/T 15843 (all parts)"
+      expect(described_class.normalize_ref("GB/T 15843(所有部分)")).to eq "GB/T 15843 (all parts)"
+      expect(described_class.normalize_ref("GB/T 15843")).to eq "GB/T 15843"
+    end
+
+    it "reads an all-parts reference from the Chinese form and searches part 1" do
+      expect(described_class).to receive(:search).with("GB/T 5606.1-2004").and_return hits
+      described_class.get "GB/T 5606（所有部分）", "2004"
+    end
+  end
+
   describe ".get" do
     it "raises on a reference that is not a GB identifier" do
       expect { described_class.get "foo" }.to raise_error Pubid::Errors::ParseError

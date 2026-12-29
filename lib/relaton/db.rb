@@ -406,12 +406,24 @@ module Relaton
         docid = bib.docidentifier.detect(&:primary) || bib.docidentifier.first
         processor.remote_key(docid&.content.to_s) == remote
       else
-        item_key(bib, @registry.processors.key(processor)) == key
+        answer = item_key(bib, @registry.processors.key(processor))
+        answer == key || all_parts_answer?(answer, key)
       end
     rescue StandardError => e
       Util.info "api.relaton.org: unkeyable answer (#{e.class}); " \
                 "asking the flavor", key: (remote || key).to_s
       false
+    end
+
+    # The API answers a bare identifier (no part, no year) of a multi-part
+    # family with the family's all-parts aggregate (relaton-api-js#349,
+    # `GB/T 15843` -> `GB/T 15843 (all parts)`): the aggregate is the same
+    # document's family view, so it answers the query.
+    def all_parts_answer?(answer, key)
+      return false unless answer.is_a?(::Pubid::Identifier) && key.is_a?(::Pubid::Identifier)
+      return false unless key.year.nil? && key.part.nil?
+
+      answer.all_parts? && answer == key.to_all_parts
     end
 
     def search_xml(processor, xml, text, edition, year)
