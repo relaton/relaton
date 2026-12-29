@@ -25,7 +25,7 @@ module Relaton
             begin
               ::Pubid::Iec::Identifier.parse(value)
             rescue StandardError
-              Util.warn "Failed to parse Pubid: #{value}"
+              Relaton::Diagnostics.pubid_parse_failed(value, flavor: "iec")
               nil
             end
           end

@@ -12,6 +12,19 @@ module Relaton
         map_element "text", to: :text
       end
 
+      # Whether +code+ is listed in the ISO ICS table isoics ships. isoics
+      # writes `[isoics] code "…" not found in ICS list` to stderr from its
+      # constructor for an unknown code; callers check first so a missing
+      # code becomes a Precono diagnostic instead of a print (relaton#978).
+      # An isoics without the published table answers true (let Isoics.fetch
+      # decide, as before).
+      def self.isoics_listed?(code)
+        return false unless code.is_a?(String) && !code.empty?
+        return true unless defined?(Isoics::Data::TABLE)
+
+        Isoics::Data::TABLE.key?(code)
+      end
+
       # Returns the explicit text if set, else the Isoics description for
       # `code`. Kept for consumers that read `.text` directly.
       def text

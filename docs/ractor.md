@@ -21,7 +21,8 @@ the same objects:
   and its style tables.
 - Every flavor's `PAGES_URL` / `INDEXFILE`, every `Doctype::TYPES`, the Db
   cache's `EDITION_COMPONENTS` / `LANGUAGE_COMPONENTS`, `Context::SEALABLE`,
-  and the crawlers' lookup tables.
+  the Precono profile (`Profile::FRAGMENT` / `Profile::CHANNELS`), and the
+  crawlers' lookup tables.
 
 Add tier-1 state as a constant assigned **at load time only** (constants
 reassigned after a Ractor was created are read under different visibility
@@ -91,8 +92,9 @@ flavor's runtime path needs — its own declaration
 `Gb` adds its three scrapers, `Itu` its `data_parser_t`) — then forces every
 pending `autoload` under the prepared namespaces and the gem's shared fetch
 components (`SHARED_COMPONENTS`: Bib, Index, Core, Db, Logger, Equivalence,
-Json, Store), and requires `pubid`. Flavors the caller did not name are left
-untouched, so `prepare!(:iso)` does not load the other forty-two — and so are
+Json, Store, Profile, Diagnostics, Log), and requires `pubid`. Flavors the
+caller did not name are left untouched, so `prepare!(:iso)` does not load the
+other forty-two — and so are
 the optional components a named call does not touch (`Sdo`, `Org`, `Cloud`,
 `VProfile`, `Bibdata`): a worker that uses one needs the no-argument
 `prepare!`, or the component loaded in the main Ractor beforehand. It is

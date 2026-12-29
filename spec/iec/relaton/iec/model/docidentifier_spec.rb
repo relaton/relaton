@@ -169,4 +169,28 @@ describe Relaton::Iec::Docidentifier do
       expect(member.date.year).to eq "1997"
     end
   end
+
+  describe "Precono diagnostic" do
+    around do |example|
+      Relaton::Diagnostics.sink = Relaton::Diagnostics::NullSink
+      example.run
+    ensure
+      Relaton::Diagnostics.reset!
+    end
+
+    it "emits a frozen, shareable RELATON_PUBID diagnostic for an unparseable content" do
+      diagnostics = Relaton::Diagnostics.collect do
+        build_docid("invalid")
+      end
+      diagnostic = diagnostics.first
+      expect(diagnostic).to be_a Precono::Diagnostic
+      expect(diagnostic.code).to eq "RELATON_PUBID"
+      expect(diagnostic.severity).to eq "warning"
+      expect(diagnostic.source).to eq "relaton"
+      expect(diagnostic.message).to eq "Failed to parse Pubid: invalid"
+      expect(diagnostic.metadata).to eq("relaton.flavor" => "iec")
+      expect(diagnostic).to be_frozen
+      expect(defined?(Ractor) ? Ractor.shareable?(diagnostic) : diagnostic.frozen?).to be true
+    end
+  end
 end

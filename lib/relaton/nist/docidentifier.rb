@@ -110,7 +110,7 @@ module Relaton
 
         ::Pubid::Nist::Identifier.parse(value)
       rescue StandardError
-        Util.warn "Failed to parse Pubid: #{value}"
+        Relaton::Diagnostics.pubid_parse_failed(value, flavor: "nist")
         nil
       end
 

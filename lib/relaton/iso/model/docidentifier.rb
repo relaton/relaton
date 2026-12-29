@@ -35,7 +35,7 @@ module Relaton
                 # Suppress when type is not yet set (lutaml runs the setter
                 # once during init before `type` is assigned, then `initialize`
                 # re-runs it; only the second pass is authoritative).
-                Util.warn "Failed to parse Pubid: #{value}" if type
+                Relaton::Diagnostics.pubid_parse_failed(value, flavor: "iso") if type
                 nil
               end
             end
