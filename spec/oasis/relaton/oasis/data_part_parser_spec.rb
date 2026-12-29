@@ -2,7 +2,7 @@ require "relaton/oasis/data_fetcher"
 
 describe Relaton::Oasis::DataPartParser do
   let(:node) do
-    doc = Nokogiri::HTML <<-EOHTML
+    doc = Moxml.new.parse_html <<-EOHTML
       <details>
         <summary>
           <div class="standard__preview">
@@ -28,7 +28,7 @@ describe Relaton::Oasis::DataPartParser do
 
   context "#parse" do
     let(:node) do
-      doc = Nokogiri::HTML <<-EOHTML
+      doc = Moxml.new.parse_html <<-EOHTML
         <details>
           <summary>
             <div class="standard__preview">
@@ -76,7 +76,7 @@ describe Relaton::Oasis::DataPartParser do
   context "errors guards" do # rubocop:disable Metrics/BlockLength
     let(:errors) { Hash.new(true) }
     let(:part_node) do
-      doc = Nokogiri::HTML <<-EOHTML
+      doc = Moxml.new.parse_html <<-EOHTML
         <details>
           <summary>
             <div class="standard__preview">
@@ -157,7 +157,7 @@ describe Relaton::Oasis::DataPartParser do
     end
 
     it "returns empty array when no TCs on page" do
-      page = Nokogiri::HTML <<-EOHTML
+      page = Moxml.new.parse_html <<-EOHTML
         <html><body>
           <p>Some unrelated content</p>
         </body></html>
@@ -167,7 +167,7 @@ describe Relaton::Oasis::DataPartParser do
     end
 
     it "returns contributor with subdivisions when TCs exist" do
-      page = Nokogiri::HTML <<-EOHTML
+      page = Moxml.new.parse_html <<-EOHTML
         <html><body>
           <p>Technical Committee:</p>
           <p>
@@ -206,7 +206,7 @@ describe Relaton::Oasis::DataPartParser do
     end
 
     it "returns empty array when no abstract on page" do
-      page = Nokogiri::HTML <<-EOHTML
+      page = Moxml.new.parse_html <<-EOHTML
         <html><body>
           <p>Some unrelated content</p>
         </body></html>
@@ -216,7 +216,7 @@ describe Relaton::Oasis::DataPartParser do
     end
 
     it "returns abstract from page" do
-      page = Nokogiri::HTML <<-EOHTML
+      page = Moxml.new.parse_html <<-EOHTML
         <html><body>
           <p>Abstract:</p>
           <p>This is the abstract\ntext.</p>
@@ -235,7 +235,7 @@ describe Relaton::Oasis::DataPartParser do
 
   context "#title" do
     let(:node) do
-      doc = Nokogiri::HTML <<-EOHTML
+      doc = Moxml.new.parse_html <<-EOHTML
         <details>
           <div class="standard__details">
             <div class="standard__grid">
@@ -280,7 +280,7 @@ describe Relaton::Oasis::DataPartParser do
     end
 
     it "returns empty array when no TCs on page" do
-      page = Nokogiri::HTML <<-EOHTML
+      page = Moxml.new.parse_html <<-EOHTML
         <html><body>
           <p>Some unrelated content</p>
         </body></html>
@@ -290,7 +290,7 @@ describe Relaton::Oasis::DataPartParser do
     end
 
     it "returns contributor per TC link" do
-      page = Nokogiri::HTML <<-EOHTML
+      page = Moxml.new.parse_html <<-EOHTML
         <html><body>
           <p>Technical Committee:</p>
           <p>

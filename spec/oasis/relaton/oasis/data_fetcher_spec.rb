@@ -19,7 +19,7 @@ describe Relaton::Oasis::DataFetcher do
 
   it "fetch" do
     agent = instance_double(Relaton::Oasis::BrowserAgent, quit: nil)
-    doc = Nokogiri::HTML(<<~EOHTML)
+    doc = Moxml.new.parse_html(<<~EOHTML)
       <details>
         <div><div><div class="standard__grid--cite-as">
           <p><strong>[ref1]</strong></p>
@@ -33,12 +33,12 @@ describe Relaton::Oasis::DataFetcher do
     expect(parser).to receive(:parse).and_return(:bibitem)
     expect(subject).to receive(:save_doc).with(:bibitem).exactly(3).times
     expect(Relaton::Oasis::DataParser).to receive(:new)
-      .with(kind_of(Nokogiri::XML::Element), kind_of(Hash), agent: agent)
+      .with(kind_of(Moxml::Element), kind_of(Hash), agent: agent)
       .and_return(parser)
     part_parser = double "part_parser"
     expect(part_parser).to receive(:parse).and_return(:bibitem).twice
     expect(Relaton::Oasis::DataPartParser).to receive(:new)
-      .with(kind_of(Nokogiri::XML::Element), kind_of(Hash), agent: agent)
+      .with(kind_of(Moxml::Element), kind_of(Hash), agent: agent)
       .and_return(part_parser).twice
     index = subject.send(:index)
     expect(index).to receive(:save)

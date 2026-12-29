@@ -113,10 +113,10 @@ module Relaton
 
       def parse_editors # rubocop:disable Metrics/MethodLength
         result = if page
-                   xpath = "//p[contains(@class, 'Contributor')]" \
-                           "[preceding-sibling::p" \
-                           "[starts-with(., 'Editor')]]" \
-                           "[following-sibling::p" \
+                   xpath = "//p[contains(@class, 'Contributor') and " \
+                           "preceding-sibling::p" \
+                           "[starts-with(., 'Editor')] and " \
+                           "following-sibling::p" \
                            "[contains(@class, 'Title')]]"
                    page.xpath(xpath).map do |p|
                      create_contribution_info(p, "editor")
