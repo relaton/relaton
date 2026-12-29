@@ -2,19 +2,19 @@ require "relaton/oasis/data_fetcher"
 
 describe Relaton::Oasis::DataParser do # rubocop:disable Metrics/BlockLength
   let(:node) do
-    Nokogiri::HTML File.read(
+    Moxml.new.parse_html File.read(
       "fixtures/amqp-v10.html", encoding: "UTF-8"
     )
   end
 
   let(:mqtt_v50) do
     html = File.read("fixtures/mqtt-v50.html", encoding: "UTF-8")
-    Nokogiri::HTML(html).at_xpath("//details")
+    Moxml.new.parse_html(html).at_xpath("//details")
   end
 
   let(:csaf_v20) do
     html = File.read("fixtures/csaf-v20.html", encoding: "UTF-8")
-    Nokogiri::HTML(html).at_xpath("//details")
+    Moxml.new.parse_html(html).at_xpath("//details")
   end
 
   subject { described_class.new(node.at_xpath("//details")) }
@@ -42,10 +42,40 @@ describe Relaton::Oasis::DataParser do # rubocop:disable Metrics/BlockLength
     )
   end
 
+  describe "#document_part_refs" do
+    def parser_citing(paragraphs)
+      page = Moxml.new.parse_html(<<~HTML)
+        <details>
+          <summary><div><h2>Title</h2></div></summary>
+          <div><div><div class="standard__grid--cite-as">
+            #{paragraphs}
+          </div></div></div>
+        </details>
+      HTML
+      described_class.new(page.at_xpath("//details"))
+    end
+
+    it "keeps the selector order when the document order is different" do
+      parser = parser_citing(<<~HTML)
+        <p><span class="abbrev">[A-v1]</span></p>
+        <p><strong>[A-v1-P1]</strong></p>
+      HTML
+      expect(parser.document_part_refs).to eq %w[A-v1-P1 A-v1]
+      expect(parser.parse_docnumber).to eq "A-v1-P1"
+    end
+
+    it "returns an element that matches two selectors once" do
+      parser = parser_citing(
+        '<p><span class="Refterm abbrev">[A-v1]</span></p>',
+      )
+      expect(parser.document_part_refs).to eq %w[A-v1]
+    end
+  end
+
   context "parses docid" do # rubocop:disable Metrics/BlockLength
     context "from parts" do # rubocop:disable Metrics/BlockLength
       it "when there is only one part" do
-        doc = Nokogiri::HTML <<-EOHTML
+        doc = Moxml.new.parse_html <<-EOHTML
           <details>
             <summary>
               <div class="standard__preview">
@@ -72,7 +102,7 @@ describe Relaton::Oasis::DataParser do # rubocop:disable Metrics/BlockLength
       end
 
       it "OASIS Committee Specification" do
-        doc = Nokogiri::HTML <<-EOHTML
+        doc = Moxml.new.parse_html <<-EOHTML
           <details>
             <summary>
               <div class="standard__preview">
@@ -99,7 +129,7 @@ describe Relaton::Oasis::DataParser do # rubocop:disable Metrics/BlockLength
       end
 
       it "OASIS Project Specification" do
-        doc = Nokogiri::HTML <<-EOHTML
+        doc = Moxml.new.parse_html <<-EOHTML
           <details>
             <summary>
               <div class="standard__preview">
@@ -126,7 +156,7 @@ describe Relaton::Oasis::DataParser do # rubocop:disable Metrics/BlockLength
       end
 
       it "when there are multiple parts" do
-        doc = Nokogiri::HTML <<-EOHTML
+        doc = Moxml.new.parse_html <<-EOHTML
           <details>
             <summary>
               <div class="standard__preview">
@@ -150,7 +180,7 @@ describe Relaton::Oasis::DataParser do # rubocop:disable Metrics/BlockLength
 
       context "from title" do
         it "with abbreviations in parentheses" do
-          doc = Nokogiri::HTML <<-EOHTML
+          doc = Moxml.new.parse_html <<-EOHTML
             <details>
               <summary>
                 <div class="standard__peview">
@@ -167,7 +197,7 @@ describe Relaton::Oasis::DataParser do # rubocop:disable Metrics/BlockLength
         end
 
         it "with abbreviations in text" do
-          doc = Nokogiri::HTML <<-EOHTML
+          doc = Moxml.new.parse_html <<-EOHTML
             <details>
               <summary>
                 <div class="standard__peview">
@@ -184,7 +214,7 @@ describe Relaton::Oasis::DataParser do # rubocop:disable Metrics/BlockLength
         end
 
         it "without abbreviations" do
-          doc = Nokogiri::HTML <<-EOHTML
+          doc = Moxml.new.parse_html <<-EOHTML
             <details>
               <summary>
                 <div class="standard__preview">
@@ -232,7 +262,7 @@ describe Relaton::Oasis::DataParser do # rubocop:disable Metrics/BlockLength
 
   context "parses editorialgroup contributor" do
     it "returns empty array when no TCs" do
-      doc = Nokogiri::HTML <<-EOHTML
+      doc = Moxml.new.parse_html <<-EOHTML
         <details>
           <summary>
             <div class="standard__preview">
@@ -274,7 +304,7 @@ describe Relaton::Oasis::DataParser do # rubocop:disable Metrics/BlockLength
     end
 
     it "with multiple TCs" do
-      doc = Nokogiri::HTML <<-EOHTML
+      doc = Moxml.new.parse_html <<-EOHTML
         <details>
           <summary>
             <div class="standard__preview">
@@ -334,7 +364,7 @@ describe Relaton::Oasis::DataParser do # rubocop:disable Metrics/BlockLength
 
   it "parses document with multiple parts",
      vcr: "odata-json-format-40" do
-    doc = Nokogiri::HTML File.read(
+    doc = Moxml.new.parse_html File.read(
       "fixtures/odata-json-format-40.html",
       encoding: "UTF-8",
     )
@@ -594,7 +624,7 @@ describe Relaton::Oasis::DataParser do # rubocop:disable Metrics/BlockLength
   end
 
   it "get editors from node if there is no link" do
-    doc = Nokogiri::HTML File.read(
+    doc = Moxml.new.parse_html File.read(
       "fixtures/ciq-v10.html", encoding: "UTF-8"
     )
     dp = described_class.new doc.at_xpath("//details")

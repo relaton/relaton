@@ -45,6 +45,20 @@ These classes scrape https://www.oasis-open.org/standards/ to produce YAML/XML d
 - **DataPartParser** (`lib/relaton/oasis/data_part_parser.rb`) — Parses multi-part OASIS document nodes into `ItemData`
 - **DataParserUtils** (`lib/relaton/oasis/data_parser_utils.rb`) — Shared module included by both parsers; provides contributor parsing, docid construction, retry logic, and doctype detection
 
+#### The parsers read Moxml nodes
+
+`BrowserAgent#get` returns a `Moxml::Document`, so the parsers get Moxml nodes.
+Build the spec nodes with `Moxml.new.parse_html`. Nokogiri nodes hid two errors
+that stopped or damaged the crawl:
+
+- `Moxml::Node#css` accepts one selector. `DataParser#document_part_refs` calls
+  it for each of `PART_REF_SELECTORS`. Do not join the selectors with commas:
+  that gives the document order, and the order of the references can change the
+  identifier (`#parts_to_docid`).
+- An XPath with an attribute predicate and then a `preceding-sibling` predicate
+  can lose its first match (moxml/moxml-ruby#863). `#parse_editors` uses one
+  predicate with `and`. Do not divide it.
+
 ### Identifiers and the index
 
 #### Pubid-backed docidentifier

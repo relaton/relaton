@@ -4,7 +4,9 @@ require "relaton/oasis/data_fetcher"
 
 RSpec.describe Relaton::Oasis::DataParserUtils do
   let(:node) do
-    Nokogiri::HTML("<details><summary><div><h2>T</h2></div></summary></details>")
+    Moxml.new.parse_html(
+      "<details><summary><div><h2>T</h2></div></summary></details>",
+    )
       .at_xpath("//details")
   end
   let(:parser) { Relaton::Oasis::DataParser.new(node) }
@@ -35,7 +37,7 @@ RSpec.describe Relaton::Oasis::DataParserUtils do
         </details>
       HTML
       dp = Relaton::Oasis::DataParser.new(
-        Nokogiri::HTML(html).at_xpath("//details"), errors,
+        Moxml.new.parse_html(html).at_xpath("//details"), errors,
       )
       allow(dp).to receive(:page).and_return(nil)
       dp.send(:parse_editors_from_text)
@@ -86,7 +88,7 @@ RSpec.describe Relaton::Oasis::DataParserUtils do
           </div><h2>Title</h2></div></summary>
         </details>
       HTML
-      n = Nokogiri::HTML(html).at_xpath("//details")
+      n = Moxml.new.parse_html(html).at_xpath("//details")
       test_obj = Object.new
       test_obj.instance_variable_set(:@errors, errors)
       test_obj.extend Relaton::Oasis::DataParserUtils
@@ -129,6 +131,23 @@ RSpec.describe Relaton::Oasis::DataParserUtils do
   end
 
   describe "#parse_editors" do
+    it "returns every editor, the first one included" do
+      html = <<~HTML
+        <html><body>
+          <p>Editor(s):</p>
+          <p class="Contributor">William Cox</p>
+          <p class="Contributor">Hal Lockhart</p>
+          <p class="Title">EMIX</p>
+        </body></html>
+      HTML
+      dp = Relaton::Oasis::DataParser.new(node)
+      allow(dp).to receive(:page).and_return(Moxml.new.parse_html(html))
+      surnames = dp.send(:parse_editors).map do |editor|
+        editor.person.name.surname.content
+      end
+      expect(surnames).to eq %w[Cox Lockhart]
+    end
+
     it "skips contributor paragraphs whose text is a URI" do
       html = <<~HTML
         <html><body>
@@ -139,7 +158,7 @@ RSpec.describe Relaton::Oasis::DataParserUtils do
         </body></html>
       HTML
       dp = Relaton::Oasis::DataParser.new(node)
-      allow(dp).to receive(:page).and_return(Nokogiri::HTML(html))
+      allow(dp).to receive(:page).and_return(Moxml.new.parse_html(html))
       result = dp.send(:parse_editors)
       expect(result.size).to eq 1
       expect(result.first.person.name.forename.first.content).to eq "William"
@@ -155,7 +174,7 @@ RSpec.describe Relaton::Oasis::DataParserUtils do
         </body></html>
       HTML
       dp = Relaton::Oasis::DataParser.new(node)
-      allow(dp).to receive(:page).and_return(Nokogiri::HTML(html))
+      allow(dp).to receive(:page).and_return(Moxml.new.parse_html(html))
       result = dp.send(:parse_editors)
       expect(result.size).to eq 1
       expect(result.first.person.name.forename.first.content).to eq "Hal"
@@ -173,7 +192,7 @@ RSpec.describe Relaton::Oasis::DataParserUtils do
         </body></html>
       HTML
       dp = Relaton::Oasis::DataParser.new(node)
-      allow(dp).to receive(:page).and_return(Nokogiri::HTML(html))
+      allow(dp).to receive(:page).and_return(Moxml.new.parse_html(html))
       result = dp.send(:parse_editors)
       expect(result.size).to eq 1
       expect(result.first.person.email).to eq ["florian.mueller02@sap.com"]
@@ -190,7 +209,8 @@ RSpec.describe Relaton::Oasis::DataParserUtils do
           </div></div></div>
         </details>
       HTML
-      Relaton::Oasis::DataParser.new(Nokogiri::HTML(html).at_xpath("//details"))
+      details = Moxml.new.parse_html(html).at_xpath("//details")
+      Relaton::Oasis::DataParser.new(details)
     end
 
     it "returns 'specification' for Committee Specification" do
@@ -229,8 +249,8 @@ RSpec.describe Relaton::Oasis::DataParserUtils do
 
     def parser_for(title)
       html = "<details><summary><div><h2>#{title}</h2></div></summary></details>"
-      Relaton::Oasis::DataParser.new Nokogiri::HTML(html).at_xpath("//details"),
-                                     errors
+      details = Moxml.new.parse_html(html).at_xpath("//details")
+      Relaton::Oasis::DataParser.new(details, errors)
     end
 
     it "builds a pubid-backed docidentifier" do

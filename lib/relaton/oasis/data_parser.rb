@@ -4,6 +4,13 @@ module Relaton
     class DataParser
       include DataParserUtils
 
+      PART_REF_SELECTORS = Shareable.deep_freeze(
+        [
+          ".standard__grid--cite-as > p > strong",
+          "span.Refterm", "span.abbrev", "span.citationLabel > strong"
+        ],
+      )
+
       #
       # Initialize parser.
       #
@@ -176,10 +183,8 @@ module Relaton
       # @return [Array<String>] document part references
       #
       def document_part_refs
-        @node.css(
-          ".standard__grid--cite-as > p > strong",
-          "span.Refterm", "span.abbrev", "span.citationLabel > strong"
-        ).map { |p| p.text.gsub(/^\[{1,2}|\]$/, "").strip }
+        PART_REF_SELECTORS.flat_map { |selector| @node.css(selector).to_a }
+          .uniq.map { |p| p.text.gsub(/^\[{1,2}|\]$/, "").strip }
       end
 
       def parse_link # rubocop:disable Metrics/AbcSize, Metrics/CyclomaticComplexity, Metrics/MethodLength, Metrics/PerceivedComplexity
