@@ -149,16 +149,11 @@ module Relaton
 
       MONTHS_RE = /\b(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t)?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\b/i # rubocop:disable Layout/LineLength
 
-      CORRIGENDUM_RE = /\bcor(?:r(?:igendum)?)?\.?\s*\d+/i
-
-      # Date-independent digit multiset of an id (strips month names, years, a
-      # trailing numeric month, and a corrigendum layer), so date reformatting
-      # and the corrigendum fold don't count as a change. pubid#955 normalises a
-      # draft corrigendum (`… (IEEE P802.3bb)/Cor 1/D2.0, Jul 2009`) into the
-      # adopted standard identity, which carries no corrigendum layer.
+      # Date-independent digit multiset of an id (strips month names, years, and a
+      # trailing numeric month), so date reformatting doesn't count as a change.
       def id_digits(str)
         t = str.gsub(MONTHS_RE, " ").gsub(/(?:19|20)\d{2}/, " ").gsub(/-\s*\d{1,2}(?=\D*\z)/, " ")
-        t.gsub(CORRIGENDUM_RE, " ").gsub(/\D/, "").chars
+        t.gsub(/\D/, "").chars
       end
 
       # True when the pubid rendering kept every (non-date) digit of the bespoke
