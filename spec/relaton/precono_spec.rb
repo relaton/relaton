@@ -42,13 +42,21 @@ RSpec.describe "Precono relaton profile" do
     it "declares the relaton source, code prefix and codes" do
       profile = Relaton.precono_profile
       expect(profile["profile"]).to eq "relaton"
+      expect(profile["profile_version"]).to eq "0.2.0"
       expect(profile["source"]).to eq "relaton"
       expect(profile["schema_version"]).to eq Precono::SCHEMA_VERSION
+      expect(profile["schema_version"]).to eq "0.2.0"
       expect(profile["code_prefixes"]).to eq ["RELATON_"]
       expect(profile["codes"].keys).to contain_exactly(
         "RELATON_PUBID", "RELATON_GB_ISOICS"
       )
       expect(profile["codes"].values.map { |entry| entry["source"] }.uniq).to eq ["relaton"]
+    end
+
+    it "declares the relaton.flavor JSON-LD context fragment (schema 0.2)" do
+      expect(Relaton.precono_profile["context"]).to eq(
+        "relaton.flavor" => "https://precono.org/ns/relaton#flavor"
+      )
     end
 
     it "is frozen and shareable" do
@@ -174,6 +182,32 @@ RSpec.describe "Precono relaton profile" do
       expect(diagnostic).to be_frozen
       expect(shareable?(diagnostic)).to be true
       expect(Relaton::Diagnostics.diagnostics).to eq [diagnostic]
+    end
+
+    it "carries a schema 0.2 Location (artifact, range, pointer) through emit" do
+      location = Precono::Location.new(
+        artifact: "file:///sources/iso-9001.adoc",
+        range: { start: { line: 42, column: 3 }, end: { line: 42, column: 40 } },
+        pointer: "clause-5",
+        pointer_scheme: "element-id"
+      )
+      diagnostic = Relaton::Diagnostics.emit(
+        code: "RELATON_PUBID", severity: "warning",
+        message: "Failed to parse Pubid: X 1",
+        metadata: { "relaton.flavor" => "iso" },
+        location: location
+      )
+      expect(diagnostic.location).to eq location
+      expect(diagnostic.location.artifact).to eq "file:///sources/iso-9001.adoc"
+      expect(diagnostic.location.pointer).to eq "clause-5"
+      expect(diagnostic.location.pointer_scheme).to eq "element-id"
+      expect(diagnostic.location.range.start.line).to eq 42
+      expect(diagnostic.location.range.end.column).to eq 40
+      expect(Precono.validate_with_registry(
+        "diagnostic", diagnostic.to_h, [Relaton.precono_profile]
+      )).to be_empty
+      expect(diagnostic).to be_frozen
+      expect(shareable?(diagnostic)).to be true
     end
 
     it "collects the diagnostics emitted by a block and restores the outer collector" do

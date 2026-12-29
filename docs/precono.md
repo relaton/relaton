@@ -11,13 +11,15 @@ Relaton logger pool) forwards them.
 
 `Relaton::Profile::FRAGMENT` is the frozen, Ractor-shareable profile fragment
 (`lib/relaton/profile.rb`), kept identical to
-`precono-schema/profiles/relaton.json` (schema repo):
+`precono-schema/profiles/relaton.json` (schema repo). It targets Precono
+schema 0.2 (`profile_version` `0.2.0`):
 
 - `source`: `relaton`; `code_prefixes`: `RELATON_`.
 - codes: `RELATON_PUBID` (an identifier content could not be parsed as its
   flavor's Pubid), `RELATON_GB_ISOICS` (a GB CCS code has no entry in the ISO
   ICS list).
-- extension: `relaton.flavor` (string) carried in `metadata`.
+- extension: `relaton.flavor` (string) carried in `metadata`; its JSON-LD
+  context fragment maps it to `https://precono.org/ns/relaton#flavor`.
 - channels: `relaton.parse`, `relaton.fetch`, `relaton.scrape`.
 
 Provider API: `Relaton.precono_profile`, `Relaton.precono_channels`
@@ -39,6 +41,11 @@ Relaton::Diagnostics.drain        # ... and clear
 Relaton::Diagnostics.emit(code:, severity:, message:, metadata:)
 Relaton::Diagnostics.sink = Relaton::Diagnostics::NullSink  # silence
 ```
+
+`emit` passes `location:` through: it takes a schema 0.2 `Precono::Location`
+(the abstract locator — `artifact`, `range`, `pointer`/`pointer_scheme`,
+`symbol`, `context`) or its hash form. No relaton diagnostic emits a location
+today (relaton#981).
 
 `spec/relaton/precono_spec.rb` asserts the values are frozen and
 `Ractor.shareable?`; each Ractor has its own collector and Context.
