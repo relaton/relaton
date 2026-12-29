@@ -85,6 +85,42 @@ RSpec.describe Relaton::Db::ApiResolver do
     assert_requested request, times: 1
   end
 
+  # relaton#977: GB undated / all-parts lookups. A bare code of a multi-part
+  # family is answered by the family's all-parts aggregate (relaton-api-js
+  # #349), and the Chinese citation form `（所有部分）` asks the same key as
+  # the pubid's "(all parts)".
+  context "a GB all-parts reference (relaton#977)" do
+    def gb_item(id, **) = item(Relaton::Gb::ItemData, id, "Chinese Standard", **)
+
+    it "accepts the all-parts aggregate answer to a bare family code" do
+      request = stub_api "GB%2FT%2015843",
+                         body: gb_item("GB/T 15843 (all parts)").to_yaml
+      expect(Relaton::Gb::Bibliography).not_to receive(:get)
+      bib = db.fetch "GB/T 15843"
+      expect(bib).to be_instance_of Relaton::Gb::ItemData
+      expect(bib.docidentifier.first.content).to eq "GB/T 15843 (all parts)"
+      assert_requested request, times: 1
+    end
+
+    it "asks the all-parts key for the Chinese citation form" do
+      request = stub_api "GB%2FT%2015843%20(all%20parts)",
+                         body: gb_item("GB/T 15843 (all parts)").to_yaml
+      expect(Relaton::Gb::Bibliography).not_to receive(:get)
+      bib = db.fetch "GB/T 15843（所有部分）"
+      expect(bib.docidentifier.first.content).to eq "GB/T 15843 (all parts)"
+      assert_requested request, times: 1
+    end
+
+    it "still asks the flavor when the API answers another family's aggregate" do
+      stub_api "GB%2FT%2015843",
+               body: gb_item("GB/T 15844 (all parts)").to_yaml
+      expect(Relaton::Gb::Bibliography).to receive(:get)
+        .and_return gb_item("GB/T 15843.1-2017")
+      bib = db.fetch "GB/T 15843"
+      expect(bib.docidentifier.first.content).to eq "GB/T 15843.1-2017"
+    end
+  end
+
   context "falls back to the flavor" do
     before do
       allow(Relaton::Iso::Bibliography).to receive(:get)

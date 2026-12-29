@@ -7,7 +7,22 @@ module Relaton
   module Gb
     # GB entry point class.
     class Bibliography
+      # The Chinese citation form of an all-parts reference — `GB/T 15843
+      # （所有部分）` — names the same identity as the pubid spelling
+      # `GB/T 15843 (all parts)` (relaton#977). Full-width and ASCII
+      # parentheses both occur in citations.
+      CHINESE_ALL_PARTS = /[（(]\s*所有部分\s*[）)]/.freeze
+
       class << self
+        # @param ref [String, Pubid::Gb::Identifier]
+        # @return [String, Pubid::Gb::Identifier] `ref`, with the all-parts
+        #   suffix normalized to the pubid spelling when it is a String
+        def normalize_ref(ref)
+          return ref unless ref.is_a?(String) && ref.match?(CHINESE_ALL_PARTS)
+
+          ref.sub(CHINESE_ALL_PARTS, " (all parts)")
+        end
+
         # rubocop:disable Metrics/MethodLength
         # @param ref [Strin] code of standard for search
         # @return [RelatonGb::HitCollection]
@@ -49,7 +64,7 @@ require_relative "sec_scraper"
           require "pubid"
           # A parsed pubid comes from Relaton::Db (relaton#205); it is never
           # mutated (`exclude` below copies).
-          pubid = ref.is_a?(String) ? ::Pubid::Gb::Identifier.parse(ref) : ref
+          pubid = ref.is_a?(String) ? ::Pubid::Gb::Identifier.parse(normalize_ref(ref)) : ref
           if pubid.all_parts?
             opts = opts.merge(all_parts: true)
             pubid = pubid.identifiers.first

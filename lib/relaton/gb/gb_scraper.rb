@@ -14,6 +14,14 @@ module Relaton
       SEARCH_URL = "https://openstd.samr.gov.cn/bzgk/gb/std_list"
       DOC_URL = "http://openstd.samr.gov.cn/bzgk/gb/newGbInfo?hcno="
 
+      # Net::HTTP's 60 s default open timeout is how an unreachable
+      # openstd.samr.gov.cn cost ~60 s per GB reference (a document can pay
+      # it twice): the portal's search endpoint goes unresponsive while its
+      # root still answers (relaton#977). Bounded here so a dead portal
+      # fails in seconds; RELATON_GB_TIMEOUT overrides the open timeout.
+      OPEN_TIMEOUT = (ENV["RELATON_GB_TIMEOUT"] || 10).to_f
+      READ_TIMEOUT = 30
+
       class << self
         # @param text [Strin] code of standard for serarch
         # @return [RelatonGb::HitCollection]
@@ -37,7 +45,10 @@ module Relaton
 
         def agent
           Relaton::Context.current.fetch(:gb_scraper_agent) do
-            Relaton::Core::HttpAgent.new
+            Relaton::Core::HttpAgent.new.tap do |a|
+              a.open_timeout = OPEN_TIMEOUT
+              a.read_timeout = READ_TIMEOUT
+            end
           end
         end
 
