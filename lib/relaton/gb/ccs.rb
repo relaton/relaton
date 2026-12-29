@@ -3,11 +3,19 @@ module Relaton
     class CCS < Bib::ICS
       xml { root "ccs" }
 
+      # The CCS text comes from the Chinese CCS vocabulary (Cnccs). A code
+      # that is also listed in the ISO ICS table — the GB portal prints an
+      # ICS code in its CCS column for a few documents — takes the Isoics
+      # description, the same text populate_text_from_isoics fills on
+      # deserialization, so a record built with CCS.new(code:) serializes
+      # like the one read back from YAML.
       def text
         val = @text
         return val if val && !val.empty?
+        return nil unless code.is_a?(String) && !code.empty?
 
-        Cnccs.fetch(code)&.description if code
+        Cnccs.fetch(code)&.description ||
+          (Isoics.fetch(code)&.description if Bib::ICS.isoics_listed?(code))
       end
 
       # GB CCS codes (e.g. "L80") come from the Chinese CCS vocabulary
