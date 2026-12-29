@@ -38,6 +38,18 @@ describe Relaton::Gb::CCS do
     expect(described_class.new(code: "L80").text).to eq "数据加密"
   end
 
+  it "emits the Cnccs text when serialized from a new CCS" do
+    expect(described_class.new(code: "L80").to_yaml).to include("text: 数据加密")
+  end
+
+  it "fills the Isoics description for a code listed there, matching from_yaml" do
+    ccs = described_class.new(code: "13.280")
+    expect(ccs.text).to eq "Radiation protection"
+
+    yaml = ccs.to_yaml
+    expect(described_class.from_yaml(yaml).to_yaml).to eq yaml
+  end
+
   it "records a single diagnostic for a code parsed from XML" do
     diagnostics = Relaton::Diagnostics.collect do
       described_class.from_xml("<ccs><code>L80</code></ccs>")
