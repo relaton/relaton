@@ -21,6 +21,9 @@ require "yaml"
 
 module Relaton
   autoload :Logger, "relaton/logger"
+  autoload :Profile, "relaton/profile"
+  autoload :Diagnostics, "relaton/diagnostics"
+  autoload :Log, "relaton/log"
   autoload :Equivalence, "relaton/equivalence"
   autoload :Core, "relaton/core"
   autoload :Json, "relaton/json"
@@ -234,7 +237,8 @@ module Relaton
   end
 
   # The shared components every fetch reads whichever flavor it routes to.
-  SHARED_COMPONENTS = %i[Bib Index Core Db Logger Equivalence Json Store].freeze
+  SHARED_COMPONENTS = %i[Bib Index Core Db Logger Equivalence Json Store
+                         Profile Diagnostics Log].freeze
 
   # Force, in the main Ractor, the pending autoloads of +scope+ — the prepared
   # flavors' own modules (several load their model through autoloads rather

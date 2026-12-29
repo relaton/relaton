@@ -1,5 +1,6 @@
 require_relative "logger"
 require_relative "context"
+require_relative "diagnostics"
 require "forwardable"
 require "bibtex"
 require "iso639"
