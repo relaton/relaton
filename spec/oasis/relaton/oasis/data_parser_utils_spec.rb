@@ -301,6 +301,63 @@ RSpec.describe Relaton::Oasis::DataParserUtils do
     end
   end
 
+  describe "editors of the citation text" do
+    def editor_names(citation, page: nil)
+      parser = Relaton::Oasis::DataParser.new(node)
+      allow(parser).to receive_messages(text: citation, page: page)
+      parser.parse_editors.map do |editor|
+        name = editor.person.name
+        [name.forename[0].content, name.surname&.content]
+      end
+    end
+
+    it "uses the citation text when the page has no editors" do
+      page = Moxml.new.parse_html("<html><body><p>Text</p></body></html>")
+      expect(editor_names("Edited by David Kemp. 1 May 2020.", page: page))
+        .to eq [%w[David Kemp]]
+    end
+
+    it "does not end the list at an initial" do
+      citation = "Edited by Rusty Russell, Michael S. Tsirkin, and " \
+                 "G. Ken Holman. 03 March 2016. OASIS Standard."
+      expect(editor_names(citation)).to eq(
+        [%w[Rusty Russell], ["Michael S.", "Tsirkin"], ["G. Ken", "Holman"]],
+      )
+    end
+
+    it "separates names at a comma with no space" do
+      expect(editor_names("Edited by Airat Sadreev,Troy Jacobson. 2 May 2013."))
+        .to eq [%w[Airat Sadreev], %w[Troy Jacobson]]
+    end
+
+    it "ignores a date and a placeholder" do
+      expect(editor_names("Edited by Don Sheppard, 23 May 2025. OASIS."))
+        .to eq [%w[Don Sheppard]]
+      expect(editor_names("Edited by None. 23 May 2025.")).to eq []
+    end
+  end
+
+  describe "#create_person" do
+    {
+      "William Cox" => %w[William Cox],
+      "William\u00a0Cox" => %w[William Cox],
+      "William T. Cox" => ["William T.", "Cox"],
+      "Pim van der Eijk" => ["Pim", "van der Eijk"],
+      "Ernst Jan van Nigtevecht" => ["Ernst Jan", "van Nigtevecht"],
+      "Chad La Joie" => ["Chad", "La Joie"],
+      "Hal Lockhart, Oracle <hal@example.com>" => %w[Hal Lockhart],
+      "Hal Lockhart <hal@example.com>" => %w[Hal Lockhart],
+      "Norman Walsh et al" => %w[Norman Walsh],
+      "Sting" => ["Sting", nil],
+    }.each do |text, (forename, surname)|
+      it "reads the name of #{text.inspect}" do
+        name = parser.create_person(text).name
+        expect(name.forename[0].content).to eq forename
+        expect(name.surname&.content).to eq surname
+      end
+    end
+  end
+
   describe "#parse_doctype" do
     def parser_with_text(cite_text)
       html = <<~HTML

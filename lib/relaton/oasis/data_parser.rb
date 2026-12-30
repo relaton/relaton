@@ -151,7 +151,13 @@ module Relaton
         xpath = "./div/div/div[contains(@class, " \
                 "'standard__grid--cite-as')]" \
                 "/p[strong or span/strong]/a"
-        @link_node ||= @node.at_xpath(xpath)
+        @link_node ||= @node.at_xpath(xpath) || cited_html_link
+      end
+
+      def cited_html_link
+        @node.xpath("./div/div/div[contains(@class, " \
+                    "'standard__grid--cite-as')]//a[@href]")
+          .find { |link| link[:href].end_with?(".html") }
       end
 
       #

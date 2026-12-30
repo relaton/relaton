@@ -42,6 +42,65 @@ describe Relaton::Oasis::DataParser do # rubocop:disable Metrics/BlockLength
     )
   end
 
+  describe "#link_node" do
+    def entry_citing(paragraphs)
+      page = Moxml.new.parse_html(<<~HTML)
+        <details>
+          <summary><div><h2>Title Version 1.0</h2></div></summary>
+          <div><div><div class="standard__grid--cite-as">
+            #{paragraphs}
+          </div></div></div>
+        </details>
+      HTML
+      described_class.new(page.at_xpath("//details"))
+    end
+
+    it "finds the link in the paragraph of the label" do
+      entry = entry_citing(<<~HTML)
+        <p><a href="https://example.com/other.html">other</a></p>
+        <p><strong>[A-v1]</strong> <a href="https://example.com/a.pdf">a</a></p>
+      HTML
+      expect(entry.link_node[:href]).to eq "https://example.com/a.pdf"
+    end
+
+    it "finds the first HTML link when the label is in another paragraph" do
+      entry = entry_citing(<<~HTML)
+        <p><strong>[A-v1]</strong></p>
+        <p><em>A.</em> <a href="https://example.com/a.pdf">PDF</a>
+          <a href="https://example.com/os/a.html">HTML</a>
+          Latest stage: <a href="https://example.com/a.html">latest</a></p>
+      HTML
+      expect(entry.link_node[:href]).to eq "https://example.com/os/a.html"
+    end
+
+    it "is nil when there is no HTML link" do
+      entry = entry_citing('<p><a href="https://example.com/a.pdf">a</a></p>')
+      expect(entry.link_node).to be_nil
+    end
+  end
+
+  it "reads the persons of a page when the citation has nested blocks" do
+    listing = Moxml.new.parse_html(
+      File.read("fixtures/genericode-v10.html", encoding: "UTF-8"),
+    )
+    page = Moxml.new.parse_html(
+      File.read("fixtures/genericode-contributors.html", encoding: "UTF-8"),
+    )
+    agent = instance_double(Relaton::Oasis::BrowserAgent, last_status: 200)
+    allow(agent).to receive(:get).with(
+      "https://docs.oasis-open.org/codelist/genericode/v1.0/os/" \
+      "genericode-v1.0-os.html",
+    ).and_return(page)
+    parser = described_class.new(listing.at_xpath("//details"), agent: agent)
+    allow(parser).to receive(:sleep)
+
+    persons = parser.parse_contributor.filter_map(&:person)
+    names = persons.map do |person|
+      [person.name.forename[0].content, person.name.surname.content]
+    end
+    expect(names).to eq [["Andrea", "Caccia"], ["G. Ken", "Holman"]]
+  end
+
   describe "#document_part_refs" do
     def parser_citing(paragraphs)
       page = Moxml.new.parse_html(<<~HTML)

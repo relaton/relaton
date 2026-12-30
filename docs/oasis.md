@@ -76,6 +76,21 @@ the lines (`OpenDocument-v1.4-errata01-os.html`, `genericode-v1.0-os.html`).
 - A committee can have no link; its organization then has no `uri`. An email
   link is not a committee.
 
+#### The page link, the editors and their names
+
+- `DataParser#link_node` first looks for a link in the paragraph of the label.
+  If there is none, it uses the first HTML link of the "cite as" block. The
+  first link is the cited version, and "Latest stage" comes later. A document
+  with no `link_node` has no page, and thus no chairs.
+- Many pages have a layout that gives no editors. `#parse_editors` then reads
+  the `Edited by …` text of the citation. Keep this fallback: without it, a page
+  that opens can remove the editors of a record.
+- In the citation text, the `.` after an initial (`G. Ken Holman`) does not end
+  the list of editors.
+- `#split_name` ignores the text after a comma or `<`, which is an affiliation
+  or an email. The surname is the last word, or it starts at a particle
+  (`van der Eijk`).
+
 ### Identifiers and the index
 
 #### Pubid-backed docidentifier

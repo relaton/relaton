@@ -12,6 +12,8 @@ module Relaton
         Ferrum::StatusError,
       ].freeze
       LABEL = /\A[^:(]+:\z/
+      CITED_EDITORS = /(?<=Edited\sby\s).+?(?=(?<!\b\p{Lu})\.|\z)/m
+      SURNAME_PARTICLE = /\A(?:van|von|den?|der|du|di|la|le)\z/i
       ParagraphLine = Struct.new(:text, :links)
 
       #
@@ -44,19 +46,18 @@ module Relaton
         [Bib::Contributor.new(organization: org, role: role)]
       end
 
-      def parse_editors_from_text # rubocop:disable Metrics/MethodLength
-        result = if text
-                   text.match(/(?<=Edited\sby\s)[^.]+/).to_s
-                     .split(/,?\sand\s|,\s/).map do |c|
-                     role = [Bib::Contributor::Role.new(type: "editor")]
-                     Bib::Contributor.new(role: role,
-                                          person: create_person(c))
-                   end
-                 else
-                   []
-                 end
+      def parse_editors_from_text
+        result = cited_editor_names.map do |name|
+          role = Bib::Contributor::Role.new(type: "editor")
+          Bib::Contributor.new(role: [role], person: create_person(name))
+        end
         @errors[:editors] &&= result.empty?
         result
+      end
+
+      def cited_editor_names
+        text.to_s[CITED_EDITORS].to_s.split(/,?\s+and\s+|,\s*/)
+          .reject { |name| name.match?(/\d/) || name.split.size < 2 }
       end
 
       def page
@@ -105,7 +106,8 @@ module Relaton
       end
 
       def parse_editors
-        result = page ? editors_from_page : parse_editors_from_text
+        result = page ? editors_from_page : []
+        result = parse_editors_from_text if result.empty?
         @errors[:editors] &&= result.empty?
         result
       end
@@ -194,7 +196,7 @@ module Relaton
       end
 
       def create_person(name, email = nil, org = nil)
-        forename, surname = name.split
+        forename, surname = split_name(name)
         fn = Bib::FullNameType::Forename.new(content: forename, language: "en",
                                              script: "Latn")
         sn = Bib::LocalizedString.new(content: surname, language: "en",
@@ -202,6 +204,27 @@ module Relaton
         fullname = Bib::FullName.new(surname: sn, forename: [fn])
         Bib::Person.new(name: fullname, email: person_email(email),
                         affiliation: person_affiliation(org))
+      end
+
+      #
+      # Divide a printed name into a forename and a surname.
+      #
+      # @param [String] name name, an affiliation or an email can follow it
+      #
+      # @return [Array(String, String), Array(String, nil)] forename, surname
+      #
+      def split_name(name)
+        words = name_words(name)
+        return [words.first, nil] if words.size < 2
+
+        particle = words[1..-2].index { |word| word.match?(SURNAME_PARTICLE) }
+        surname_start = particle ? particle + 1 : -1
+        [words[0...surname_start].join(" "), words[surname_start..].join(" ")]
+      end
+
+      def name_words(name)
+        name[/\A[^,<]*/].sub(/\s+et\s+al\.?\s*\z/, "")
+          .split(/[[:space:]]+/).reject(&:empty?)
       end
 
       def person_email(email)
