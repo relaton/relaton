@@ -494,7 +494,14 @@ WebMock stubs must spell the request's query: a string-URL stub matches the
 query exactly (no "any query" shorthand).
 
 `Db#api_answer` asks only for a query with a pubid cache key that is not
-all-parts and has no publication date range (the range is not in the key). `Db::ApiResolver` sends `GET <api_host>/v3/documents/<key>`, the
+all-parts. A publication date range (not in the key) skips the API too
+for a flavor whose `get` reads it (`Core::Processor#filters_date_range?`:
+ISO and IEC select editions and filter relations, dates and status by the
+range); for a flavor that ignores it (GB and most flavors), the range
+cannot change the answer and the API is asked as if it were absent.
+metanorma sets the citing document's cutoff on every reference, so without
+this no GB reference of a compile reached the API (relaton#977).
+`Db::ApiResolver` sends `GET <api_host>/v3/documents/<key>`, the
 key being the cache key's `to_s` as one percent-encoded path segment
 (`IETF RFC 8341` → `RFC%208341`, the form the API holds), with
 `Accept: application/yaml` (XML is mostly 406: the API ingest stores no

@@ -44,6 +44,12 @@ module Relaton
         fold_year_on_root pubid, year
       end
 
+      # `Bibliography.get` selects among editions and filters the item's
+      # relations, dates and status by the publication date range.
+      def filters_date_range?
+        true
+      end
+
       # A committee document (`ISO/TC 184/SC 4 N3500`) prints no year: a
       # dated fetch keeps its year only in the published date, so the year
       # goes on the key. Otherwise the dated item overwrites the undated
