@@ -11,13 +11,15 @@ module Relaton
     # then this, then the flavor's own `get`.
     #
     # It reads `GET <api_host>/v3/documents/<key>` as Relaton YAML, where the
-    # key is one percent-encoded path segment. The API is not authoritative
-    # while its coverage is verified per flavor, so every answer it cannot
-    # give with certainty is nil, and `Db#fetch_doc` then asks the flavor:
-    # a 404, any other status, a transport failure, and a body the flavor
-    # cannot read. Nothing here raises, and nothing here touches the cache:
-    # `Db` stores the answer as it stores a flavor's, with its ETag, and
-    # revalidates a stale row with that ETag.
+    # key is one percent-encoded path segment. Every answer it cannot give
+    # with certainty is nil, and `Db#fetch_doc` then asks the flavor: a plain
+    # 404, any non-404 failure status, a transport failure, and a body the
+    # flavor cannot read. A 404 that carries the dataset horizon
+    # (`X-Relaton-Negative`, relaton-api-js#354) is a `Negative` answer, and
+    # `Db#api_answer` decides whether the flavor is skipped (relaton#990).
+    # Nothing here raises, and nothing here touches the cache: `Db` stores
+    # the answer as it stores a flavor's, with its ETag, and revalidates a
+    # stale row with that ETag.
     #
     # A reference in a remote namespace (a DOI, relaton#910) is asked for by
     # the key the shared cache holds it under — `Core::Processor#remote_key`,
@@ -28,13 +30,23 @@ module Relaton
     # `X-Relaton-Cache: negative` (a 404 the upstream gave, cached for
     # seconds), `X-Relaton-Cache: stale` (a 200 the upstream could not
     # confirm just now) and a 503 with `Retry-After` (the upstream is down).
-    # A negative is never cached here: a local `not_found` row is always the
-    # flavor's own answer, with the flavor's own lifetime.
+    # A remote negative is never cached here: it carries no horizon, so it
+    # stays a plain miss and the flavor answers. A dataset-horizon negative
+    # is the opposite kind of answer: it is the dataset's own miss, and an
+    # authoritative one is cached by `Db#api_answer` as the flavor's
+    # not-found for the flavor's own lifetime.
     module ApiResolver
       ACCEPT = "application/yaml".freeze
       # The header the API marks its cache's answers with (`negative`,
       # `stale`); absent for a fresh one.
       CACHE_HEADER = "X-Relaton-Cache".freeze
+      # The dataset horizon a 404 carries (relaton-api-js#354): the verdict
+      # (`authoritative` | `provisional`), the flavor that answered, and the
+      # dataset generation (`last_modified`, `indexed_at`).
+      NEGATIVE_HEADER = "X-Relaton-Negative".freeze
+      FLAVOR_HEADER = "X-Relaton-Flavor".freeze
+      LAST_MODIFIED_HEADER = "X-Relaton-Dataset-Last-Modified".freeze
+      INDEXED_AT_HEADER = "X-Relaton-Dataset-Indexed-At".freeze
       # The transport failures that mean "ask the flavor" (the list of
       # `Index::ShardSource::NET_ERRORS`; not required from there, so that
       # `require "relaton/db"` opens no partial `Relaton::Index`).
@@ -47,11 +59,27 @@ module Relaton
       #
       # What the API answered. `item` is the document of a 200, with its
       # `etag`; `not_modified` is a 304 to a revalidation, whose `etag` is
-      # the one sent (the cached document is still the API's).
+      # the one sent (the cached document is still the API's). `negative` is
+      # a 404 that carried the dataset horizon (relaton-api-js#354), nil
+      # otherwise.
       #
-      Answer = Data.define(:item, :etag, :not_modified) do
-        def initialize(item: nil, etag: nil, not_modified: false)
+      Answer = Data.define(:item, :etag, :not_modified, :negative) do
+        def initialize(item: nil, etag: nil, not_modified: false, negative: nil)
           super
+        end
+      end
+
+      # A 404 the API labelled with its dataset horizon (relaton-api-js#354):
+      # the key is absent from the dataset generation `last_modified` /
+      # `indexed_at` describe. `authoritative` means the key is dated and its
+      # edition year predates the dataset's last modification — the dataset's
+      # holdings for that year are complete; `provisional` means the dataset
+      # may not have ingested the document yet. Whether a miss is *final* is
+      # the caller's decision (`Db#api_answer`).
+      #
+      Negative = Data.define(:flavor, :last_modified, :indexed_at, :authoritative) do
+        def authoritative?
+          authoritative
         end
       end
 
@@ -73,20 +101,27 @@ module Relaton
         rsp = get(ref, etag) or return
         return Answer.new(etag: etag, not_modified: true) if rsp.code == "304"
 
+        if rsp.code == "404"
+          negative = negative_of(rsp)
+          return Answer.new(negative: negative) if negative
+
+          return
+        end
+
         item = read(processor, rsp.body, ref) or return
         stale_answer rsp, ref
         Answer.new(item: item, etag: rsp["ETag"])
       end
 
-      # @return [Net::HTTPResponse, nil] a 200, or a 304 to a revalidation;
-      #   else nil
+      # @return [Net::HTTPResponse, nil] a 200, a 304 to a revalidation, or a
+      #   404 that carries the dataset horizon; else nil
       def get(ref, etag = nil)
         host = Db.configuration.api_host.chomp("/")
         return backing_off_info(host, ref) if backing_off?(host)
 
         uri = URI("#{host}/v3/documents/#{escape(ref)}")
         rsp = request(uri, etag)
-        if rsp.code == "200" || (etag && rsp.code == "304")
+        if rsp.code == "200" || (etag && rsp.code == "304") || negative_of(rsp)
           return rsp
         end
 
@@ -96,6 +131,26 @@ module Relaton
       rescue *NET_ERRORS => e
         info "#{e.class}: #{e.message}", ref
         nil
+      end
+
+      # The dataset horizon a 404 carries (relaton-api-js#354), nil for any
+      # other answer. The remote cache's own negative (`X-Relaton-Cache:
+      # negative`) carries no `X-Relaton-Negative` header: the dataset is not
+      # what answered, so it stays a plain miss and the flavor answers.
+      #
+      # @return [Negative, nil]
+      def negative_of(rsp)
+        return unless rsp.code == "404"
+
+        verdict = rsp[NEGATIVE_HEADER]&.strip&.downcase
+        return unless verdict == "authoritative" || verdict == "provisional"
+
+        Negative.new(
+          flavor: rsp[FLAVOR_HEADER],
+          last_modified: rsp[LAST_MODIFIED_HEADER],
+          indexed_at: rsp[INDEXED_AT_HEADER],
+          authoritative: verdict == "authoritative",
+        )
       end
 
       def request(uri, etag = nil)
