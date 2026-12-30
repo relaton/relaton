@@ -199,6 +199,108 @@ RSpec.describe Relaton::Oasis::DataParserUtils do
     end
   end
 
+  describe "contributors of a page" do
+    def parser_of(html)
+      described = Relaton::Oasis::DataParser.new(node)
+      allow(described).to receive(:page)
+        .and_return(Moxml.new.parse_html(html))
+      described
+    end
+
+    def full_names(contributors)
+      contributors.map do |contributor|
+        name = contributor.person.name
+        "#{name.forename.first.content} #{name.surname.content}"
+      end
+    end
+
+    context "when one paragraph has the label and all the persons" do
+      let(:errata) do
+        parser_of(File.read("fixtures/opendocument-errata-contributors.html",
+                            encoding: "UTF-8"))
+      end
+      let(:genericode) do
+        parser_of(File.read("fixtures/genericode-contributors.html",
+                            encoding: "UTF-8"))
+      end
+
+      it "reads the chairs from the lines of the paragraph" do
+        chairs = errata.parse_chairs
+        expect(full_names(chairs)).to eq ["Patrick Durusau", "Svante Schubert"]
+        expect(chairs.map { |chair| chair.person.email }).to eq(
+          [["patrick@durusau.net"], ["svante.schubert@gmail.com"]],
+        )
+        descriptions = chairs.map { |c| c.role[0].description[0].content }
+        expect(descriptions).to eq %w[Chair Chair]
+      end
+
+      it "reads the editors from the lines of the paragraph" do
+        editors = errata.parse_editors
+        expect(full_names(editors)).to eq(
+          ["Francis Cave", "Patrick Durusau", "Svante Schubert",
+           "Michael Stahl"],
+        )
+        expect(editors.last.person.email).to eq ["michael.stahl@allotropia.de"]
+        expect(editors.flat_map { |e| e.role[0].description.to_a }).to be_empty
+      end
+
+      it "reads a chair when the label is a span" do
+        expect(full_names(genericode.parse_chairs)).to eq ["Andrea Caccia"]
+      end
+
+      it "reads the affiliation link of an editor" do
+        editors = genericode.parse_editors
+        expect(editors.size).to eq 1
+        expect(editors[0].person.email).to eq ["gkholman@CraneSoftwrights.com"]
+        organization = editors[0].person.affiliation[0].organization
+        expect(organization.name[0].content).to eq "Crane Softwrights Ltd."
+      end
+    end
+
+    context "when each person has a paragraph" do
+      it "ends the chairs at the next label" do
+        parser = parser_of(<<~HTML)
+          <html><body>
+            <p>Chairs:</p>
+            <p>William Cox</p>
+            <p>Editors:</p>
+            <p>Hal Lockhart</p>
+            <p>Related work:</p>
+            <p>This prose is not a person</p>
+            <p>Editor: Hal Lockhart</p>
+          </body></html>
+        HTML
+        expect(full_names(parser.parse_chairs)).to eq ["William Cox"]
+      end
+
+      it "does not read a revision note as the editors" do
+        parser = parser_of(<<~HTML)
+          <html><body>
+            <p>Editors:</p>
+            <p class="Contributor">Hal Lockhart</p>
+            <p class="Title">TOSCA</p>
+            <p>Editorial changes:<br>Formatting corrections</p>
+          </body></html>
+        HTML
+        expect(full_names(parser.parse_editors)).to eq ["Hal Lockhart"]
+      end
+
+      it "ignores a line break after the label" do
+        parser = parser_of(<<~HTML)
+          <html><body>
+            <p>Chair:<br>&nbsp;</p>
+            <p>William Cox</p>
+            <p>Editor:<br></p>
+            <p class="Contributor">Hal Lockhart</p>
+            <p class="Title">EMIX</p>
+          </body></html>
+        HTML
+        expect(full_names(parser.parse_chairs)).to eq ["William Cox"]
+        expect(full_names(parser.parse_editors)).to eq ["Hal Lockhart"]
+      end
+    end
+  end
+
   describe "#parse_doctype" do
     def parser_with_text(cite_text)
       html = <<~HTML

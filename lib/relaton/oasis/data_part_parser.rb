@@ -4,6 +4,8 @@ module Relaton
     class DataPartParser
       include DataParserUtils
 
+      Committee = Struct.new(:name, :uris)
+
       #
       # Initialize parser.
       #
@@ -139,42 +141,59 @@ module Relaton
       #
       # @return [Array<Bib::Contributor>] editorial group contributors
       #
-      def parse_editorialgroup_contributor # rubocop:disable Metrics/AbcSize, Metrics/MethodLength
-        result = if page
-                   xpath = "//p[preceding-sibling::p" \
-                           "[starts-with(., 'Technical')]][1]//a"
-                   tcs = page.xpath(xpath)
-                   if tcs.empty?
-                     []
-                   else
-                     subdivisions = tcs.map do |a|
-                       name = [Bib::TypedLocalizedString.new(
-                         content: a.text.strip,
-                       )]
-                       Bib::Subdivision.new(
-                         type: "technical-committee", name: name,
-                       )
-                     end
-                     org = Bib::Organization.new(
-                       name: [Bib::TypedLocalizedString.new(
-                         content: "OASIS",
-                       )],
-                       subdivision: subdivisions,
-                     )
-                     desc = [Bib::LocalizedMarkedUpString.new(
-                       content: "committee",
-                     )]
-                     role = Bib::Contributor::Role.new(
-                       type: "author", description: desc,
-                     )
-                     [Bib::Contributor.new(organization: org,
-                                           role: [role])]
-                   end
-                 else
-                   []
-                 end
+      def parse_editorialgroup_contributor
+        result = committees.empty? ? [] : [editorialgroup_contributor]
         @errors[:part_editorialgroup_contributor] &&= result.empty?
         result
+      end
+
+      def committee_subdivisions
+        committees.map do |committee|
+          name = Bib::TypedLocalizedString.new(content: committee.name)
+          Bib::Subdivision.new(type: "technical-committee", name: [name])
+        end
+      end
+
+      def editorialgroup_contributor
+        org = Bib::Organization.new(
+          name: [Bib::TypedLocalizedString.new(content: "OASIS")],
+          subdivision: committee_subdivisions,
+        )
+        desc = [Bib::LocalizedMarkedUpString.new(content: "committee")]
+        role = Bib::Contributor::Role.new(type: "author", description: desc)
+        Bib::Contributor.new(organization: org, role: [role])
+      end
+
+      #
+      # Read the technical committees of the page.
+      #
+      # @return [Array<Committee>] committees, a committee with no link has
+      #   no URI
+      #
+      def committees
+        return [] unless page
+
+        @committees ||= labelled_committees || linked_committees(
+          page.xpath("//p[preceding-sibling::p" \
+                     "[starts-with(., 'Technical')]][1]//a"),
+        )
+      end
+
+      def labelled_committees
+        lines = labelled_lines("Technical Committee")
+        return if lines.empty?
+
+        lines.flat_map do |line|
+          linked = linked_committees(line.links)
+          linked.empty? ? [Committee.new(line.text, [])] : linked
+        end
+      end
+
+      def linked_committees(links)
+        links.reject { |link| email_link?(link) }.map do |link|
+          uri = Bib::Uri.new(type: "uri", content: link[:href])
+          Committee.new(link.text.strip, [uri])
+        end
       end
 
       #
@@ -191,33 +210,21 @@ module Relaton
         result
       end
 
-      def parse_authorizer # rubocop:disable Metrics/AbcSize, Metrics/MethodLength
-        result = if page
-                   xpath = "//p[preceding-sibling::p" \
-                           "[starts-with(., 'Technical')]][1]//a"
-                   page.xpath(xpath).map do |a|
-                     org_name = a.text.gsub(/[\r\n]+/, " ").strip
-                     org = Bib::Organization.new(
-                       name: [Bib::TypedLocalizedString.new(
-                         content: org_name,
-                       )],
-                       uri: [Bib::Uri.new(type: "uri",
-                                          content: a[:href])],
-                     )
-                     desc = [Bib::LocalizedMarkedUpString.new(
-                       content: "Committee",
-                     )]
-                     role = Bib::Contributor::Role.new(
-                       type: "authorizer", description: desc,
-                     )
-                     Bib::Contributor.new(organization: org,
-                                          role: [role])
-                   end
-                 else
-                   []
-                 end
+      def parse_authorizer
+        result = committees.map { |committee| authorizer(committee) }
         @errors[:part_authorizer] &&= result.empty?
         result
+      end
+
+      def authorizer(committee)
+        name = committee.name.gsub(/[\r\n]+/, " ")
+        org = Bib::Organization.new(
+          name: [Bib::TypedLocalizedString.new(content: name)],
+          uri: committee.uris,
+        )
+        desc = [Bib::LocalizedMarkedUpString.new(content: "Committee")]
+        role = Bib::Contributor::Role.new(type: "authorizer", description: desc)
+        Bib::Contributor.new(organization: org, role: [role])
       end
 
       def link_node

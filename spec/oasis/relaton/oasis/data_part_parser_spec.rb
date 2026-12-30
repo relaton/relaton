@@ -322,4 +322,68 @@ describe Relaton::Oasis::DataPartParser do
       expect(contribs[1].role[0].description[0].content).to eq "Committee"
     end
   end
+
+  context "when the label paragraph contains the committee" do
+    def use_page(fixture)
+      html = File.read("fixtures/#{fixture}", encoding: "UTF-8")
+      allow(subject).to receive(:page).and_return(Moxml.new.parse_html(html))
+    end
+
+    def committees_of(fixture)
+      use_page(fixture)
+      organizations = subject.parse_authorizer.map(&:organization)
+      subdivisions = subject.parse_editorialgroup_contributor
+        .flat_map { |contributor| contributor.organization.subdivision }
+      [organizations, subdivisions]
+    end
+
+    it "uses the text as the name when the committee has no link" do
+      organizations, subdivisions =
+        committees_of("opendocument-errata-contributors.html")
+      name = "OASIS Open Document Format for Office Applications " \
+             "(OpenDocument) TC"
+      expect(organizations.map { |o| o.name[0].content }).to eq [name]
+      expect(organizations[0].uri.to_a).to be_empty
+      expect(subdivisions.map { |s| s.name[0].content }).to eq [name]
+    end
+
+    it "uses the link when the committee has one" do
+      organizations, subdivisions =
+        committees_of("genericode-contributors.html")
+      name = "OASIS Code List Representation TC"
+      expect(organizations.map { |o| o.name[0].content }).to eq [name]
+      expect(organizations[0].uri[0].content).to eq(
+        "https://www.oasis-open.org/committees/codelist/",
+      )
+      expect(subdivisions.map { |s| s.name[0].content }).to eq [name]
+    end
+  end
+
+  it "keeps the line break of a linked committee in the subdivision only" do
+    page = Moxml.new.parse_html(
+      "<html><body><p>Technical Committee:</p>" \
+      "<p><a href='https://example.com/tc'>OASIS\nTest TC</a></p>" \
+      "</body></html>",
+    )
+    allow(subject).to receive(:page).and_return(page)
+    organization = subject.parse_authorizer[0].organization
+    group = subject.parse_editorialgroup_contributor[0].organization
+    expect(organization.name[0].content).to eq "OASIS Test TC"
+    expect(group.subdivision[0].name[0].content).to eq "OASIS\nTest TC"
+  end
+
+  it "does not read an email link as a committee" do
+    page = Moxml.new.parse_html <<-EOHTML
+      <html><body>
+        <p>Technical Committee:</p>
+        <p>
+          William Cox (<a href="mailto:cox@example.com">cox@example.com</a>,
+          <a href="/cdn-cgi/l/email-protection"><span data-cfemail="02">x</span></a>)
+        </p>
+      </body></html>
+    EOHTML
+    allow(subject).to receive(:page).and_return(page)
+    expect(subject.parse_authorizer).to eq []
+    expect(subject.parse_editorialgroup_contributor).to eq []
+  end
 end

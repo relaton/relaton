@@ -59,6 +59,23 @@ that stopped or damaged the crawl:
   can lose its first match (moxml/moxml-ruby#863). `#parse_editors` uses one
   predicate with `and`. Do not divide it.
 
+#### The two layouts of the contributor labels
+
+Most pages put a label (`Chairs:`) and each person in separate paragraphs. Some
+pages put the label and all its values in one paragraph, with a `<br>` between
+the lines (`OpenDocument-v1.4-errata01-os.html`, `genericode-v1.0-os.html`).
+
+- `DataParserUtils#labelled_lines` reads the second layout. `#parse_chairs`,
+  `#parse_editors` and `DataPartParser#committees` call it first. They use the
+  XPath for separate paragraphs only when it returns nothing.
+- The first line must be the full label. A start of `Editor` is not sufficient:
+  TOSCA v1.0 has a revision note that starts with `Editorial` and has a `<br>`.
+- With separate paragraphs, the chairs end at the next label paragraph. The
+  XPath continues to the last `Editor` paragraph, which can be in the revision
+  history.
+- A committee can have no link; its organization then has no `uri`. An email
+  link is not a committee.
+
 ### Identifiers and the index
 
 #### Pubid-backed docidentifier
