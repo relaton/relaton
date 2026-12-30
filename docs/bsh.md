@@ -32,3 +32,5 @@ nil and round-trip as plain content).
 `Ext` adds the catalogue fields `format`, `price`, `completed_with`,
 `publisher_ref` and `note`. The grammar is
 `grammar/relaton-bsh.rng` (with its `relaton-bsh-compile.rng` wrapper).
+It extends the base `BibDataExtensionType`, so each `ext` must have
+`doctype` and `flavor`.
