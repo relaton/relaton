@@ -319,12 +319,21 @@ module Relaton
 
     #
     # The API's document for the query, or nil. The API is asked only for a
-    # query that has a pubid cache key, is not all-parts and has no
-    # publication date range: the API has no all-parts answer, and a range
-    # is not in the key. Its answer is kept only when the document's own
+    # query that has a pubid cache key and is not all-parts: the API has no
+    # all-parts answer. Its answer is kept only when the document's own
     # cache key is the query's key: the API has no undated or edition logic
     # (`ISO 19115-1` answers the 2014 record), and the flavor's rule for
     # such a query is the one `Db` caches.
+    #
+    # A publication date range (`:publication_date_before` / `:after`)
+    # selects among editions of an undated reference and, for a flavor
+    # whose `get` filters by it (`Core::Processor#filters_date_range?`, the
+    # ISO-family flavors), trims the document's relations and status to the
+    # range: the API has no range and is not asked. A flavor that ignores
+    # the range answers the same document with or without it, so its ranged
+    # queries are asked of the API as if the range were absent; metanorma
+    # sets the citing document's cutoff on every reference, and without
+    # this no GB reference of a compile reached the API (relaton#977).
     #
     # A reference in a remote namespace (a DOI) is asked for by its canonical
     # remote key instead (`Core::Processor#remote_key`, relaton#910), and is
@@ -343,11 +352,12 @@ module Relaton
     def api_answer(code, year, opts, processor, query, api) # rubocop:disable Metrics/AbcSize,Metrics/MethodLength,Metrics/ParameterLists
       api[:etag] = nil
       return unless Db.configuration.use_api
-      return if opts[:all_parts] || date_range?(opts)
+      return if opts[:all_parts]
 
       remote = processor.remote_key code
       key = remote ? nil : query && processor.cache_key(code, year, opts, query)
       return unless remote || key.is_a?(::Pubid::Identifier)
+      return if date_range?(opts) && processor.filters_date_range?
 
       asked = remote || key
       answer = ApiResolver.fetch(processor, asked, etag: api[:stale_etag])

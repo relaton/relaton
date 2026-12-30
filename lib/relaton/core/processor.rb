@@ -275,6 +275,18 @@ require_relative "../bib"
         nil
       end
 
+      # Whether the flavor's `get` reads the publication date range
+      # (`opts[:publication_date_before]` / `:publication_date_after`): it
+      # selects among editions and filters the fetched document's relations,
+      # dates and status by the range. The API holds one document per key and
+      # cannot answer a range, so `Db#api_answer` asks it under a range only
+      # for a flavor that ignores it. The ISO-family flavors override this.
+      #
+      # @return [Boolean]
+      def filters_date_range?
+        false
+      end
+
       def initialize
         raise "This is an abstract class!"
       end

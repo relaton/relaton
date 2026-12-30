@@ -21,6 +21,12 @@ module Relaton
         Bibliography.get(code, date, opts)
       end
 
+      # `Bibliography.get` selects among editions and filters the item's
+      # relations, dates and status by the publication date range.
+      def filters_date_range?
+        true
+      end
+
       #
       # Fetch all the documents from a source
       #

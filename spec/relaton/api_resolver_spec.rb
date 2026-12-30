@@ -121,6 +121,64 @@ RSpec.describe Relaton::Db::ApiResolver do
     end
   end
 
+  # relaton#977: metanorma sets the citing document's cutoff on every
+  # reference (`publication_date_before`). The API holds one document per
+  # key, so it cannot answer a range for a flavor that selects or filters by
+  # it (ISO, IEC). A flavor that ignores the range answers the same document
+  # with or without it, so its ranged queries are answered by the API as if
+  # the range were absent. Without this no GB reference of a metanorma
+  # compile reached the API and every one fell back to the openstd scraper.
+  context "a reference under a publication date range (relaton#977)" do
+    let(:cutoff) { Date.new(2024, 1, 1) }
+
+    def gb_item(id, **) = item(Relaton::Gb::ItemData, id, "Chinese Standard", **)
+
+    it "answers a dated GB reference from the API, not from the flavor" do
+      request = stub_api "GB%2FT%2022239-2019",
+                         body: gb_item("GB/T 22239-2019").to_yaml
+      expect(Relaton::Gb::Bibliography).not_to receive(:get)
+      bib = db.fetch "GB/T 22239—2019", nil, publication_date_before: cutoff
+      expect(bib).to be_instance_of Relaton::Gb::ItemData
+      expect(bib.docidentifier.first.content).to eq "GB/T 22239-2019"
+      assert_requested request, times: 1
+    end
+
+    it "answers the second ranged fetch from the qualified cache row" do
+      request = stub_api "GB%2FT%2022239-2019",
+                         body: gb_item("GB/T 22239-2019").to_yaml
+      expect(Relaton::Gb::Bibliography).not_to receive(:get)
+      2.times do
+        db.fetch "GB/T 22239—2019", nil, publication_date_before: cutoff
+      end
+      assert_requested request, times: 1
+    end
+
+    it "answers an undated GB reference from the API" do
+      request = stub_api "GB%2FT%2022239",
+                         body: gb_item("GB/T 22239").to_yaml
+      expect(Relaton::Gb::Bibliography).not_to receive(:get)
+      bib = db.fetch "GB/T 22239", nil, publication_date_before: cutoff
+      expect(bib.docidentifier.first.content).to eq "GB/T 22239"
+      assert_requested request, times: 1
+    end
+
+    it "answers the Chinese all-parts form from the API" do
+      request = stub_api "GB%2FT%2018336%20(all%20parts)",
+                         body: gb_item("GB/T 18336 (all parts)").to_yaml
+      expect(Relaton::Gb::Bibliography).not_to receive(:get)
+      bib = db.fetch "GB/T 18336（所有部分）", nil,
+                     publication_date_before: cutoff
+      expect(bib.docidentifier.first.content).to eq "GB/T 18336 (all parts)"
+      assert_requested request, times: 1
+    end
+
+    it "marks the ISO-family flavors as filtering by the range" do
+      expect(Relaton::Iso::Processor.new.filters_date_range?).to be true
+      expect(Relaton::Iec::Processor.new.filters_date_range?).to be true
+      expect(Relaton::Gb::Processor.new.filters_date_range?).to be false
+    end
+  end
+
   context "falls back to the flavor" do
     before do
       allow(Relaton::Iso::Bibliography).to receive(:get)
