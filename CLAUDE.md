@@ -186,8 +186,8 @@ store's only copy before the fetch that might fail. Offline mode
 cache-only and raises `Relaton::NotInLocalStoreError` on a miss; explicit
 `fetch_db` still answers nil. See `docs/db.md`.
 
-**The api.relaton.org tier is the default lookup path and never authoritative
-(relaton#535, relaton#843).** With `Db.configuration.use_api` (default **on**;
+**The api.relaton.org tier is the default lookup path and authoritative only
+on an explicit dataset negative (relaton#535, relaton#843, relaton#990).** With `Db.configuration.use_api` (default **on**;
 `RELATON_USE_API` naming an off value — 0/false/no/off — turns it off; the
 CLI's `--api` / `--no-api` sets it for one run; the specs set
 `RELATON_USE_API=0` at load, since a reset configuration reads the environment
@@ -221,7 +221,16 @@ data, never a miss: `X-Relaton-Cache: negative` falls back and writes no local
 `not_found` row (an upstream miss must not outlive the TTL the API gave it),
 `X-Relaton-Cache: stale` answers with a warning, and a 503's `Retry-After` is
 kept per host in a Context slot (`ApiResolver::BACKOFF`) so the tier is skipped
-until it passes.
+until it passes. **A 404 that carries the dataset horizon is the exception:** a
+`X-Relaton-Negative: authoritative` 404 (relaton-api-js#354, key dated and its
+edition year before the flavor's `last_modified` year) is read by
+`ApiResolver` as a `Negative`; for a processor whose `authoritative_negative?`
+is true (GB first) and a dated key, `Db#api_answer` sets `api[:final_miss]`,
+`Db#fetch_doc` skips `processor.get`, and `fetch_entry` caches the not-found
+row for the normal 60 days. A `provisional` negative, an undated key, an API
+without the headers, and every non-opted flavor still fall back. `Db#check_date_range`
+also caches a ranged miss as `NotFound` under the range-qualified key (expired
+negatives are refetched; ranged documents never expire).
 
 **The global API client and CLI surface (relaton#844).**
 `Relaton::ApiClient` (`lib/relaton/api_client.rb`, autoloaded from

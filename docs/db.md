@@ -508,11 +508,24 @@ key being the cache key's `to_s` as one percent-encoded path segment
 XML), and reads the body with the flavor's `from_yaml`. The timeout is
 `api_timeout` (10 s).
 
-**The API is not authoritative.** A 404, any other status, a transport
+**The API is not authoritative — with one exception (relaton#990).** A plain
+404, any other status, a transport
 error (`ApiResolver::NET_ERRORS`, the `Index::ShardSource` list), a body the
 flavor cannot read or that is not an `ItemData`, and an identifier the flavor
 cannot key each log one line and fall back to the flavor; none raises and none caches
-a not-found. **An answer is kept only on identity:** its item cache key
+a not-found. A 404 that carries the dataset horizon (`X-Relaton-Negative:
+authoritative`, relaton-api-js#354; `ApiResolver::Negative`) is different: for
+a flavor whose processor answers `Core::Processor#authoritative_negative?`
+(GB first) and a dated key, `Db#api_answer` sets `api[:final_miss]`,
+`Db#fetch_doc` returns nil without calling the flavor, and `Db#fetch_entry`
+stores the ordinary `not_found` row (60-day lifetime) — so the next lookup is
+answered from the cache without an API request or a portal scrape. A
+provisional horizon negative, an undated key, an API without the headers, and
+every flavor that has not opted in keep the fallback. A ranged miss is cached
+too: `Db#check_date_range` stores `NotFound` under the range-qualified key
+(`range_cache_key`), and the lookup ignores an expired negative (`UNDATED_TTL`,
+the `valid_row?` rule) while a ranged document never expires.
+**An answer is kept only on identity:** its item cache key
 (`Db#item_key`) must equal the query key. The API has no undated, edition
 or all-parts logic — `ISO 19115-1` answers the 2014 record — so an undated
 query falls back to the flavor, whose rule for it is the one `Db` caches.
