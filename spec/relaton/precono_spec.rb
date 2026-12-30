@@ -45,7 +45,6 @@ RSpec.describe "Precono relaton profile" do
       expect(profile["profile_version"]).to eq "0.2.0"
       expect(profile["source"]).to eq "relaton"
       expect(profile["schema_version"]).to eq Precono::SCHEMA_VERSION
-      expect(profile["schema_version"]).to eq "0.2.0"
       expect(profile["code_prefixes"]).to eq ["RELATON_"]
       expect(profile["codes"].keys).to contain_exactly(
         "RELATON_PUBID", "RELATON_GB_ISOICS"

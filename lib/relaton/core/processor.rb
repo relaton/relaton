@@ -275,6 +275,33 @@ require_relative "../bib"
         nil
       end
 
+      # Whether the flavor's `get` reads the publication date range
+      # (`opts[:publication_date_before]` / `:publication_date_after`): it
+      # selects among editions and filters the fetched document's relations,
+      # dates and status by the range. The API holds one document per key and
+      # cannot answer a range, so `Db#api_answer` asks it under a range only
+      # for a flavor that ignores it. The ISO-family flavors override this.
+      #
+      # @return [Boolean]
+      def filters_date_range?
+        false
+      end
+
+      # Whether the canonical API dataset is the authority for this flavor's
+      # identifiers (relaton#990): an authoritative API negative — a 404
+      # whose dataset horizon says the key's edition year is covered
+      # (relaton-api-js#354) — then answers the fetch as nil without asking
+      # the flavor's own source, and the not-found row is cached. A flavor
+      # opts in only when its dataset is complete for the identifiers it
+      # owns; GB is the first. Provisional misses, an API without the
+      # horizon headers and every flavor that has not opted in keep the
+      # flavor fallback.
+      #
+      # @return [Boolean]
+      def authoritative_negative?
+        false
+      end
+
       def initialize
         raise "This is an abstract class!"
       end

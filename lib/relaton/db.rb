@@ -311,20 +311,31 @@ module Relaton
     # @param api [Hash] the API tier's state for one fetch: in,
     #   `:stale_etag`/`:stale` (a stale row's ETag and its document, to
     #   revalidate); out, `:etag` (the ETag of an API answer, nil for a
-    #   flavor answer), which Db#fetch_entry stores with the row
+    #   flavor answer), which Db#fetch_entry stores with the row, and
+    #   `:final_miss` (an authoritative API negative answered instead of the
+    #   flavor, relaton#990)
     def fetch_doc(code, year, opts, processor, query = nil, api: {})
       api_answer(code, year, opts, processor, query, api) ||
-        processor.get(query || code, year, opts)
+        (api[:final_miss] ? nil : processor.get(query || code, year, opts))
     end
 
     #
     # The API's document for the query, or nil. The API is asked only for a
-    # query that has a pubid cache key, is not all-parts and has no
-    # publication date range: the API has no all-parts answer, and a range
-    # is not in the key. Its answer is kept only when the document's own
+    # query that has a pubid cache key and is not all-parts: the API has no
+    # all-parts answer. Its answer is kept only when the document's own
     # cache key is the query's key: the API has no undated or edition logic
     # (`ISO 19115-1` answers the 2014 record), and the flavor's rule for
     # such a query is the one `Db` caches.
+    #
+    # A publication date range (`:publication_date_before` / `:after`)
+    # selects among editions of an undated reference and, for a flavor
+    # whose `get` filters by it (`Core::Processor#filters_date_range?`, the
+    # ISO-family flavors), trims the document's relations and status to the
+    # range: the API has no range and is not asked. A flavor that ignores
+    # the range answers the same document with or without it, so its ranged
+    # queries are asked of the API as if the range were absent; metanorma
+    # sets the citing document's cutoff on every reference, and without
+    # this no GB reference of a compile reached the API (relaton#977).
     #
     # A reference in a remote namespace (a DOI) is asked for by its canonical
     # remote key instead (`Core::Processor#remote_key`, relaton#910), and is
@@ -343,16 +354,18 @@ module Relaton
     def api_answer(code, year, opts, processor, query, api) # rubocop:disable Metrics/AbcSize,Metrics/MethodLength,Metrics/ParameterLists
       api[:etag] = nil
       return unless Db.configuration.use_api
-      return if opts[:all_parts] || date_range?(opts)
+      return if opts[:all_parts]
 
       remote = processor.remote_key code
       key = remote ? nil : query && processor.cache_key(code, year, opts, query)
       return unless remote || key.is_a?(::Pubid::Identifier)
+      return if date_range?(opts) && processor.filters_date_range?
 
       asked = remote || key
       answer = ApiResolver.fetch(processor, asked, etag: api[:stale_etag])
       return unless answer
       return revalidated(processor, api, answer, asked) if answer.not_modified
+      return negative_answer(processor, api, answer.negative, key, asked) if answer.negative
 
       bib = answer.item
       if api_identity?(bib, key, processor, remote)
@@ -363,6 +376,32 @@ module Relaton
       Util.info "api.relaton.org: answered another document " \
                 "(#{bib.docidentifier.first&.content}); asking the flavor",
                 key: asked.to_s
+      nil
+    end
+
+    # A 404 the API labelled with its dataset horizon (relaton-api-js#354).
+    # An authoritative negative for a flavor that treats the dataset as the
+    # authority (`Core::Processor#authoritative_negative?`, relaton#990) and
+    # a dated key is the fetch's answer: `api[:final_miss]` tells `fetch_doc`
+    # not to ask the flavor, and `fetch_entry` caches the not-found row for
+    # the flavor's own lifetime. Anything else — a provisional negative, an
+    # undated key, or a flavor whose source may hold what the dataset lacks —
+    # keeps the flavor fallback.
+    #
+    # @return [nil]
+    def negative_answer(processor, api, negative, key, asked)
+      if negative.authoritative? && processor.authoritative_negative? &&
+          key.is_a?(::Pubid::Identifier) && key.year
+        api[:final_miss] = true
+        Util.info "api.relaton.org: authoritative negative " \
+                  "(#{negative.flavor} dataset updated " \
+                  "#{negative.last_modified}); answering not-found",
+                  key: asked.to_s
+      else
+        verdict = negative.authoritative? ? "authoritative" : "provisional"
+        Util.info "api.relaton.org: HTTP 404 (#{verdict} dataset negative); " \
+                  "asking the flavor", key: asked.to_s
+      end
       nil
     end
 
@@ -779,7 +818,13 @@ module Relaton
     def check_date_range(code, key, year, opts, stdclass, query = nil)
       qualified = range_cache_key(key, opts)
       unless opts[:no_cache]
-        hit = [@local_db, @db].compact.filter_map { |c| c.read(qualified) }.first
+        hit = [@local_db, @db].compact.filter_map do |c|
+          entry = c.read(qualified)
+          # A cached ranged negative expires like any not_found row
+          # (UNDATED_TTL); a ranged document never does.
+          entry if entry && (!entry.is_a?(NotFound) ||
+                             c.valid_entry?(qualified, nil))
+        end.first
         return bib_retval(hit, stdclass) if hit
       end
       return if opts[:fetch_db]
@@ -787,9 +832,18 @@ module Relaton
       processor = @registry[stdclass]
       bib = net_retry(code, year, opts, processor, opts.fetch(:retries, 1),
                       query)
-      return unless bib.respond_to?(:to_xml)
-
       entry = bib_entry bib
+      unless bib.respond_to?(:to_xml)
+        # A ranged miss is an answer too (relaton#990): no edition matches
+        # the range (or the reference is absent). Cache the not-found under
+        # the range-qualified key so the next reference with this cutoff
+        # does not refetch; the unqualified query row is never touched.
+        @semaphore.synchronize do
+          [@local_db, @db].compact.each { |c| c.store qualified, entry if qualified }
+        end
+        return
+      end
+
       item = item_key(bib, stdclass)
       @semaphore.synchronize do
         [@local_db, @db].compact.each do |c|

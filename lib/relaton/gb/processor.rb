@@ -24,6 +24,16 @@ module Relaton
         Bibliography.get(code, date, opts)
       end
 
+      # The canonical dataset is the authority for GB identifiers
+      # (relaton#990): an authoritative API negative answers nil without the
+      # openstd portal search, which costs ~60 s per missing reference and
+      # does not hold engineering-construction GB 50xxx standards anyway.
+      #
+      # @return [Boolean]
+      def authoritative_negative?
+        true
+      end
+
       # The Chinese all-parts citation form — `GB/T 15843（所有部分）` — is
       # normalized to the pubid spelling before the parse (relaton#977), so
       # the query has a cache key and the API tier is asked for it.

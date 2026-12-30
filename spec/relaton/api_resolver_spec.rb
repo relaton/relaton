@@ -17,11 +17,11 @@ RSpec.describe Relaton::Db::ApiResolver do
 
   def iso_item(id, **) = item(Relaton::Iso::ItemData, id, "ISO", **)
 
-  def stub_api(path, status: 200, body: "")
+  def stub_api(path, status: 200, body: "", headers: {})
     stub_request(:get, "#{api}/#{path}")
       .with(headers: { "Accept" => "application/yaml" })
       .to_return(status: status, body: body,
-                 headers: { "Content-Type" => "application/yaml" })
+                 headers: { "Content-Type" => "application/yaml" }.merge(headers))
   end
 
   # An API row also holds the answer's ETag; the rest is a flavor row.
@@ -118,6 +118,161 @@ RSpec.describe Relaton::Db::ApiResolver do
         .and_return gb_item("GB/T 15843.1-2017")
       bib = db.fetch "GB/T 15843"
       expect(bib.docidentifier.first.content).to eq "GB/T 15843.1-2017"
+    end
+  end
+
+  # relaton#977: metanorma sets the citing document's cutoff on every
+  # reference (`publication_date_before`). The API holds one document per
+  # key, so it cannot answer a range for a flavor that selects or filters by
+  # it (ISO, IEC). A flavor that ignores the range answers the same document
+  # with or without it, so its ranged queries are answered by the API as if
+  # the range were absent. Without this no GB reference of a metanorma
+  # compile reached the API and every one fell back to the openstd scraper.
+  context "a reference under a publication date range (relaton#977)" do
+    let(:cutoff) { Date.new(2024, 1, 1) }
+
+    def gb_item(id, **) = item(Relaton::Gb::ItemData, id, "Chinese Standard", **)
+
+    it "answers a dated GB reference from the API, not from the flavor" do
+      request = stub_api "GB%2FT%2022239-2019",
+                         body: gb_item("GB/T 22239-2019").to_yaml
+      expect(Relaton::Gb::Bibliography).not_to receive(:get)
+      bib = db.fetch "GB/T 22239—2019", nil, publication_date_before: cutoff
+      expect(bib).to be_instance_of Relaton::Gb::ItemData
+      expect(bib.docidentifier.first.content).to eq "GB/T 22239-2019"
+      assert_requested request, times: 1
+    end
+
+    it "answers the second ranged fetch from the qualified cache row" do
+      request = stub_api "GB%2FT%2022239-2019",
+                         body: gb_item("GB/T 22239-2019").to_yaml
+      expect(Relaton::Gb::Bibliography).not_to receive(:get)
+      2.times do
+        db.fetch "GB/T 22239—2019", nil, publication_date_before: cutoff
+      end
+      assert_requested request, times: 1
+    end
+
+    it "answers an undated GB reference from the API" do
+      request = stub_api "GB%2FT%2022239",
+                         body: gb_item("GB/T 22239").to_yaml
+      expect(Relaton::Gb::Bibliography).not_to receive(:get)
+      bib = db.fetch "GB/T 22239", nil, publication_date_before: cutoff
+      expect(bib.docidentifier.first.content).to eq "GB/T 22239"
+      assert_requested request, times: 1
+    end
+
+    it "answers the Chinese all-parts form from the API" do
+      request = stub_api "GB%2FT%2018336%20(all%20parts)",
+                         body: gb_item("GB/T 18336 (all parts)").to_yaml
+      expect(Relaton::Gb::Bibliography).not_to receive(:get)
+      bib = db.fetch "GB/T 18336（所有部分）", nil,
+                     publication_date_before: cutoff
+      expect(bib.docidentifier.first.content).to eq "GB/T 18336 (all parts)"
+      assert_requested request, times: 1
+    end
+
+    it "marks the ISO-family flavors as filtering by the range" do
+      expect(Relaton::Iso::Processor.new.filters_date_range?).to be true
+      expect(Relaton::Iec::Processor.new.filters_date_range?).to be true
+      expect(Relaton::Gb::Processor.new.filters_date_range?).to be false
+    end
+  end
+
+  # relaton#990: a 404 carrying the dataset horizon (relaton-api-js#354).
+  # An authoritative negative for a flavor whose dataset is the authority
+  # (GB) and a dated key answers not-found without asking the flavor
+  # scraper, and is cached; provisional negatives, horizon-less 404s and
+  # non-opted flavors keep the flavor fallback.
+  context "a dataset-horizon negative (relaton#990)" do
+    def gb_item(id, **) = item(Relaton::Gb::ItemData, id, "Chinese Standard", **)
+
+    def horizon(negative:)
+      stub_api "GB%2050016-2014", status: 404, body: '{"status":404}',
+               headers: {
+                 "X-Relaton-Negative" => negative,
+                 "X-Relaton-Flavor" => "gb",
+                 "X-Relaton-Dataset-Last-Modified" => "2026-12-24",
+                 "X-Relaton-Dataset-Indexed-At" => "2026-12-25T03:09:54.902Z",
+               }
+    end
+
+    it "skips the flavor for an authoritative GB negative and caches not-found" do
+      request = horizon(negative: "authoritative")
+      expect(Relaton::Gb::Bibliography).not_to receive(:get)
+      expect(db.fetch("GB 50016-2014")).to be_nil
+      expect(rows("testcache").map { _1["status"] }).to eq ["not_found"]
+      expect(db.fetch("GB 50016-2014")).to be_nil
+      assert_requested request, times: 1
+    end
+
+    it "keeps the flavor fallback for a provisional GB negative" do
+      request = horizon(negative: "provisional")
+      expect(Relaton::Gb::Bibliography).to receive(:get)
+        .and_return gb_item("GB 50016-2014")
+      bib = db.fetch("GB 50016-2014")
+      expect(bib.docidentifier.first.content).to eq "GB 50016-2014"
+      assert_requested request, times: 1
+    end
+
+    it "keeps the flavor fallback for an authoritative negative of a non-opted flavor" do
+      request = stub_api(
+        "ISO%2019115-1%3A2014", status: 404, body: '{"status":404}',
+        headers: {
+          "X-Relaton-Negative" => "authoritative",
+          "X-Relaton-Flavor" => "iso",
+          "X-Relaton-Dataset-Last-Modified" => "2026-12-27",
+          "X-Relaton-Dataset-Indexed-At" => "2026-12-29T01:31:12.872Z",
+        },
+      )
+      expect(Relaton::Iso::Bibliography).to receive(:get)
+        .and_return iso_item("ISO 19115-1:2014")
+      bib = db.fetch("ISO 19115-1:2014")
+      expect(bib.docidentifier.first.content).to eq "ISO 19115-1:2014"
+      assert_requested request, times: 1
+    end
+
+    it "keeps the flavor fallback for a 404 without the horizon headers" do
+      request = stub_api "GB%2050016-2014", status: 404, body: '{"status":404}'
+      expect(Relaton::Gb::Bibliography).to receive(:get)
+        .and_return gb_item("GB 50016-2014")
+      expect(db.fetch("GB 50016-2014")).to be_instance_of Relaton::Gb::ItemData
+      assert_requested request, times: 1
+    end
+
+    it "answers a ranged GB fetch from an authoritative negative and caches the ranged miss" do
+      cutoff = Date.new(2024, 1, 1)
+      request = horizon(negative: "authoritative")
+      expect(Relaton::Gb::Bibliography).not_to receive(:get)
+      expect(db.fetch("GB 50016-2014", nil, publication_date_before: cutoff)).to be_nil
+      expect(db.fetch("GB 50016-2014", nil, publication_date_before: cutoff)).to be_nil
+      assert_requested request, times: 1
+      expect(rows("testcache").map { _1["status"] }).to eq ["not_found"]
+    end
+  end
+
+  # relaton#990: a ranged lookup that answers nil (no edition in the range,
+  # or absent) is cached under the range-qualified key, so a repeated
+  # reference with the same cutoff does not refetch; an expired negative is
+  # refetched after UNDATED_TTL.
+  context "a ranged miss is cached (relaton#990)" do
+    let(:cutoff) { "2015-01-01" }
+
+    it "serves a repeated ranged miss from the cache without refetching" do
+      allow(Relaton::Iso::Bibliography).to receive(:get).and_return nil
+      2.times { expect(db.fetch("ISO 19115-1:2014", nil, publication_date_before: cutoff)).to be_nil }
+      expect(Relaton::Iso::Bibliography).to have_received(:get).once
+      expect(rows("testcache").map { _1["status"] }).to eq ["not_found"]
+    end
+
+    it "refetches a ranged negative that is older than UNDATED_TTL" do
+      allow(Relaton::Iso::Bibliography).to receive(:get).and_return nil
+      qualified = "ISO 19115-1:2014@range:before=#{cutoff}"
+      Relaton::Db::Cache.new("testcache").store(
+        qualified, Relaton::Db::NotFound.new(fetched: (Date.today - 61).to_s),
+      )
+      expect(db.fetch("ISO 19115-1:2014", nil, publication_date_before: cutoff)).to be_nil
+      expect(Relaton::Iso::Bibliography).to have_received(:get).once
     end
   end
 
