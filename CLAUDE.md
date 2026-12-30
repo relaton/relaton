@@ -387,6 +387,12 @@ against live in one top-level `grammar/` (deduped from the old per-gem
 (relative to the spec's CWD, which is `spec/<flavor>/` — two levels under root,
 so `../../grammar` resolves to repo root). Co-located schemas keep the RelaxNG
 `<include href="...">` chains working. Test-only; not in the gemspec.
+The `.rng` files are generated from `relaton-models`. Do not edit them by hand:
+the `grammar` workflow runs `rake grammar:check` and fails on a difference. To
+change a grammar, change it in `relaton-models`, write the new commit SHA in
+`grammar/UPSTREAM`, and run `rake grammar:sync`. Both tasks need Java and the
+network; the spec suites need neither. A flavor with no model in
+`relaton-models` (`evs`, `sae`) validates against `biblio-compile.rng`.
 
 **relaton-cli ships here.** The CLI lives at `lib/relaton/cli` (with the
 `relaton` binstub at `bin/relaton`), `spec/cli` runs under the root bundle,
@@ -798,8 +804,10 @@ regex back.
   a String, without mutating it (`Relaton::Db` hands `get` the parse it routed
   and keyed the cache with — see "One parse per fetch" in
   `docs/db.md`), add the prefix to `Relaton::Db::Registry::SUPPORTED_GEMS`,
-  add its external deps to `relaton.gemspec`, put `<flavor>(-compile).rng` in
-  `grammar/`, add specs under `spec/<flavor>/`, and a `docs/<flavor>.md`
+  add its external deps to `relaton.gemspec`, add its model to
+  `relaton-models` and run `rake grammar:sync` (or validate against
+  `biblio-compile.rng` if its `ext` adds nothing), add specs under
+  `spec/<flavor>/`, and a `docs/<flavor>.md`
   architecture note.
   For the `Db` cache key, the processor sets `@pubid_flavor` (or
   `@pubid_identifier`, which leaves `#prefixes` alone); it overrides

@@ -37,4 +37,5 @@ record — so the base class's abstract mutation hooks are no-ops.
 
 `Ext` adds `doctype` (the series vocabulary: technical-regulations,
 technical-document, technical-report, report, specification), `urn`,
-and `webpage`. The grammar is `grammar/relaton-wmo.rng`.
+and `webpage`. The grammar is `grammar/relaton-wmo.rng`
+(with its `relaton-wmo-compile.rng` wrapper), generated from `relaton-models`.

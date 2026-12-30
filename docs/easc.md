@@ -66,14 +66,14 @@ There are no scrapers — everything comes from the curated index + GitHub YAML.
 
 ## Grammar (upstream, not yet present)
 
-The RelaxNG schemas in the repo-root `grammar/` are **copies of the upstream
-source of truth** `metanorma/metanorma-model-iso/grammars/` (authored as `.rnc`,
-compiled to `.rng`). There is **no EASC grammar upstream yet**, so this flavor
+The RelaxNG schemas in the repo-root `grammar/` are **generated from the upstream
+source of truth** `relaton/relaton-models` (authored as `.rnc`, compiled to
+`.rng` by `rake grammar:sync`). There is **no EASC grammar upstream yet**, so this flavor
 intentionally ships **no** `grammar/relaton-easc*.rng` and **no** Jing/XML-schema
 validation spec. Adding the upstream `relaton-easc.rnc` (extending
 `BibDataExtensionType` with the `Ext` elements above, à la the plateau pattern)
-is tracked as a cross-project hand-off to metanorma-model-iso; once it lands,
-copy the compiled pair into `grammar/` and add the round-trip Jing spec.
+belongs in `relaton-models`; once it lands, move the pin in `grammar/UPSTREAM`,
+run `rake grammar:sync`, and add the round-trip validation spec.
 
 ## Testing
 

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<grammar xmlns:a="http://relaxng.org/ns/compatibility/annotations/1.0" xmlns="http://relaxng.org/ns/structure/1.0" datatypeLibrary="http://www.w3.org/2001/XMLSchema-datatypes">
+<grammar xmlns:a="http://relaxng.org/ns/compatibility/annotations/1.0" xmlns="http://relaxng.org/ns/structure/1.0">
   <include href="biblio-standoc.rng">
     <define name="DocumentType">
       <choice>
@@ -14,12 +14,12 @@
   <define name="BibDataExtensionType" combine="interleave">
     <optional>
       <ref name="urn">
-        <a:documentation>URN identifying the WMO document</a:documentation>
+        <a:documentation>URN that identifies the WMO document.</a:documentation>
       </ref>
     </optional>
     <optional>
       <ref name="webpage">
-        <a:documentation>Canonical web location of the document</a:documentation>
+        <a:documentation>Canonical web location of the document.</a:documentation>
       </ref>
     </optional>
   </define>

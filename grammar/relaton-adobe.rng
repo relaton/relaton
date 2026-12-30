@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<grammar xmlns:a="http://relaxng.org/ns/compatibility/annotations/1.0" xmlns="http://relaxng.org/ns/structure/1.0" datatypeLibrary="http://www.w3.org/2001/XMLSchema-datatypes">
+<grammar xmlns:a="http://relaxng.org/ns/compatibility/annotations/1.0" xmlns="http://relaxng.org/ns/structure/1.0">
   <include href="biblio-standoc.rng">
     <define name="DocumentType">
       <choice>
@@ -11,27 +11,27 @@
   <define name="BibDataExtensionType" combine="interleave">
     <optional>
       <ref name="urn">
-        <a:documentation>URN identifying the Adobe document, e.g. urn:adobe:tech-note:5014</a:documentation>
+        <a:documentation>URN that identifies the Adobe document. For example, urn:adobe:tech-note:5014.</a:documentation>
       </ref>
     </optional>
     <optional>
       <ref name="webpage">
-        <a:documentation>Canonical web location of the document</a:documentation>
+        <a:documentation>Canonical web location of the document.</a:documentation>
       </ref>
     </optional>
     <optional>
       <ref name="tech_note_number">
-        <a:documentation>Adobe Technical Note number, for tech-note documents</a:documentation>
+        <a:documentation>Adobe Technical Note number. Applies to documents of type tech-note.</a:documentation>
       </ref>
     </optional>
     <optional>
       <ref name="source_repo_path">
-        <a:documentation>Path within the source repository (adobe-type-tools/font-tech-notes)</a:documentation>
+        <a:documentation>Path of the document in its source repository. For example, a path in adobe-type-tools/font-tech-notes.</a:documentation>
       </ref>
     </optional>
     <optional>
       <ref name="publication_slug">
-        <a:documentation>Slug identifying a named publication, e.g. adobe-glyph-list</a:documentation>
+        <a:documentation>Slug that identifies a named publication. For example, adobe-glyph-list.</a:documentation>
       </ref>
     </optional>
   </define>

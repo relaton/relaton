@@ -6,9 +6,6 @@
         <attribute name="schema-version"/>
       </optional>
       <ref name="doctype"/>
-      <!-- <optional>
-        <ref name="editorialgroup"/>
-      </optional> -->
       <zeroOrMore>
         <ref name="structuredidentifier"/>
       </zeroOrMore>

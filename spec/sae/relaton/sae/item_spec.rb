@@ -12,7 +12,7 @@ describe Relaton::Sae::Item do
     Dir.mktmpdir do |dir|
       file = File.join dir, "bibdata.xml"
       File.write file, Relaton::Sae::Bibdata.to_xml(item), encoding: "UTF-8"
-      expect(Relaxng.new("../../grammar/relaton-sae-compile.rng").validate(file)).to eq []
+      expect(Relaxng.new("../../grammar/biblio-compile.rng").validate(file)).to eq []
     end
   end
 
@@ -20,7 +20,7 @@ describe Relaton::Sae::Item do
     Dir.mktmpdir do |dir|
       file = File.join dir, "bibitem.xml"
       File.write file, Relaton::Sae::Bibitem.to_xml(item), encoding: "UTF-8"
-      expect(Relaxng.new("../../grammar/relaton-sae-compile.rng").validate(file)).to eq []
+      expect(Relaxng.new("../../grammar/biblio-compile.rng").validate(file)).to eq []
     end
   end
 end

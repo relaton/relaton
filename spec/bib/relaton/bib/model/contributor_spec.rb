@@ -56,7 +56,7 @@ describe Relaton::Bib::Contributor::Role do
   it "agrees with the role values of the RelaxNG grammar" do
     grammar = Nokogiri::XML(File.read("../../grammar/biblio.rng"))
     values = grammar.xpath(
-      '//xmlns:define[@name="role"]//xmlns:choice/xmlns:value',
+      '//xmlns:define[@name="ContributorRoleType"]//xmlns:value',
       xmlns: "http://relaxng.org/ns/structure/1.0",
     ).map(&:text)
     expect(values.sort).to eq role_values.sort

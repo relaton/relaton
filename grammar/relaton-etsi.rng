@@ -1,16 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<grammar xmlns="http://relaxng.org/ns/structure/1.0">
+<grammar xmlns:a="http://relaxng.org/ns/compatibility/annotations/1.0" xmlns="http://relaxng.org/ns/structure/1.0">
   <include href="biblio-standoc.rng">
-    <define name="status">
-      <element name="status">
-        <ref name="stage"/>
-      </element>
-    </define>
-    <define name="stage">
-      <element name="stage">
-        <ref name="StageType"/>
-      </element>
-    </define>
     <define name="doctype">
       <element name="doctype">
         <optional>
@@ -42,6 +32,17 @@
     </define>
   </include>
   <define name="BibDataExtensionType" combine="interleave">
+    <optional>
+      <element name="stage">
+        <a:documentation>The stage of the document being authored, validated against the flavor's stage vocabulary.
+This is a shadow of /bibdata/status/stage, which remains schema-generic
+(the status/stage narrowing formerly imposed here also bound every cited
+bibitem): the status of cited bibliographic items carries the vocabulary
+of the SDO that published them, and is never constrained by the flavor
+(metanorma-model-iso#156)</a:documentation>
+        <ref name="StageType"/>
+      </element>
+    </optional>
     <ref name="marker"/>
     <zeroOrMore>
       <ref name="frequency"/>
