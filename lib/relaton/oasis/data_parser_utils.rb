@@ -11,6 +11,9 @@ module Relaton
         Ferrum::TimeoutError,
         Ferrum::StatusError,
       ].freeze
+      LABEL = /\A[^:(]+:\z/
+      ParagraphLine = Struct.new(:text, :links)
+
       #
       # Parse contributor.
       #
@@ -95,45 +98,95 @@ module Relaton
         nil
       end
 
-      def parse_chairs # rubocop:disable Metrics/MethodLength
-        result = if page
-                   xpath = "//p[preceding-sibling::p" \
-                           "[starts-with(., 'Chair')]]" \
-                           "[following-sibling::p" \
-                           "[starts-with(., 'Editor')]]"
-                   page.xpath(xpath).map do |p|
-                     create_contribution_info(p, "editor", ["Chair"])
-                   end.compact
-                 else
-                   []
-                 end
+      def parse_chairs
+        result = page ? chairs_from_page : []
         @errors[:chairs] &&= result.empty?
         result
       end
 
-      def parse_editors # rubocop:disable Metrics/MethodLength
-        result = if page
-                   xpath = "//p[contains(@class, 'Contributor') and " \
-                           "preceding-sibling::p" \
-                           "[starts-with(., 'Editor')] and " \
-                           "following-sibling::p" \
-                           "[contains(@class, 'Title')]]"
-                   page.xpath(xpath).map do |p|
-                     create_contribution_info(p, "editor")
-                   end.compact
-                 else
-                   parse_editors_from_text
-                 end
+      def parse_editors
+        result = page ? editors_from_page : parse_editors_from_text
         @errors[:editors] &&= result.empty?
         result
       end
 
-      def create_contribution_info(person_node, type, description = [])
-        name = person_node.text.match(/^[^(]+/).to_s.strip
-        return nil if name.empty? || !name.match?(/\A\p{L}/) ||
-                      name.match?(%r{\A(?:https?://|urn:)})
+      def chairs_from_page
+        lines = labelled_lines("Chair")
+        lines = person_lines(chair_paragraphs) if lines.empty?
+        lines.filter_map do |line|
+          create_contribution_info(line, "editor", ["Chair"])
+        end
+      end
 
-        email, org = person_node.xpath ".//a[@href]"
+      def editors_from_page
+        lines = labelled_lines("Editor")
+        lines = person_lines(editor_paragraphs) if lines.empty?
+        lines.filter_map { |line| create_contribution_info(line, "editor") }
+      end
+
+      def person_lines(paragraphs)
+        paragraphs.map { |p| ParagraphLine.new(p.text, p.xpath(".//a[@href]")) }
+      end
+
+      def chair_paragraphs
+        xpath = "//p[preceding-sibling::p[starts-with(., 'Chair')]]" \
+                "[following-sibling::p[starts-with(., 'Editor')]]"
+        page.xpath(xpath).take_while { |p| !label_paragraph?(p) }
+      end
+
+      def editor_paragraphs
+        page.xpath("//p[contains(@class, 'Contributor') and " \
+                   "preceding-sibling::p[starts-with(., 'Editor')] and " \
+                   "following-sibling::p[contains(@class, 'Title')]]")
+      end
+
+      #
+      # Read the lines of a paragraph that has a label and its values.
+      #
+      # @param [String] label label in the singular, without the colon
+      #
+      # @return [Array<ParagraphLine>] lines after the label, empty if the
+      #   values are in separate paragraphs
+      #
+      def labelled_lines(label)
+        singular_or_plural = /\A#{label}(?:s|\(s\))?:\z/
+        page.xpath("//p[starts-with(., '#{label}')][br]").each do |p|
+          first_line, *lines = paragraph_lines(p)
+          next unless first_line.text.match?(singular_or_plural)
+
+          lines.reject! { |line| line.text.empty? }
+          return lines if lines.any?
+        end
+        []
+      end
+
+      def label_paragraph?(paragraph)
+        first_line = paragraph_lines(paragraph).first
+        return false unless first_line
+
+        first_line.text.match?(LABEL) || first_line.text.start_with?("Editor")
+      end
+
+      def paragraph_lines(paragraph)
+        paragraph.children.to_a
+          .slice_after { |node| node.name == "br" }
+          .map { |nodes| paragraph_line(nodes) }
+      end
+
+      def paragraph_line(nodes)
+        text = nodes.reject(&:comment?).map(&:text).join
+        links = nodes.flat_map do |node|
+          node.xpath("descendant-or-self::a[@href]").to_a
+        end
+        ParagraphLine.new(text.gsub(/[[:space:]]+/, " ").strip, links)
+      end
+
+      def create_contribution_info(line, type, description = [])
+        name = line.text.match(/^[^(]+/).to_s.strip
+        return nil if name.empty? || !name.match?(/\A\p{L}/) ||
+          name.match?(%r{\A(?:https?://|urn:)})
+
+        email, org = line.links
         entity = create_person name, email, org
         desc = description.map { |d| Bib::LocalizedMarkedUpString.new(content: d) }
         role = Bib::Contributor::Role.new(type: type, description: desc)
@@ -171,6 +224,11 @@ module Relaton
         else
           []
         end
+      end
+
+      def email_link?(link)
+        link[:href].to_s.start_with?("mailto:") ||
+          !link.at_xpath(".//span[@data-cfemail]").nil?
       end
 
       def decode_cf_email(encoded)
