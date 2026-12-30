@@ -108,6 +108,11 @@
     <a:documentation>Edition of a bibliographic item</a:documentation>
     <element name="edition">
       <optional>
+        <attribute name="audience">
+          <a:documentation>Audience a differentiated edition is intended for, e.g. large print, student edition</a:documentation>
+        </attribute>
+      </optional>
+      <optional>
         <attribute name="number">
           <a:documentation>Number of edition.
 NOTE: The number attribute can be used to represent the numeric equivalent of the edition string</a:documentation>
@@ -133,6 +138,11 @@ NOTE: The number attribute can be used to represent the numeric equivalent of th
     <optional>
       <attribute name="script">
         <ref name="ScriptType"/>
+      </attribute>
+    </optional>
+    <optional>
+      <attribute name="spelling-system">
+        <a:documentation>Script-conversion (spelling) system code per ISO 24229</a:documentation>
       </attribute>
     </optional>
   </define>
@@ -198,7 +208,7 @@ NOTE: `docbook`, `AsciiDoc`, `Metanorma` are not registered IANA Media Types</a:
     <element name="contributor">
       <oneOrMore>
         <ref name="role">
-          <a:documentation>A description of the role of the contributor in the production of the bibliographic item</a:documentation>
+          <a:documentation>A description of the role of the contributor in the production of a bibliographic item</a:documentation>
         </ref>
       </oneOrMore>
       <ref name="ContributorInfo">
@@ -207,40 +217,44 @@ May be either a person or an organization</a:documentation>
       </ref>
     </element>
   </define>
+  <define name="ContributorRoleType">
+    <a:documentation>The broad class of role of a contributor to the production of a bibliographic item</a:documentation>
+    <choice>
+      <value>author</value>
+      <value>printer</value>
+      <value>sponsor</value>
+      <value>performer</value>
+      <value>publisher</value>
+      <value>editor</value>
+      <value>adapter</value>
+      <value>translator</value>
+      <value>distributor</value>
+      <value>realizer</value>
+      <value>owner</value>
+      <value>authorizer</value>
+      <value>enabler</value>
+      <value>subject</value>
+      <value>responsible</value>
+      <value>other</value>
+      <value>former</value>
+      <value>drafter</value>
+      <value>approver</value>
+      <value>secretariat</value>
+      <value>proposer</value>
+      <value>authority</value>
+      <value>issuer</value>
+      <value>drafting-organization</value>
+      <value>mirror-of</value>
+      <value>rapporteur</value>
+    </choice>
+  </define>
   <define name="role">
     <a:documentation>A description of the role of the contributor in the production of a bibliographic item</a:documentation>
     <element name="role">
       <attribute name="type">
         <a:documentation>The broad class of role of the contributor. Mandatory in order to enforce orderly management of contributors.
 Detailed in https://www.relaton.org/model/creator/</a:documentation>
-        <choice>
-          <value>author</value>
-          <value>responsible</value>
-          <value>other</value>
-          <value>former</value>
-          <value>drafter</value>
-          <value>approver</value>
-          <value>secretariat</value>
-          <value>proposer</value>
-          <value>authority</value>
-          <value>issuer</value>
-          <value>drafting-organization</value>
-          <value>mirror-of</value>
-          <value>rapporteur</value>
-          <value>editor</value>
-          <value>sponsor</value>
-          <value>performer</value>
-          <value>publisher</value>
-          <value>printer</value>
-          <value>adapter</value>
-          <value>translator</value>
-          <value>distributor</value>
-          <value>realizer</value>
-          <value>owner</value>
-          <value>authorizer</value>
-          <value>enabler</value>
-          <value>subject</value>
-        </choice>
+        <ref name="ContributorRoleType"/>
       </attribute>
       <zeroOrMore>
         <ref name="roledescription">
@@ -1021,6 +1035,14 @@ typically cited as "personal communication")</a:documentation>
       <a:documentation>Bibliographic type not adequately described in the foregoing</a:documentation>
     </choice>
   </define>
+  <define name="AuthenticityStatus">
+    <a:documentation>Whether a cited resource is certified, a copy, or of unknown authenticity</a:documentation>
+    <choice>
+      <value>certified</value>
+      <value>copy</value>
+      <value>unknown</value>
+    </choice>
+  </define>
   <define name="BibliographicItem">
     <a:documentation>Description of a bibliographic resource</a:documentation>
     <optional>
@@ -1348,6 +1370,18 @@ Refer to `BibliographicItem` for definitions</a:documentation>
 for which this claim of validity is made, if applicable</a:documentation>
         </ref>
       </optional>
+      <zeroOrMore>
+        <element name="provenance">
+          <a:documentation>Chain of custody for the cited resource</a:documentation>
+          <text/>
+        </element>
+      </zeroOrMore>
+      <optional>
+        <element name="authenticity">
+          <a:documentation>Whether the resource is certified, a copy, or of unknown authenticity</a:documentation>
+          <ref name="AuthenticityStatus"/>
+        </element>
+      </optional>
     </element>
   </define>
   <define name="validityBegins">
@@ -1460,6 +1494,7 @@ Applies whether the resource has already been created or not, and whether it is 
       <a:documentation>The document is guaranteed not to be changed or updated until this date</a:documentation>
     </choice>
   </define>
+  <!-- {GENERATED(BibliographicDate):} begin — rake grammar owns this region -->
   <define name="bdate">
     <a:documentation>Significant date in the lifecycle of the bibliographic item, including its production and its access</a:documentation>
     <element name="date">
@@ -1468,18 +1503,18 @@ Applies whether the resource has already been created or not, and whether it is 
         <choice>
           <group>
             <element name="from">
-              <a:documentation>The start of the date range described</a:documentation>
+              <a:documentation>The start of the date range described.</a:documentation>
               <ref name="ISO8601Date"/>
             </element>
             <optional>
               <element name="to">
-                <a:documentation>The end of the date range described</a:documentation>
+                <a:documentation>The end of the date range described.</a:documentation>
                 <ref name="ISO8601Date"/>
               </element>
             </optional>
           </group>
           <element name="on">
-            <a:documentation>The point date described</a:documentation>
+            <a:documentation>The point date described (mutually exclusive with date range).</a:documentation>
             <ref name="ISO8601Date"/>
           </element>
         </choice>
@@ -1488,7 +1523,7 @@ Applies whether the resource has already been created or not, and whether it is 
   </define>
   <define name="bDateAttributes">
     <attribute name="type">
-      <a:documentation>The phase of the production of or access to a bibliographic item</a:documentation>
+      <a:documentation>The phase of the production of or access to a bibliographic item.</a:documentation>
       <choice>
         <ref name="BibliographicDateType"/>
         <text/>
@@ -1496,10 +1531,11 @@ Applies whether the resource has already been created or not, and whether it is 
     </attribute>
     <optional>
       <attribute name="text">
-        <a:documentation>An optional textual description of the date, especially when a Gregorian date is not applicable</a:documentation>
+        <a:documentation>An optional textual description of the date, especially when a Gregorian date is not applicable.</a:documentation>
       </attribute>
     </optional>
   </define>
+  <!-- {GENERATED(BibliographicDate):} end -->
   <define name="docidentifier">
     <a:documentation>An identifier of a bibliographic item in an international standard scheme</a:documentation>
     <element name="docidentifier">
@@ -1712,14 +1748,14 @@ vocabulary; see https://www.loc.gov/standards/valuelist/rdacarrier.html</a:docum
       <text/>
     </element>
   </define>
+  <!-- {GENERATED(BibItemSize):} begin — rake grammar owns this region -->
   <define name="sizevalue">
     <a:documentation>The size of a bibliographic item being referred to.
 A sequence of sizes can be used to indicate different numberings, e.g. xii + 40 pp.,
 or different kinds of measures, e.g. pages + plates</a:documentation>
     <element name="value">
       <attribute name="type">
-        <a:documentation>The type of size. Recommended values: page, volume, time (in ISO 8601 duration values), 
-data (including unit), value (free-form string)</a:documentation>
+        <a:documentation>The type of size. Recommended values: page, volume, time (in ISO 8601 duration values), data (including unit), value (free-form string)</a:documentation>
       </attribute>
       <optional>
         <text>
@@ -1735,6 +1771,7 @@ data (including unit), value (free-form string)</a:documentation>
       </oneOrMore>
     </element>
   </define>
+  <!-- {GENERATED(BibItemSize):} end -->
   <define name="extent">
     <element name="extent">
       <choice>

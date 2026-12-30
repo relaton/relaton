@@ -191,6 +191,30 @@ namespace :spec do
   end
 end
 
+namespace :grammar do
+  desc "Generate grammar/ from the relaton-models commit in grammar/UPSTREAM " \
+       "(network; needs git and Java)"
+  task :sync do
+    require_relative "tasks/grammar_sync"
+    GrammarSync.sync
+    puts "Generated grammar/ from relaton-models #{GrammarSync.pinned_commit}"
+  end
+
+  desc "Fail if grammar/ differs from the relaton-models commit in " \
+       "grammar/UPSTREAM (network; needs git and Java)"
+  task :check do
+    require_relative "tasks/grammar_sync"
+    drift = GrammarSync.check
+    drift.each { |kind, names| puts "#{kind}: #{names.join(', ')}" }
+    if drift.any?
+      abort "grammar/ differs from relaton-models " \
+            "#{GrammarSync.pinned_commit} - run rake grammar:sync"
+    end
+
+    puts "grammar/ matches relaton-models #{GrammarSync.pinned_commit}"
+  end
+end
+
 # The register of a body's units is one YAML file per unit, as the gatherers
 # of relaton/org-gatherers write it, so the previous snapshot a parse reads is
 # the directory the previous run wrote. Where that directory lives is an open

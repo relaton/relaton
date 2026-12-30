@@ -94,7 +94,7 @@ To refresh the fixture, copy the wanted rows from `relaton-data-gost/index-v2.ya
 `data/*.yaml` files.
 
 There is **no RelaxNG grammar** for GOST and no XML-schema validation spec: the metanorma
-document model (`metanorma-model-iso/grammars/`) defines no GOST grammar, so there is nothing
-to copy into `grammar/` and nothing to validate `to_xml` against. This matches the sibling
-`easc` flavor (also grammar-less). If an official GOST grammar is ever added upstream, copy the
-`<flavor>{,-compile}.rng` pair into `grammar/` and add a Jing-validation spec then.
+document model (`relaton-models`) defines no GOST grammar, so there is nothing
+to generate into `grammar/` and nothing to validate `to_xml` against. This matches the sibling
+`easc` flavor (also grammar-less). If an official GOST grammar is ever added upstream, run
+`rake grammar:sync` with the new pin and add a validation spec then.

@@ -108,7 +108,7 @@ Retrieval flow:
    (inherits the nil default, like the other ten model-less flavors). The
    **shared ext grammar requires a `doctype`** — `fetch_doctype` always emits
    one (`standard`; `technical-specification`/`technical-report` for the
-   `EVS-TS`/`EVS-TR` faces), or Jing fails on `relaton-evs-compile.rng`.
+   `EVS-TS`/`EVS-TR` faces), or the validation against `biblio-compile.rng` fails.
 
 ### `#root` is the accessor that answers for every form
 
@@ -175,6 +175,6 @@ reported rather than worked around here:
 `@defaultprefix = %r{^EVS[\s-]}`. It lazy-`require_relative`s `../evs` inside
 each method, like every other flavor (`spec/relaton/lazy_loading_spec.rb`
 guards that). `lib/relaton.rb` autoloads `:Evs`; `Db::Registry::SUPPORTED_GEMS`
-lists `relaton/evs`; `grammar/relaton-evs(-compile).rng` mirrors the CEN pair
+lists `relaton/evs`; EVS has no grammar of its own and validates against `grammar/biblio-compile.rng`
 (the shared `biblio-standoc` ext already models doctype/flavor/ics/
 structuredidentifier, and its `DocRelationType` carries `adoptedFrom`).
