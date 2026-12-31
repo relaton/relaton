@@ -153,7 +153,7 @@ module Relaton
         # owns as its primary, so an alias can never repoint a spelling at
         # the wrong file (`Type#add_or_update` keys on the rendered string
         # and overwrites).
-        Row = Struct.new(:rendered, :file, :key, :id_hash, :derived)
+        Row = Struct.new(:rendered, :file, :key, :id_hash, :derived, :excluded)
 
         attr_reader :rows
 
@@ -163,10 +163,15 @@ module Relaton
         # @param committed [Hash, nil] `{ file => id hash }` read from the
         #   repo's own committed index, consulted only when a rendered docid
         #   does not parse
-        def initialize(pubid_class:, index_name:, committed: nil)
+        # @param exceptions [Array<String>, nil] the flavor's curated
+        #   non-designation docids (e.g. `Relaton::Bsi.index_exceptions`):
+        #   catalogue product names that are intentionally left out of the
+        #   machine index without being reported as unparseable
+        def initialize(pubid_class:, index_name:, committed: nil, exceptions: nil)
           @pubid_class = pubid_class
           @index_name = index_name
           @committed = committed || {}
+          @exceptions = exceptions || []
           @rows = []
         end
 
@@ -201,10 +206,25 @@ module Relaton
           # `indexed_rows` drops and `skipped_count` reports.
           hash = pubid ? pubid.to_hash : @committed[file]
           pubid ||= from_hash(hash)
+          # A docid neither the flavor's parser nor the committed index reads
+          # may still be another flavor's identifier: the BSI catalogue
+          # resells other publishers' standards under their own designations
+          # (`ASME A17.5:2011/CSA B44.1-11`, `ASTM D4217 - 07(2017)`,
+          # relaton-data-bsi#2 / #4). Route it by printed prefix before giving
+          # up; the configured flavor parser stays the first read, so no row
+          # the flavor read before changes.
+          if pubid.nil? && hash.nil?
+            pubid = route_parse(rendered)
+            hash = pubid.to_hash if pubid
+          end
           hash = refine(hash, file)
           if pubid
             row.id_hash = hash
             row.key = key_string(pubid)
+          elsif exception?(rendered)
+            # A curated catalogue product, not a standard designation: left
+            # out of the machine index and not reported as unparseable.
+            row.excluded = true
           end
           @rows << row
           add_rendered_alias_rows(pubid, hash, rendered, file, alias_ids)
@@ -389,19 +409,19 @@ module Relaton
         # owns its spelling is NOT a skip — its id_hash is present and the
         # primary row serves the file.)
         def skipped_count
-          @rows.count { |row| row.id_hash.nil? }
+          @rows.count { |row| row.id_hash.nil? && !row.excluded }
         end
 
         # The files behind `skipped_count`.
         def skipped_files
-          @rows.select { |row| row.id_hash.nil? }
+          @rows.select { |row| row.id_hash.nil? && !row.excluded }
                .map(&:file).uniq.sort
         end
 
         # The rendered docid and the file of each row behind
         # `skipped_count`, ordered by file.
         def skipped_rows
-          @rows.select { |row| row.id_hash.nil? }
+          @rows.select { |row| row.id_hash.nil? && !row.excluded }
                .map { |row| [row.rendered, row.file] }.uniq.sort_by(&:last)
         end
 
@@ -508,6 +528,23 @@ module Relaton
           nil
         end
 
+        # The prefix router's read of a rendered docid: the fallback a mixed-
+        # flavour corpus needs (the BSI dataset names ASTM, SAE, ASME, API,
+        # ISO/IEC and CSA documents under their own designations). It runs
+        # only when neither the flavor's parser nor the committed index has
+        # a row for the file.
+        def route_parse(rendered)
+          ::Pubid.parse(rendered)
+        rescue StandardError
+          nil
+        end
+
+        # Whether `rendered` is one of the flavor's curated non-designation
+        # catalogue products.
+        def exception?(rendered)
+          @exceptions.include?(rendered)
+        end
+
         # Only a structured hash: a legacy index under the same name carries
         # plain strings, and one written into a row would break the monolith
         # (`yaml_nested` walks a Hash) and the consumer alike.
@@ -553,6 +590,7 @@ module Relaton
         @publish_data = options.fetch(:publish_data, false)
         @pubid_class = pubid_class_for(options[:flavor])
         @index_name = index_name_for(options[:flavor])
+        @index_exceptions = index_exceptions_for(options[:flavor])
         validate!
       end
 
@@ -601,6 +639,16 @@ module Relaton
         raise unless probed_constant?(e, name, :Identifier)
 
         raise ArgumentError, "unknown pubid flavor: #{flavor}"
+      end
+
+      def index_exceptions_for(flavor)
+        return nil unless flavor_key(flavor)
+
+        name = namespace_names(flavor).last
+        mod = ::Relaton.const_get(name)
+        mod.respond_to?(:index_exceptions) ? mod.index_exceptions : nil
+      rescue NameError
+        nil
       end
 
       # The monolith's base name. Derived from the flavor's own `INDEXFILE`
@@ -866,7 +914,8 @@ module Relaton
         if emit_index?
           machine = MachineIndex.new(pubid_class: @pubid_class,
                                      index_name: @index_name,
-                                     committed: committed_index)
+                                     committed: committed_index,
+                                     exceptions: @index_exceptions)
         end
         total = 0
 
