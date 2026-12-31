@@ -33,13 +33,22 @@ module Relaton
       end
 
       attribute :role, Role, collection: true, initialize_empty: true
-      import_model_attributes ContributionInfo
+      # person/organization are declared here directly rather than imported
+      # from ContributionInfo: in ContributionInfo they are a choice, and
+      # importing a choice's attributes/mappings raises "Attribute 'person'
+      # not found in Relaton::Bib::Contributor" under some lutaml-model
+      # builds (relaton/relaton#996). The attributes and the XML mapping are
+      # the same; the BIPM brochure contributor shape (role + person)
+      # validates and serializes as before.
+      attribute :person, Person
+      attribute :organization, Organization
 
       xml do
         root "contributor"
 
         map_element "role", to: :role
-        import_model_mappings ContributionInfo
+        map_element "person", to: :person
+        map_element "organization", to: :organization
       end
     end
   end
