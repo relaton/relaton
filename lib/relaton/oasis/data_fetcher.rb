@@ -85,6 +85,7 @@ module Relaton
         @files << file
         add_to_index id, file
         File.write file, serialize(doc), encoding: "UTF-8"
+        record_written file
       end
 
       #

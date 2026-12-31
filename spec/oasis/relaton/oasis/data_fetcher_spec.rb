@@ -73,6 +73,33 @@ describe Relaton::Oasis::DataFetcher do
     end
   end
 
+  context "#prune_unwritten" do
+    subject(:fetcher) { described_class.new dir, "yaml" }
+
+    let(:dir) { Dir.mktmpdir "relaton-oasis-prune" }
+    let(:listed) { File.join dir, "oasis-dmlex-1-0.yaml" }
+    let(:replaced) { File.join dir, "oasis-dmlex-1-0-cs01.yaml" }
+    let(:doc) do
+      docid = Relaton::Oasis::Docidentifier.new content: "OASIS DMLex-1.0",
+                                                primary: true
+      Relaton::Bib::ItemData.new docidentifier: [docid]
+    end
+
+    before do
+      allow(Relaton::Index).to receive(:find_or_create)
+        .and_return double("index", add_or_update: nil)
+      File.write replaced, "old"
+      fetcher.send :save_doc, doc
+    end
+
+    after { FileUtils.rm_rf dir }
+
+    it "deletes a document that the crawl did not write" do
+      expect(fetcher.prune_unwritten(min_ratio: 0.5)).to eq [replaced]
+      expect(Dir.children(dir)).to eq [File.basename(listed)]
+    end
+  end
+
   context "save doc" do
     let(:docid) { Relaton::Oasis::Docidentifier.new content: "OASIS amqp-core", primary: true }
     let(:title) { Relaton::Bib::Title.new(content: "AMQP Core") }

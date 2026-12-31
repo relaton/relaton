@@ -348,12 +348,45 @@ RSpec.describe Relaton::Oasis::DataParserUtils do
       "Hal Lockhart, Oracle <hal@example.com>" => %w[Hal Lockhart],
       "Hal Lockhart <hal@example.com>" => %w[Hal Lockhart],
       "Norman Walsh et al" => %w[Norman Walsh],
+      "Norman Walsh et al. ".gsub(" ", " " * 200) => %w[Norman Walsh],
       "Sting" => ["Sting", nil],
     }.each do |text, (forename, surname)|
       it "reads the name of #{text.inspect}" do
         name = parser.create_person(text).name
         expect(name.forename[0].content).to eq forename
         expect(name.surname&.content).to eq surname
+      end
+    end
+  end
+
+  describe "#create_contribution_info" do
+    def contribution(text)
+      line = described_class::ParagraphLine.new(text, [])
+      parser.create_contribution_info(line, "editor")
+    end
+
+    [
+      "None",
+      "Not Applicable",
+      "xri://$res",
+      "xri://$xrd*($v*2.0)",
+      "This prose specification is one component of a\nWork Product",
+    ].each do |text|
+      it "ignores #{text.inspect}, which is not a person" do
+        expect(contribution(text)).to be_nil
+      end
+    end
+
+    [
+      "Pim van der Eijk",
+      "RL \"Bob\" Morgan",
+      "Jad El-khoury",
+      "Chad La Joie, itumi",
+      "Hal Lockhart, Oracle <hal@example.com>",
+      "Saikat Saha (saikat@example.com), an affiliation",
+    ].each do |text|
+      it "reads the person #{text.inspect}" do
+        expect(contribution(text).person).to be_a Relaton::Bib::Person
       end
     end
   end
