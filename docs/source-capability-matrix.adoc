@@ -34,11 +34,11 @@ trusting a source for a new dataset.
 | No
 
 | CalConnect
-| `standards.calconnect.org/cc/index.json` + per-document release zips
-| One JSON array, no pagination; ETag/304
-| One release zip + RXL per document
+| `standards.calconnect.org/catalog.json` + per-document RXL files
+| One JSON array (`items`), no pagination; ETag/304
+| One RXL per document
 | No; RXL record only
-| Release tag qualifiers (`ed1-wd`); no status field
+| `stage` in the catalogue; `status` in the RXL
 
 | CIE
 | Techstreet catalogue (paged search)

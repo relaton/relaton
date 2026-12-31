@@ -17,6 +17,8 @@ require_relative "calconnect/scraper"
 
 module Relaton
   module Calconnect
+    class Error < StandardError; end
+
     # The one index this flavor builds and reads: pubid-keyed rows
     # (`_type: pubid:calconnect:standard`), via
     # `pubid_class: ::Pubid::Calconnect::Identifier`.

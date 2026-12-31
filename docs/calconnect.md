@@ -9,6 +9,30 @@
 The root `Gemfile` git-pins pubid. Pick it up with **`bundle update pubid`**,
 never `bundle install` — an already-locked git source does not refloat.
 
+## Crawl
+
+`DataFetcher` reads `https://standards.calconnect.org/catalog.json` and downloads
+one RXL for each document. The address of the RXL is in the `files` entry with
+the format `rxl`.
+
+- **`slug` is the file name.** `id` is the printed identifier (`CC/A 0001:2000`).
+- **The fetcher processes each slug one time.** The catalogue lists each edition,
+  and the editions of a document share one slug and one RXL.
+- **The fetcher ignores a placeholder number** (`CC/WD XXXXX:2026`), with a
+  warning. pubid cannot parse it. CalConnect released that document again as
+  `CC/WD 36031:2026`.
+- **A catalogue without `items` raises `Relaton::Calconnect::Error`.** The `ETag`
+  is not saved. If it were saved, the next crawls would get HTTP 304 and hide the
+  problem.
+- **A failed document does not stop the others.** The `ETag` is not saved, so the
+  next crawl reads the catalogue again. `prune_unwritten` then deletes nothing,
+  because the file of the failed document is unwritten.
+- **An RXL that does not match its `sha256` is a failed document.** The XML parser
+  accepts an incomplete file, so without this check a bad download would replace
+  a good record.
+- **The digest ledger uses the `sha256` of the RXL.** The full entry contains
+  `provenance.built_at`, which changes with each build of the site.
+
 ## Index
 
 ### The gem builds and reads `index-v2`; the data repo owns `index-v1`

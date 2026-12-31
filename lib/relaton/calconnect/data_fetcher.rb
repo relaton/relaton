@@ -18,7 +18,13 @@ module Relaton::Calconnect
   # Relaton-calconnect data fetcher
   #
   class DataFetcher < Relaton::Core::DataFetcher
-    ENDPOINT = "https://standards.calconnect.org/cc/index.json".freeze
+    ENDPOINT = "#{Scraper::SITE_URL}/catalog.json".freeze
+    PLACEHOLDER_NUMBER = / X+(?::|\z)/
+
+    def initialize(output, format)
+      super
+      @failed_entries = []
+    end
 
     def etagfile
       @etagfile ||= File.join @output, "etag.txt"
@@ -55,36 +61,81 @@ module Relaton::Calconnect
       # 304 Not Modified — nothing changed since the last fetch
       return if resp.code == "304"
 
-      data = Relaton::Json.parse_external resp.body
-      all_success = true
-      Array(data["documents"]).each { |doc| all_success &&= parse_page doc }
-      self.etag = resp.response["etag"] if all_success
+      entries = catalogue_entries resp.body
+      @failed_entries = entries.reject { |entry| parse_page entry }
+      self.etag = resp.response["etag"] if @failed_entries.empty?
       index.save
       report_errors
+    end
+
+    # Delete nothing after an incomplete crawl: the file of a document that
+    # failed is unwritten, but the document is still in the catalogue.
+    #
+    # @param min_ratio [Float]
+    # @return [Array<String>] deleted paths
+    def prune_unwritten(min_ratio: MIN_WRITTEN_RATIO)
+      return super if @failed_entries.empty?
+
+      Util.warn "prune skipped: #{@failed_entries.size} document(s) failed"
+      []
     end
 
     private
 
     #
+    # The documents to crawl, one entry for each slug. The catalogue lists each
+    # edition of a document, and the editions share one slug and one RXL.
+    #
+    # @param body [String] the content of catalog.json
+    # @return [Array<Hash>]
+    # @raise [Relaton::Calconnect::Error] if the catalogue lists no document
+    #
+    def catalogue_entries(body)
+      catalogue = Relaton::Json.parse_external body
+      entries = catalogue["items"] if catalogue.is_a? Hash
+      unless entries.is_a?(Array) && entries.any?
+        raise Error, "#{ENDPOINT} has no `items`"
+      end
+
+      entries.uniq { |entry| entry["slug"] }
+        .reject { |entry| placeholder? entry }
+    end
+
+    def placeholder?(entry)
+      return false unless PLACEHOLDER_NUMBER.match? entry["id"].to_s
+
+      Util.warn "Ignoring `#{entry['id']}`: its number is a placeholder"
+      true
+    end
+
+    #
     # Parse document and write it to file
     #
-    # @param [Hash] doc
+    # @param entry [Hash] entry of `items` from catalog.json
+    # @return [Boolean] false if the document failed
     #
-    def parse_page(doc)
-      # The document payload carries the whole record, so an unchanged
-      # payload skips the scrape and the write (the digest ledger). The
-      # payload is only read when the ledger is on.
-      return true if @digest_ledger && unchanged?(doc["id"], doc)
+    def parse_page(entry)
+      slug = entry["slug"]
+      rxl_digest = rxl_digest_of entry if @digest_ledger
+      return true if @digest_ledger && unchanged?(slug, rxl_digest)
 
-      bib = Scraper.new(@errors).parse_page doc
-      file = write_doc doc["id"], bib
-      note_digest doc["id"], doc, file: file if @digest_ledger
+      file = write_doc slug, Scraper.new(@errors).parse_page(entry)
+      note_digest slug, rxl_digest, file: file if @digest_ledger
       true
     rescue StandardError => e
-      Util.warn "Document: #{doc['id']}"
-      Util.warn e.message
-      Util.warn e.backtrace[0..5].join("\n")
+      warn_failure slug, e
       false
+    end
+
+    def warn_failure(slug, error)
+      Util.warn "Document: #{slug}"
+      Util.warn error.message
+      Util.warn error.backtrace[0..5].join("\n")
+    end
+
+    def rxl_digest_of(entry)
+      Scraper.rxl_file(entry)["sha256"] or
+        raise Error, "The RXL of `#{entry['slug']}` has no `sha256`"
     end
 
     def write_doc(slug, bib) # rubocop:disable Metrics/MethodLength

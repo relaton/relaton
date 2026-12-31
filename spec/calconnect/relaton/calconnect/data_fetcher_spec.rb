@@ -1,4 +1,5 @@
 require "open3"
+require "tmpdir"
 require "relaton/calconnect/data_fetcher"
 
 RSpec.describe Relaton::Calconnect::DataFetcher do
@@ -54,25 +55,145 @@ RSpec.describe Relaton::Calconnect::DataFetcher do
       end
     end
 
-    it "#fetch" do
-      expect(subject).to receive(:etag).twice.and_return "old-etag"
-      body = JSON.dump(
-        "documents" => [
-          { "id" => "cc-1" }, { "id" => "cc-2" }, { "id" => "cc-3" }
-        ],
-      )
-      net_resp = { "etag" => "new-etag" }
-      mech_resp = double "Mechanize response", code: "200", body: body, response: net_resp
-      headers = {}
-      agent = double "Mechanize agent", request_headers: headers
-      expect(agent).to receive(:get).with(Relaton::Calconnect::DataFetcher::ENDPOINT).and_return mech_resp
-      expect(subject).to receive(:agent).at_least(:once).and_return agent
-      expect(subject).to receive(:parse_page).with(kind_of(Hash)).and_return(true).exactly(3).times
-      expect(subject).to receive(:etag=).with("new-etag")
-      expect(subject.index).to receive(:save)
-      expect(subject).to receive(:report_errors)
-      subject.fetch
-      expect(headers).to eq("If-None-Match" => "old-etag")
+    context "#fetch" do
+      subject(:fetcher) { described_class.new output_dir, "yaml" }
+
+      let(:output_dir) { Dir.mktmpdir }
+      let(:etagfile) { File.join output_dir, "etag.txt" }
+      let(:agent) { instance_double Relaton::Core::HttpAgent, request_headers: {} }
+      let(:scraper) { instance_double Relaton::Calconnect::Scraper }
+      let(:index) { instance_double Relaton::Index::Type, add_or_update: nil, save: nil }
+
+      def entry(slug, id: "CC 1:2019", sha256: "digest-of-#{slug}", **rest)
+        {
+          "slug" => slug, "id" => id,
+          "files" => [
+            { "format" => "html", "url" => "/docs/#{slug}.html", "sha256" => "html" },
+            { "format" => "rxl", "url" => "/docs/#{slug}.rxl", "sha256" => sha256 },
+          ],
+          **rest.transform_keys(&:to_s)
+        }
+      end
+
+      def bib(id = "CC 1:2019")
+        Relaton::Calconnect::ItemData.new(
+          docidentifier: [Relaton::Calconnect::Docidentifier.new(content: id, primary: true)],
+        )
+      end
+
+      def publish(catalogue)
+        page = Relaton::Core::HttpPage.new JSON.dump(catalogue), response: { "etag" => "new-etag" }
+        allow(agent).to receive(:get).with(described_class::ENDPOINT).and_return page
+      end
+
+      def written_slugs
+        Dir.children(output_dir).grep(/yaml\z/).reject { |name| name.start_with? "." }
+          .map { |name| File.basename name, ".yaml" }.sort
+      end
+
+      before do
+        allow(fetcher).to receive_messages(agent: agent, index: index, report_errors: nil)
+        allow(Relaton::Calconnect::Scraper).to receive(:new).and_return scraper
+        allow(scraper).to receive(:parse_page) { bib }
+      end
+
+      after { FileUtils.rm_rf output_dir }
+
+      it "reads catalog.json" do
+        expect(described_class::ENDPOINT).to eq "https://standards.calconnect.org/catalog.json"
+      end
+
+      it "names each file by the slug and saves the ETag" do
+        publish "items" => [entry("cc-1-2019"), entry("cc-2-2019")]
+        File.write etagfile, "old-etag"
+        fetcher.fetch
+        expect(written_slugs).to eq %w[cc-1-2019 cc-2-2019]
+        expect(agent.request_headers).to eq "If-None-Match" => "old-etag"
+        expect(File.read(etagfile)).to eq "new-etag"
+        expect(index).to have_received(:save)
+      end
+
+      it "processes a slug that occurs two times only once" do
+        publish "items" => [entry("cc-1-2019", edition: "1"), entry("cc-1-2019", edition: "1.1")]
+        fetcher.fetch
+        expect(scraper).to have_received(:parse_page).once
+      end
+
+      it "ignores a document with a placeholder number, with a warning" do
+        publish "items" => [entry("cc-wd-xxxxx-2026", id: "CC/WD XXXXX:2026"), entry("cc-1-2019")]
+        expect { fetcher.fetch }.to output(%r{CC/WD XXXXX:2026}).to_stderr_from_any_process
+        expect(written_slugs).to eq %w[cc-1-2019]
+        expect(File).to exist(etagfile)
+      end
+
+      context "when the first of three documents fails" do
+        before do
+          publish "items" => [entry("cc-1-2019"), entry("cc-2-2019"), entry("cc-3-2019")]
+          allow(scraper).to receive(:parse_page).with(hash_including("slug" => "cc-1-2019"))
+            .and_raise(StandardError, "HTTP 500")
+        end
+
+        it "writes the other two and does not save the ETag" do
+          expect { fetcher.fetch }.to output(/Document: cc-1-2019/).to_stderr_from_any_process
+          expect(written_slugs).to eq %w[cc-2-2019 cc-3-2019]
+          expect(File).not_to exist(etagfile)
+        end
+
+        it "does not prune" do
+          published = File.join output_dir, "cc-1-2019.yaml"
+          File.write published, "published"
+          expect do
+            fetcher.fetch
+            expect(fetcher.prune_unwritten(min_ratio: 0.5)).to eq []
+          end.to output(/prune skipped: 1 document/).to_stderr_from_any_process
+          expect(File).to exist(published)
+        end
+      end
+
+      it "prunes a document that is not in the catalogue after a complete crawl" do
+        stale = File.join output_dir, "cc-9-2019.yaml"
+        File.write stale, "published"
+        publish "items" => [entry("cc-1-2019")]
+        fetcher.fetch
+        expect(fetcher.prune_unwritten(min_ratio: 0.5)).to eq [stale]
+      end
+
+      [{}, { "items" => [] }, { "items" => nil }, { "documents" => [{ "id" => "cc-1" }] }, []].each do |catalogue|
+        it "raises an error and does not save the ETag for #{catalogue}" do
+          publish catalogue
+          expect { fetcher.fetch }.to raise_error Relaton::Calconnect::Error, /no `items`/
+          expect(File).not_to exist(etagfile)
+        end
+      end
+
+      context "with the digest ledger" do
+        def crawl(document)
+          run = described_class.new output_dir, "yaml"
+          run.digest_ledger = true
+          allow(run).to receive_messages(agent: agent, index: index, report_errors: nil)
+          publish "items" => [document]
+          run.fetch
+          run.save_ledger
+        end
+
+        it "skips a document when only the build time changes" do
+          crawl entry("cc-1-2019", provenance: { "built_at" => "2026-12-12" })
+          crawl entry("cc-1-2019", provenance: { "built_at" => "2026-12-13" })
+          expect(scraper).to have_received(:parse_page).once
+        end
+
+        it "reads a document again when the digest of its RXL changes" do
+          crawl entry("cc-1-2019", sha256: "old")
+          crawl entry("cc-1-2019", sha256: "new")
+          expect(scraper).to have_received(:parse_page).twice
+        end
+
+        it "fails a document whose RXL has no digest" do
+          expect { crawl entry("cc-1-2019", sha256: nil) }
+            .to output(/Document: cc-1-2019/).to_stderr_from_any_process
+          expect(File).not_to exist(etagfile)
+        end
+      end
     end
 
     it "#fetch returns early on 304 Not Modified" do
@@ -89,12 +210,12 @@ RSpec.describe Relaton::Calconnect::DataFetcher do
       it do
         expect_any_instance_of(Relaton::Calconnect::Scraper).to receive(:parse_page).with(kind_of(Hash)).and_return :bib
         expect(subject).to receive(:write_doc).with("cc-1234", :bib)
-        expect(subject.send(:parse_page, { "id" => "cc-1234" })).to be true
+        expect(subject.send(:parse_page, { "slug" => "cc-1234" })).to be true
       end
 
       it "log error" do
         expect_any_instance_of(Relaton::Calconnect::Scraper).to receive(:parse_page).and_raise StandardError
-        doc = { "id" => "cc-1234" }
+        doc = { "slug" => "cc-1234" }
         expect { subject.send(:parse_page, doc) }.to output(/Document: cc-1234/).to_stderr_from_any_process
       end
     end
