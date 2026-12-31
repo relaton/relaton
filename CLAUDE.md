@@ -118,14 +118,16 @@ crawl error (reported through `report_errors`) or a known miss
 (`NOT_A_DESIGNATION`, a category `stdnumber`). Add a record to
 `NOT_A_DESIGNATION` only with an issue that tracks it
 (relaton-data-ieee#11). See `docs/ieee.md`. Before reporting a row, the
-machine index routes a docid the flavor's own parser rejects through
-`Pubid.parse` by printed prefix: the BSI dataset resells other publishers'
+machine index asks the flavor's own router (`index_route`, e.g.
+`Relaton::Bsi.index_route`, which tries the reseller families' grammars in
+the crawler adapter's order): the BSI dataset resells other publishers'
 standards under their own designations (`ASME A17.5:2011/CSA B44.1-11`,
 relaton-data-bsi#2 / #4), and the committed index keeps only one row per
-id where catalogue duplicates share one. A flavor may also declare
-`index_exceptions` (a frozen Array of exact printed docids; `Relaton::Bsi`
-lists the catalogue products that are not standards at all, owner-approved
-in pubid-grammar#226): such rows are left out of the machine index with
+id where catalogue duplicates share one. A flavor without an `index_route`
+leaves its index untouched. A flavor may also declare `index_exceptions`
+(a frozen Array of exact printed docids; `Relaton::Bsi` lists the
+catalogue products that are not standards at all, owner-approved in
+pubid-grammar#226): such rows are left out of the machine index with
 `excluded` set and never counted in `skipped_count` or reported.
 
 **The `Db` cache is keyed by pubid (relaton#189 item 2, #204).** `Db::Cache`

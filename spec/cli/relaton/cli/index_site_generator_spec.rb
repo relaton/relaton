@@ -1238,19 +1238,21 @@ RSpec.describe Relaton::Cli::IndexSiteGenerator do
     # A17.5:2011/CSA B44.1-11`) and carries catalogue products that are not
     # standards at all (`Cyber Essentials`).
     describe "a rendered docid the configured flavor cannot read" do
-      it "routes it by printed prefix through Pubid.parse before giving up" do
+      it "routes it through the flavour's router before giving up" do
         machine = described_class.new(pubid_class: ::Pubid::Bsi::Identifier,
-                                      index_name: "index-v2")
+                                      index_name: "index-v2",
+                                      router: ::Relaton::Bsi.method(:index_route))
         machine.add("ASME A17.5:2011/CSA B44.1-11", "data/asme.yaml")
 
         expect(machine.skipped_count).to eq(0)
         expect(machine.rows.first.id_hash["_type"]).to start_with("pubid:asme")
-        expect(machine.rows.first.key).to eq("17.5")
+        expect(machine.rows.first.key).to eq("A17.5")
       end
 
       it "still reports an id no flavour reads" do
         machine = described_class.new(pubid_class: ::Pubid::Bsi::Identifier,
-                                      index_name: "index-v2")
+                                      index_name: "index-v2",
+                                      router: ::Relaton::Bsi.method(:index_route))
         machine.add("not a standards identifier", "data/junk.yaml")
 
         expect(machine.skipped_count).to eq(1)
@@ -1320,9 +1322,11 @@ RSpec.describe Relaton::Cli::IndexSiteGenerator do
     describe "Row" do
       it "does not retain the identifier object" do
         # Holding it costs 3.14 KB/row against 0.44 KB for the derived values
-        # alone — 543 MB vs 76 MB on a 177k-row corpus. `derived` is one
-        # boolean: the alias-prune flag, never an identifier.
-        expect(described_class::Row.members).to eq(%i[rendered file key id_hash derived])
+        # alone — 543 MB vs 76 MB on a 177k-row corpus. `derived` and
+        # `excluded` are booleans (alias-prune and curated non-designation
+        # flags), never an identifier.
+        expect(described_class::Row.members)
+          .to eq(%i[rendered file key id_hash derived excluded])
       end
     end
 

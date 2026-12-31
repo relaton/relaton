@@ -167,11 +167,16 @@ module Relaton
         #   non-designation docids (e.g. `Relaton::Bsi.index_exceptions`):
         #   catalogue product names that are intentionally left out of the
         #   machine index without being reported as unparseable
-        def initialize(pubid_class:, index_name:, committed: nil, exceptions: nil)
+        # @param router [#call, nil] the flavor's own routing of a docid its
+        #   parser rejects (e.g. `Relaton::Bsi.method(:index_route)`): returns
+        #   an identifier or nil. nil when the flavor declares none, so no
+        #   other repository's index changes.
+        def initialize(pubid_class:, index_name:, committed: nil, exceptions: nil, router: nil)
           @pubid_class = pubid_class
           @index_name = index_name
           @committed = committed || {}
           @exceptions = exceptions || []
+          @router = router
           @rows = []
         end
 
@@ -210,9 +215,11 @@ module Relaton
           # may still be another flavor's identifier: the BSI catalogue
           # resells other publishers' standards under their own designations
           # (`ASME A17.5:2011/CSA B44.1-11`, `ASTM D4217 - 07(2017)`,
-          # relaton-data-bsi#2 / #4). Route it by printed prefix before giving
-          # up; the configured flavor parser stays the first read, so no row
-          # the flavor read before changes.
+          # relaton-data-bsi#2 / #4). The flavor's own router reads those
+          # (Relaton::Bsi.index_route routes the reseller families' grammars);
+          # the configured flavor parser stays the first read, so no row the
+          # flavor read before changes, and a flavor without a router leaves
+          # its index untouched.
           if pubid.nil? && hash.nil?
             pubid = route_parse(rendered)
             hash = pubid.to_hash if pubid
@@ -528,13 +535,13 @@ module Relaton
           nil
         end
 
-        # The prefix router's read of a rendered docid: the fallback a mixed-
-        # flavour corpus needs (the BSI dataset names ASTM, SAE, ASME, API,
-        # ISO/IEC and CSA documents under their own designations). It runs
+        # The flavor's read of a rendered docid its own parser rejects: the
+        # fallback a reseller corpus needs (the BSI dataset names ASTM, SAE,
+        # ASME, API and CSA documents under their own designations). It runs
         # only when neither the flavor's parser nor the committed index has
-        # a row for the file.
+        # a row for the file, and only when the flavor declares a router.
         def route_parse(rendered)
-          ::Pubid.parse(rendered)
+          @router&.call(rendered)
         rescue StandardError
           nil
         end
@@ -591,6 +598,7 @@ module Relaton
         @pubid_class = pubid_class_for(options[:flavor])
         @index_name = index_name_for(options[:flavor])
         @index_exceptions = index_exceptions_for(options[:flavor])
+        @index_router = index_router_for(options[:flavor])
         validate!
       end
 
@@ -647,6 +655,18 @@ module Relaton
         name = namespace_names(flavor).last
         mod = ::Relaton.const_get(name)
         mod.respond_to?(:index_exceptions) ? mod.index_exceptions : nil
+      rescue NameError
+        nil
+      end
+
+      # The flavor's router for a docid its own parser rejects, or nil when
+      # it declares none (a flavor that never sees resold designations).
+      def index_router_for(flavor)
+        return nil unless flavor_key(flavor)
+
+        name = namespace_names(flavor).last
+        mod = ::Relaton.const_get(name)
+        mod.respond_to?(:index_route) ? mod.method(:index_route) : nil
       rescue NameError
         nil
       end
@@ -915,7 +935,8 @@ module Relaton
           machine = MachineIndex.new(pubid_class: @pubid_class,
                                      index_name: @index_name,
                                      committed: committed_index,
-                                     exceptions: @index_exceptions)
+                                     exceptions: @index_exceptions,
+                                     router: @index_router)
         end
         total = 0
 
