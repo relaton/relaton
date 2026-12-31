@@ -1233,6 +1233,42 @@ RSpec.describe Relaton::Cli::IndexSiteGenerator do
       end
     end
 
+    # relaton-data-bsi#2 / #4 / pubid-grammar#226: the BSI dataset names
+    # other publishers' standards under their own designations (`ASME
+    # A17.5:2011/CSA B44.1-11`) and carries catalogue products that are not
+    # standards at all (`Cyber Essentials`).
+    describe "a rendered docid the configured flavor cannot read" do
+      it "routes it by printed prefix through Pubid.parse before giving up" do
+        machine = described_class.new(pubid_class: ::Pubid::Bsi::Identifier,
+                                      index_name: "index-v2")
+        machine.add("ASME A17.5:2011/CSA B44.1-11", "data/asme.yaml")
+
+        expect(machine.skipped_count).to eq(0)
+        expect(machine.rows.first.id_hash["_type"]).to start_with("pubid:asme")
+        expect(machine.rows.first.key).to eq("17.5")
+      end
+
+      it "still reports an id no flavour reads" do
+        machine = described_class.new(pubid_class: ::Pubid::Bsi::Identifier,
+                                      index_name: "index-v2")
+        machine.add("not a standards identifier", "data/junk.yaml")
+
+        expect(machine.skipped_count).to eq(1)
+        expect(machine.rows.first.excluded).to be_nil
+      end
+
+      it "leaves the flavor's curated non-designation products out without reporting them" do
+        machine = described_class.new(pubid_class: ::Pubid::Bsi::Identifier,
+                                      index_name: "index-v2",
+                                      exceptions: ["Cyber Essentials"])
+        machine.add("Cyber Essentials", "data/cyber.yaml")
+
+        expect(machine.skipped_count).to eq(0)
+        expect(machine.rows.first.excluded).to be(true)
+        expect(machine.indexed_rows).to be_empty
+      end
+    end
+
     describe "a parse whose canonical render differs from the stored docid" do
       # relaton-data-iho, 2026-11-04: every record whose scraped face
       # (`P-5 2020`) pubid renders canonically (`P-5 Vol. 2020`) published
@@ -1325,6 +1361,18 @@ RSpec.describe Relaton::Cli::IndexSiteGenerator do
           expect(parsed.first[:id]).to eq(value)
         end
       end
+    end
+  end
+
+  # The flavor's curated non-designation docids (relaton-data-bsi#2,
+  # pubid-grammar#226): catalogue products that are not standards and are
+  # left out of the machine index without being reported as unparseable.
+  describe "Relaton::Bsi.index_exceptions" do
+    it "lists the curated catalogue products, frozen" do
+      exceptions = Relaton::Bsi.index_exceptions
+      expect(exceptions).to include("Cyber Essentials", "ASME Complete Set:2019")
+      expect(exceptions).to be_frozen
+      expect(exceptions).to all(be_frozen)
     end
   end
 
