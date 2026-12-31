@@ -3,15 +3,16 @@ describe Relaton::Calconnect::Scraper do
   let(:scraper) { described_class.new(errors) }
   let(:hit) do
     {
-      "id" => "cc-18011-2018",
-      "edition" => "1",
-      "source" => {
-        "owner" => "CalConnect",
-        "repo" => "cc-datetime-explicit",
-        "tag" => "cc-18011-2018/ed1",
-      },
+      "slug" => "cc-18011-2018",
+      "id" => "CC 18011:2018",
+      "files" => [
+        { "format" => "html", "url" => "/docs/cc-18011-2018.html" },
+        { "format" => "rxl", "url" => "/docs/cc-18011-2018.rxl" },
+      ],
     }
   end
+  let(:rxl_url) { "https://standards.calconnect.org/docs/cc-18011-2018.rxl" }
+  let(:agent) { instance_double Relaton::Core::HttpAgent }
   let(:rxl) do
     <<~XML
       <bibdata type="standard">
@@ -21,25 +22,7 @@ describe Relaton::Calconnect::Scraper do
     XML
   end
 
-  it "#release_zip_url" do
-    expect(scraper.send(:release_zip_url, hit)).to eq(
-      "https://github.com/CalConnect/cc-datetime-explicit/releases/download/" \
-      "cc-18011-2018/ed1/cc-18011-2018-ed1.zip",
-    )
-  end
-
-  it "#release_zip_url for working-draft tag" do
-    wd_hit = {
-      "id" => "cc-wd-58020-2016",
-      "edition" => "1",
-      "source" => { "owner" => "CalConnect", "repo" => "cc-vpatch", "tag" => "cc-wd-58020-2016/ed1-wd" },
-    }
-    expect(scraper.send(:release_zip_url, wd_hit)).to end_with "/cc-wd-58020-2016-ed1-wd.zip"
-  end
-
-  it "#rxl_filename" do
-    expect(scraper.send(:rxl_filename, hit)).to eq "cc-18011-2018-ed1.rxl"
-  end
+  before { allow(Relaton::Core::HttpAgent).to receive(:new).and_return agent }
 
   it "#normalize_rxl rewrites technical-committee element and adds primary to CC/csd ids" do
     xml = <<~XML
@@ -55,30 +38,41 @@ describe Relaton::Calconnect::Scraper do
     expect(out).to include '<subdivision type="technical-committee">'
   end
 
-  it "#parse_page downloads release zip, extracts rxl, and parses it" do
-    expect(scraper).to receive(:download_release_zip).with(hit).and_return :zip_bytes
-    expect(scraper).to receive(:extract_rxl).with(:zip_bytes, "cc-18011-2018-ed1.rxl").and_return rxl
+  it "#parse_page downloads the RXL and parses it" do
+    allow(agent).to receive(:get).with(rxl_url).and_return Relaton::Core::HttpPage.new(rxl)
     bib = scraper.parse_page(hit)
     expect(bib).to be_instance_of Relaton::Calconnect::ItemData
     expect(bib.docidentifier.first.content).to eq "CC 18011:2018"
   end
 
-  it "#download_release_zip uses Mechanize and returns the body" do
-    resp = double "Mechanize file", body: :zip_bytes
-    agent = double "Mechanize agent"
-    expect(agent).to receive(:get)
-      .with("https://github.com/CalConnect/cc-datetime-explicit/releases/download/cc-18011-2018/ed1/cc-18011-2018-ed1.zip")
-      .and_return resp
-    expect(scraper).to receive(:agent).and_return agent
-    expect(scraper.send(:download_release_zip, hit)).to eq :zip_bytes
+  it "#parse_page names the address and the status of an HTTP error" do
+    allow(agent).to receive(:get).and_raise Relaton::Core::HttpError.new("404")
+    expect { scraper.parse_page(hit) }
+      .to raise_error Relaton::Calconnect::Error, "Failed to download RXL #{rxl_url}: HTTP 404"
   end
 
-  it "#download_release_zip wraps HTTP errors with a descriptive message" do
-    page = double "Mechanize page", code: "404"
-    agent = double "Mechanize agent"
-    expect(agent).to receive(:get).and_raise Relaton::Core::HttpError.new("404", page)
-    expect(scraper).to receive(:agent).and_return agent
-    expect { scraper.send(:download_release_zip, hit) }
-      .to raise_error(/Failed to download release zip .+: HTTP 404/)
+  context "when the catalogue gives the digest of the RXL" do
+    before do
+      hit["files"].last["sha256"] = Digest::SHA256.hexdigest(rxl)
+    end
+
+    it "#parse_page accepts the RXL with that digest" do
+      allow(agent).to receive(:get).and_return Relaton::Core::HttpPage.new(rxl)
+      expect(scraper.parse_page(hit).docidentifier.first.content)
+        .to eq "CC 18011:2018"
+    end
+
+    it "#parse_page rejects an incomplete RXL" do
+      allow(agent).to receive(:get)
+        .and_return Relaton::Core::HttpPage.new(rxl[0, 150])
+      expect { scraper.parse_page(hit) }
+        .to raise_error Relaton::Calconnect::Error, /#{rxl_url}.*`sha256`/
+    end
+  end
+
+  it "#parse_page raises an error when the entry has no RXL" do
+    hit["files"].pop
+    expect { scraper.parse_page(hit) }
+      .to raise_error Relaton::Calconnect::Error, "No RXL file in the catalogue entry `cc-18011-2018`"
   end
 end
