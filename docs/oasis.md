@@ -90,6 +90,19 @@ the lines (`OpenDocument-v1.4-errata01-os.html`, `genericode-v1.0-os.html`).
 - `#split_name` ignores the text after a comma or `<`, which is an affiliation
   or an email. The surname is the last word, or it starts at a particle
   (`van der Eijk`).
+- `#person_name?` rejects text that is not a person: one word (`None`,
+  `xri://$res`), `Not Applicable`, or a sentence. A sentence has a word that
+  starts with a lowercase letter and is not a particle. The rule also rejects a
+  person with only one name; the data has none.
+
+#### Documents that OASIS replaces
+
+The crawler reads only the standards list, which has the current stage of each
+standard. When a final standard replaces a committee specification, the list no
+longer has the specification, although its page can stay online. The crawl runs
+with `prune: true` and then deletes the old record. `#save_doc` must call
+`record_written`: without it, each crawl logs `prune skipped: 0/613 written`
+and old records stay in `data/`.
 
 ### Identifiers and the index
 

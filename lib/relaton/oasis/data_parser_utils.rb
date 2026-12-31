@@ -14,6 +14,7 @@ module Relaton
       LABEL = /\A[^:(]+:\z/
       CITED_EDITORS = /(?<=Edited\sby\s).+?(?=(?<!\b\p{Lu})\.|\z)/m
       SURNAME_PARTICLE = /\A(?:van|von|den?|der|du|di|la|le)\z/i
+      NO_PERSON = "Not Applicable".freeze
       ParagraphLine = Struct.new(:text, :links)
 
       #
@@ -57,7 +58,7 @@ module Relaton
 
       def cited_editor_names
         text.to_s[CITED_EDITORS].to_s.split(/,?\s+and\s+|,\s*/)
-          .reject { |name| name.match?(/\d/) || name.split.size < 2 }
+          .select { |name| person_name?(name) && !name.match?(/\d/) }
       end
 
       def page
@@ -185,8 +186,7 @@ module Relaton
 
       def create_contribution_info(line, type, description = [])
         name = line.text.match(/^[^(]+/).to_s.strip
-        return nil if name.empty? || !name.match?(/\A\p{L}/) ||
-          name.match?(%r{\A(?:https?://|urn:)})
+        return nil unless name.match?(/\A\p{L}/) && person_name?(name)
 
         email, org = line.links
         entity = create_person name, email, org
@@ -222,8 +222,25 @@ module Relaton
         [words[0...surname_start].join(" "), words[surname_start..].join(" ")]
       end
 
+      #
+      # Tell a printed name from the other text that a list of persons can have:
+      # a placeholder (`None`), a URI or a sentence.
+      #
+      # @param [String] name name, an affiliation or an email can follow it
+      #
+      # @return [Boolean] true if the text has the form of a full name
+      #
+      def person_name?(name)
+        words = name_words(name)
+        return false if words.size < 2 || words.join(" ") == NO_PERSON
+
+        words.none? do |word|
+          word.match?(/\A\p{Ll}/) && !word.match?(SURNAME_PARTICLE)
+        end
+      end
+
       def name_words(name)
-        name[/\A[^,<]*/].sub(/\s+et\s+al\.?\s*\z/, "")
+        name[/\A[^,<]*/].sub(/\set\s+al\.?\s*\z/, "")
           .split(/[[:space:]]+/).reject(&:empty?)
       end
 
