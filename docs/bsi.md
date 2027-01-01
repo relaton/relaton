@@ -28,7 +28,7 @@ Namespace: `Relaton::Bsi`. Retrieval flow:
 
 ## External dependencies
 
-`algolia ~> 2.3.0`, `graphql ~> 2.3`, `graphql-client ~> 0.23`, `faraday-net_http_persistent ~> 2.0`, `relaton-core`, `relaton-iso`.
+`algolia ~> 2.3.0`, `graphql ~> 2.3`, `graphql-client ~> 0.23`, `relaton-core`, `relaton-iso`.
 
 ## Testing
 

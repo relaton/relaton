@@ -53,7 +53,6 @@ Gem::Specification.new do |spec|
   spec.add_dependency "sqlite3", "~> 2.10"
   spec.add_dependency "csv", "~> 3.3"
   spec.add_dependency "faraday", "~> 2.7"
-  spec.add_dependency "faraday-net_http_persistent", "~> 2.0"
   spec.add_dependency "ferrum", "~> 0.17"
   spec.add_dependency "gb-agencies", "~> 0.0.1"
   spec.add_dependency "graphql", "~> 2.3"
