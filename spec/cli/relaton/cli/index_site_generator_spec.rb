@@ -1380,4 +1380,34 @@ RSpec.describe Relaton::Cli::IndexSiteGenerator do
     end
   end
 
+  # The ASTM and AAMI deposits that are not designations
+  # (relaton-data-astm#1, relaton-data-aami#1): the DS67D handbook's front
+  # matter and AAMI's QMS compendium, excluded silently by index_exceptions_for.
+  describe "Relaton::Astm.index_exceptions and Relaton::Aami.index_exceptions" do
+    it "lists the curated non-designation deposits, frozen" do
+      astm = Relaton::Astm.index_exceptions
+      expect(astm).to eq(["ASTM MNLDS67D2016FM"])
+      expect(astm).to be_frozen
+      expect(astm).to all(be_frozen)
+
+      aami = Relaton::Aami.index_exceptions
+      expect(aami).to eq(["The Quality Management System Compendium"])
+      expect(aami).to be_frozen
+      expect(aami).to all(be_frozen)
+    end
+
+    it "leaves the exception row out of the machine index without reporting it" do
+      machine = Relaton::Cli::IndexSiteGenerator::MachineIndex.new(
+        pubid_class: ::Pubid::Astm::Identifier,
+        index_name: "index-v2",
+        exceptions: Relaton::Astm.index_exceptions,
+      )
+      machine.add("ASTM MNLDS67D2016FM", "data/astm-mnlds67d2016fm.yaml")
+
+      expect(machine.skipped_count).to eq(0)
+      expect(machine.rows.first.excluded).to be(true)
+      expect(machine.indexed_rows).to be_empty
+    end
+  end
+
 end

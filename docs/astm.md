@@ -36,27 +36,33 @@ as data, and it needs no credential.
 - **Consumer** — `Bibliography.get` reads the `relaton-data-astm` Pages index
   (`PAGES_URL`) and the document from `ENDPOINT` (raw GitHub).
 
-### The designation shapes, and the ones the grammar does not read yet
+### The designation shapes, and the DOI-suffix decoding
 
-`Designation` reads the printed designation off the DOI suffix, upper-casing it
-and turning the underscore of a dual designation back into its slash
-(`e2076_e2076m-10` is `ASTM E2076/E2076M-10`). Three of the shapes the deposit
-holds are **not** read by `Pubid::Astm` as published (pubid 2.0.90):
+`Designation.from_doi` reads the printed designation off the DOI suffix. The
+suffix is an encoding of the designation, not always the printed face: it
+upper-cases, turns the underscore of a dual designation back into its slash
+(`e2076_e2076m-10` is `ASTM E2076/E2076M-10`), and decodes the spellings the
+deposit glues or abbreviates (relaton-data-astm#1):
 
-| shape | example | why |
+| shape | DOI suffix | printed designation |
 |---|---|---|
-| reaffirmation | `ASTM D6973-14R24` | the `R<year>` tail |
-| letter suffix | `ASTM C0110-08A` | the edition letter after the year |
-| editorial change | `ASTM D7225-13R19E01` | the `E<nn>` tail |
+| glued dual unit | `a441a441m-85` | `ASTM A441/A441M-85` |
+| dual unit missing M | `a0199_a0199` | `ASTM A0199/A0199M` |
+| glued joint publisher | `isoastm51026-15`, `ansiastmiso55000-24`, `naceastmg0031-12`, `iec_astm62885.6-18` | `ASTM ISO/ASTM 51026-15`, `ASTM ANSI/ASTM/ISO 55000-24`, `ASTM NACE/ASTM G0031-12`, `ASTM IEC/ASTM 62885-6-18` |
+| reapproval spellings | `a0695-90b95e01`, `b0567-98r09a` | `ASTM A0695-90B(1995)E01`, `ASTM B0567-98(2009A)` |
 
-Over a 1000-work sample those are 384 designations. A designation the grammar
-cannot read is **data, not a failure**: the record is written and its row is
-left out of `index-v2`, so the document is never lost — it is unreachable
-until the grammar reads it (that work is pubid-native5's, tracked in
-relaton/relaton#951). `Designation#year` still reads the edition year off the
-printed form, so an unindexed record is dated correctly. The rest of the sample
-parses, and renders back to the printed designation exactly (0 mismatches in
-616).
+The same folds live in `Pubid::Astm::Identifier.preparse` for the legacy
+strings already written to `relaton-data-astm`, so a record indexed before the
+producer fix parses too; the R-series publications (`ASTM R0028`) are read by
+the grammar as ASTM designations. Two deposits are not designations and are
+**skipped** in `from_doi`: a ballot/editorial duplicate DOI (`…-E010114`,
+which repeats a standard's existing record) and the e-book chapter scheme
+(`MNLDS67D2016FM`, the DS67D handbook's front matter — also in
+`Relaton::Astm.index_exceptions`, so the machine index leaves the stored
+record out silently). A designation the grammar still cannot read is **data,
+not a failure**: the record is written and its row is left out of `index-v2`.
+`Designation#year` still reads the edition year off the printed form, so an
+unindexed record is dated correctly.
 
 ## Dates, stage and contributors
 
