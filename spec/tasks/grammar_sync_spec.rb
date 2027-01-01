@@ -84,6 +84,31 @@ RSpec.describe GrammarSync do
     end
   end
 
+  describe ".capture_command" do
+    it "returns the output of a program that succeeds" do
+      expect(described_class.capture_command("ruby", "-e", "print 'ok'"))
+        .to eq "ok"
+    end
+
+    it "reports the output of a program that fails" do
+      expect { described_class.capture_command("ruby", "-e", "abort 'broken'") }
+        .to raise_error(GrammarSync::Error, /broken/)
+    end
+  end
+
+  describe ".generate" do
+    it "writes the generated grammars into the directory and returns the " \
+       "commit" do
+      generated = File.expand_path("generated")
+      write_file File.join(generated, "biblio.rng"), "grammar"
+      allow(described_class).to receive(:with_generated_grammars)
+        .and_yield(generated, "a" * 40)
+
+      expect(described_class.generate(dir: "out")).to eq "a" * 40
+      expect(File.read("out/biblio.rng")).to eq "grammar"
+    end
+  end
+
   describe ".drift" do
     before do
       write_file "generated/same.rng", "same"

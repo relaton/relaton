@@ -404,6 +404,12 @@ change a grammar, change it in `relaton-models`, write the new commit SHA in
 `grammar/UPSTREAM`, and run `rake grammar:sync`. Both tasks need Java and the
 network; the spec suites need neither. A flavor with no model in
 `relaton-models` (`evs`, `sae`) validates against `biblio-compile.rng`.
+The `grammar-nightly` workflow compiles `relaton-models` `main` into
+`tmp/relaton-models` (`rake grammar:nightly[dir]`), runs the suites against it
+through `RELATON_GRAMMAR_DIR`, and opens or updates one issue when an
+incompatible change makes the suites fail. `Relaxng.grammar_path` reads that
+directory in the suite's `Relaxng.new` paths and in the specs that read a
+grammar file directly.
 
 **relaton-cli ships here.** The CLI lives at `lib/relaton/cli` (with the
 `relaton` binstub at `bin/relaton`), `spec/cli` runs under the root bundle,
