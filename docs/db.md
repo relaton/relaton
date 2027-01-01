@@ -482,6 +482,26 @@ date range the flavor filters by). The counts live in this Ractor's
 `Relaton::Context`, shared by its threads; `Relaton::Db.reset_fallback_counts!`
 drops them. An authoritative negative answered as not-found is not a fallback.
 
+**Bulk fetch (relaton#1008).** `Db#fetch_many(refs, year: nil, opts: {})`
+answers a list of references in one call and returns the answers in the order
+given. Valid cache hits answer first (a document in its validity window, a
+cached not-found, the local cache over the global one); the API-eligible
+misses go to `POST <api_host>/v3/documents/batch` in chunks of 100
+(`ApiResolver::BATCH_MAX`), `format: "yaml"`. Each result passes the checks of
+a single API answer: the body is parsed by the routed flavor and kept only
+when `Db#api_identity?` accepts the answer's key (a remote key for a DOI). A
+batch `not_found`, an unreadable or mismatched answer, and a failed batch
+request all fall back to the flavor's `get` through `Db#fetch` with the
+internal `API_SETTLED` option: `api_answer` then declines without another GET
+and `fallback_counts` records the miss. The queries the API tier declines
+today — `use_api` off, offline mode, `fetch_db`, all-parts queries,
+publication date ranges, compound references (`A + B`, `A, B`) and URNs —
+stay on the per-reference path (relaton-api-js#406 adds per-query options to
+the batch endpoint for all-parts and date ranges). An accepted batch answer
+is stored in the cache as a single API answer is, without an ETag (the batch
+response carries none): a later single fetch of the stale row revalidates it
+with a GET.
+
 ### Global API client and CLI (relaton#844)
 
 `Relaton::ApiClient` (`lib/relaton/api_client.rb`) is the client for the

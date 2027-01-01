@@ -2,6 +2,7 @@ require "net/http"
 require "uri"
 require "openssl"
 require "zlib"
+require "json"
 require_relative "../version"
 
 module Relaton
@@ -47,6 +48,9 @@ module Relaton
       FLAVOR_HEADER = "X-Relaton-Flavor".freeze
       LAST_MODIFIED_HEADER = "X-Relaton-Dataset-Last-Modified".freeze
       INDEXED_AT_HEADER = "X-Relaton-Dataset-Indexed-At".freeze
+      # The most queries one POST /v3/documents/batch request may carry
+      # (relaton-api-js BatchDocumentsRequestSchema).
+      BATCH_MAX = 100
       # The transport failures that mean "ask the flavor" (the list of
       # `Index::ShardSource::NET_ERRORS`; not required from there, so that
       # `require "relaton/db"` opens no partial `Relaton::Index`).
@@ -133,7 +137,95 @@ module Relaton
         nil
       end
 
-      # The dataset horizon a 404 carries (relaton-api-js#354), nil for any
+      #
+      # Many lookups in one request: `POST <host>/v3/documents/batch`, at
+      # most BATCH_MAX queries, each answered from the stored model in YAML
+      # (the representation `read` parses for a single GET). Every failure
+      # that makes a single GET a miss makes the batch nil (a transport
+      # failure, a non-200 answer, an unreadable or out-of-order body, or a
+      # backoff in force), and the caller then answers those queries from
+      # the flavors, as `Db#fetch_doc` does: nothing raises and nothing
+      # touches the cache.
+      #
+      # @param queries [Array<String>] 1..BATCH_MAX query keys, as GET asks
+      #   them (the flavor's remote key of the cache key, else the key)
+      # @return [Array<Hash>, nil] the results in request order, each
+      #   `{"query", "status", "content", ...}`; nil: ask the flavors
+      #
+      def batch(queries)
+        return [] if queries.empty?
+        return if queries.length > BATCH_MAX
+
+        host = Db.configuration.api_host.chomp("/")
+        return backing_off_batch(host, queries) if backing_off?(host)
+
+        rsp = batch_request(host, queries)
+        rsp && batch_results(rsp, queries)
+      end
+
+      def backing_off_batch(host, queries)
+        backing_off_info(host, batch_label(queries))
+        nil
+      end
+
+      # @return [Net::HTTPResponse, nil] a 200 answer, else nil
+      def batch_request(host, queries)
+        uri = URI("#{host}/v3/documents/batch")
+        timeout = Db.configuration.api_timeout
+        rsp = Net::HTTP.start(uri.host, uri.port, use_ssl: uri.scheme == "https",
+                              open_timeout: timeout,
+                              read_timeout: timeout) do |http|
+          http.request(batch_post(uri, queries))
+        end
+        return rsp if rsp.code == "200"
+
+        info "HTTP #{rsp.code} for a batch of #{queries.length} queries", \
+             batch_label(queries)
+        backoff! host, rsp["Retry-After"] if rsp.code == "503"
+        nil
+      rescue *NET_ERRORS => e
+        info "#{e.class}: #{e.message}", batch_label(queries)
+        nil
+      end
+
+      def batch_post(uri, queries)
+        post = Net::HTTP::Post.new(uri.request_uri)
+        post["Accept"] = ACCEPT
+        post["Content-Type"] = "application/json"
+        post["User-Agent"] = "relaton/#{Relaton::VERSION}"
+        post.body = JSON.generate(queries: queries, format: "yaml")
+        post
+      end
+
+      # The results in request order, or nil when the body is not a batch
+      # answer for exactly these queries: a result aligned to another query
+      # would be checked against the wrong identity.
+      def batch_results(rsp, queries)
+        body = JSON.parse(rsp.body.to_s)
+        results = body.is_a?(Hash) ? body["results"] : nil
+        unless batch_results_match?(results, queries)
+          info "unreadable batch answer", batch_label(queries)
+          return
+        end
+
+        results
+      rescue JSON::ParserError => e
+        info "unreadable answer (#{e.class}: #{e.message})",
+             batch_label(queries)
+        nil
+      end
+
+      def batch_results_match?(results, queries)
+        results.is_a?(Array) && results.length == queries.length &&
+          results.each_with_index.all? do |result, index|
+            result.is_a?(Hash) && result["query"] == queries[index]
+          end
+      end
+
+      def batch_label(queries)
+        "batch of #{queries.length} queries"
+      end
+
       # other answer. The remote cache's own negative (`X-Relaton-Cache:
       # negative`) carries no `X-Relaton-Negative` header: the dataset is not
       # what answered, so it stays a plain miss and the flavor answers.

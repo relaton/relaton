@@ -154,11 +154,12 @@ db.mv("new_local_dir", type: :local)
 
 ==== Fetch document by references
 
-There are 3 fetching methods:
+There are 4 fetching methods:
 
 * `Relaton::Db#fetch(reference, year, options)` - fetches document from local cache or remote source.
 * `Relaton::Db#fetch_db(reference, year, options)` - fetches document from local cache
 * `Relaton::Db#fetch_async(reference, year, options, &block)` - fetches document asynchronously
+* `Relaton::Db#fetch_many(references, year: nil, opts: {})` - fetches many references in one call, sending the API-eligible ones in batches of 100 and returning the answers in the order given
 
 Arguments:
 
@@ -200,27 +201,23 @@ x = db.fetch("ISO 19011")
 x = db.fetch_db("ISO 5749")
 => nil
 
-# Fetching asynchronously
-# RELATON_FETCH_PARALLEL environment variable can be used to override default number of parallel fetches
-
-# prepare queue for results
-results = Queue.new
-
-# references to fetch
+# Fetching many references in one call (bulk)
+# Valid cache hits are answered locally; the API-eligible misses go to
+# POST /v3/documents/batch in chunks of 100 (the API tier is on by default;
+# RELATON_USE_API=0 turns it off and every reference takes the per-reference
+# path).
+# The answers come back in the order of `refs`; a reference the API misses
+# is answered by the flavor, and a reference the flavor does not know is nil.
 refs = ["ISO 19011", "ISO 19115"]
-
-# fetch documents
-refs.each do |ref|
-  db.fetch_async(ref) do |doc|
-    results << [doc, ref]
-  end
+docs = db.fetch_many(refs)
+docs.each_with_index do |doc, i|
+  # doc is a Relaton bibliographic item, or nil when not found
 end
 
-# wait until all the documents fetching
-refs.size.times do
-  doc, ref = results.pop
-  # do whatever you need with the result
-  # in case request error doc will be instance of Relaton::RequestError
+# Fetching asynchronously (one reference at a time, through the flavor's
+# worker pool; RELATON_FETCH_PARALLEL overrides the default thread count)
+db.fetch_async("ISO 19011") do |doc|
+  # doc is a Relaton bibliographic item, a Relaton::RequestError, or nil
 end
 ----
 

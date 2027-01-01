@@ -275,6 +275,18 @@ require_relative "../bib"
         nil
       end
 
+      # The code a URN reference names, when the flavor reads URNs (IEC),
+      # and nil for any other reference. `Db#fetch` rewrites a URN to its
+      # code before fetching; `Db#fetch_many` sends the code references to
+      # the batch endpoint and keeps a URN on the per-reference path
+      # (relaton#1008).
+      #
+      # @param _urn [String]
+      # @return [Array<String>, nil] the code and the language, or nil
+      def urn_to_code(_urn)
+        nil
+      end
+
       # Whether the flavor's `get` reads the publication date range
       # (`opts[:publication_date_before]` / `:publication_date_after`): it
       # selects among editions and filters the fetched document's relations,
