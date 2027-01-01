@@ -33,21 +33,18 @@ module Relaton
       def method_missing(name, *args, **kwargs, &block)
         Relaton::LazyFlavor.load self, name
         begin
-          callable = method(name)
+          callable = singleton_class.instance_method(name)
         rescue NameError
           return super
         end
-        callable.call(*args, **kwargs, &block)
+        callable.bind(self).call(*args, **kwargs, &block)
       end
 
       def respond_to_missing?(name, include_private = false)
         Relaton::LazyFlavor.load self, name
-        begin
-          method(name)
-          true
-        rescue NameError
+        singleton_class.method_defined?(name) ||
+          (include_private && singleton_class.private_method_defined?(name)) ||
           super
-        end
       end
     end
 
