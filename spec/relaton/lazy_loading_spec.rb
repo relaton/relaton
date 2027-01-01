@@ -202,11 +202,18 @@ RSpec.describe "lazy flavor loading" do
       hash = Relaton::Gb.grammar_hash
       abort "FAIL: method_missing did not load" unless hash.is_a?(String) && !hash.empty?
       abort "FAIL: constant not loaded" unless Relaton::Gb.const_defined?(:Bibliography, false)
+      abort "FAIL: respond_to? of grammar_hash" unless Relaton::Gb.respond_to?(:grammar_hash)
       abort "FAIL: cie was loaded" if Relaton::Cie.const_defined?(:Bibliography, false)
       begin
         Relaton::Cie::NoSuchConstant
         abort "FAIL: no NameError for a missing constant"
       rescue NameError
+      end
+      abort "FAIL: respond_to? of a missing method" if Relaton::Ecma.respond_to?(:no_such_method_1014)
+      begin
+        Relaton::Ecma.no_such_method_1014
+        abort "FAIL: no NoMethodError for a missing method"
+      rescue NoMethodError
       end
     RUBY
     expect(out).to include(marker)
