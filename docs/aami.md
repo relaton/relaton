@@ -10,8 +10,18 @@ carries as native flavors (relaton/relaton#951).
 AAMI deposits its publications with Crossref under prefix `10.2345`, typed
 `book`: 358 deposits at the 2026-12-26 count. 303 of them carry a designation in
 front of their own title and are this dataset's documents; the other 55 are the
-guides and monographs AAMI sells beside its standards (`The HTM Succession
+guides and monographs AAMI sells beside their standards (`The HTM Succession
 Planning Guide`), which carry no designation and are **skipped**, not failed.
+One compendium whose own title carries a semicolon (`The Quality Management
+System Compendium; QMSR Requirements …`) is not a designation at all:
+`Relaton::Aami.index_exceptions` leaves its stored record out of the machine
+index silently, as the BSI catalogue products.
+
+The deposit's title prints three residual spellings the grammar reads through
+normalising folds: the "(PS)" mark with a space before it (`AAMI HIT1000-3
+(PS):2019`), a corrigendum before its base designation (`Corrigendum 1 to
+ANSI/AAMI EQ110:2024`), and the "and" amendment chain (`ANSI/AAMI/IEC
+62304:2006 and A1:2016`, relaton-data-aami#1).
 
 The store (store.aami.org) is a Salesforce Experience Cloud application whose
 `robots.txt` allows everything but whose sitemap names eighteen application

@@ -2,6 +2,7 @@ require "digest/md5"
 require "pubid"
 require_relative "bib"
 require_relative "index"
+require_relative "shareable"
 require_relative "version"
 
 # Relaton::Aami is the AAMI (Association for the Advancement of Medical
@@ -26,6 +27,21 @@ module Relaton
     PAGES_URL = "https://relaton.github.io/relaton-data-aami/".freeze
     # Where the documents the index names are read from.
     ENDPOINT = "https://raw.githubusercontent.com/relaton/relaton-data-aami/main/".freeze
+
+    # Publications AAMI sells that are not designations (relaton-data-aami#1):
+    # the QMS compendium, a book whose title's own semicolon the adapter read as
+    # the designation separator. The machine index leaves it out silently, as
+    # the BSI catalogue products ({Relaton::Bsi::INDEX_EXCEPTIONS}).
+    INDEX_EXCEPTIONS = Relaton::Shareable.deep_freeze([
+      "The Quality Management System Compendium",
+    ])
+
+    # The curated non-designation docids the machine index leaves out without
+    # reporting them (see {INDEX_EXCEPTIONS}).
+    # @return [Array<String>]
+    def self.index_exceptions
+      INDEX_EXCEPTIONS
+    end
 
     autoload :Util,         "relaton/aami/util"
     autoload :Designation,  "relaton/aami/designation"

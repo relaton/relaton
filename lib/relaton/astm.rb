@@ -2,6 +2,7 @@ require "digest/md5"
 require "pubid"
 require_relative "bib"
 require_relative "index"
+require_relative "shareable"
 require_relative "version"
 
 # Relaton::Astm is the ASTM International flavor.
@@ -24,6 +25,22 @@ module Relaton
     PAGES_URL = "https://relaton.github.io/relaton-data-astm/".freeze
     # Where the documents the index names are read from.
     ENDPOINT = "https://raw.githubusercontent.com/relaton/relaton-data-astm/main/".freeze
+
+    # Deposits that are not standard designations (relaton-data-astm#1): the
+    # DS67D handbook's front matter, which the crawler read as the designation
+    # `ASTM MNLDS67D2016FM`. The machine index leaves them out silently, as
+    # the BSI catalogue products ({Relaton::Bsi::INDEX_EXCEPTIONS}); the record
+    # stays in data/ while from_doi skips the deposit on the next crawl.
+    INDEX_EXCEPTIONS = Relaton::Shareable.deep_freeze([
+      "ASTM MNLDS67D2016FM",
+    ])
+
+    # The curated non-designation docids the machine index leaves out without
+    # reporting them (see {INDEX_EXCEPTIONS}).
+    # @return [Array<String>]
+    def self.index_exceptions
+      INDEX_EXCEPTIONS
+    end
 
     autoload :Util,         "relaton/astm/util"
     autoload :Designation,  "relaton/astm/designation"
