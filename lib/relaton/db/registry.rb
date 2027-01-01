@@ -55,17 +55,24 @@ module Relaton
       # already defined: `require` there costs ~0.7 ms per path (~30 ms for
       # the 43 flavors — the whole per-Ractor registry rebuild, relaton#878),
       # while the constant is process-wide. It requires a processor only when
-      # the flavor module's autoload is still pending — a flavor the main
-      # Ractor never loaded (Relaton::Context architecture, docs/ractor.md).
+      # the flavor module does not define `Processor` yet (relaton#1014:
+      # the flavor module is a lazy namespace module, so defining the
+      # processor never loads the flavor file).
       def processor_class(gem)
         mod = gem_to_module_path(gem)
         main_ractor = !defined?(::Ractor) || ::Ractor.current == ::Ractor.main
-        if main_ractor || Relaton.autoload?(mod.split("::")[1].to_sym)
+        if main_ractor
           require "#{gem}/processor"
           return Kernel.const_get("#{mod}::Processor")
         end
 
-        Kernel.const_get("#{mod}::Processor")
+        flavor = Kernel.const_get(mod, false)
+        if flavor.const_defined?(:Processor, false)
+          flavor.const_get(:Processor, false)
+        else
+          require "#{gem}/processor"
+          Kernel.const_get("#{mod}::Processor")
+        end
       rescue NameError
         require "#{gem}/processor"
         Kernel.const_get("#{mod}::Processor")
@@ -222,8 +229,10 @@ module Relaton
 
       #
       # Flavor modules (e.g. Relaton::Iso) that own the given global prefix.
-      # NOTE: dereferencing the returned module forces that flavor's lazy load.
-      # Callers that must stay lazy should use #processors_by_prefix instead.
+      # Each flavor is a lazy namespace module (Relaton::LazyFlavor): reading a
+      # constant or module method of the returned module loads the flavor's
+      # file, while the module itself stays unloaded. Callers that must stay
+      # lazy should use #processors_by_prefix instead.
       #
       # @param prefix [String]
       # @return [Array<Module>]
