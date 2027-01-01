@@ -43,6 +43,12 @@ module Relaton
         with_components pubid, edition: item.edition&.content
       end
 
+      # An edition-less query cannot match an IHO answer: the answer's key
+      # carries the edition the record states (relaton#1011).
+      def api_identity_possible?(key)
+        !key.edition.nil?
+      end
+
       # @param xml [String]
       # @return [Relaton::Iho::ItemData]
       def from_xml(xml)

@@ -597,13 +597,18 @@ too: `Db#check_date_range` stores `NotFound` under the range-qualified key
 (`range_cache_key`), and the lookup ignores an expired negative (`UNDATED_TTL`,
 the `valid_row?` rule) while a ranged document never expires.
 **An answer is kept only on identity:** its item cache key
-(`Db#item_key`) must equal the query key. The API has no undated, edition
-or all-parts logic — `ISO 19115-1` answers the 2014 record — so an undated
-query falls back to the flavor, whose rule for it is the one `Db` caches.
-
-Known cost: such a query still makes one API request, which the identity
-check discards, and so does an IHO or ECMA query written without its
-edition (`item_cache_key` adds the edition to the answer's key only).
+(`Db#item_key`) must equal the query key. The API serves an undated query in
+the most-recent-reference form (an undated docidentifier, relaton-api-js#300),
+so an undated ISO/IEC query matches and is kept; an all-parts query is
+declined and stays on the per-reference path. A flavor whose `item_cache_key`
+adds a component the query does not state makes the API's answer name another
+key than the query: `Core::Processor#api_identity_possible?` returns false for
+IHO and ECMA when the query has no edition, and `Db#api_answer` (and the
+`fetch_many` planner) decline the API tier for such a query — no request is
+made and `fallback_counts` records a decline, not a miss (relaton#1011).
+Known cost that remains: an ECMA query with an edition but no volume can
+still be answered with a volume-bearing record whose key adds the volume,
+which the identity check discards.
 
 **ETag revalidation.** An API answer's `ETag` header is kept on its rows
 (`CacheEntry#etag`, `Cache#store(..., etag:)`, `Cache#etag`; `clone_entry`
