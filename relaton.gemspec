@@ -162,7 +162,14 @@ Gem::Specification.new do |spec|
   # consolidated `+A1` forms. On an older runtime those two citations raise
   # Pubid::Errors::ParseError, so the EVS processor cannot even query the
   # catalogue for them (relaton#655).
-  spec.add_dependency "pubid", "~> 2.0.64"
+  # 2.0.121 carries the ASTM/AAMI/ASME residual folds and the re-baked
+  # astm/aami artifacts from pubid-grammar#228 (relaton-data-astm#1,
+  # relaton-data-aami#1, relaton-data-asme#1): the ASTM R-series face
+  # (`ASTM R0028`), the AAMI " and " amendment separator, and the preparse
+  # folds `Relaton::Astm::Designation.from_doi` mirrors. The relaton-data-astm
+  # /aami index rows carry the decoded printed designations and the R-series,
+  # which an older pubid cannot parse (pubid#1017).
+  spec.add_dependency "pubid", "~> 2.0", ">= 2.0.121"
 
   # JSON parse/generate across the flavor fetchers, the index and the db:
   # yeptris's strict RFC 8259 surface replaces the stdlib json gem's calls.
