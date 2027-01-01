@@ -7,6 +7,7 @@ require "uri"
 
 require_relative "version"
 require_relative "core/request_error"
+require_relative "core/http_session"
 require_relative "db"
 
 module Relaton
@@ -63,6 +64,12 @@ module Relaton
     # Retry-After can be a minute (the API's import/overload window); a CLI
     # waits at most this long per attempt before asking again.
     MAX_RETRY_WAIT = 5
+    # The read-only POSTs the API serves: retrying one after a 429/503 is
+    # safe (relaton#1010). Any other POST is not retried.
+    RETRYABLE_POST_PATHS = [
+      "/v3/documents/batch",
+      "/v3/validate",
+    ].freeze
     # The most queries one POST /v3/documents/batch request may carry
     # (relaton-api-js BatchDocumentsRequestSchema).
     BATCH_MAX = 100
@@ -446,19 +453,25 @@ module Relaton
       ].join("\n") + "\n"
     end
 
-    # A transient 429/503 on a GET is retried a bounded number of times,
-    # waiting for Retry-After (capped at MAX_RETRY_WAIT) when the API names
-    # it, else a short backoff.
+    # A transient 429/503 on a GET or on a read-only POST (the batch and
+    # validate endpoints) is retried a bounded number of times, waiting for
+    # Retry-After (capped at MAX_RETRY_WAIT) when the API names it, else a
+    # short backoff. Any other POST is not retried (relaton#1010).
     def request_with_retry(uri, method, body, accept)
       attempt = 0
       loop do
         res = request(method, uri, body, accept)
-        return res unless method == :get && retryable_status?(res) &&
+        return res unless retryable_request?(method, uri, res) &&
                           attempt < MAX_RETRIES
 
         attempt += 1
         sleep retry_delay(res, attempt)
       end
+    end
+
+    def retryable_request?(method, uri, res)
+      retryable_status?(res) &&
+        (method == :get || RETRYABLE_POST_PATHS.include?(uri.path))
     end
 
     def retryable_status?(res)
@@ -473,12 +486,9 @@ module Relaton
     end
 
     def request(method, uri, body, accept)
-      http = Net::HTTP.new(uri.host, uri.port)
-      http.use_ssl = uri.scheme == "https"
-      http.open_timeout = @timeout
-      http.read_timeout = @timeout
       req = build_request(method, uri, body, accept)
-      http.request(req)
+      Core::HttpSession.request(uri, req, open_timeout: @timeout,
+                                           read_timeout: @timeout)
     rescue *NET_ERRORS => e
       raise Relaton::RequestError, "Could not access #{uri}: #{e.message}"
     end

@@ -4,6 +4,7 @@ require "openssl"
 require "zlib"
 require "json"
 require_relative "../version"
+require_relative "../core/http_session"
 
 module Relaton
   class Db
@@ -172,11 +173,9 @@ module Relaton
       def batch_request(host, queries)
         uri = URI("#{host}/v3/documents/batch")
         timeout = Db.configuration.api_timeout
-        rsp = Net::HTTP.start(uri.host, uri.port, use_ssl: uri.scheme == "https",
-                              open_timeout: timeout,
-                              read_timeout: timeout) do |http|
-          http.request(batch_post(uri, queries))
-        end
+        rsp = Core::HttpSession.request(uri, batch_post(uri, queries),
+                                        open_timeout: timeout,
+                                        read_timeout: timeout)
         return rsp if rsp.code == "200"
 
         info "HTTP #{rsp.code} for a batch of #{queries.length} queries", \
@@ -250,11 +249,10 @@ module Relaton
         headers = { "Accept" => ACCEPT,
                     "User-Agent" => "relaton/#{Relaton::VERSION}" }
         headers["If-None-Match"] = etag if etag
-        Net::HTTP.start(uri.host, uri.port, use_ssl: uri.scheme == "https",
-                                            open_timeout: timeout,
-                                            read_timeout: timeout) do |http|
-          http.get(uri.request_uri, headers)
-        end
+        Core::HttpSession.request(
+          uri, Net::HTTP::Get.new(uri.request_uri, headers),
+          open_timeout: timeout, read_timeout: timeout
+        )
       end
 
       # The API's body is data: a body the flavor's YAML model rejects, or

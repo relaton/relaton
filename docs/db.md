@@ -549,6 +549,21 @@ relaton api v3/documents/batch --method POST \
 The CLI suite's WebMock stubs must spell the request's query: a string-URL
 stub matches the query exactly (no "any query" shorthand).
 
+**Connection reuse and read-only retries (relaton#1010).** Both API clients
+(`ApiClient` and `Db::ApiResolver`) send through `Relaton::Core::HttpSession`
+(`lib/relaton/core/http_session.rb`): one started `Net::HTTP` session per
+scheme/host/port, kept in the calling thread's (fiber's) storage — never
+shared across threads or Ractors — and reused by sequential requests with a
+30 s `keep_alive_timeout`. That covers `each_page`/`all_items`, consecutive
+lookups and a `fetch_many` batch. A request on a connection the peer has
+closed (any transport failure) is retried once on a fresh session.
+`ApiClient#request_with_retry` retries the read-only POSTs
+`v3/documents/batch` and `v3/validate` on 429/503 with the same bounded
+Retry-After/backoff as a GET; any other POST (`v3/cite`, `api PATH --method
+POST`) is not retried. Measured against api.relaton.org: 30 sequential
+`GET /v3/version` requests took 1.56 s on one reused connection against
+3.32 s with a fresh connection per request.
+
 `Db#api_answer` asks only for a query with a pubid cache key that is not
 all-parts. A publication date range (not in the key) skips the API too
 for a flavor whose `get` reads it (`Core::Processor#filters_date_range?`:
