@@ -213,6 +213,20 @@ namespace :grammar do
 
     puts "grammar/ matches relaton-models #{GrammarSync.pinned_commit}"
   end
+
+  desc "Compile relaton-models main into DIR and write the compiled commit " \
+       "into DIR/UPSTREAM (network; needs git and Java). The nightly job " \
+       "runs the suites against DIR through RELATON_GRAMMAR_DIR (relaton#891)"
+  task :nightly, %i[dir] do |_t, args|
+    require_relative "tasks/grammar_sync"
+    dir = args[:dir]
+    abort "grammar:nightly needs a directory, e.g. " \
+          "rake 'grammar:nightly[tmp/grammar]'" unless dir
+
+    sha = GrammarSync.generate(commit: "main", dir: dir)
+    File.write File.join(dir, "UPSTREAM"), "#{sha}\n"
+    puts "Compiled relaton-models #{sha} into #{dir}"
+  end
 end
 
 # The register of a body's units is one YAML file per unit, as the gatherers

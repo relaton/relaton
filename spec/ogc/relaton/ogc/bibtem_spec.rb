@@ -11,7 +11,8 @@ describe Relaton::Ogc::Bibitem do
   end
 
   it "lists the public-rfc stage in the RelaxNG grammar" do
-    grammar = Nokogiri::XML(File.read("../../grammar/relaton-ogc.rng"))
+    path = Relaxng.grammar_path "../../grammar/relaton-ogc.rng"
+    grammar = Nokogiri::XML(File.read(path))
     stages = grammar.xpath(
       '//xmlns:define[@name="StageType"]//xmlns:value',
       xmlns: "http://relaxng.org/ns/structure/1.0",

@@ -25,15 +25,33 @@ module GrammarSync
 
   class << self
     def sync(commit: pinned_commit)
-      with_generated_grammars(commit) do |generated_dir|
+      with_generated_grammars(commit) do |generated_dir, _sha|
         replace_grammars(generated_dir, GRAMMAR_DIR)
       end
     end
 
     def check(commit: pinned_commit)
-      with_generated_grammars(commit) do |generated_dir|
+      with_generated_grammars(commit) do |generated_dir, _sha|
         drift(generated_dir, GRAMMAR_DIR)
       end
+    end
+
+    # Compile a relaton-models commit into +dir+ without touching grammar/,
+    # and return the commit SHA that was compiled. The default commit is the
+    # head of upstream main: the nightly job compiles it and runs the suites
+    # against the result (relaton/relaton#891).
+    #
+    # @param commit [String] a commit SHA or branch name of relaton-models
+    # @param dir [String] the directory to write the generated .rng files to
+    # @return [String] the commit SHA compiled
+    def generate(commit: "main", dir:)
+      resolved = nil
+      with_generated_grammars(commit) do |generated_dir, sha|
+        resolved = sha
+        FileUtils.mkdir_p dir
+        FileUtils.cp Dir["#{generated_dir}/*.rng"], dir
+      end
+      resolved
     end
 
     def pinned_commit(path = UPSTREAM_FILE)
@@ -64,11 +82,18 @@ module GrammarSync
     end
 
     def run_command(*command)
+      capture_command(*command)
+      nil
+    end
+
+    def capture_command(*command)
       output, status = Open3.capture2e(ENV_WITHOUT_CALLER_REPOSITORY,
                                        *command)
-      return if status.success?
+      unless status.success?
+        raise Error, "`#{command.join(' ')}` failed:\n#{output}"
+      end
 
-      raise Error, "`#{command.join(' ')}` failed:\n#{output}"
+      output.strip
     rescue Errno::ENOENT
       raise Error, "#{command.first} is not installed, " \
                    "and the grammar tasks need it"
@@ -96,10 +121,10 @@ module GrammarSync
       Dir.mktmpdir("relaton-grammar") do |work_dir|
         models_dir, build_dir, generated_dir =
           %w[models build generated].map { |name| File.join(work_dir, name) }
-        fetch_models commit, models_dir
+        sha = fetch_models commit, models_dir
         prepare_sources models_dir, build_dir
         convert_grammars build_dir, generated_dir, download_trang(work_dir)
-        yield generated_dir
+        yield generated_dir, sha
       end
     end
 
@@ -109,8 +134,10 @@ module GrammarSync
       run_command(*git, "fetch", "--quiet", "--depth", "1",
                   MODELS_REPOSITORY, commit)
       run_command(*git, "checkout", "--quiet", "FETCH_HEAD")
+      sha = capture_command(*git, "rev-parse", "HEAD")
       run_command(*git, "submodule", "--quiet", "update", "--init",
                   "--depth", "1", "basicdoc")
+      sha
     end
 
     def flavor_grammars(models_dir)

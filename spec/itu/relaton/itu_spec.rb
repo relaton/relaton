@@ -188,10 +188,9 @@ RSpec.describe Relaton::Itu do
       expect(xml).to be_xml_equivalent_to File.read(file_path).sub(
         /(?<=<fetched>)\d{4}-\d{2}-\d{2}/, Date.today.to_s
       )
-      # TODO: uncomment when grammars are updated for the new model
-      # schema = Relaxng.new "../../grammar/relaton-itu-compile.rng"
-      # errors = schema.validate file_path
-      # expect(errors).to eq []
+      schema = Relaxng.new "../../grammar/relaton-itu-compile.rng"
+      errors = schema.validate file_path
+      expect(errors).to eq []
     end
   end
 
