@@ -12,6 +12,13 @@ module Relaton
   autoload :Store, "relaton/store"
 
   class Db
+    # The internal option Db#fetch_many sets on the fallback fetch of a query
+    # the API tier has already settled (a batch miss, mismatch or failed
+    # batch request): `api_answer` then declines without a GET and the
+    # flavor answers. Stripped before the flavor's `get` sees the options
+    # (relaton#1008).
+    API_SETTLED = :relaton_api_settled
+
     # @param global_cache [String] directory of global DB
     # @param local_cache [String] directory of local DB
     def initialize(global_cache, local_cache)
@@ -76,11 +83,7 @@ module Relaton
       offline_answer(reference, opts) do |opts| # rubocop:disable Lint/ShadowingOuterLocalVariable
         stdclass, pubid = @registry.route(reference)
         processor = @registry[stdclass]
-        ref = if processor.respond_to?(:urn_to_code)
-                processor.urn_to_code(reference)&.first
-              else reference
-              end
-        ref ||= reference
+        ref = processor.urn_to_code(reference)&.first || reference
         # The routed pubid is the parse of `reference`; a URN rewritten to a
         # code is parsed again by the flavor.
         pubid = nil unless ref == reference
@@ -322,7 +325,12 @@ module Relaton
       return nil if api[:final_miss]
 
       Fallbacks.record(processor.short, api[:fallback] || :miss)
-      processor.get(query || code, year, opts)
+      get_opts = if opts.key?(API_SETTLED)
+                   opts.reject { |key, _| key == API_SETTLED }
+                 else
+                   opts
+                 end
+      processor.get(query || code, year, get_opts)
     end
 
     #
@@ -359,6 +367,7 @@ module Relaton
     #
     def api_answer(code, year, opts, processor, query, api) # rubocop:disable Metrics/AbcSize,Metrics/MethodLength,Metrics/ParameterLists
       api[:etag] = nil
+      return api_missed(api) if opts[API_SETTLED]
       return api_declined(api) unless Db.configuration.use_api
       return api_declined(api) if opts[:all_parts]
 
@@ -1010,5 +1019,6 @@ require_relative "db/config"
 require_relative "db/fallbacks"
 require_relative "db/api_resolver"
 require_relative "db/workers_pool"
+require_relative "db/batch_fetch"
 require_relative "db/cache"
 require_relative "db/registry"
