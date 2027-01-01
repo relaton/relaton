@@ -73,7 +73,12 @@ Gem::Specification.new do |spec|
   # the fleet convention floors at the latest patch. 0.8.171 selects the
   # bundled yeptris engine for YAML/JSON by default (no folding of long
   # strings); the YAML fixtures are written in that form (relaton#523).
-  spec.add_dependency "lutaml", "~> 0.12.23"
+  # 0.12.84 compiles derived reader-backed attributes into the Leptris XML
+  # plan (lutaml#2150) and fixes plan serialization of delegated model
+  # instances (lutaml#2156). Relaton::Bib::Bibdata/Bibitem and the flavor
+  # Ext classes declare schema_version with `method: :get_schema_version`,
+  # so their XML plans previously opted out with `derived` (relaton#1019).
+  spec.add_dependency "lutaml", "~> 0.12.84"
   spec.add_dependency "liquid", "~> 5"
   spec.add_dependency "thor"
   spec.add_dependency "thor-hollaback"
