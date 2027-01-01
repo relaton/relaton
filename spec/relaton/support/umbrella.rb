@@ -18,6 +18,9 @@ VCR.configure do |c|
   }
   c.hook_into :webmock
   c.configure_rspec_metadata!
+  # A local TCP server in the connection-reuse specs (relaton#1010) is not
+  # an HTTP interaction to record or block.
+  c.ignore_localhost = true
 end
 
 require "relaton/db"
