@@ -472,6 +472,16 @@ written into a local row: the client's own stale-serve plus ETag
 revalidation is its `stale-while-revalidate`, and the local validity window
 stays the user's contract.
 
+**Fallback telemetry (relaton#873).** A fetch the API tier does not answer is
+answered by the flavor's own `get`. `Relaton::Db.fallback_counts` counts those
+fallbacks by flavor (`Core::Processor#short`), as `misses` (the API was asked
+and gave no usable answer: a 404, a transport failure, an unreadable body,
+another document, a provisional negative) and `declines` (the API was not
+asked: `use_api` off, an all-parts query, a query with no key, a publication
+date range the flavor filters by). The counts live in this Ractor's
+`Relaton::Context`, shared by its threads; `Relaton::Db.reset_fallback_counts!`
+drops them. An authoritative negative answered as not-found is not a fallback.
+
 ### Global API client and CLI (relaton#844)
 
 `Relaton::ApiClient` (`lib/relaton/api_client.rb`) is the client for the

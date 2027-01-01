@@ -306,17 +306,23 @@ module Relaton
 
     # The flavor's `get` receives the parsed pubid when there is one
     # (relaton#205), else the String. With `use_api`, api.relaton.org is
-    # asked first (relaton#535), and the flavor answers whatever it does not.
+    # asked first (relaton#535), and the flavor answers whatever it does not:
+    # a fallback counted in Relaton::Db::Fallbacks (relaton#873).
     #
     # @param api [Hash] the API tier's state for one fetch: in,
     #   `:stale_etag`/`:stale` (a stale row's ETag and its document, to
     #   revalidate); out, `:etag` (the ETag of an API answer, nil for a
-    #   flavor answer), which Db#fetch_entry stores with the row, and
+    #   flavor answer), which Db#fetch_entry stores with the row,
     #   `:final_miss` (an authoritative API negative answered instead of the
-    #   flavor, relaton#990)
+    #   flavor, relaton#990), and `:fallback` (`:decline` or `:miss`, why
+    #   the flavor answers, relaton#873)
     def fetch_doc(code, year, opts, processor, query = nil, api: {})
-      api_answer(code, year, opts, processor, query, api) ||
-        (api[:final_miss] ? nil : processor.get(query || code, year, opts))
+      bib = api_answer(code, year, opts, processor, query, api)
+      return bib if bib
+      return nil if api[:final_miss]
+
+      Fallbacks.record(processor.short, api[:fallback] || :miss)
+      processor.get(query || code, year, opts)
     end
 
     #
@@ -353,19 +359,29 @@ module Relaton
     #
     def api_answer(code, year, opts, processor, query, api) # rubocop:disable Metrics/AbcSize,Metrics/MethodLength,Metrics/ParameterLists
       api[:etag] = nil
-      return unless Db.configuration.use_api
-      return if opts[:all_parts]
+      return api_declined(api) unless Db.configuration.use_api
+      return api_declined(api) if opts[:all_parts]
 
       remote = processor.remote_key code
       key = remote ? nil : query && processor.cache_key(code, year, opts, query)
-      return unless remote || key.is_a?(::Pubid::Identifier)
-      return if date_range?(opts) && processor.filters_date_range?
+      return api_declined(api) unless remote || key.is_a?(::Pubid::Identifier)
+      return api_declined(api) if date_range?(opts) && processor.filters_date_range?
 
       asked = remote || key
       answer = ApiResolver.fetch(processor, asked, etag: api[:stale_etag])
-      return unless answer
-      return revalidated(processor, api, answer, asked) if answer.not_modified
-      return negative_answer(processor, api, answer.negative, key, asked) if answer.negative
+      return api_missed(api) unless answer
+
+      if answer.not_modified
+        bib = revalidated(processor, api, answer, asked)
+        api_missed(api) unless bib
+        return bib
+      end
+
+      if answer.negative
+        negative_answer(processor, api, answer.negative, key, asked)
+        api_missed(api) unless api[:final_miss]
+        return
+      end
 
       bib = answer.item
       if api_identity?(bib, key, processor, remote)
@@ -376,6 +392,20 @@ module Relaton
       Util.info "api.relaton.org: answered another document " \
                 "(#{bib.docidentifier.first&.content}); asking the flavor",
                 key: asked.to_s
+      api_missed(api)
+    end
+
+    # The API tier did not ask the API for this fetch, so the flavor's `get`
+    # answers it (relaton#873): marked on the API state as a decline.
+    def api_declined(api)
+      api[:fallback] = :decline
+      nil
+    end
+
+    # The API tier was asked and gave no usable answer, so the flavor's `get`
+    # answers this fetch (relaton#873): marked on the API state as a miss.
+    def api_missed(api)
+      api[:fallback] = :miss
       nil
     end
 
@@ -952,12 +982,32 @@ module Relaton
         cachename = "relaton" if cachename.empty?
         "#{cachename}/cache"
       end
+
+      # Per-flavor count of the fetches that fell back to the flavor's own
+      # `get` because the API tier did not answer (relaton#873): the API was
+      # not asked (`declines`) or was asked and gave no usable answer
+      # (`misses`). This Ractor's counts, keyed by the flavor's short name
+      # (`Core::Processor#short`).
+      #
+      #   Relaton::Db.fallback_counts
+      #   # => { relaton_iso: { misses: 2, declines: 5 } }
+      #
+      # @return [Hash{Symbol => Hash{Symbol => Integer}}]
+      def fallback_counts
+        Fallbacks.counts
+      end
+
+      # Drop this Ractor's fallback counts (the spec seam).
+      def reset_fallback_counts!
+        Fallbacks.reset!
+      end
     end
   end
 end
 
 require_relative "db/util"
 require_relative "db/config"
+require_relative "db/fallbacks"
 require_relative "db/api_resolver"
 require_relative "db/workers_pool"
 require_relative "db/cache"
