@@ -92,6 +92,7 @@ module Relaton
       _query, id = query_and_key(searchcode, year, opts, stdclass, pubid)
       key = remote ? nil : id
       return { kind: :single } unless remote || key.is_a?(::Pubid::Identifier)
+      return { kind: :single } if !remote && !processor.api_identity_possible?(key)
 
       if id && !opts[:no_cache]
         verdict = cached_verdict(id, year, stdclass)

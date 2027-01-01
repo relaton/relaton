@@ -29,6 +29,12 @@ module Relaton
         with_components pubid, edition: item.edition&.content, volume: volume
       end
 
+      # An edition-less query cannot match an ECMA answer: the answer's key
+      # carries the edition the record states (relaton#1011).
+      def api_identity_possible?(key)
+        !key.edition.nil?
+      end
+
       #
       # Fetch all the documents from a source
       #

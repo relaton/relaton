@@ -375,6 +375,7 @@ module Relaton
       key = remote ? nil : query && processor.cache_key(code, year, opts, query)
       return api_declined(api) unless remote || key.is_a?(::Pubid::Identifier)
       return api_declined(api) if date_range?(opts) && processor.filters_date_range?
+      return api_declined(api) if !remote && !processor.api_identity_possible?(key)
 
       asked = remote || key
       answer = ApiResolver.fetch(processor, asked, etag: api[:stale_etag])

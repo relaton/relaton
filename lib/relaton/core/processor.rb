@@ -258,6 +258,20 @@ require_relative "../bib"
         pubid
       end
 
+      # Whether an API answer to +key+ can pass `Db#api_identity?`: true
+      # unless this flavor's `item_cache_key` may add a component to the
+      # answer's key that the query key does not state. A flavor that adds
+      # such components (IHO and ECMA add the edition from the answer, ECMA
+      # also its volume) answers false for a query key without them, and
+      # `Db#api_answer` declines the API tier instead of making a request
+      # whose answer the identity check discards (relaton#1011).
+      #
+      # @param _key [Pubid::Identifier] the query's cache key
+      # @return [Boolean]
+      def api_identity_possible?(_key)
+        true
+      end
+
       # The canonical key of a reference in a remote namespace the shared
       # cache serves (relaton#910), or nil when this flavor's references are
       # not in one. api.relaton.org holds one entry per remote identity
