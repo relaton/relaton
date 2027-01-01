@@ -53,7 +53,7 @@ module Relaton
       # @return [Boolean] whether this run consults and maintains the
       #   content-digest ledger (see #unchanged?). Off by default: a flavor
       #   turns it on only where its enumeration entry determines the record
-      #   (the TODO.sota crawl-audit rule).
+      #   (the ROADMAP.md crawl-audit rule).
       attr_accessor :digest_ledger
 
       # -- Content-digest ledger -----------------------------------------
@@ -68,7 +68,7 @@ module Relaton
       #
       # Sound only where the entry bounds the record: a per-item detail
       # fetch whose content the entry does not determine, or relation output
-      # discovered across records, must stay outside the skip (TODO.sota,
+      # discovered across records, must stay outside the skip (ROADMAP.md,
       # crawl audit 2026-10-23).
 
       LEDGER_FILE = ".digests.yaml".freeze

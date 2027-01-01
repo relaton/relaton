@@ -1,5 +1,5 @@
 # Cross-SDO equivalence as data: adoption-chain patterns and explicit
-# equivalences the resolver consults on a miss (TODO.sota layer 4).
+# equivalences the resolver consults on a miss (ROADMAP.md layer 4).
 #
 # chain patterns: ordered most-specific-first rewrites. A code matching the
 # first group resolves to each rewrite in turn (the canonical form last).
@@ -30,7 +30,7 @@ chains:
 # Adoption ladders: the reverse edges. A code matching `pattern` is a base
 # document; `forms` are its national/regional adoptions, ordered
 # outermost-last, so the resolver can walk a chain from either end
-# (TODO.sota: adoption chains resolvable end-to-end, bidirectional).
+# (ROADMAP.md: adoption chains resolvable end-to-end, bidirectional).
 adoptions:
 - pattern: '^(ISO[ /].+)$'
   forms:
