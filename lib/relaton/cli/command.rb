@@ -41,7 +41,8 @@ module Relaton
         puts registered_types.sort.join(", ")
       end
 
-      desc "fetch CODE", "Fetch Relaton XML for Standard identifier CODE"
+      desc "fetch CODE...", "Fetch Relaton XML for Standard identifier CODE " \
+                            "(several codes are fetched in one API batch)"
       option :type, aliases: :t,
                     desc: "Type of standard to get bibliographic entry for"
       option :format, aliases: :f,
@@ -61,10 +62,16 @@ module Relaton
           "(e.g. 2002, 2002-01, or 2002-01-01)"
       option :api, type: :boolean, desc: Relaton::Cli::API_OPTION_DESC
 
-      def fetch(code)
+      def fetch(*codes)
         api_was = apply_api_option options
-        io = IO.new($stdout.fcntl(::Fcntl::F_DUPFD), mode: "w:UTF-8")
-        io.puts(fetch_document(code, options) || supported_type_message)
+        raise Thor::Error, "fetch requires at least one CODE" if codes.empty?
+
+        if codes.size > 1
+          fetch_many_documents codes
+        else
+          io = IO.new($stdout.fcntl(::Fcntl::F_DUPFD), mode: "w:UTF-8")
+          io.puts(fetch_document(codes.first, options) || supported_type_message)
+        end
       ensure
         restore_api_option api_was
       end
@@ -670,14 +677,7 @@ module Relaton
     # @option options [Integer, NilClass] :year
     # @return [String, nil]
     def fetch_document(code, options) # rubocop:disable Metrics/CyclomaticComplexity,Metrics/PerceivedComplexity,Metrics/AbcSize,Metrics/MethodLength
-      year = options[:year]&.to_s
-      # `api` is the CLI's switch (#apply_api_option), not a fetch option.
-      dup_opts = options.dup.transform_keys { |k| k.to_s.gsub("-", "_").to_sym }
-      dup_opts.delete :api
-      %i[publication_date_before publication_date_after].each do |key|
-        dup_opts[key] = parse_date_option(dup_opts[key], key.to_s.tr("_", "-").prepend("--")) if dup_opts[key]
-      end
-      validate_date_range dup_opts[:publication_date_after], dup_opts[:publication_date_before]
+      year, dup_opts = fetch_opts options
       if (processor = Relaton::Db::Registry.instance.by_type options[:type]&.upcase)
         doc = Relaton.db.fetch_std code, year, processor.short, **dup_opts
       elsif options[:type] then return
@@ -697,6 +697,57 @@ module Relaton
       # A transport failure, or offline mode with no stored entry
       # (relaton#536): print the reason instead of a backtrace.
       e.message
+    end
+
+    # `relaton fetch CODE...` with several codes (relaton#1009): one
+    # `Db#fetch_many` call, so the API-eligible references travel in one
+    # `POST /v3/documents/batch` per 100 instead of one request each. With
+    # `--type` the flavor is named per code, which `fetch_many` does not
+    # take: that option keeps the per-code path.
+    def fetch_many_documents(codes)
+      if options[:type]
+        codes.each do |code|
+          puts(fetch_document(code, options) || supported_type_message)
+        end
+        return
+      end
+
+      year, opts = fetch_opts options
+      docs = Relaton.db.fetch_many(codes, year: year, opts: opts)
+      docs.each do |doc|
+        puts(doc ? serialize(doc, options[:format]) :
+          "No matching bibliographic entry found")
+      end
+    rescue Relaton::UnknownReferenceError => e
+      Util.warn e.message
+      puts supported_type_message
+    rescue Pubid::Errors::Error
+      puts "One of the references is not a recognized standards identifier"
+    rescue Relaton::RequestError, Relaton::NotInLocalStoreError => e
+      puts e.message
+    end
+
+    # The fetch options for `Relaton::Db#fetch` / `fetch_many`: the CLI
+    # option names converted to the Db option keys, the date options parsed
+    # and their range checked.
+    #
+    # @param options [Hash]
+    # @return [Array(String, nil, Hash)] the year and the Db options
+    def fetch_opts(options)
+      year = options[:year]&.to_s
+      # `api` is the CLI's switch (#apply_api_option), not a fetch option.
+      opts = options.dup.transform_keys { |k| k.to_s.gsub("-", "_").to_sym }
+      opts.delete :api
+      %i[publication_date_before publication_date_after].each do |key|
+        if opts[key]
+          opts[key] = parse_date_option(
+            opts[key], key.to_s.tr("_", "-").prepend("--")
+          )
+        end
+      end
+      validate_date_range opts[:publication_date_after],
+                          opts[:publication_date_before]
+      [year, opts]
     end
 
     # @param doc [Relaton::Bib::ItemData]

@@ -209,4 +209,64 @@ RSpec.describe "relaton API commands" do
       .to raise_error(SystemExit) { |e| expect(e.status).to eq 1 }
       .and output(/no such document/).to_stderr
   end
+
+  it "validates 120 references in 3 requests and prints one merged report" do
+    refs = Array.new(120) { |i| "ISO #{i + 1}:2015" }
+    refs.each_slice(50).to_a.each do |chunk|
+      results = chunk.map { |ref| { "reference" => ref, "verdict" => "ok" } }
+      stub_request(:post, "#{base}/v3/validate")
+        .with { |req| JSON.parse(req.body) == { "references" => chunk } }
+        .to_return(answer(summary: { total: chunk.length, ok: chunk.length,
+                                     warning: 0, error: 0 },
+                          results: results))
+    end
+    out = StringIO.new
+    original = $stdout
+    begin
+      $stdout = out
+      Relaton::Cli.start(["validate", *refs])
+    ensure
+      $stdout = original
+    end
+    report = JSON.parse(out.string)
+
+    expect(report["summary"]["total"]).to eq 120
+    expect(report["results"].map { |r| r["reference"] }).to eq refs
+    assert_requested :post, "#{base}/v3/validate", times: 3
+  end
+
+  it "fetches 20 standards in one process and one batch request" do
+    codes = Array.new(20) { |i| "ISO #{i + 1}:2015" }
+    results = codes.map do |code|
+      docid = Relaton::Bib::Docidentifier.new(content: code, type: "ISO",
+                                              primary: true)
+      item = Relaton::Iso::ItemData.new(docidentifier: [docid],
+                                        fetched: Date.today.to_s)
+      { "query" => code, "status" => "found", "key" => code,
+        "flavor" => "iso", "content" => item.to_yaml }
+    end
+    stub = stub_request(:post, "#{base}/v3/documents/batch")
+      .with do |req|
+        body = JSON.parse(req.body)
+        body["queries"] == codes && body["format"] == "yaml"
+      end
+      .to_return(answer(results: results,
+                        summary: { total: 20, found: 20, not_found: 0 }))
+    allow(Relaton).to receive(:db).and_return(Relaton::Db.new("testcache", nil))
+    out = StringIO.new
+    original = $stdout
+    begin
+      $stdout = out
+      Relaton::Cli.start(["fetch", *codes, "--api"])
+    ensure
+      $stdout = original
+    end
+
+    codes.each { |code| expect(out.string).to include(code) }
+    assert_requested stub, times: 1
+    assert_not_requested :get, %r{api\.relaton\.org/v3/documents/}
+  ensure
+    Relaton::Db.reset_configuration!
+    Relaton::Db.configure { |c| c.use_api = false }
+  end
 end

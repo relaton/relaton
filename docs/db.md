@@ -505,23 +505,49 @@ with a GET.
 ### Global API client and CLI (relaton#844)
 
 `Relaton::ApiClient` (`lib/relaton/api_client.rb`) is the client for the
-whole api.relaton.org OpenAPI surface: `resolve`, `documents` (`documents`,
+api.relaton.org REST surface: `resolve`, `documents` (`documents`,
 `facets`, `keys`), `document` (content negotiation — `Accept:
 application/json|application/yaml|application/relaton+xml` plus `?format=`),
-`search`, `realizations`, `timeline`, `graph`, `chain`, `cite`, `validate`
-(JSON or `text/markdown`), `flavors`, `version`, `status`, `collections`
-(`collection_manifest`, `collection_entry`). A non-2xx raises
+`documents_batch` (`POST /v3/documents/batch`: up to 100 queries a request,
+a longer list split into chunks of 100 and merged in input order with the
+summed summary; `format` json|yaml|bibtex|ris|csl-json, `select` projection
+on JSON), `search`, `realizations`, `timeline`, `graph`, `chain`, `cite`,
+`validate` (JSON or `text/markdown`; up to 50 references a request, a longer
+list split into chunks of 50 and merged into one report), `flavors`,
+`version`, `status`, `collections` (`collection_manifest`,
+`collection_entry`). The same host also serves `POST /v3/documents/batch`,
+`GET /v3/updates`, the full document search and facet routes, GraphQL
+(`POST /graphql`, schema derived from the Relaton model schema), `/schema`,
+`/openapi.json`, `/docs`, MCP and the Bearer-guarded admin routes
+(`/admin/ingest/:flavor`, `/admin/remote-fetch`, `/admin/freshness`); the
+client wraps the public REST reads above and the CLI's `api PATH` reaches
+any other endpoint (including POST). A non-2xx raises
 `Relaton::ApiClient::Error` (carrying `status`; 404 is `NotFound`, 200 lines'
 problem+json `detail` is the message) and a transport failure
 `Relaton::RequestError`. `each_page`/`all_items` follow the `next_cursor` the
 cursor-paged endpoints (`v3/documents`, `v3/search`, `v3/documents/keys`,
-`v3/resolve`) return. The CLI commands `search`, `resolve`, `documents`, `document`,
-`facets`, `keys`, `realizations`, `timeline`, `graph`, `chain`, `cite`,
-`validate`, `flavors`, `status`, `collections [NAME [KEY]]` and `api PATH`
-wrap them: list commands take `--limit`/`--cursor` and `--all` (merges the
-pages client-side), output is `--format json|yaml|table`. The CLI suite's
-WebMock stubs must spell the request's query: a string-URL stub matches the
-query exactly (no "any query" shorthand).
+`v3/resolve`) return. The CLI commands `search`, `resolve`, `documents`,
+`document`, `facets`, `keys`, `realizations`, `timeline`, `graph`, `chain`,
+`cite`, `validate`, `flavors`, `status`, `collections [NAME [KEY]]` and
+`api PATH` wrap them: list commands take `--limit`/`--cursor` and `--all`
+(merges the pages client-side), output is `--format json|yaml|table`. The
+`relaton fetch CODE...` command takes several codes in one process and
+fetches them through `Db#fetch_many`, so the API-eligible references travel
+in one `POST /v3/documents/batch` per 100 instead of one request each;
+`relaton validate REFERENCES...` chunks at 50 references and prints one
+merged report:
+
+[source,shell]
+----
+relaton fetch "ISO 9001:2015" "ISO 14001:2015" "IEC 60068-1:2013"
+relaton fetch --format yaml "ISO 9001:2015" "ISO 14001:2015"
+relaton validate $(cat references.txt)
+relaton api v3/documents/batch --method POST \
+  --data '{"queries":["ISO 9001:2015"],"format":"yaml"}'
+----
+
+The CLI suite's WebMock stubs must spell the request's query: a string-URL
+stub matches the query exactly (no "any query" shorthand).
 
 `Db#api_answer` asks only for a query with a pubid cache key that is not
 all-parts. A publication date range (not in the key) skips the API too
