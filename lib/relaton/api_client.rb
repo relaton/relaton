@@ -63,6 +63,14 @@ module Relaton
     # Retry-After can be a minute (the API's import/overload window); a CLI
     # waits at most this long per attempt before asking again.
     MAX_RETRY_WAIT = 5
+    # The most queries one POST /v3/documents/batch request may carry
+    # (relaton-api-js BatchDocumentsRequestSchema).
+    BATCH_MAX = 100
+    # The most references one POST /v3/validate request may carry
+    # (relaton-api-js MAX_REFERENCES).
+    VALIDATE_MAX = 50
+    # The summary line of the API's markdown validate report.
+    VALIDATE_SUMMARY = /(\d+) references: (\d+) ok, (\d+) warning, (\d+) error\./
 
     Response = Struct.new(:body, :content_type, :status) do
       # @return [Hash] the parsed JSON answer
@@ -110,6 +118,29 @@ module Relaton
         q: q, flavor: flavor, doctype: doctype, status: status,
         year: year, limit: limit, cursor: cursor,
       ))
+    end
+
+    # Many documents in one request: `POST /v3/documents/batch` takes at
+    # most 100 queries, so a longer list is split into chunks of 100 and the
+    # results merged in input order with the summed summary counts.
+    #
+    # @param queries [Array<String>] document keys or identifier strings
+    # @param format [String] json (default), yaml, bibtex, ris or csl-json
+    # @param select [Array<String>, nil] top-level record fields (json only)
+    # @return [Hash] `{"results" => [...], "summary" => {"total", "found",
+    #   "not_found"}}`, the results in the order of `queries`
+    def documents_batch(queries, format: "json", select: nil)
+      queries = Array(queries)
+      results = []
+      summary = { "total" => 0, "found" => 0, "not_found" => 0 }
+      queries.each_slice(BATCH_MAX) do |chunk|
+        answer = json("v3/documents/batch", {}, method: :post,
+                      body: compact(queries: chunk, format: format,
+                                    select: select))
+        results.concat(Array(answer["results"]))
+        merge_batch_summary summary, answer
+      end
+      { "results" => results, "summary" => summary }
     end
 
     # One page of the relevance-ranked search.
@@ -189,7 +220,10 @@ module Relaton
     end
 
     # Validate citations. With `format: "markdown"` the API answers its
-    # markdown report (the `?format=markdown` query), else JSON.
+    # markdown report (the `?format=markdown` query), else JSON. The API
+    # takes at most VALIDATE_MAX references in one request, so a longer
+    # list is split into chunks of 50 and the reports merged into one
+    # (results in input order, summary counts summed).
     #
     # @param references [Array<String>, nil] the citations
     # @param text [String, nil] a block of citations (one per line)
@@ -199,12 +233,13 @@ module Relaton
     # @return [String] the body (markdown or JSON)
     def validate(references: nil, text: nil, style: nil, lang: nil,
                  format: nil)
-      params = format ? { format: format } : {}
-      accept = format ? accept_for(format) : nil
-      response("v3/validate", params, method: :post,
-               body: compact(references: references, text: text,
-                             style: style, lang: lang),
-               accept: accept).body
+      list = validate_list references, text
+      if list.length <= VALIDATE_MAX
+        return validate_request(references: references, text: text,
+                                style: style, lang: lang, format: format)
+      end
+
+      validate_chunks list, style: style, lang: lang, format: format
     end
 
     # --- collections -----------------------------------------------------
@@ -295,6 +330,121 @@ module Relaton
     end
 
     private
+
+    # The references of a validate call: the list when given, else the
+    # non-empty lines of `text` (the API's own splitReferences rule).
+    def validate_list(references, text)
+      refs = Array(references).map { |r| r.to_s.strip }.reject(&:empty?)
+      return refs if refs.any?
+
+      text.to_s.split(/\r?\n/).map(&:strip).reject(&:empty?)
+    end
+
+    def validate_request(references:, text:, style:, lang:, format:)
+      params = format ? { format: format } : {}
+      accept = format ? accept_for(format) : nil
+      response("v3/validate", params, method: :post,
+               body: compact(references: references, text: text,
+                             style: style, lang: lang),
+               accept: accept).body
+    end
+
+    # One request per 50 references, the answers merged in input order.
+    def validate_chunks(list, style:, lang:, format:)
+      answers = list.each_slice(VALIDATE_MAX).map do |chunk|
+        validate_request(references: chunk, text: nil, style: style,
+                         lang: lang, format: format)
+      end
+      if format.to_s == "markdown"
+        merge_markdown_reports answers
+      else
+        merge_validate_reports answers
+      end
+    end
+
+    def merge_batch_summary(summary, answer)
+      part = answer.is_a?(Hash) ? answer["summary"] : nil
+      if part.is_a?(Hash)
+        summary.each_key { |key| summary[key] += part[key].to_i }
+        return
+      end
+
+      rows = answer.is_a?(Hash) && answer["results"].is_a?(Array) ?
+        answer["results"] : []
+      found = rows.count do |row|
+        row.is_a?(Hash) && row["status"] == "found"
+      end
+      summary["total"] += rows.length
+      summary["found"] += found
+      summary["not_found"] += rows.length - found
+    end
+
+    def merge_validate_reports(answers)
+      report = { "summary" => { "total" => 0, "ok" => 0, "warning" => 0,
+                                "error" => 0 }, "results" => [] }
+      answers.each do |body|
+        part = JSON.parse(body)
+        merge_validate_summary report["summary"], part
+        report["results"].concat(Array(part["results"]))
+      end
+      JSON.generate report
+    end
+
+    def merge_validate_summary(summary, part)
+      part_summary = part["summary"]
+      if part_summary.is_a?(Hash)
+        summary.each_key { |key| summary[key] += part_summary[key].to_i }
+        return
+      end
+
+      rows = Array(part["results"])
+      summary["total"] += rows.length
+      rows.each do |row|
+        verdict = row.is_a?(Hash) ? row["verdict"].to_s : ""
+        summary[verdict] += 1 if summary.key?(verdict)
+      end
+    end
+
+    # The API's markdown report (`reportMarkdown`) merged: the summary counts
+    # summed, the table rows concatenated and renumbered.
+    def merge_markdown_reports(answers)
+      summary = { "total" => 0, "ok" => 0, "warning" => 0, "error" => 0 }
+      rows = []
+      answers.each do |body|
+        lines = body.to_s.split("\n")
+        merge_markdown_summary summary, lines
+        separator = lines.index { |line| line.start_with?("|---|") }
+        next unless separator
+
+        lines[(separator + 1)..].each do |row|
+          next if row.strip.empty?
+
+          rows << row.sub(/\A\|\s*\d+\s*\|/, "| #{rows.length + 1} |")
+        end
+      end
+      markdown_report summary, rows
+    end
+
+    def merge_markdown_summary(summary, lines)
+      line = lines.find { |l| l.match?(VALIDATE_SUMMARY) }
+      return unless line
+
+      match = line.match(VALIDATE_SUMMARY)
+      %w[total ok warning error].each_with_index do |key, index|
+        summary[key] += match[index + 1].to_i
+      end
+    end
+
+    def markdown_report(summary, rows)
+      [
+        "# Citation validation", "",
+        "#{summary['total']} references: #{summary['ok']} ok, " \
+        "#{summary['warning']} warning, #{summary['error']} error.", "",
+        "| # | Reference | Verdict | Record | Notes |",
+        "|---|---|---|---|---|",
+        *rows,
+      ].join("\n") + "\n"
+    end
 
     # A transient 429/503 on a GET is retried a bounded number of times,
     # waiting for Retry-After (capped at MAX_RETRY_WAIT) when the API names

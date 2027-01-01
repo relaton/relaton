@@ -402,6 +402,152 @@ RSpec.describe Relaton::ApiClient do
     end
   end
 
+  describe "#documents_batch" do
+    let(:url) { "#{base}/v3/documents/batch" }
+
+    def row(query)
+      { "query" => query, "status" => "found", "key" => query,
+        "record" => { "id" => query } }
+    end
+
+    def stub_batch(queries, results, format: "json", select: nil)
+      expected = { "queries" => queries, "format" => format }
+      expected["select"] = select if select
+      stub_request(:post, url)
+        .with(headers: { "Content-Type" => "application/json" }) do |req|
+          JSON.parse(req.body) == expected
+        end
+        .to_return(answer(results: results,
+                          summary: { total: results.length,
+                                     found: results.length,
+                                     not_found: 0 }))
+    end
+
+    it "posts one request and merges the results and summary" do
+      queries = ["ISO 9001:2015", "ISO 14001:2015"]
+      stub = stub_batch(queries, queries.map { |q| row(q) })
+      out = client.documents_batch queries
+
+      expect(out["results"].map { |r| r["query"] }).to eq queries
+      expect(out["summary"])
+        .to eq("total" => 2, "found" => 2, "not_found" => 0)
+      assert_requested stub, times: 1
+    end
+
+    it "passes format and the select projection" do
+      stub = stub_batch(["ISO 9001:2015"], [row("ISO 9001:2015")],
+                        format: "yaml", select: ["id"])
+      out = client.documents_batch ["ISO 9001:2015"], format: "yaml",
+                                                       select: ["id"]
+      expect(out["results"].first["record"]).to eq("id" => "ISO 9001:2015")
+      assert_requested stub, times: 1
+    end
+
+    it "splits 250 queries into 3 requests and keeps the input order" do
+      queries = Array.new(250) { |i| "ISO #{i + 1}:2015" }
+      queries.each_slice(100).to_a.each do |chunk|
+        stub_batch(chunk, chunk.map { |q| row(q) })
+      end
+      out = client.documents_batch queries
+
+      expect(out["results"].map { |r| r["query"] }).to eq queries
+      expect(out["summary"]["total"]).to eq 250
+      assert_requested :post, url, times: 3
+    end
+
+    it "raises when one chunk fails" do
+      queries = Array.new(150) { |i| "ISO #{i + 1}:2015" }
+      first, second = queries.each_slice(100).to_a
+      stub_batch(first, first.map { |q| row(q) })
+      stub_request(:post, url)
+        .with { |req| JSON.parse(req.body)["queries"] == second }
+        .to_return(status: 500, body: JSON.generate(detail: "boom"),
+                   headers: { "Content-Type" => "application/problem+json" })
+
+      expect { client.documents_batch queries }
+        .to raise_error(Relaton::ApiClient::Error, /500.*boom/)
+    end
+  end
+
+  describe "#validate chunking" do
+    let(:url) { "#{base}/v3/validate" }
+
+    def report(results)
+      count = ->(verdict) { results.count { |r| r["verdict"] == verdict } }
+      { "summary" => { "total" => results.length, "ok" => count.call("ok"),
+                       "warning" => count.call("warning"),
+                       "error" => count.call("error") },
+        "results" => results }
+    end
+
+    def stub_validate(chunk)
+      results = chunk.map { |ref| { "reference" => ref, "verdict" => "ok" } }
+      stub_request(:post, url)
+        .with { |req| JSON.parse(req.body) == { "references" => chunk } }
+        .to_return(answer(**report(results)))
+    end
+
+    it "makes one request for 50 references" do
+      refs = Array.new(50) { |i| "ISO #{i + 1}:2015" }
+      stub = stub_validate(refs)
+      out = JSON.parse(client.validate(references: refs))
+
+      expect(out["summary"]["total"]).to eq 50
+      assert_requested stub, times: 1
+    end
+
+    it "chunks 120 references into 3 requests and merges the reports" do
+      refs = Array.new(120) { |i| "ISO #{i + 1}:2015" }
+      refs.each_slice(50).to_a.each { |chunk| stub_validate(chunk) }
+      out = JSON.parse(client.validate(references: refs))
+
+      expect(out["results"].map { |r| r["reference"] }).to eq refs
+      expect(out["summary"]).to eq("total" => 120, "ok" => 120,
+                                   "warning" => 0, "error" => 0)
+      assert_requested :post, url, times: 3
+    end
+
+    it "chunks a text block over 50 lines" do
+      lines = Array.new(60) { |i| "ISO #{i + 1}:2015" }
+      lines.each_slice(50).to_a.each { |chunk| stub_validate(chunk) }
+      out = JSON.parse(client.validate(text: lines.join("\n")))
+
+      expect(out["summary"]["total"]).to eq 60
+      assert_requested :post, url, times: 2
+    end
+
+    it "merges markdown reports, sums the summary and renumbers the rows" do
+      refs = Array.new(60) { |i| "ISO #{i + 1}:2015" }
+      refs.each_slice(50).to_a.each do |chunk|
+        rows = chunk.each_with_index.map do |ref, i|
+          "| #{i + 1} | #{ref} | ok | #{ref} | |"
+        end
+        body = (["# Citation validation", "",
+                 "#{chunk.length} references: #{chunk.length} ok, 0 warning, 0 error.",
+                 "", "| # | Reference | Verdict | Record | Notes |",
+                 "|---|---|---|---|---|"] + rows).join("\n") + "\n"
+        stub_request(:post, url)
+          .with(query: { "format" => "markdown" },
+                headers: { "Accept" => "text/markdown" }) do |req|
+            JSON.parse(req.body) == { "references" => chunk }
+          end
+          .to_return(raw_answer(body, content_type: "text/markdown"))
+      end
+
+      body = client.validate(references: refs, format: "markdown")
+      lines = body.lines.map(&:chomp)
+
+      expect(lines[0]).to eq "# Citation validation"
+      expect(lines[2]).to eq "60 references: 60 ok, 0 warning, 0 error."
+      expect(lines[6]).to eq "| 1 | ISO 1:2015 | ok | ISO 1:2015 | |"
+      expect(lines[55]).to eq "| 50 | ISO 50:2015 | ok | ISO 50:2015 | |"
+      expect(lines[56]).to eq "| 51 | ISO 51:2015 | ok | ISO 51:2015 | |"
+      expect(lines[65]).to eq "| 60 | ISO 60:2015 | ok | ISO 60:2015 | |"
+      expect(lines.length).to eq 66
+      assert_requested :post, url, query: { "format" => "markdown" }, times: 2
+    end
+  end
+
   describe "configuration" do
     it "uses the configured api_host" do
       Relaton::Db.configuration.api_host = "https://api.example.org/"
