@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# Edge round-trip laws (TODO.sota stream 4): a relation type and its target
+# Edge round-trip laws (ROADMAP.md stream 4): a relation type and its target
 # document survive both serialization forms unchanged, for every relation type
 # the model declares.
 describe Relaton::Bib::Relation do

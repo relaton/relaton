@@ -1,4 +1,4 @@
-# Relaton SOTA roadmap
+# Relaton roadmap
 
 The goal state: **any standards reference, in any dialect, resolves to an
 authoritative, versioned, provenance-carrying record — online or offline, in
