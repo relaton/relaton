@@ -66,7 +66,7 @@ constants from a worker.
 but every object the file created belongs to the worker that required it, so
 the worker raises on the first unshareable constant it reads back
 (`Ractor::IsolationError: can not access non-shareable objects in constant …`),
-the constants stay readable only in the main Ractor, and the flavor's autoload
+the constants stay readable only in the main Ractor, and the flavor's lazy load
 is spent for the whole process. A worker that loads flavor code does not fail
 loudly; it poisons the process.
 
@@ -90,7 +90,7 @@ end
 flavor's runtime path needs — its own declaration
 `Core::Processor#runtime_requires` (default: the flavor's top-level file;
 `Gb` adds its three scrapers, `Itu` its `data_parser_t`) — then forces every
-pending `autoload` under the prepared namespaces and the gem's shared fetch
+pending `autoload` and every lazy flavor namespace in scope and the gem's shared fetch
 components (`SHARED_COMPONENTS`: Bib, Index, Core, Db, Logger, Equivalence,
 Json, Store, Profile, Diagnostics, Log), and requires `pubid`. Flavors the
 caller did not name are left untouched, so `prepare!(:iso)` does not load the
@@ -156,8 +156,8 @@ memo (`Core::Processor.cached_pubid`).
   per-Ractor by design, so each Ractor pays for what it uses.
 - **A worker never loads flavor code** — call `Relaton.prepare!` in the main
   Ractor first (see above). The registry's fallback `require` (the branch it
-  takes when a flavor's autoload is still pending) is a main-Ractor path only;
-  reaching it from a worker is the defect `prepare!` exists to prevent.
+  takes when the flavor module has no `Processor` yet) is a main-Ractor path
+  only; reaching it from a worker is the defect `prepare!` exists to prevent.
 - **Runtime registrations are per-Ractor too.** `Registry#register` in the
   main Ractor is invisible to workers (each registry is that Ractor's
   context). A processor class is shareable: pass it to the worker and

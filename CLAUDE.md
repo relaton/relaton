@@ -7,9 +7,10 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 A single Ruby gem, **`relaton`** — bibliographic references to technical
 standards (ISO, IEC, IETF, NIST, IEEE, …). It bundles every standards-body
 "flavor" in one gem: the `Relaton::Db` API (registry, cache), the shared model
-layer, and ~29 flavor plugins. Flavor code is **loaded lazily** via `autoload`,
-so `require "relaton"` and using `Relaton::Db` does not load every flavor at
-startup — each loads on first use.
+layer, and ~29 flavor plugins. Flavor code is **loaded lazily**: each flavor
+namespace (`Relaton::Iso`, `Relaton::Gb`, …) is a `Relaton::LazyFlavor` module
+whose file loads on the first constant or module method used, so `require
+"relaton"` and using `Relaton::Db` does not load every flavor at startup.
 
 `relaton-cli` ships **inside this gem** (`lib/relaton/cli` — commands,
 convertors, the Liquid templates, the committed frontend dist, the `relaton`
@@ -28,7 +29,7 @@ no separate gems and no `gems/` directory.
 ```
 relaton.gemspec          # the one gemspec (union of all flavors' external deps)
 lib/
-├── relaton.rb           # entry point: autoload per flavor, then require relaton/db
+├── relaton.rb           # entry point: lazy flavor modules, then require relaton/db
 ├── relaton-render.rb    # render umbrella (shims lib/relaton/render.rb)
 └── relaton/
     ├── version.rb       # Relaton::VERSION — the single source of truth
@@ -65,9 +66,13 @@ MUST `require_relative "../<flavor>"` (or the specific file) first — otherwise
 NameErrors on the cold path (reachable via `Db#fetch` → `Cache.grammar_hash` and
 `Db#clear` → `remove_index_file`). `spec/relaton/lazy_loading_spec.rb` guards this.
 
-**Autoload entry.** `lib/relaton.rb` declares `autoload :Iso, "relaton/iso"` per
-flavor (3gpp → `ThreeGpp`). Referencing a flavor namespace before a `Db` is
-built loads it on demand. When adding a flavor, add an autoload line here.
+**Lazy flavor entry.** `lib/relaton.rb` lists each flavor in `FLAVOR_PATHS`
+(3gpp → `ThreeGpp`) and builds a lazy namespace module (`Relaton::LazyFlavor`)
+for it. A processor file reopens that module to define `Processor` without
+loading the flavor's model tree (`relaton#1014`); the first missing constant
+(`Relaton::Iso::Bibliography`) or module method (`Relaton::Iso.grammar_hash`)
+requires `relaton/<flavor>`. When adding a flavor, add it to `FLAVOR_PATHS`
+here and to `Db::Registry::SUPPORTED_GEMS`.
 
 **SDO org/logo store (`Relaton::Sdo`).** A **non-flavor** lazy component
 (`lib/relaton/sdo/`, autoloaded like the flavors) that answers metanorma#346
@@ -549,10 +554,11 @@ the worker gets mutable copies). **Main-Ractor loading does not propagate
 either: call `Relaton.prepare!` in the main Ractor before spawning.** A
 non-main Ractor never loads gem code — no `require` from a worker (it runs,
 but the objects it creates belong to that worker and every Ractor reading
-them raises; the flavor's autoload is then spent for the whole process) and no
-`autoload` left pending. `Relaton.prepare!` loads each flavor's
-`Core::Processor#runtime_requires`, forces the pending autoloads, and requires
-`pubid`; `Relaton.prepare!(:iso)` loads only the named flavors. Dependency-side: pubid >= 2.0.90 (pubid#888)
+them raises; the flavor's lazy load is then spent for the whole process) and no
+`autoload` or unloaded lazy flavor left pending. `Relaton.prepare!` loads each
+flavor's `Core::Processor#runtime_requires`, forces the pending autoloads and
+the lazy flavor modules, and requires `pubid`; `Relaton.prepare!(:iso)` loads
+only the named flavors. Dependency-side: pubid >= 2.0.90 (pubid#888)
 and lutaml >= 0.12.39 (lutaml#1797, the implicit collection default excluded
 from the Ractor metadata snapshot) are what make a pubid parse work inside a
 Ractor — a `cast_value for nil` in a generated

@@ -467,7 +467,7 @@ end
 ----
 relaton.gemspec          # the one gemspec (union of every flavor's external deps)
 lib/
-├── relaton.rb           # entry point: autoload per flavor, then require relaton/db
+├── relaton.rb           # entry point: lazy flavor modules, then require relaton/db
 └── relaton/
     ├── version.rb       # Relaton::VERSION — the single source of truth
     ├── db.rb, db/       # Relaton::Db: registry, cache, workers pool

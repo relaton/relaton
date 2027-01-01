@@ -46,9 +46,10 @@ Two lookups over it:
   case-insensitive exact match, in registration (`SUPPORTED_GEMS`) order. **Lazy**
   — touches no flavor constant. Use this if you must stay lazy.
 - `Relaton.prefix_flavor(prefix)` (in `lib/relaton.rb`) → the owning **flavor
-  module(s)** as an Array (`[]` if none). Dereferencing a module constant
-  triggers that flavor's autoload, so this **loads** the matched flavor(s) — by
-  design, since the caller asked for the module.
+  module(s)** as an Array (`[]` if none). Each flavor is a lazy namespace
+  module (`Relaton::LazyFlavor`, relaton#1014): reading a constant or module
+  method of it loads the flavor's file, while the module itself stays
+  unloaded.
 
 Prefixes are **sourced from pubid** — the source of truth for each SDO's
 identifier grammar (per @ronaldtse's review on relaton-db#103). A processor sets

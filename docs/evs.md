@@ -174,7 +174,7 @@ reported rather than worked around here:
 `@pubid_flavor = :Evs` (prefixes sourced from `Pubid::Evs.prefixes`) and
 `@defaultprefix = %r{^EVS[\s-]}`. It lazy-`require_relative`s `../evs` inside
 each method, like every other flavor (`spec/relaton/lazy_loading_spec.rb`
-guards that). `lib/relaton.rb` autoloads `:Evs`; `Db::Registry::SUPPORTED_GEMS`
+guards that). `lib/relaton.rb` lists `:Evs` in `FLAVOR_PATHS`; `Db::Registry::SUPPORTED_GEMS`
 lists `relaton/evs`; EVS has no grammar of its own and validates against `grammar/biblio-compile.rng`
 (the shared `biblio-standoc` ext already models doctype/flavor/ics/
 structuredidentifier, and its `DocRelationType` carries `adoptedFrom`).

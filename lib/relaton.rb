@@ -1,11 +1,13 @@
 # frozen_string_literal: true
 
 # Entry point for the single combined `relaton` gem. Each flavor namespace is
-# autoloaded: referencing it (or any nested constant) the first time triggers
-# `require "relaton/<flavor>"`, loading that flavor's code on demand rather than
-# at `require "relaton"`. When adding a flavor, add an autoload line here.
+# a lazy module: referencing a constant or module method of it the first time
+# triggers `require "relaton/<flavor>"`, loading that flavor's code on demand
+# rather than at `require "relaton"`. When adding a flavor, add it to
+# FLAVOR_PATHS below (and to Db::Registry::SUPPORTED_GEMS).
 require_relative "relaton/version"
 require_relative "relaton/context"
+require_relative "relaton/lazy_flavor"
 require "moxml"
 
 # YAML through stdlib Psych. The former yeptris drop-in rebind
@@ -31,58 +33,78 @@ module Relaton
   autoload :ApiClient, "relaton/api_client"
   autoload :Store, "relaton/store"
   autoload :Bib, "relaton/bib"
-  autoload :ThreeGpp, "relaton/3gpp"
-  autoload :Adobe, "relaton/adobe"
-  autoload :Ansi, "relaton/ansi"
-  autoload :Niso, "relaton/niso"
-  autoload :Astm, "relaton/astm"
-  autoload :Asme, "relaton/asme"
-  autoload :Aami, "relaton/aami"
-  autoload :Api, "relaton/api"
-  autoload :Amca, "relaton/amca"
-  autoload :Ashrae, "relaton/ashrae"
-  autoload :AsdStan, "relaton/asd_stan"
-  autoload :Aia, "relaton/aia"
-  autoload :Csa, "relaton/csa"
-  autoload :Nema, "relaton/nema"
-  autoload :Arxiv, "relaton/arxiv"
-  autoload :Bipm, "relaton/bipm"
-  autoload :Calconnect, "relaton/calconnect"
-  autoload :Ccsds, "relaton/ccsds"
-  autoload :Cen, "relaton/cen"
-  autoload :Cie, "relaton/cie"
-  autoload :Ecma, "relaton/ecma"
-  autoload :Etsi, "relaton/etsi"
-  autoload :Easc, "relaton/easc"
-  autoload :Eu, "relaton/eu"
-  autoload :Evs, "relaton/evs"
-  autoload :Gost, "relaton/gost"
-  autoload :Iana, "relaton/iana"
-  autoload :Iala, "relaton/iala"
-  autoload :Ieee, "relaton/ieee"
-  autoload :Ietf, "relaton/ietf"
-  autoload :Iho, "relaton/iho"
-  autoload :Isbn, "relaton/isbn"
-  autoload :Iso, "relaton/iso"
-  autoload :Itu, "relaton/itu"
-  autoload :Jcgm, "relaton/jcgm"
-  autoload :Nist, "relaton/nist"
-  autoload :Oasis, "relaton/oasis"
-  autoload :Oiml, "relaton/oiml"
-  autoload :Omg, "relaton/omg"
-  autoload :Sae, "relaton/sae"
-  autoload :Un, "relaton/un"
-  autoload :W3c, "relaton/w3c"
-  autoload :Xsf, "relaton/xsf"
-  autoload :Wmo, "relaton/wmo"
-  autoload :Bsi, "relaton/bsi"
-  autoload :Bsh, "relaton/bsh"
-  autoload :Gb, "relaton/gb"
-  autoload :Iec, "relaton/iec"
-  autoload :Jis, "relaton/jis"
-  autoload :Ogc, "relaton/ogc"
-  autoload :Plateau, "relaton/plateau"
-  autoload :Doi, "relaton/doi"
+  # The flavor namespaces (relaton#1014): `Relaton::Iso`, `Relaton::Gb`, ...
+  # are lazy namespace modules (`Relaton::LazyFlavor`), not `autoload`
+  # entries. A processor file reopens its flavor module to define
+  # `Processor`; reopening a `Relaton.autoload`ed module fired the autoload
+  # and loaded the whole flavor model tree, so the first
+  # `Db::Registry.instance` loaded every flavor. Each module loads its file
+  # on the first missing constant (`Relaton::Iso::Bibliography`) or module
+  # method (`Relaton::Iso.grammar_hash`).
+  FLAVOR_PATHS = {
+    ThreeGpp: "relaton/3gpp",
+    Adobe: "relaton/adobe",
+    Ansi: "relaton/ansi",
+    Niso: "relaton/niso",
+    Astm: "relaton/astm",
+    Asme: "relaton/asme",
+    Aami: "relaton/aami",
+    Api: "relaton/api",
+    Amca: "relaton/amca",
+    Ashrae: "relaton/ashrae",
+    AsdStan: "relaton/asd_stan",
+    Aia: "relaton/aia",
+    Csa: "relaton/csa",
+    Nema: "relaton/nema",
+    Arxiv: "relaton/arxiv",
+    Bipm: "relaton/bipm",
+    Calconnect: "relaton/calconnect",
+    Ccsds: "relaton/ccsds",
+    Cen: "relaton/cen",
+    Cie: "relaton/cie",
+    Ecma: "relaton/ecma",
+    Etsi: "relaton/etsi",
+    Easc: "relaton/easc",
+    Eu: "relaton/eu",
+    Evs: "relaton/evs",
+    Gost: "relaton/gost",
+    Iana: "relaton/iana",
+    Iala: "relaton/iala",
+    Ieee: "relaton/ieee",
+    Ietf: "relaton/ietf",
+    Iho: "relaton/iho",
+    Isbn: "relaton/isbn",
+    Iso: "relaton/iso",
+    Itu: "relaton/itu",
+    Jcgm: "relaton/jcgm",
+    Nist: "relaton/nist",
+    Oasis: "relaton/oasis",
+    Oiml: "relaton/oiml",
+    Omg: "relaton/omg",
+    Sae: "relaton/sae",
+    Un: "relaton/un",
+    W3c: "relaton/w3c",
+    Xsf: "relaton/xsf",
+    Wmo: "relaton/wmo",
+    Bsi: "relaton/bsi",
+    Bsh: "relaton/bsh",
+    Gb: "relaton/gb",
+    Iec: "relaton/iec",
+    Jis: "relaton/jis",
+    Ogc: "relaton/ogc",
+    Plateau: "relaton/plateau",
+    Doi: "relaton/doi",
+  }.freeze
+
+  FLAVOR_PATHS.each do |name, path|
+    mod = if const_defined?(name, false)
+            const_get(name, false)
+          else
+            const_set(name, Module.new)
+          end
+    LazyFlavor.register mod, path
+  end
+  LazyFlavor::PATHS.freeze
   autoload :Sdo, "relaton/sdo"
   autoload :Cloud, "relaton/cloud"
   autoload :VProfile, "relaton/vprofile"
@@ -114,8 +136,9 @@ module Relaton
   #   Relaton.prefix_flavor("ISO/IEC") # => [Relaton::Iec, Relaton::Iso]
   #   Relaton.prefix_flavor("BOGUS")   # => []
   #
-  # NOTE: returning the flavor module forces that flavor's lazy load. To resolve
-  # a prefix without loading flavor code, use
+  # NOTE: each flavor is a lazy namespace module (Relaton::LazyFlavor): using
+  # a constant or module method of it loads the flavor's file. To resolve a
+  # prefix without loading flavor code, use
   # `Relaton::Db::Registry.instance.processors_by_prefix(prefix)`.
   #
   # @param prefix [String]
@@ -261,10 +284,16 @@ module Relaton
       forced = []
       mod.constants(false).each do |name|
         path = mod.autoload?(name)
-        next if path && !autoload_in_scope?(mod, name, path, scope)
+        lazy_path = if path.nil? && mod.equal?(Relaton) &&
+                       mod.const_defined?(name, false)
+                      LazyFlavor.path mod.const_get(name, false)
+                    end
+        next if (path || lazy_path) &&
+          !autoload_in_scope?(mod, name, path, scope)
 
         forced << name
         require path if path
+        require lazy_path if lazy_path
       end
       forced.each do |name|
         value = mod.const_get(name, false)
@@ -274,10 +303,11 @@ module Relaton
     walk.call(Relaton)
   end
 
-  # Whether a pending autoload is in the scope {.prepare!} was given: a
-  # top-level autoload is in scope when everything is asked for, when it names
-  # a shared component, or when it is one of the prepared flavors; anything
-  # nested inside a namespace the walk already entered is in scope.
+  # Whether a pending autoload or a lazy flavor module is in the scope
+  # {.prepare!} was given: a top-level entry is in scope when everything is
+  # asked for, when it names a shared component, or when it is one of the
+  # prepared flavors; anything nested inside a namespace the walk already
+  # entered is in scope.
   #
   # @return [Boolean]
   def self.autoload_in_scope?(mod, name, _path, scope)

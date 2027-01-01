@@ -136,4 +136,79 @@ RSpec.describe "lazy flavor loading" do
     RUBY
     expect(out).to include(marker)
   end
+
+  # relaton#1014: after `require "relaton"` every flavor namespace is a lazy
+  # module (Relaton::LazyFlavor), so reopening it in a processor file never
+  # fires a top-level autoload. Registering the processors and resolving one
+  # by type load no flavor model tree.
+  it "registers every processor after require relaton without loading a " \
+     "flavor file" do
+    out = run_in_clean_process(<<~RUBY)
+      require "relaton"
+      registry = Relaton::Db::Registry.instance
+      expected = Relaton::Db::Registry::SUPPORTED_GEMS.size
+      unless registry.processors.size == expected
+        abort "FAIL: \#{registry.processors.size} of \#{expected} processors registered"
+      end
+      unless Relaton::FLAVOR_PATHS.values.sort == Relaton::Db::Registry::SUPPORTED_GEMS.sort
+        abort "FAIL: FLAVOR_PATHS and SUPPORTED_GEMS differ"
+      end
+      loaded = Relaton::FLAVOR_PATHS.values.select do |path|
+        $LOADED_FEATURES.any? { |feature| feature.end_with?("/\#{path}.rb") }
+      end
+      abort "FAIL: flavor files loaded: \#{loaded.inspect}" unless loaded.empty?
+    RUBY
+    expect(out).to include(marker)
+  end
+
+  it "resolves a processor by type after require relaton without loading " \
+     "its flavor" do
+    out = run_in_clean_process(<<~RUBY)
+      require "relaton"
+      proc = Relaton::Db::Registry.instance.by_type("ISO")
+      abort "FAIL: not the ISO processor" unless proc.is_a?(Relaton::Iso::Processor)
+      if Relaton::Iso.const_defined?(:Bibliography, false)
+        abort "FAIL: iso.rb was loaded by the lookup"
+      end
+    RUBY
+    expect(out).to include(marker)
+  end
+
+  it "parses a bibdata after require relaton loading only its flavor" do
+    out = run_in_clean_process(<<~RUBY)
+      require "relaton"
+      xml = <<~XML
+        <bibdata type="standard">
+          <docidentifier primary="true" type="ISO">ISO 9001:2015</docidentifier>
+          <title>Quality management</title>
+        </bibdata>
+      XML
+      item = Relaton.parse_bibdata(xml)
+      abort "FAIL: not an ISO item: \#{item.class}" unless item.is_a?(Relaton::Iso::ItemData)
+      loaded = Relaton::FLAVOR_PATHS.values.select do |path|
+        $LOADED_FEATURES.any? { |feature| feature.end_with?("/\#{path}.rb") }
+      end
+      abort "FAIL: loaded \#{loaded.inspect}" unless loaded == ["relaton/iso"]
+    RUBY
+    expect(out).to include(marker)
+  end
+
+  it "loads a lazy flavor on its first constant or module method" do
+    out = run_in_clean_process(<<~RUBY)
+      require "relaton"
+      abort "FAIL: pre-loaded" if Relaton::Gb.const_defined?(:Bibliography, false)
+      abort "FAIL: wrong name" unless Relaton::Gb.name == "Relaton::Gb"
+      abort "FAIL: loaded on module reference" if Relaton::Gb.const_defined?(:Bibliography, false)
+      hash = Relaton::Gb.grammar_hash
+      abort "FAIL: method_missing did not load" unless hash.is_a?(String) && !hash.empty?
+      abort "FAIL: constant not loaded" unless Relaton::Gb.const_defined?(:Bibliography, false)
+      abort "FAIL: cie was loaded" if Relaton::Cie.const_defined?(:Bibliography, false)
+      begin
+        Relaton::Cie::NoSuchConstant
+        abort "FAIL: no NameError for a missing constant"
+      rescue NameError
+      end
+    RUBY
+    expect(out).to include(marker)
+  end
 end
