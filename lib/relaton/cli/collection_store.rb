@@ -1,7 +1,7 @@
 require "fileutils"
 require "time"
 require "yaml"
-require "lutaml/store"
+require_relative "../yaml_engine"
 require_relative "../bibcollection"
 require_relative "util"
 

@@ -154,6 +154,19 @@ no lock of the cache's own. `spec/relaton/lutaml_store_native_spec.rb` guards
 it, with an allowlist of the methods that may do raw IO. See
 `docs/db.md`.
 
+**`relaton/yaml_engine` selects the YAML engine, and only it loads
+`lutaml/store`.** When `lutaml/store` loads, it changes the lutaml-model YAML
+adapter to Psych for the whole process. The engine thus depended on the entry
+point: `relaton/sae` alone wrote with yeptris, and all of `relaton` wrote with
+Psych, so the crawler and the check of relaton-data-sae wrote different YAML.
+`lib/relaton/yaml_engine.rb` loads the store first and then selects `:yeptris`;
+the opposite order loses the selection. Load this file where code needs the
+store, and never write `require "lutaml/store"` in another `lib/` file. In a
+non-main Ractor the yeptris adapter writes with Psych (a lutaml limit), so
+write data files in the main Ractor. The setting selects the engine, not its
+output style, which a new yeptris version can change.
+`spec/relaton/yaml_engine_spec.rb` guards this.
+
 **`relaton collection` rides `Lutaml::Store` too (relaton#549).**
 `Relaton::Cli::CollectionStore` keeps the collections in one `FileSystem`
 store under `<dir>/v2/` (`~/.relaton/collections` or `--dir`), keyed by the

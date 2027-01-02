@@ -3,7 +3,7 @@ require "yeptris"
 require "fileutils"
 require "digest"
 require "date"
-require "lutaml/store"
+require_relative "../yaml_engine"
 require_relative "cache_entry"
 
 require_relative "../shareable"
