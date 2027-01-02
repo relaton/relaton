@@ -78,7 +78,7 @@ Gem::Specification.new do |spec|
   # instances (lutaml#2156). Relaton::Bib::Bibdata/Bibitem and the flavor
   # Ext classes declare schema_version with `method: :get_schema_version`,
   # so their XML plans previously opted out with `derived` (relaton#1019).
-  spec.add_dependency "lutaml", "~> 0.12.84"
+  spec.add_dependency "lutaml", "~> 0.12"
   spec.add_dependency "liquid", "~> 5"
   spec.add_dependency "thor"
   spec.add_dependency "thor-hollaback"
@@ -87,7 +87,7 @@ Gem::Specification.new do |spec|
   spec.add_dependency "singleton"
 
   spec.add_dependency "niso-jats", "~> 0.3.4"
-  spec.add_dependency "moxml", "~> 0.6.55"
+  spec.add_dependency "moxml", "~> 0.7"
   spec.add_dependency "leptris", "~> 1.10.1"
   spec.add_dependency "parallel", "~> 1.26"
   # Numeric capture editions (ruby#361): 1.3.114 records the artifact
