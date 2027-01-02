@@ -1,5 +1,4 @@
 require "relaton/ogc/processor"
-require "relaton/ogc/data_fetcher"
 
 describe Relaton::Ogc::Processor do
   subject(:processor) { described_class.new }
@@ -31,11 +30,6 @@ describe Relaton::Ogc::Processor do
     expect(processor.grammar_hash).to be_a String
   end
 
-  it "#fetch_data delegates to DataFetcher" do
-    expect(Relaton::Ogc::DataFetcher).to receive(:fetch)
-      .with(output: "dir", format: "yaml").and_return(nil)
-    processor.fetch_data("ogc-naming-authority", output: "dir", format: "yaml")
-  end
 
   it "#remove_index_file removes the index file" do
     index = double("index")

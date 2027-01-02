@@ -30,10 +30,6 @@ module Relaton::Calconnect
     # @option opts [String] :output directory to output documents
     # @option opts [String] :format
     #
-    def fetch_data(_source, opts)
-      require_relative "data_fetcher"
-      DataFetcher.fetch(**opts)
-    end
 
     # @param xml [String]
     # @return [Relaton::Calconnect::ItemData]

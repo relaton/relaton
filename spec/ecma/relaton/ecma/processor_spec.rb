@@ -14,11 +14,6 @@ describe Relaton::Ecma::Processor do
     subject.get "ECMA-6", "2014", {}
   end
 
-  it "#fetch_data" do
-    require "relaton/ecma/data_fetcher"
-    expect(Relaton::Ecma::DataFetcher).to receive(:fetch).with("ecma-standards", output: "output", format: "xml")
-    subject.fetch_data "ecma-standards", output: "output", format: "xml"
-  end
 
   it "#from_xml" do
     item = subject.from_xml "<bibitem><docidentifier type='ECMA'>ECMA-6</docidentifier></bibitem>"

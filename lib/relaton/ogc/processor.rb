@@ -36,10 +36,6 @@ module Relaton
 
       # @param source [String]
       # @param opts [Hash]
-      def fetch_data(_source, opts)
-        require_relative "data_fetcher"
-        DataFetcher.fetch(**opts)
-      end
 
       # @param xml [String]
       # @return [Relaton::Ogc::ItemData]

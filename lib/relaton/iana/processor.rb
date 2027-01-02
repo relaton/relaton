@@ -31,10 +31,6 @@ module Relaton
       # @option opts [String] :output directory to output documents
       # @option opts [String] :format output format, "xml" or "yaml"
       #
-      def fetch_data(source, opts)
-        require_relative "data_fetcher"
-        DataFetcher.fetch(source, **opts)
-      end
 
       # `get` reads a reference pubid cannot parse as a miss, so it gets no key
       # here either: it is not cached.
