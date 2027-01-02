@@ -122,7 +122,8 @@ RSpec.describe GrammarNightlyReport do
       [out, err, status, calls, stdin]
     end
 
-    it "comments on the open issue through the gh on PATH" do
+    it "comments on the open issue through the gh on PATH",
+       skip: (Gem.win_platform? && "the fake gh is a POSIX shell script") do
       Dir.mktmpdir do |dir|
         File.write File.join(dir, "compile.log"), "compile error line\n"
         out, err, status, calls, stdin = run_cli(
@@ -141,7 +142,8 @@ RSpec.describe GrammarNightlyReport do
       end
     end
 
-    it "opens an issue through the gh on PATH when none is open" do
+    it "opens an issue through the gh on PATH when none is open",
+       skip: (Gem.win_platform? && "the fake gh is a POSIX shell script") do
       Dir.mktmpdir do |dir|
         File.write File.join(dir, "compile.log"), "compile error line\n"
         out, err, status, calls, stdin = run_cli(dir, issues: [])
