@@ -4,13 +4,20 @@ name: grammar-nightly
 # compile main with trang, compare it with the pinned grammars, and when they
 # differ run the suites against the compiled grammars. An incompatible change
 # upstream fails this run and opens or updates one issue carrying the
-# validation output. Compatible drift is reported in the run summary for the
-# pin move. The spec suites themselves need no Java; only this job does.
+# validation output. A compile failure opens or updates its own issue with the
+# compiler output instead of stopping silently (relaton/relaton#1029).
+# Compatible drift is reported in the run summary for the pin move. The spec
+# suites themselves need no Java; only this job does.
 on:
   schedule:
     # Off-minute: GitHub load-sheds whole-minute-0 crons by hours.
     - cron: '13 4 * * *'
   workflow_dispatch:
+    inputs:
+      simulate_compile_failure:
+        description: "Fail the compile step on purpose, to test the failure report"
+        type: boolean
+        default: false
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref_name }}
@@ -35,9 +42,24 @@ jobs:
           distribution: temurin
           java-version: '21'
       - name: Compile relaton-models main
-        run: bundle exec rake "grammar:nightly[tmp/relaton-models]"
+        id: compile
+        env:
+          SIMULATE_COMPILE_FAILURE: ${{ inputs.simulate_compile_failure }}
+        run: |
+          mkdir -p tmp
+          set +e
+          if [ "$SIMULATE_COMPILE_FAILURE" = "true" ]; then
+            echo "Simulated compile failure (workflow_dispatch)" > tmp/compile.log
+            status=1
+          else
+            bundle exec rake "grammar:nightly[tmp/relaton-models]" > tmp/compile.log 2>&1
+            status=$?
+          fi
+          cat tmp/compile.log
+          echo "status=$status" >> "$GITHUB_OUTPUT"
       - name: Compare grammar/ with upstream main
         id: drift
+        if: steps.compile.outputs.status == '0'
         run: |
           if diff -rq --exclude=UPSTREAM grammar tmp/relaton-models; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
@@ -46,7 +68,7 @@ jobs:
             echo "changed=true" >> "$GITHUB_OUTPUT"
           fi
       - name: Run the suites against upstream main
-        if: steps.drift.outputs.changed == 'true'
+        if: steps.compile.outputs.status == '0' && steps.drift.outputs.changed == 'true'
         id: suites
         env:
           RELATON_GRAMMAR_DIR: ${{ github.workspace }}/tmp/relaton-models
@@ -54,31 +76,22 @@ jobs:
           set +e
           bundle exec rake spec > tmp/suites.log 2>&1
           echo "status=$?" >> "$GITHUB_OUTPUT"
+      - name: Report a compile failure in one issue
+        if: steps.compile.outputs.status != '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ruby tasks/grammar_nightly_report.rb \
+            "grammar: relaton-models main does not compile" tmp/compile.log
       - name: Report a failure in one issue
         if: steps.drift.outputs.changed == 'true' && steps.suites.outputs.status != '0'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           sha=$(cat tmp/relaton-models/UPSTREAM)
-          title="grammar: relaton-models main fails the validation suites"
-          number=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open \
-            --limit 100 --json number,title \
-            --jq '.[] | select(.title == "'"$title"'") | .number' | head -n 1)
-          body=$(mktemp)
-          {
-            echo "The nightly grammar run compiled relaton-models $sha and ran the spec suites against its grammars; the suites failed."
-            echo
-            echo "Run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
-            echo
-            echo '```'
-            tail -n 200 tmp/suites.log
-            echo '```'
-          } > "$body"
-          if [ -n "$number" ]; then
-            gh issue comment "$number" --repo "$GITHUB_REPOSITORY" --body-file "$body"
-          else
-            gh issue create --repo "$GITHUB_REPOSITORY" --title "$title" --body-file "$body"
-          fi
+          ruby tasks/grammar_nightly_report.rb \
+            "grammar: relaton-models main fails the validation suites" tmp/suites.log \
+            --intro "The nightly grammar run compiled relaton-models $sha and ran the spec suites against its grammars; the suites failed."
       - name: Report a compatible drift
         if: steps.drift.outputs.changed == 'true' && steps.suites.outputs.status == '0'
         run: |
@@ -89,4 +102,7 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
       - name: Fail on an incompatible change
         if: steps.drift.outputs.changed == 'true' && steps.suites.outputs.status != '0'
+        run: exit 1
+      - name: Fail on a compile failure
+        if: steps.compile.outputs.status != '0'
         run: exit 1
