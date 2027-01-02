@@ -17,12 +17,6 @@ describe Relaton::Nema::Processor do
     expect(processor.get("NEMA MG 10070-2026", "2026", {})).to eq :item
   end
 
-  it "#fetch_data delegates to DataFetcher.fetch" do
-    require "relaton/nema/data_fetcher"
-    expect(Relaton::Nema::DataFetcher).to receive(:fetch)
-      .with("nema-store", output: "dir", format: "xml")
-    processor.fetch_data "nema-store", output: "dir", format: "xml"
-  end
 
   it "parses a NEMA reference into the Db cache key" do
     expect(processor.cache_pubid("NEMA MG 10070-2026"))

@@ -27,7 +27,6 @@ module Relaton
     autoload :Item,         "relaton/nema/item"
     autoload :Bibitem,      "relaton/nema/bibitem"
     autoload :Bibdata,      "relaton/nema/bibdata"
-    autoload :DataFetcher,  "relaton/nema/data_fetcher"
     autoload :Bibliography, "relaton/nema/bibliography"
     autoload :Processor,    "relaton/nema/processor"
 

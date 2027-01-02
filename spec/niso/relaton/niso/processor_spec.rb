@@ -15,12 +15,6 @@ describe Relaton::Niso::Processor do
     expect(processor.get("NISO RP-30-2020", "2020", {})).to eq :item
   end
 
-  it "#fetch_data delegates to DataFetcher.fetch" do
-    require "relaton/niso/data_fetcher"
-    expect(Relaton::Niso::DataFetcher).to receive(:fetch)
-      .with("niso-crossref", output: "dir", format: "xml")
-    processor.fetch_data "niso-crossref", output: "dir", format: "xml"
-  end
 
   it "parses a NISO reference into the Db cache key" do
     expect(processor.cache_pubid("NISO RP-30-2020"))

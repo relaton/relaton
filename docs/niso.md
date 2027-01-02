@@ -17,7 +17,7 @@ technical reports (`NISO TR-…`), and the joint `ANSI/NISO Z39…` designations
 Crossref's text search does not find a publication by its designation, so the
 flavor is index-based, following the SAE/EU pattern:
 
-- **Producer** — `DataFetcher` (`relaton fetch-data niso-crossref`) walks
+- **Producer** — `Relaton::Fetch::Fetchers::Niso` in `relaton-fetch` (`relaton-fetch niso`) walks
   `api.crossref.org/prefixes/10.3789/works?filter=type:standard` with the
   deep-paging cursor (1000 a request, one request a second through
   `Core::Pacer`; 429/5xx and transport errors retried with back-off, five
@@ -58,7 +58,7 @@ publishes one `index-v2`.
 - `lib/relaton/niso/processor.rb` — `:relaton_niso`, prefix `NISO`,
   dataset `niso-crossref`, cache pubid `Pubid::Niso` (plus ANSI/NISO joint).
 - `lib/relaton/niso/bibliography.rb` — index lookup and document fetch.
-- `lib/relaton/niso/data_fetcher.rb` — Crossref producer.
+- Crossref producer: `relaton-fetch` `lib/relaton-fetch/fetchers/niso.rb`.
 - `lib/relaton/niso/designation.rb` — DOI/title → printed designation.
 - `spec/niso/` — self-contained suite; fixtures are Crossref pages and the
   DataFetcher's output over them.
