@@ -72,6 +72,8 @@ describe Relaton::Arxiv::Parser do
 
     it "round-trips through XML and YAML" do
       xml = Relaton::Bib::Bibitem.to_xml(item)
+      expect(Relaxng.new("../../grammar/biblio-compile.rng").validate(xml))
+        .to eq []
       expect(Relaton::Bib::Bibitem.from_xml(xml).docidentifier.first.content)
         .to eq "arXiv:hep-th/9901001v3"
       yaml = Relaton::Bib::Item.to_yaml(item)
