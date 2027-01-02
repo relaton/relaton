@@ -47,7 +47,7 @@ Namespace `Relaton::Jcgm`; require path `relaton/jcgm`. Retrieval flow:
 4. **Processor** (`processor.rb`) — `@prefix = "JCGM"`, `@defaultprefix =
    %r{^JCGM\s}`, `@pubid_flavor = :Jcgm` (prefixes sourced from
    `Pubid::Jcgm.prefixes`). Lazy-`require_relative`s `../jcgm` in its methods.
-5. **DataFetcher** (`data_fetcher.rb`, `meetings_parser.rb`) — (re)builds the
+5. **DataFetcher** (`relaton-fetch` `fetchers/jcgm.rb` + `fetchers/jcgm/meetings_parser.rb`) — (re)builds the
    `relaton-data-jcgm` dataset. `fetch("bipm-data-outcomes")` harvests meeting
    proceedings from a local checkout of `metanorma/bipm-data-outcomes`'s
    `jcgm/meetings-{en,fr}` dirs (the JCGM-only slice of BIPM's

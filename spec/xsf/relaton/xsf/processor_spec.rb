@@ -1,5 +1,4 @@
 require "relaton/xsf/processor"
-require "relaton/xsf/data_fetcher"
 
 describe Relaton::Xsf::Processor do
   subject { described_class.new }
@@ -15,11 +14,6 @@ describe Relaton::Xsf::Processor do
   it "#get" do
     expect(Relaton::Xsf::Bibliography).to receive(:get).with("code", nil, {}).and_return :item
     expect(subject.get("code", nil, {})).to eq :item
-  end
-
-  it "#fetch_data" do
-    expect(Relaton::Xsf::DataFetcher).to receive(:fetch).with(output: "dir", format: "yaml").and_return :data
-    expect(subject.fetch_data("source", output: "dir", format: "yaml")).to eq :data
   end
 
   it "#from_xml" do

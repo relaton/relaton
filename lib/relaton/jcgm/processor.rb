@@ -25,19 +25,6 @@ module Relaton
         Bibliography.get(code, date, opts)
       end
 
-      #
-      # Harvest the JCGM meeting proceedings from metanorma/bipm-data-outcomes.
-      # Used to (re)generate the relaton-data-jcgm repo; the curated static guides
-      # are indexed by that repo's crawler via DataFetcher#add_to_index.
-      #
-      # @param [String] source source name ("bipm-data-outcomes")
-      # @param [Hash] opts
-      #
-      def fetch_data(source, opts)
-        require_relative "data_fetcher"
-        DataFetcher.fetch(source, **opts)
-      end
-
       # @param xml [String]
       # @return [Relaton::Jcgm::ItemData]
       def from_xml(xml)
