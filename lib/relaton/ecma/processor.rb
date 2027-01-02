@@ -43,10 +43,6 @@ module Relaton
       # @option opts [String] :output directory to output documents
       # @option opts [String] :format output format (xml, yaml, bibxml)
       #
-      def fetch_data(source, opts)
-        require_relative "data_fetcher"
-        DataFetcher.fetch(source, **opts)
-      end
 
       # @param xml [String]
       # @return [Relaton::Ecma::ItemData]

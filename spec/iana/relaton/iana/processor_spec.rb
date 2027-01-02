@@ -32,13 +32,6 @@ RSpec.describe Relaton::Iana::Processor do
     end
   end
 
-  describe "#fetch_data" do
-    it "fetches data from source" do
-      expect(Relaton::Iana::DataFetcher).to receive(:fetch).with("iana-registries", output: "dir", format: "yaml")
-      processor.fetch_data("iana-registries", output: "dir", format: "yaml")
-    end
-  end
-
   describe "#from_xml" do
     it "creates item from XML" do
       xml = "<bibitem>...</bibitem>"

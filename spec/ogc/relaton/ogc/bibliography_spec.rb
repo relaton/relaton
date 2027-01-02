@@ -1,4 +1,3 @@
-require "relaton/ogc/data_fetcher"
 
 describe Relaton::Ogc::Bibliography do
   it "raise request error" do
