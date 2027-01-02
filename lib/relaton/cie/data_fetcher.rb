@@ -307,7 +307,12 @@ module Relaton
       def fetch_relation(doc) # rubocop:disable Metrics/AbcSize,Metrics/MethodLength
         rels = doc.xpath('//section[@class="history"]/ol/li[not(contains(@class,"selected-product"))]').map do |rel|
           ref = rel.at_xpath(".//a")
-          url = "https://www.techstreet.com#{ref[:href]}"
+          # The history link is normally a site-relative path, but the store
+          # sometimes serves an absolute one on another host; prefixing that
+          # produced glued URLs like
+          # https://www.techstreet.comhttps://store.accuristech.com/… (relaton-data-cie#5).
+          href = ref[:href].to_s
+          url = href.start_with?("http") ? href : "https://www.techstreet.com#{href}"
           title = Bib::Title.from_string ref.at_xpath('.//p/span[@class="title"]').text
           did = ref.at_xpath(".//h3").text
           docid = [Bib::Docidentifier.new(type: "CIE", content: did, primary: true)]
