@@ -136,12 +136,9 @@ gem "lutaml", "~> 0.12.51"
 gem "rake"
 
 group :development, :test do
-  # XML/YAML canonical comparison matchers for specs. The former
-  # "< 0.3.52" pin is lifted: on the current line (canon 0.3.122 /
-  # leptris 1.9.401 / yeptris 0.6.56.1) requiring canon no longer loads
-  # yeptris, `Object#to_yaml` stays owned by Object, and the `---`
-  # header round-trips. Verified 2026-11-03.
-  gem "canon", "~> 0.3.122"
+  # XML/YAML canonical comparison matchers for specs. canon 0.4.0 supports
+  # moxml ~> 0.7.0 and leptris ~> 1.10.1 (matching the runtime pins).
+  gem "canon", "~> 0.4.0"
   # The relaton-render corpus specs exercise the shared ISO 690 test suite.
   gem "iso-690-test-suite", github: "relaton/iso-690-test-suite"
   gem "pry"            # bin/console
