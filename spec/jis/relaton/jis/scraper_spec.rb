@@ -37,11 +37,15 @@ describe Relaton::Jis::Scraper do
         expect(item.ext.structuredidentifier).to be_instance_of Relaton::Jis::StructuredIdentifier
         expect(item.contributor.size).to eq 4
         expect(item.contributor.first).to be_instance_of Relaton::Bib::Contributor
-        # editorial group contributor
+        # editorial group contributor: the drafting body is an organization
+        # named by the 原案作成団体 row, not a subdivision (relaton#1027).
         eg = item.contributor.last
         expect(eg.role.first.type).to eq "author"
         expect(eg.role.first.description.first.content).to eq "committee"
-        expect(eg.organization.subdivision.first).to be_instance_of Relaton::Bib::Subdivision
+        expect(eg.organization.name.map(&:content)).to eq [
+          "一般財団法人　日本規格協会", "Japanese Industrial Standards",
+        ]
+        expect(eg.organization.subdivision).to be_empty
       end
     end
 

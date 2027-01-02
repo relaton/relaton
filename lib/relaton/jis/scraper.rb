@@ -235,23 +235,17 @@ module Relaton
         orgname
       end
 
-      def fetch_editorialgroup_contributor # rubocop:disable Metrics/MethodLength
+      def fetch_editorialgroup_contributor
         node = @doc.at_xpath("./table//tr[th[.='原案作成団体']]/td")
         # A WES page names no drafting body (see JWES_NAMES).
         @errors[:editorialgroup] &&= node.nil? unless wes?
         return unless node
 
-        subdivision = Bib::Subdivision.new(
-          type: "technical-committee",
-          name: [Bib::TypedLocalizedString.new(content: node.text.strip)],
-        )
         desc = Bib::LocalizedMarkedUpString.new(content: "committee")
         role = Bib::Contributor::Role.new(
           type: "author", description: [desc],
         )
-        org = Bib::Organization.new(
-          name: [], subdivision: [subdivision],
-        )
+        org = Bib::Organization.new(name: create_orgname(node.text.strip))
         Bib::Contributor.new(role: [role], organization: org)
       end
 
