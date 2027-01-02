@@ -5,7 +5,7 @@ require "net/http"
 require "openssl"
 require "uri"
 
-require "lutaml/store"
+require_relative "../yaml_engine"
 require_relative "../version"
 require_relative "../db"
 

@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 require "json"
-require "lutaml/store"
+require_relative "yaml_engine"
 
 module Relaton
   # Access to LutaML data repositories through `Lutaml::Store` — the cloud

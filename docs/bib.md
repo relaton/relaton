@@ -37,6 +37,8 @@ bin/console
 
 The codebase uses [lutaml-model](https://github.com/lutaml/lutaml-model) for serialization. Each model class in `lib/relaton/bib/model/` inherits from `Lutaml::Model::Serializable` and declares attributes with XML/YAML/JSON mappings.
 
+`lib/relaton/yaml_engine.rb` selects the yeptris YAML engine for all models in the process. It loads `lutaml/store` first, because the store changes the engine to Psych when it loads. A flavor alone and all of `relaton` thus write the same YAML. In a non-main Ractor, lutaml writes YAML with Psych.
+
 ### Core Classes
 
 **`Relaton::Bib::Item`** ([lib/relaton/bib/model/item.rb](lib/relaton/bib/model/item.rb)) - The main serialization class defining all bibliographic attributes and their XML mappings. Uses `ItemData` as its underlying model.
