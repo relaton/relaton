@@ -10,6 +10,8 @@ describe Relaton::Nema::Item do
 
   it "writes bibdata XML and reads it back" do
     xml = Relaton::Nema::Bibdata.to_xml(item)
+    expect(Relaxng.new("../../grammar/biblio-compile.rng").validate(xml))
+      .to eq []
     expect(Relaton::Nema::Item.from_xml(xml).docidentifier.first.content)
       .to eq "NEMA MG 10070-2026"
   end

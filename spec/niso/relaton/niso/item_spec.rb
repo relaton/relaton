@@ -10,6 +10,8 @@ describe Relaton::Niso::Item do
 
   it "writes bibdata XML and reads it back" do
     xml = Relaton::Niso::Bibdata.to_xml(item)
+    expect(Relaxng.new("../../grammar/biblio-compile.rng").validate(xml))
+      .to eq []
     expect(Relaton::Niso::Item.from_xml(xml).docidentifier.first.content)
       .to eq "NISO RP-30-2020"
   end
