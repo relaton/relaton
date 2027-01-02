@@ -25,13 +25,6 @@ module Relaton
         Bibliography.get(code, date, opts)
       end
 
-      # @param source [String] `sae-crossref`
-      # @param opts [Hash] `output:`, `format:`
-      def fetch_data(source, opts)
-        require_relative "data_fetcher"
-        DataFetcher.fetch(source, **opts)
-      end
-
       # @param xml [String]
       # @return [Relaton::Sae::ItemData]
       def from_xml(xml)

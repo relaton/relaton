@@ -18,7 +18,7 @@ designations and the co-published `ANSI/ASHRAE/NEMA Standard 201-2016
 
 The flavor is index-based, following the SAE/NISO pattern:
 
-- **Producer** — `DataFetcher` (`relaton fetch-data nema-store`) walks
+- **Producer** — `Relaton::Fetch::Fetchers::Nema` in `relaton-fetch` (`relaton-fetch nema`) walks
   `/store/products?limit=100&offset=N&fields=…` (one request a second
   through `Core::Pacer`; 429/5xx and transport errors retried with back-off,
   five attempts, then `RequestError`, because a partial crawl would publish
@@ -57,7 +57,7 @@ The flavor is index-based, following the SAE/NISO pattern:
 - `lib/relaton/nema/processor.rb` — `:relaton_nema`, prefix `NEMA`,
   dataset `nema-store`, cache pubid `Pubid::Nema`.
 - `lib/relaton/nema/bibliography.rb` — index lookup and document fetch.
-- `lib/relaton/nema/data_fetcher.rb` — NEMA Standards Store producer.
+- NEMA Standards Store producer: `relaton-fetch` `lib/relaton-fetch/fetchers/nema.rb`.
 - `lib/relaton/nema/designation.rb` — store subtitle → designation and
   pubid.
 - `spec/nema/` — self-contained suite; fixtures are store pages and the

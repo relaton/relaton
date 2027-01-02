@@ -27,7 +27,6 @@ module Relaton
     autoload :Item,         "relaton/niso/item"
     autoload :Bibitem,      "relaton/niso/bibitem"
     autoload :Bibdata,      "relaton/niso/bibdata"
-    autoload :DataFetcher,  "relaton/niso/data_fetcher"
     autoload :Bibliography, "relaton/niso/bibliography"
     autoload :Processor,    "relaton/niso/processor"
 

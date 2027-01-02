@@ -15,12 +15,6 @@ describe Relaton::Sae::Processor do
     expect(processor.get("SAE J3016", "2021", {})).to eq :item
   end
 
-  it "#fetch_data delegates to DataFetcher.fetch" do
-    require "relaton/sae/data_fetcher"
-    expect(Relaton::Sae::DataFetcher).to receive(:fetch).with("sae-crossref",
-                                                              output: "dir", format: "xml")
-    processor.fetch_data "sae-crossref", output: "dir", format: "xml"
-  end
 
   it "parses a reference into the Db cache key" do
     expect(processor.cache_pubid("SAE J3016:2021")).to be_a Pubid::Sae::Identifier

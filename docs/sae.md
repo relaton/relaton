@@ -9,7 +9,7 @@
   holds three Crossref cursor pages built from real records (11 works:
   six J3016/J3194 editions, three AMS4121 revisions, a part and a
   letter-pair number). `spec/sae/fixtures/index-v2.yaml` and `fixtures/data/` are the
-  **output of `DataFetcher` over those pages**: regenerate both together by
+  **output of the SAE fetcher in `relaton-fetch` over those pages**: regenerate both together by
   running the crawler over the page fixtures, never by hand.
 
 ## Where the data comes from
@@ -29,7 +29,7 @@ Crossref's text search does **not** find a standard by its id (it matches
 titles), so an undated reference cannot be answered live. The flavor is
 therefore index-based, the ECMA/IALA shape:
 
-- **Producer** — `DataFetcher` (`relaton fetch-data sae-crossref`) walks
+- **Producer** — `Relaton::Fetch::Fetchers::Sae` in `relaton-fetch` (`relaton-fetch sae`) walks
   `api.crossref.org/prefixes/10.4271/works?filter=type:standard` with the
   deep-paging cursor (1000 a request, one request a second through
   `Core::Pacer`; 429/5xx and transport errors retried with back-off, five
@@ -82,7 +82,7 @@ argument goes on a **copy** of a pubid handed in by `Db`.
 
 The index key carries the month, so two editions of one year are two rows.
 Two DOIs that spell one code (`ams-4121j`, `ams4121j`) share a key, and
-`DataFetcher#add_to_index` keeps the later one (DOI date, then approval
+The fetcher's `#add_to_index` keeps the later one (DOI date, then approval
 date).
 
 ## What pubid still cannot read
