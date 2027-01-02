@@ -463,6 +463,31 @@ RSpec.describe Relaton::Cie::DataFetcher do
       relation = subject.fetch_relation doc
       expect(relation).to be_instance_of Array
       expect(relation.size).to eq 1
+      expect(relation.first.bibitem.source.first.content.to_s)
+        .to eq "https://www.techstreet.com/cie/standards/001-1981"
+    end
+
+    it "#fetch_relation accepts an absolute href" do
+      doc = Nokogiri::HTML <<~HTML
+        <html>
+          <body>
+            <section class="history">
+              <ol>
+                <li class="selected-product"><a><h3>CIE 001-1980</h3></a></li>
+                <li><a href="https://store.accuristech.com/cie/standards/001-1981?product_id=123">
+                  <h3>CIE 001-1981</h3>
+                  <p><time datetime="1992-01-01 00:00:00 +0000">January 1992</time>
+                  <p><span class="title">Title</span></p>
+                </a></li>
+              </ol>
+            </section>
+          </body>
+        </html>
+      HTML
+      relation = subject.fetch_relation doc
+      expect(relation.size).to eq 1
+      expect(relation.first.bibitem.source.first.content.to_s)
+        .to eq "https://store.accuristech.com/cie/standards/001-1981?product_id=123"
     end
 
     it "#fetch_doctype" do
