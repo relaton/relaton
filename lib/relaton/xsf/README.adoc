@@ -83,27 +83,6 @@ item.source[0].content
 => "http://xmpp.org/extensions/xep-0001.html"
 ----
 
-=== Fetch data
-
-This gem uses the https://xmpp.org/extensions/refs/ dataset as a data source.
-
-The method `Relaton::Xsf::DataFetcher.fetch(output: "data", format: "yaml")` fetches all the documents from the dataset and saves them to the `./data` folder in YAML format.
-Arguments:
-
-- `output` - folder to save documents (default './data').
-- `format` - the format in which the documents are saved. Possible formats are: `yaml`, `xml`, `bibxxml` (default `yaml`).
-
-[source,ruby]
-----
-require 'relaton/xsf/data_fetcher'
-
-Relaton::Xsf::DataFetcher.fetch
-Started at: 2021-09-01 18:01:01 +0200
-Stopped at: 2021-09-01 18:01:43 +0200
-Done in: 42 sec.
-=> nil
-----
-
 === Logging
 
 Relaton::Xsf uses the relaton-logger gem for logging. By default, it logs to STDOUT. To change the log levels and add other loggers, read the https://github.com/relaton/relaton-logger#usage[relaton-logger] documentation.

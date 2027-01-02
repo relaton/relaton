@@ -20,11 +20,6 @@ module Relaton
         Relaton::Xsf::Bibliography.get(code, date, opts)
       end
 
-      def fetch_data(_source, opts)
-        require_relative "data_fetcher"
-        Relaton::Xsf::DataFetcher.fetch(**opts)
-      end
-
       def from_xml(xml)
         require_relative "../xsf"
         Relaton::Xsf::Item.from_xml(xml)

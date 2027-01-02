@@ -27,7 +27,7 @@ Key classes and their base classes from relaton-core:
 | `Bibliography` | Module (extends self) | Search & get interface; **parses the reference into a pubid** (`parse_ref`) |
 | `HitCollection` | `Relaton::Core::HitCollection` | Collection of search results |
 | `Hit` | `Relaton::Core::Hit` | Single result; lazy-loads YAML from GitHub |
-| `DataFetcher` | `Relaton::Core::DataFetcher` | Crawls xmpp.org, parses BibXML, saves docs |
+| `DataFetcher` | `Relaton::Fetch::Fetchers::Core` (in relaton-fetch) | Crawls xmpp.org, parses BibXML, saves docs |
 | `Docidentifier` | `Relaton::Bib::Docidentifier` | Exposes the id as a `Pubid::Xsf::Identifier` via `#pubid` |
 | `Item` / `Bibitem` / `Bibdata` | `Relaton::Bib::Item` | Bibliographic item models (lutaml-model based) |
 
@@ -172,7 +172,7 @@ Constants: `INDEXFILE = "index-v2"`, `GHDATA_URL` points to relaton-data-xsf `v2
 - WebMock disables all external network connections
 - Fixtures in `spec/fixtures/` (item.yaml, bibdata.xml, bibitem.xml)
 - Round-trip tests verify YAML→Item→YAML and XML→Item→XML fidelity
-- `DataFetcher` is lazily required — specs that test it must `require "relaton/xsf/data_fetcher"` explicitly
+- `DataFetcher` lives in `relaton-fetch` (`Relaton::Fetch::Fetchers::Xsf`); `relaton` no longer ships it
 - Same for `Processor` — `require "relaton/xsf/processor"`
 
 ## Key dependencies
